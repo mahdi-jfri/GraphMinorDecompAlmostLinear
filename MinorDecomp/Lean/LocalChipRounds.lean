@@ -28,8 +28,8 @@ private lemma lcKey_mem {S : HGState} {vm : List ℕ} {t s1 : ℕ} (ht : t ≤ s
     1 ≤ lcKey S vm t s1 e ∧ lcKey S vm t s1 e ≤ s1 := by
   refine ⟨?_, lcNxt_le _ _ _⟩
   rcases Nat.lt_or_ge t s1 with h | h
-  · have := lt_lcNxt (l := lcIds S vm e) h; unfold lcKey; omega
-  · unfold lcKey; rw [show t = s1 by omega, lcNxt_self]; exact hs
+  · have := lt_lcNxt (l := lcIds S vm e) h; unfold lcKey; wr_omega
+  · unfold lcKey; rw [show t = s1 by wr_omega, lcNxt_self]; exact hs
 
 /-- The state of the rounds after `j` rounds: `C` is kept from `Q`, all its hyperedges have
 number `t` in place `j`, they agree on the places `0, …, j`, and `|Q| ≤ s1^j |C|`. -/
@@ -43,7 +43,7 @@ structure LcRoundsInv (S : HGState) (vm Q : List ℕ) (s1 j : ℕ) (C : List ℕ
 private lemma lcRoundsInv_zero (S : HGState) (vm Q : List ℕ) (s1 : ℕ) :
     LcRoundsInv S vm Q s1 0 Q 0 :=
   ⟨List.Sublist.refl _, Nat.zero_le _, fun _ _ => rfl,
-    fun _ _ _ _ i hi => by rw [show i = 0 by omega]; rfl, by simp⟩
+    fun _ _ _ _ i hi => by rw [show i = 0 by wr_omega]; rfl, by simp⟩
 
 /-- One round keeps the state. -/
 private lemma lcRoundsInv_step {S : HGState} {vm Q : List ℕ} {s1 j : ℕ} {C : List ℕ} {t d : ℕ}
@@ -63,15 +63,15 @@ private lemma lcRoundsInv_step {S : HGState} {vm Q : List ℕ} {s1 j : ℕ} {C :
     have h1 := List.mem_filter.mp he
     have h2 := List.mem_filter.mp he'
     rcases Nat.lt_or_ge i (j + 1) with hlt | hge
-    · exact h.agree e h1.1 e' h2.1 i (by omega)
-    · rw [show i = j + 1 by omega, hkey e h1.1, hkey e' h2.1]
+    · exact h.agree e h1.1 e' h2.1 i (by wr_omega)
+    · rw [show i = j + 1 by wr_omega, hkey e h1.1, hkey e' h2.1]
       simp only [decide_eq_true_eq] at h1 h2
       rw [h1.2, h2.2]
   · have hmax' : ∀ d', 1 ≤ d' → d' ≤ s1 → C.countP (fun e => lcKey S vm t s1 e = d') ≤
         C.countP (fun e => lcKey S vm t s1 e = d) := by
       intro d' h1 h2
       have := hmax d' h1 h2
-      rwa [getD_lcCounts (by omega), getD_lcCounts (by omega)] at this
+      rwa [getD_lcCounts (by wr_omega), getD_lcCounts (by wr_omega)] at this
     have hl := length_le_mul_countP C (lcKey S vm t s1) s1 d
       (fun e _ => lcKey_mem h.t_le hs e) hmax'
     rw [List.countP_eq_length_filter] at hl
@@ -135,20 +135,20 @@ theorem lcRounds_meets {w : ℕ} {p : Program} {f countP argP filterP : ℕ}
   · have hI := hinv_2
     have hCsub : ∀ e ∈ C, e ∈ S.toHGraph.edges := fun e he => hQ e (hI.sub.subset he)
     have hCw : C.length + 1 < 2 ^ w := by
-      have := hI.sub.length_le; omega
+      have := hI.sub.length_le; wr_omega
     have hW := lcWork_sublist (G := S.toHGraph) hI.sub 120
     have hz0 : (lcCounts (lcKey S vm t s1) C (s1 + 1)).getD 0 0 = 0 := by
-      rw [getD_lcCounts (by omega), List.countP_eq_zero]
+      rw [getD_lcCounts (by wr_omega), List.countP_eq_zero]
       intro e _
       have := lcKey_mem (S := S) (vm := vm) hI.t_le hs1 e
-      simp only [decide_eq_true_eq]; omega
+      simp only [decide_eq_true_eq]; wr_omega
     sep_step from (L, S, vm, C, rs, t, s1)
     sep_step from (lcCounts (lcKey S vm t s1) C (s1 + 1), s1)
     have hdle : d ≤ s1 := by assumption
     have hmax := h_1
     sep_step from (L, S, vm, C, rs, t, s1, d)
     have hstep := lcRoundsInv_step hs1 hI hdle hmax
-    have hrm : r - j = (r - (j + 1)) + 1 := by omega
+    have hrm : r - j = (r - (j + 1)) + 1 := by wr_omega
     have hFl := List.length_filter_le (fun e => lcKey S vm t s1 e = d) C
     have hlen1 := hinv_1
     simp only [List.length_append] at hlen1
@@ -161,6 +161,6 @@ theorem lcRounds_meets {w : ℕ} {p : Program} {f countP argP filterP : ℕ}
     | (simp; done)
     | exact lcRoundsInv_zero S vm Q s1
     | (unfold lcRoundsCost; simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]; push_cast; ring_nf;
-       nlinarith)
+       wr_nlinarith)
 
 end MinorDecomp

@@ -68,7 +68,7 @@ open WordRAM WordRAM.Sep
 /-- Two vertices `u, v` are consecutive along the cyclic society vertex order `Ω`. -/
 def ConsecutiveOnSites (Ω : List ℕ) (u v : ℕ) : Prop :=
   ∃ i : Fin Ω.length,
-    let nxt := Ω[(i.1 + 1) % Ω.length]'(Nat.mod_lt _ (by have := i.2; omega))
+    let nxt := Ω[(i.1 + 1) % Ω.length]'(Nat.mod_lt _ (by have := i.2; wr_omega))
     (u = Ω[i] ∧ v = nxt) ∨ (u = nxt ∧ v = Ω[i])
 
 /-- Exact plane-drawing property of the combinatorial map `R.map` returned by `Disk` on a cross-free

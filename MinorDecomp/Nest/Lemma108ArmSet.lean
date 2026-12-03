@@ -27,24 +27,24 @@ theorem Path.getD_mem_inner {P : Path} (hnd : P.verts.Nodup) {j : ℕ} (h0 : 0 <
     (h1 : j + 1 < P.verts.length) : P.verts.getD j 0 ∈ P.inner := by
   have hne : P.verts ≠ [] := fun h => by rw [h] at h1; simp at h1
   rw [Path.mem_inner_iff hnd hne]
-  have hj : j < P.verts.length := by omega
+  have hj : j < P.verts.length := by wr_omega
   rw [List.getD_eq_getElem _ _ hj]
   refine ⟨List.getElem_mem _, fun h => ?_, fun h => ?_⟩
-  · have e : P.first = P.verts[0]'(by omega) := by
+  · have e : P.first = P.verts[0]'(by wr_omega) := by
       unfold Path.first
-      rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+      rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]
       rfl
     rw [e] at h
     have := (List.Nodup.getElem_inj_iff hnd).mp h
-    omega
-  · have e : P.last = P.verts[P.verts.length - 1]'(by omega) := by
+    wr_omega
+  · have e : P.last = P.verts[P.verts.length - 1]'(by wr_omega) := by
       unfold Path.last
       rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-        List.getElem?_eq_getElem (by omega)]
+        List.getElem?_eq_getElem (by wr_omega)]
       rfl
     rw [e] at h
     have := (List.Nodup.getElem_inj_iff hnd).mp h
-    omega
+    wr_omega
 
 namespace SplitInput
 
@@ -59,7 +59,7 @@ variable {dr : I.Drawn D}
 /-- The outer graph `O_{t-1}` (index `t - 2`). -/
 noncomputable abbrev outerLast (I : SplitInput p B x M) : Subgraph :=
   I.cyl.T.ringOuter I.cyl.hR I.cyl.arcChoice I.cyl.hN
-    ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩
+    ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩
 
 /-- A vertex of a radial path other than its first and before its last vertex is not a society
 vertex. -/
@@ -113,7 +113,7 @@ theorem edge_lt_entry_of_outer (o : Fin BandKind.planar.openings) (k : Fin (dr.p
     q + 1 < dr.pic.entry o k i := by
   have hp := gray_path (dr := dr) o k
   have hl := hp.2.2.1
-  exact lt_entry_of_outer' o k i hj (by omega) (path_edge_outer hp hq hO)
+  exact lt_entry_of_outer' o k i hj (by wr_omega) (path_edge_outer hp hq hO)
 
 /-! ## The arm -/
 
@@ -166,7 +166,7 @@ theorem mem_P1 {w : ℕ} :
     exact ⟨q, hq, List.getD_eq_getElem _ _ hql⟩
   · rintro ⟨q, hq, rfl⟩
     have := ad.eb_lt_len
-    exact ⟨q, Nat.zero_le _, hq, by omega, (List.getD_eq_getElem _ _ _).symm⟩
+    exact ⟨q, Nat.zero_le _, hq, by wr_omega, (List.getD_eq_getElem _ _ _).symm⟩
 
 theorem mem_P3 {w : ℕ} :
     w ∈ ad.P3.verts ↔ ∃ j, ad.s0 ≤ j ∧ j ≤ ad.zpos ∧ ad.V.gp.verts.getD j 0 = w := by
@@ -177,7 +177,7 @@ theorem mem_P3 {w : ℕ} :
     exact ⟨q, h1, h2, List.getD_eq_getElem _ _ hql⟩
   · rintro ⟨q, h1, h2, rfl⟩
     have := ad.zpos_lt
-    exact ⟨q, h1, h2, by omega, (List.getD_eq_getElem _ _ _).symm⟩
+    exact ⟨q, h1, h2, by wr_omega, (List.getD_eq_getElem _ _ _).symm⟩
 
 theorem mem_armF {w : ℕ} : w ∈ ad.armF ↔ w ∈ ad.P1.verts ∨ w ∈ ad.Dc.verts ∨ w ∈ ad.P3.verts := by
   unfold armF
@@ -211,9 +211,9 @@ theorem P1_last_mem : ad.P1.last ∈ ad.Dc.verts := by
 theorem P3_first_eq : ad.P3.first = (dr.gray ad.V.oa ad.V.ka).verts.getD ad.s0 0 := by
   unfold P3
   rw [Path.subpath_first (le_of_lt ad.s0_lt_zpos) ad.zpos_lt,
-    ← List.getD_eq_getElem _ 0 (by have := ad.zpos_lt; have := ad.s0_lt_zpos; omega)]
+    ← List.getD_eq_getElem _ 0 (by have := ad.zpos_lt; have := ad.s0_lt_zpos; wr_omega)]
   have hcf := cut_lt_fc (dr := dr) ad.V.oa ad.V.ka
-  exact (ad.V.pre_getD (by have := ad.s0_le_cut; omega)).2
+  exact (ad.V.pre_getD (by have := ad.s0_le_cut; wr_omega)).2
 
 theorem P3_first_mem : ad.P3.first ∈ ad.Dc.verts := by
   rw [P3_first_eq]
@@ -266,7 +266,7 @@ theorem armE_ends {e : ℕ} (he : e ∈ ad.armE) :
     have hpos := ad.Dc_cycle.1
     simp only [Fin.getElem_fin] at h hJ
     have m1 : ad.Dc.verts.getD i 0 ∈ ad.Dc.verts := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have m2 : ad.Dc.verts.getD ((i + 1) % ad.Dc.verts.length) 0 ∈ ad.Dc.verts := by
       rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)]; exact List.getElem_mem _
     refine ⟨h, ?_, ?_⟩ <;> rcases hJ with ⟨e1, e2⟩ | ⟨e1, e2⟩
@@ -309,7 +309,7 @@ theorem Dc_inside {w : ℕ} (hw : w ∈ ad.Dc.verts) :
     w ∈ (dr.pic.inside ad.V.oa I.lx1).verts := dr.pic.Dcyc_sub_inside hw
 
 theorem Dc_regionV {w : ℕ} (hw : w ∈ ad.Dc.verts) : w ∈ dr.pic.regionV (x + 1) :=
-  (dr.pic.mem_regionV (m := x + 1) (by omega) (by simp only [Nat.add_sub_cancel]; omega)).mpr
+  (dr.pic.mem_regionV (m := x + 1) (by wr_omega) (by simp only [Nat.add_sub_cancel]; wr_omega)).mpr
     (Or.inr ⟨ad.V.oa, by have h := ad.Dc_inside hw; exact h⟩)
 
 /-! ### The arm meets the society only at its blue end -/
@@ -322,16 +322,16 @@ theorem arm_site {w : ℕ} (hw : w ∈ ad.armF) (hs : w ∈ I.S.sites) :
     · rw [← P1_first]
       unfold P1
       rw [Path.subpath_first (Nat.zero_le _) ad.eb_lt_len,
-        List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; omega)]
+        List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; wr_omega)]
     · have h1 := ad.eb_lt_cut
       have h2 := dr.cut_lt ad.V.oa ad.kb0
-      exact absurd hs (ray_not_site _ hq0 (by omega))
-  · exact absurd hs fun hs' => dr.pic.site_not_regionV I.cyl.hCyl (m := x + 1) (by omega)
-      (by have := I.x_pos; omega) (ad.Dc_regionV h) hs'
+      exact absurd hs (ray_not_site _ hq0 (by wr_omega))
+  · exact absurd hs fun hs' => dr.pic.site_not_regionV I.cyl.hCyl (m := x + 1) (by wr_omega)
+      (by have := I.x_pos; wr_omega) (ad.Dc_regionV h) hs'
   · obtain ⟨j, hj1, hj2, rfl⟩ := (mem_P3 ad).mp h
     rcases Nat.eq_or_lt_of_le hj2 with rfl | hlt
     · exact absurd hs fun hs' => dr.pic.site_not_regionV I.cyl.hCyl (m := x) I.x_pos
-        (by omega) ad.z_regionV hs'
+        (by wr_omega) ad.z_regionV hs'
     · have hs0 : 0 < ad.s0 := by
         rcases Nat.eq_zero_or_pos ad.s0 with h0 | h0
         · exfalso
@@ -345,11 +345,11 @@ theorem arm_site {w : ℕ} (hw : w ∈ ad.armF) (hs : w ∈ I.S.sites) :
               List.getElem?_eq_getElem (dr.fc_lt _ |> lt_of_le_of_lt (Nat.zero_le _))] at this
             rw [List.getD_eq_getElem _ _ (lt_of_le_of_lt (Nat.zero_le _) (dr.fc_lt _))]
             exact this
-          exact dr.pic.site_not_regionV I.cyl.hCyl (m := x + 1) (by omega)
-            (by have := I.x_pos; omega) (ad.Dc_regionV hm) hf
+          exact dr.pic.site_not_regionV I.cyl.hCyl (m := x + 1) (by wr_omega)
+            (by have := I.x_pos; wr_omega) (ad.Dc_regionV hm) hf
         · exact h0
-      exact absurd hs (ad.V.proper _ (Path.getD_mem_inner ad.V.path.2.1 (by omega)
-        (by have := ad.zpos_lt; omega)))
+      exact absurd hs (ad.V.proper _ (Path.getD_mem_inner ad.V.path.2.1 (by wr_omega)
+        (by have := ad.zpos_lt; wr_omega)))
 
 /-! ### The arm misses the middle paths -/
 
@@ -364,11 +364,11 @@ theorem arm_off_rail {w : ℕ} (hw : w ∈ ad.armF) (i : Fin x) :
     have hlt := dr.cut_lt ad.V.oa ad.kb0
     have hlt' : dr.pic.cut ad.V.oa ad.kb0 < (dr.gray ad.V.oa ad.kb0).verts.length := hlt
     refine (hrest ad.V.oa).2 ad.kb0 ((Path.mem_subpath_verts_iff (Nat.zero_le _) hlt _).mpr
-      ⟨q, Nat.zero_le _, by omega, by omega, ?_⟩)
-    rw [List.getD_eq_getElem _ _ (by omega)]
+      ⟨q, Nat.zero_le _, by wr_omega, by wr_omega, ?_⟩)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     rfl
   · exact (hrest ad.V.oa).1 (dr.pic.inside_le (show I.lx1.1 ≤ 3 * x + 1 by
-      simp only [lx1]; omega) (ad.Dc_inside h))
+      simp only [lx1]; wr_omega) (ad.Dc_inside h))
   · obtain ⟨j, -, hj, rfl⟩ := (mem_P3 ad).mp h
     have hg := ad.V.q_mem
     have hne : ad.V.q ≠ dr.railPos i := by
@@ -379,15 +379,15 @@ theorem arm_off_rail {w : ℕ} (hw : w ∈ ad.armF) (i : Fin x) :
       have := dr.pc.sel0_le (dr.pic.sel fam0 i)
       have := dr.pc.sel_le_last (dr.pic.sel fam0 i)
       unfold PlanarChoice.sel0 at *
-      omega
+      wr_omega
     rw [dr.rail_eq] at hr
-    exact I.qPath_disj hne ((ad.V.verts_iff _).mp (ad.V.getD_mem (by have := ad.zpos_lt; omega)))
+    exact I.qPath_disj hne ((ad.V.verts_iff _).mp (ad.V.getD_mem (by have := ad.zpos_lt; wr_omega)))
       hr
 
 /-! ### The arm agrees with its blue radial path outside the last cycle -/
 
 theorem lastRing_gt : dr.pic.g + 3 * x + 3 < I.t := by
-  have := dr.pic.g_lt; have := I.t_def; omega
+  have := dr.pic.g_lt; have := I.t_def; wr_omega
 
 theorem blue_ray : dr.gray ad.V.oa ad.kb0 = I.cyl.blue (I.blueLeg ad.V.oa.1 ⟨0, I.x_pos⟩) :=
   dr.blueK_ray _ _
@@ -397,11 +397,11 @@ theorem arm_outer {w : ℕ} (hw : w ∈ ad.armF) (hO : w ∈ (outerLast I).verts
   have hgt := lastRing_gt (dr := dr)
   rcases (mem_armF ad).mp hw with h | h | h
   · obtain ⟨q, hq, rfl⟩ := (mem_P1 ad).mp h
-    rw [List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; omega)]
+    rw [List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; wr_omega)]
     exact List.getElem_mem _
   · have := I.x_pos
-    exact absurd hO ((dr.pic.region_off I.cyl.hCyl (m := x + 1) (by omega)
-      (by omega) _ (by show dr.pic.g + (x + 1) + 1 < I.t - 2; omega)).1 w
+    exact absurd hO ((dr.pic.region_off I.cyl.hCyl (m := x + 1) (by wr_omega)
+      (by wr_omega) _ (by show dr.pic.g + (x + 1) + 1 < I.t - 2; wr_omega)).1 w
       (ad.Dc_regionV h))
   · obtain ⟨j, hj1, hj2, rfl⟩ := (mem_P3 ad).mp h
     exact absurd hO (ad.off_outer hj1 hj2)
@@ -412,9 +412,9 @@ theorem blue_outer {w : ℕ} (hw : w ∈ (dr.gray ad.V.oa ad.kb0).verts)
   obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp hw
   rw [← List.getD_eq_getElem _ 0 hq] at hO ⊢
   have := lt_entry_of_outer' ad.V.oa ad.kb0 I.lx1
-    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
-    (by show dr.pic.g + x + 1 < I.t - 2; omega) hq hO
-  exact (mem_armF ad).mpr (Or.inl ((mem_P1 ad).mpr ⟨q, by unfold eb; omega, rfl⟩))
+    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
+    (by show dr.pic.g + x + 1 < I.t - 2; wr_omega) hq hO
+  exact (mem_armF ad).mpr (Or.inl ((mem_P1 ad).mpr ⟨q, by unfold eb; wr_omega, rfl⟩))
 
 theorem armE_outer {e : ℕ} (he : e ∈ ad.armE) (hO : e ∈ (outerLast I).edges) :
     e ∈ (dr.gray ad.V.oa ad.kb0).edges := by
@@ -422,20 +422,20 @@ theorem armE_outer {e : ℕ} (he : e ∈ ad.armE) (hO : e ∈ (outerLast I).edge
   rcases he with he | he | he
   · unfold P1 at he
     have hl := (gray_path (dr := dr) ad.V.oa ad.kb0).2.2.1
-    rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by have := ad.eb_lt_len; omega)] at he
+    rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by have := ad.eb_lt_len; wr_omega)] at he
     obtain ⟨q, -, -, hq, rfl⟩ := he
     exact List.getElem_mem _
   · have := I.x_pos
-    have hin : e ∈ (dr.pic.inside ad.V.oa ⟨x + 1 - 1, by omega⟩).edges := by
+    have hin : e ∈ (dr.pic.inside ad.V.oa ⟨x + 1 - 1, by wr_omega⟩).edges := by
       have h := (dr.pic.Dcyc_in_inside ad.V.oa I.lx1).2 e he
       exact h
-    exact absurd hO ((dr.pic.region_off I.cyl.hCyl (m := x + 1) (by omega)
-      (by omega) _ (by show dr.pic.g + (x + 1) + 1 < I.t - 2; omega)).2 e
-      ((dr.pic.mem_regionE (m := x + 1) (by omega) (by omega)).mpr (Or.inr ⟨ad.V.oa, hin⟩)))
+    exact absurd hO ((dr.pic.region_off I.cyl.hCyl (m := x + 1) (by wr_omega)
+      (by wr_omega) _ (by show dr.pic.g + (x + 1) + 1 < I.t - 2; wr_omega)).2 e
+      ((dr.pic.mem_regionE (m := x + 1) (by wr_omega) (by wr_omega)).mpr (Or.inr ⟨ad.V.oa, hin⟩)))
   · have hl := ad.V.path.2.2.1
     have hz := ad.zpos_lt
     rw [show ad.P3 = ad.V.gp.subpath ad.s0 ad.zpos from rfl,
-      Path.mem_subpath_edges_iff (le_of_lt ad.s0_lt_zpos) (by omega)] at he
+      Path.mem_subpath_edges_iff (le_of_lt ad.s0_lt_zpos) (by wr_omega)] at he
     obtain ⟨q, hq1, hq2, hq, rfl⟩ := he
     exact absurd hO (path_edge_off ad.V.path hq (Or.inl (ad.off_outer hq1 (le_of_lt hq2))))
 
@@ -444,13 +444,13 @@ theorem blueE_outer {e : ℕ} (he : e ∈ (dr.gray ad.V.oa ad.kb0).edges)
   have hgt := lastRing_gt (dr := dr)
   obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp he
   have := edge_lt_entry_of_outer ad.V.oa ad.kb0 I.lx1
-    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
-    (by show dr.pic.g + x + 1 < I.t - 2; omega) hq hO
+    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
+    (by show dr.pic.g + x + 1 < I.t - 2; wr_omega) hq hO
   left
   unfold P1
   have hl := (gray_path (dr := dr) ad.V.oa ad.kb0).2.2.1
-  rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by have := ad.eb_lt_len; omega)]
-  exact ⟨q, Nat.zero_le _, by unfold eb; omega, hq, rfl⟩
+  rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by have := ad.eb_lt_len; wr_omega)]
+  exact ⟨q, Nat.zero_le _, by unfold eb; wr_omega, hq, rfl⟩
 
 end ArmData
 

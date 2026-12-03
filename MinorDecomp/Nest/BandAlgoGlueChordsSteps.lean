@@ -654,12 +654,12 @@ public theorem lcRevRailB_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     Assn.list rp.pRbRE (List.replicate railB.edges.length 0) by simp [Assn.free])
   sep_step from (⟨railB.verts, 0, railB.verts.length, List.replicate railB.verts.length 0, 0, 1⟩ :
     CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, List.drop_zero, List.take_length,
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, List.drop_zero, List.take_length,
     List.take_zero, List.nil_append, List.drop_replicate, Nat.zero_add, Nat.sub_self,
     List.replicate_zero, List.append_nil]
   sep_step from (⟨railB.edges, 0, railB.edges.length, List.replicate railB.edges.length 0, 0, 1⟩ :
     CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, List.drop_zero, List.take_length,
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, List.drop_zero, List.take_length,
     List.take_zero, List.nil_append, List.drop_replicate, Nat.zero_add, Nat.sub_self,
     List.replicate_zero, List.append_nil]
   dsimp only [lcCopyRevSliceCost]
@@ -676,22 +676,22 @@ public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
     hpW1N hpS1N hpW2N hpS2N hpW1M hpS1M hpW2M hpS2M hpI12 hpCo hpOf hpFl hpGl
     hxR hy1 hx1 hyR hg0 hg1 hg2 hg3 hw24
   dsimp only [lcRunRing4OutCost, banksDescList] at *
-  set rIn := runRing4Input x with hrIn
+  wr_set rIn := runRing4Input x with hrIn
   have hXbL : rIn.Xb.length = x.banks.inX.length + 2 := by simp [rIn, runRing4Input]
   have hYbL : rIn.Yb.length = x.banks.inY.length + 2 := by simp [rIn, runRing4Input]
-  have hXb2 : 2 ≤ rIn.Xb.length := by omega
-  have hYb2 : 2 ≤ rIn.Yb.length := by omega
-  have hW1_5 : x.metaW1[5]'(by omega) = x.ndsW1.length := by
-    have := List.getElem?_eq_getElem (l := x.metaW1) (i := 5) (by omega)
+  have hXb2 : 2 ≤ rIn.Xb.length := by wr_omega
+  have hYb2 : 2 ≤ rIn.Yb.length := by wr_omega
+  have hW1_5 : x.metaW1[5]'(by wr_omega) = x.ndsW1.length := by
+    have := List.getElem?_eq_getElem (l := x.metaW1) (i := 5) (by wr_omega)
     rw [hMW1_5] at this; exact Option.some.inj this.symm
-  have hS1_5 : x.metaS1[5]'(by omega) = x.ndsS1.length := by
-    have := List.getElem?_eq_getElem (l := x.metaS1) (i := 5) (by omega)
+  have hS1_5 : x.metaS1[5]'(by wr_omega) = x.ndsS1.length := by
+    have := List.getElem?_eq_getElem (l := x.metaS1) (i := 5) (by wr_omega)
     rw [hMS1_5] at this; exact Option.some.inj this.symm
-  have hW2_5 : x.metaW2[5]'(by omega) = x.ndsW2.length := by
-    have := List.getElem?_eq_getElem (l := x.metaW2) (i := 5) (by omega)
+  have hW2_5 : x.metaW2[5]'(by wr_omega) = x.ndsW2.length := by
+    have := List.getElem?_eq_getElem (l := x.metaW2) (i := 5) (by wr_omega)
     rw [hMW2_5] at this; exact Option.some.inj this.symm
-  have hS2_5 : x.metaS2[5]'(by omega) = x.ndsS2.length := by
-    have := List.getElem?_eq_getElem (l := x.metaS2) (i := 5) (by omega)
+  have hS2_5 : x.metaS2[5]'(by wr_omega) = x.ndsS2.length := by
+    have := List.getElem?_eq_getElem (l := x.metaS2) (i := 5) (by wr_omega)
     rw [hMS2_5] at this; exact Option.some.inj this.symm
   -- 15 loads from pBanks + 2 from pBMeta + 5 from pRingOut
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -743,6 +743,22 @@ public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
   sep_step; rw [hS2_5] at hlenS2N; subst hlenS2N
   -- Call ringLists
   sep_apply (show Assn.free ro.pFlat x.capFlat = Assn.free ro.pFlat rIn.capFlat by rfl)
+  have : 2 ≤ rIn.ndsW1.length := hW1_2
+  have : 2 ≤ rIn.ndsS1.length := hS1_2
+  have : 2 ≤ rIn.ndsW2.length := hW2_2
+  have : 2 ≤ rIn.ndsS2.length := hS2_2
+  have : (lcCrossRing4Edges rIn).flatten.length ≤ rIn.capFlat := hcapF
+  have : bp.pInR + rIn.inR.length < 2 ^ w := hpR
+  have : bp.pInL + rIn.inL.length < 2 ^ w := hpL
+  have : bW1.pNds + rIn.ndsW1.length < 2 ^ w := hpW1N
+  have : bS1.pNds + rIn.ndsS1.length < 2 ^ w := hpS1N
+  have : bW2.pNds + rIn.ndsW2.length < 2 ^ w := hpW2N
+  have : bS2.pNds + rIn.ndsS2.length < 2 ^ w := hpS2N
+  have : ro.pFlat + rIn.capFlat < 2 ^ w := hpFl
+  have : rIn.xR < 2 ^ w := hxR
+  have : rIn.y1 < 2 ^ w := hy1
+  have : rIn.x1 < 2 ^ w := hx1
+  have : rIn.yR < 2 ^ w := hyR
   sep_step from rIn
   sep_apply (show Assn.free (ro.pFlat + (lcCrossRing4Edges rIn).flatten.length)
       (rIn.capFlat - (lcCrossRing4Edges rIn).flatten.length) =

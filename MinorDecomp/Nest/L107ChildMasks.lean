@@ -96,26 +96,26 @@ theorem masks_idx (g : ℕ) (hg : g = if 0 < x.idx.m then 1 else 0) :
   by_cases h0 : 0 < x.idx.m
   · simp only [h0, ↓reduceIte] at hg
     subst hg
-    have hi : x.idx.m - 1 < 3 * x.idx.I.n + 2 := by omega
+    have hi : x.idx.m - 1 < 3 * x.idx.I.n + 2 := by wr_omega
     have h1 := Lemma107PlanarInput.parts_getD_insideV x.idx.d l107Op0 ⟨_, hi⟩
     have h2 := Lemma107PlanarInput.parts_getD_insideV x.idx.d l107Op1 ⟨_, hi⟩
     have h3 := Lemma107PlanarInput.parts_getD_insideE x.idx.d l107Op0 ⟨_, hi⟩
     have h4 := Lemma107PlanarInput.parts_getD_insideE x.idx.d l107Op1 ⟨_, hi⟩
     simp only [Nat.zero_mul, Nat.zero_add, Nat.one_mul] at h1 h2 h3 h4
-    rw [show 13 + (x.idx.m - 1) = 2 + 1 * (10 + x.idx.m) by omega] at h1
+    rw [show 13 + (x.idx.m - 1) = 2 + 1 * (10 + x.idx.m) by wr_omega] at h1
     rw [show 13 + (3 * x.idx.I.n + 2 + (x.idx.m - 1)) =
-      2 + 1 * (10 + (3 * x.idx.I.n + 2) + x.idx.m) by omega] at h2
+      2 + 1 * (10 + (3 * x.idx.I.n + 2) + x.idx.m) by wr_omega] at h2
     rw [show 13 + 2 * (3 * x.idx.I.n + 2) + (x.idx.m - 1) =
-      3 + 1 * (9 + 2 * (3 * x.idx.I.n + 2) + x.idx.m) by omega] at h3
+      3 + 1 * (9 + 2 * (3 * x.idx.I.n + 2) + x.idx.m) by wr_omega] at h3
     rw [show 13 + 2 * (3 * x.idx.I.n + 2) + (3 * x.idx.I.n + 2 + (x.idx.m - 1)) =
-      3 + 1 * (9 + 3 * (3 * x.idx.I.n + 2) + x.idx.m) by omega] at h4
+      3 + 1 * (9 + 3 * (3 * x.idx.I.n + 2) + x.idx.m) by wr_omega] at h4
     rw [h1, h2, h3, h4]
     simp only [Lemma107PlanarInput.setMask_length]
-    omega
+    wr_omega
   · simp only [h0, ↓reduceIte] at hg
     subst hg
     simp only [Nat.zero_mul, Nat.add_zero]
-    omega
+    wr_omega
 
 end L107ChildIn
 
@@ -133,29 +133,29 @@ theorem l107ChildMasks_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f or3P m
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hal : x.idx.asgEnc.length = 4 + x.idx.Z₂l.length + x.idx.I.S.graph.n := by
     simp [PlanarChildrenIdx.asgEnc, encParts_length, sideWords]
-    omega
+    wr_omega
   have hdr' : drP + (encParts x.idx.d.parts).length < 2 ^ w := hdr
   have hmc : l107MarkSliceCost x.idx.Z₂l.length = 50 * x.idx.Z₂l.length + 30 := rfl
   sep_apply (show Assn.list drP x.idx.d.words = Assn.list drP (encParts x.idx.d.parts) from rfl)
   sep_apply (Assn.free_add' dst (x.idx.I.S.graph.n + x.idx.I.S.graph.m) x.idx.I.S.graph.n)
   sep_apply (Assn.free_add' dst x.idx.I.S.graph.n x.idx.I.S.graph.m)
-  have hw20 : 20 + 4 * (3 * x.idx.I.n + 2) < 2 ^ w := by omega
+  have hw20 : 20 + 4 * (3 * x.idx.I.n + 2) < 2 ^ w := by wr_omega
   have hm := x.m_le
   sep_step; sep_step
   subst hL
-  have hgl : g ≤ 1 := by rw [hg]; split_ifs <;> omega
-  have hg1 : g * (10 + x.idx.m) ≤ 10 + x.idx.m := by rw [hg]; split_ifs <;> omega
+  have hgl : g ≤ 1 := by rw [hg]; split_ifs <;> wr_omega
+  have hg1 : g * (10 + x.idx.m) ≤ 10 + x.idx.m := by rw [hg]; split_ifs <;> wr_omega
   have hg2 : g * (10 + (3 * x.idx.I.n + 2) + x.idx.m) ≤ 10 + (3 * x.idx.I.n + 2) + x.idx.m := by
-    rw [hg]; split_ifs <;> omega
+    rw [hg]; split_ifs <;> wr_omega
   have hg3 : g * (9 + 2 * (3 * x.idx.I.n + 2) + x.idx.m) ≤
       9 + 2 * (3 * x.idx.I.n + 2) + x.idx.m := by
-    rw [hg]; split_ifs <;> omega
+    rw [hg]; split_ifs <;> wr_omega
   have hg4 : g * (9 + 3 * (3 * x.idx.I.n + 2) + x.idx.m) ≤
       9 + 3 * (3 * x.idx.I.n + 2) + x.idx.m := by
-    rw [hg]; split_ifs <;> omega
+    rw [hg]; split_ifs <;> wr_omega
   iterate 4 sep_step
   obtain ⟨i1, i2, i3, i4, l1, l2, l3, l4, l5, l6⟩ := x.masks_idx g hg
   subst hjV1 hjV2 hjE1 hjE2
@@ -166,10 +166,10 @@ theorem l107ChildMasks_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f or3P m
   -- The deletions of the assignment.
   sep_step
   obtain rfl : zs = partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 0 := by
-    rw [hzs]; exact x.asg_get (by omega) rfl _
+    rw [hzs]; exact x.asg_get (by wr_omega) rfl _
   sep_step
   obtain rfl : ze = partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 1 := by
-    rw [hze]; exact x.asg_get (by omega) rfl _
+    rw [hze]; exact x.asg_get (by wr_omega) rfl _
   have hz2len := x.z2_len
   have hzfit : partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 0 +
       x.idx.Z₂l.length ≤ x.idx.asgEnc.length :=

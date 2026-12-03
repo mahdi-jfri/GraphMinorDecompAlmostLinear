@@ -47,7 +47,7 @@ theorem OrthTransData.flatInnerPathLabels_column
     let r0 : Fin s := ⟨0, hs⟩
     D.flatInnerPathLabels.getD v 0 = i.1 + 1 ↔
       v ∈ (pathSlice (D.pO i) (D.xLo i r0) (D.yHi i r0)
-        (by have := D.hxy_ord i r0; omega) (D.hxy_ord i r0).2.2.2.2).verts := by
+        (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2).verts := by
   intro r0
   let Q : Transaction := ⟨List.ofFn D.pO⟩
   let bounds := D.flatContactBounds r0
@@ -81,12 +81,12 @@ theorem OrthTransData.flatInnerPathLabels_column
   constructor
   · rintro ⟨t, ht, heq⟩
     have hord := D.hxy_ord i r0
-    have hidx : D.xLo i r0 + t < (D.pO i).verts.length := by omega
+    have hidx : D.xLo i r0 + t < (D.pO i).verts.length := by wr_omega
     rw [List.getD_eq_getElem _ _ hidx] at heq
-    exact ⟨D.xLo i r0 + t, by omega, by omega, hidx, heq⟩
+    exact ⟨D.xLo i r0 + t, by wr_omega, by wr_omega, hidx, heq⟩
   · rintro ⟨k, hlo, hhi, hk, heq⟩
-    refine ⟨k - D.xLo i r0, by omega, ?_⟩
-    have he : D.xLo i r0 + (k - D.xLo i r0) = k := by omega
+    refine ⟨k - D.xLo i r0, by wr_omega, ?_⟩
+    have he : D.xLo i r0 + (k - D.xLo i r0) = k := by wr_omega
     rw [he, List.getD_eq_getElem _ _ hk]
     exact heq
 

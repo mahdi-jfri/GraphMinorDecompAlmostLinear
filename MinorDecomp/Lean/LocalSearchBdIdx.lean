@@ -52,7 +52,7 @@ theorem lsBdIdx_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     Meets w p f ((lsBdIdxSpec w).withCost fun x _ => 40 * x.2.2.2.2.1 + 30) := by
   sep_enter ⟨L, S, vMark, bd, bdLen, X⟩ with hle hX hlenM hlt hdesc hvM
   have hlenN : (lsBdNums vMark bd bdLen).length = bdLen := by
-    simp [lsBdNums]; omega
+    simp [lsBdNums]; wr_omega
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP)
@@ -64,16 +64,16 @@ theorem lsBdIdx_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       j ≤ bdLen, 30 * (bdLen - j) + 10,
       [hgAssn L { S with vMark := vMark }, Assn.list bdP bd,
         Assn.list idxP ((lsBdNums vMark bd bdLen).take j ++ X.drop j)]⟩) with ⟨v0, i0⟩
-  · have hjb : j < bd.length := by omega
+  · have hjb : j < bd.length := by wr_omega
     have hmem : bd[j] ∈ bd.take bdLen := List.mem_iff_getElem.mpr
-      ⟨j, by simp; omega, by simp⟩
+      ⟨j, by simp; wr_omega, by simp⟩
     have hv := hlt _ hmem
-    have hvM_lt : bd[j] < vMark.length := by omega
+    have hvM_lt : bd[j] < vMark.length := by wr_omega
     have hvM_g : vMark[bd[j]]'hvM_lt = vMark.getD bd[j] 0 := (List.getD_eq_getElem _ _ _).symm
-    have hP : (lsBdNums vMark bd bdLen)[j]'(by omega) = vMark.getD bd[j] 0 - 1 := by
+    have hP : (lsBdNums vMark bd bdLen)[j]'(by wr_omega) = vMark.getD bd[j] 0 - 1 := by
       simp [lsBdNums]
     have hset := WordRAM.Std.set_take_append_drop (P := lsBdNums vMark bd bdLen) (Y := X)
-      (i := j) (by omega) (by omega) hP
+      (i := j) (by wr_omega) (by wr_omega) hP
     sep_step
     sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
     sep_step
@@ -81,7 +81,7 @@ theorem lsBdIdx_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     subst hi
     sep_apply (hgOps_assn_unfold L { S with vMark := vMark }).symm
     sep_step
-  · rw [List.take_of_length_le (by omega), List.drop_of_length_le (by omega), List.append_nil]
+  · rw [List.take_of_length_le (by wr_omega), List.drop_of_length_le (by wr_omega), List.append_nil]
     sep_run
 
 /-! ## The setting from the output of `lsPrimal` -/

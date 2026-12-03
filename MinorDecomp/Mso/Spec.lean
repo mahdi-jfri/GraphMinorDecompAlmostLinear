@@ -72,7 +72,7 @@ theorem length_encLists_le (ls : List (List ℕ)) (bound : ℕ)
     (encLists ls).length ≤ (ls.length + 1) + ls.length * bound := by
   unfold encLists encList
   simp only [List.length_cons, List.length_flatMap]
-  suffices hs : (ls.map fun x => x.length + 1).sum ≤ ls.length + ls.length * bound by omega
+  suffices hs : (ls.map fun x => x.length + 1).sum ≤ ls.length + ls.length * bound by wr_omega
   induction ls with
   | nil => simp
   | cons x xs ih =>
@@ -80,7 +80,7 @@ theorem length_encLists_le (ls : List (List ℕ)) (bound : ℕ)
     have hx : x.length ≤ bound := h x (List.mem_cons_self ..)
     have hxs := ih fun l hl => h l (List.mem_cons_of_mem x hl)
     have hmul : (xs.length + 1) * bound = xs.length * bound + bound := Nat.succ_mul xs.length bound
-    omega
+    wr_omega
 
 theorem length_encodeWitness_le {nV nE : ℕ} {G : Graph} {A : Assignment nV nE}
     {vLists eLists : List (List ℕ)} (hA : A.Valid G) (hw : IsWitnessLists A vLists eLists) :
@@ -102,7 +102,7 @@ theorem length_encodeWitness_le {nV nE : ℕ} {G : Graph} {A : Assignment nV nE}
     obtain ⟨_, hnodup, hfin⟩ := he ⟨idx, helen ▸ hidx⟩
     rw [← List.toFinset_card_of_nodup hnodup, hfin]
     exact (Finset.card_le_card (hA.2 ⟨idx, helen ▸ hidx⟩)).trans (by simp)
-  omega
+  wr_omega
 
 /-! ## Word-RAM specification -/
 

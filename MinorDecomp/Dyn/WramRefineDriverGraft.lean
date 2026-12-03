@@ -264,10 +264,10 @@ lemma RefGraftPre.lengths_le {d : RefGraftIn} (hp : RefGraftPre d) :
   rw [List.length_take, hp.exp_len] at h1
   rw [List.length_take, hp.blk_len] at h2
   have := hp.room
-  refine ⟨?_, by omega, by omega⟩
+  refine ⟨?_, by wr_omega, by wr_omega⟩
   have : d.W.length ≤ (2 * dynBagCap d.k + 2) * (d.W.length + d.EV.length) :=
-    le_trans (Nat.le_add_right _ _) (Nat.le_mul_of_pos_left _ (by omega))
-  omega
+    le_trans (Nat.le_add_right _ _) (Nat.le_mul_of_pos_left _ (by wr_omega))
+  wr_omega
 
 /-- The slots of the nodes of the decomposition are below `cap` (`RefActiveRep.nid_lt`). -/
 lemma RefGraftPre.slots_lt {d : RefGraftIn} (hp : RefGraftPre d) (L : List (Fin d.m)) :
@@ -293,12 +293,12 @@ theorem refGraftStage_meets {ws : ℕ} {prog : Program} {f marksP graftP : ℕ} 
   have hneed : 64 * (d.h.cap + 1) ≤ refGraftWordNeed d := by
     unfold refGraftWordNeed
     have := Nat.le_mul_of_pos_right (64 * (d.h.cap + d.n + refExpandCap d.ms (dynEllAut d.k) + 1))
-      (by omega : 0 < dynBagCap d.k * dynBagCap d.k + 1)
+      (by wr_omega : 0 < dynBagCap d.k * dynBagCap d.k + 1)
     have : 64 * (d.h.cap + 1) ≤
         64 * (d.h.cap + d.n + refExpandCap d.ms (dynEllAut d.k) + 1) := by
-      omega
-    omega
-  have hcap_ws : 2 * d.h.cap + 32 < 2 ^ ws := by omega
+      wr_omega
+    wr_omega
+  have hcap_ws : 2 * d.h.cap + 32 < 2 ^ ws := by wr_omega
   have hWs := hpre.slots_lt d.W
   have hEVs := hpre.slots_lt d.EV
   have hBVs := hpre.slots_lt d.BV
@@ -321,13 +321,13 @@ theorem refGraftStage_meets {ws : ℕ} {prog : Program} {f marksP graftP : ℕ} 
       (d.W.map d.nid)[i]'hi < (List.replicate d.h.cap 0).length := by
     intro i hi; rw [hlen0]; exact hWs i hi
   sep_step from ((d.W.map d.nid, List.replicate d.h.cap 0, 1) : List ℕ × List ℕ × ℕ)
-  set mk1 := setMarksModel (d.W.map d.nid) (List.replicate d.h.cap 0) 1 (d.W.map d.nid).length
+  wr_set mk1 := setMarksModel (d.W.map d.nid) (List.replicate d.h.cap 0) 1 (d.W.map d.nid).length
     with hmk1
   have hmk1L : mk1.length = d.h.cap := by rw [hmk1, setMarksModel_length, hlen0]
   have hm2 : ∀ i (hi : i < (d.EV.map d.nid).length), (d.EV.map d.nid)[i]'hi < mk1.length := by
     intro i hi; rw [hmk1L]; exact hEVs i hi
   sep_step from ((d.EV.map d.nid, mk1, 1) : List ℕ × List ℕ × ℕ)
-  set mk2 := setMarksModel (d.EV.map d.nid) mk1 1 (d.EV.map d.nid).length with hmk2
+  wr_set mk2 := setMarksModel (d.EV.map d.nid) mk1 1 (d.EV.map d.nid).length with hmk2
   have hmk2L : mk2.length = d.h.cap := by rw [hmk2, setMarksModel_length, hmk1L]
   have hm3 : ∀ i (hi : i < (d.BV.map d.nid).length), (d.BV.map d.nid)[i]'hi < mk2.length := by
     intro i hi; rw [hmk2L]; exact hBVs i hi
@@ -338,7 +338,7 @@ theorem refGraftStage_meets {ws : ℕ} {prog : Program} {f marksP graftP : ℕ} 
   -- The configuration of the graft.
   sep_apply refBlock6 pCfgG
   have hpC : pCfgG + 5 < 2 ^ ws := by
-    have := hwords (by simp); omega
+    have := hwords (by simp); wr_omega
   sep_step -- mem[pCfgG] := d.pInX
   sep_step -- mem[pCfgG + 1] := d.pInF
   sep_step -- mem[pCfgG + 2] := d.pInBlk

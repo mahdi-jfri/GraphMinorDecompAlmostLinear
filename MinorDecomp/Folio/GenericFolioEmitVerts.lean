@@ -53,7 +53,7 @@ theorem subTable_length (k δ : ℕ) :
       simp only [List.flatten_cons, List.length_append, List.length_cons,
         hlen a (List.mem_cons_self ..), ih (fun s hs => hlen s (List.mem_cons_of_mem _ hs)),
         Nat.add_mul, Nat.one_mul]
-      omega
+      wr_omega
   exact hgo _ (fun s hs => (mem_subsetsOfSize_iff.mp hs).1)
 
 theorem rowSpec_rEdges_length_le {k δ : ℕ} (spec : RowSpec k δ) :
@@ -64,7 +64,7 @@ theorem rowSpec_rEdges_length_le {k δ : ℕ} (spec : RowSpec k δ) :
     have hlt := spec.rEdges_lt e hmem
     have hrN := spec.rN_le
     simp only [Finset.mem_product, Finset.mem_range]
-    omega
+    wr_omega
   rw [← List.toFinset_card_of_nodup spec.rEdges_nd]
   calc spec.rEdges.toFinset.card ≤ (Finset.range (k + δ) ×ˢ Finset.range (k + δ)).card :=
         Finset.card_le_card hsub
@@ -151,13 +151,13 @@ theorem emitRowVerts_enc_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
       intro m; induction m with
       | nil => simp
       | cons a t ih =>
-        have hlen1 : (encList a).length = 1 + a.length := by simp [encList]; omega
-        simp only [List.map_cons, List.sum_cons, List.length_cons, hlen1, ih]; omega
-    rw [haux]; omega
+        have hlen1 : (encList a).length = 1 + a.length := by simp [encList]; wr_omega
+        simp only [List.map_cons, List.sum_cons, List.length_cons, hlen1, ih]; wr_omega
+    rw [haux]; wr_omega
   rw [hgo, emitRowVerts, List.length_map, spec.constituents_len]
   have hrN := spec.rN_le
   change 1 + spec.rN + (emitRowVerts C.cV spec).flatten.length ≤ G.n + (k + δ) + 1
-  omega
+  wr_omega
 
 theorem emitRowTrees_enc_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
     (C : CliqueData G X k δ) (spec : RowSpec k δ) :
@@ -169,9 +169,9 @@ theorem emitRowTrees_enc_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
       intro m; induction m with
       | nil => simp
       | cons a t ih =>
-        have hlen1 : (encList a).length = 1 + a.length := by simp [encList]; omega
-        simp only [List.map_cons, List.sum_cons, List.length_cons, hlen1, ih]; omega
-    rw [haux]; omega
+        have hlen1 : (encList a).length = 1 + a.length := by simp [encList]; wr_omega
+        simp only [List.map_cons, List.sum_cons, List.length_cons, hlen1, ih]; wr_omega
+    rw [haux]; wr_omega
   have hle_each : ∀ cs ∈ spec.constituents,
       (cs.flatMap C.cT ++ cs.tail.map fun cj => C.joinMat.getD (cs.headD 0 * (k + δ) + cj) 0).length ≤
         (cs.flatMap C.cV).length := by
@@ -186,10 +186,10 @@ theorem emitRowTrees_enc_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
         have ha := cliqueData_cT_len_lt C (hl a (List.mem_cons_self ..))
         have ht := ih (fun c hc => hl c (List.mem_cons_of_mem _ hc))
         simp only [List.flatMap_cons, List.length_append, List.length_cons]
-        omega
+        wr_omega
     have h1 := hsum_eq cs hlt
     rw [List.length_append, List.length_map, List.length_tail]
-    omega
+    wr_omega
   have hsum_le : (emitRowTrees C.cT C.joinMat spec).flatten.length ≤
       (emitRowVerts C.cV spec).flatten.length := by
     simp only [emitRowTrees, emitRowVerts, List.length_flatten, List.map_map, Function.comp_def]
@@ -201,13 +201,13 @@ theorem emitRowTrees_enc_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
         simp only [List.map_cons, List.sum_cons]
         have h1 := hfg a (List.mem_cons_self ..)
         have h2 := ih (fun b hb => hfg b (List.mem_cons_of_mem _ hb))
-        omega
+        wr_omega
     exact hmono spec.constituents _ _ hle_each
   have hv := emitRowVerts_enc_len_le C spec
   rw [hgo] at hv ⊢
   have hlen_eq : (emitRowTrees C.cT C.joinMat spec).length = (emitRowVerts C.cV spec).length := by
     simp [emitRowTrees, emitRowVerts]
-  omega
+  wr_omega
 
 theorem emitRowWords_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
     (C : CliqueData G X k δ) (spec : RowSpec k δ) :
@@ -218,8 +218,8 @@ theorem emitRowWords_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
   have h2 := emitRowTrees_enc_len_le C spec
   have h3 : (encList (emitRowJEdges C.joinMat spec)).length ≤ (k + δ) * (k + δ) + 1 := by
     simp only [encList, emitRowJEdges, List.length_cons, List.length_map]
-    have := rowSpec_rEdges_length_le spec; omega
-  omega
+    have := rowSpec_rEdges_length_le spec; wr_omega
+  wr_omega
 
 theorem allRowsOut_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
     (C : CliqueData G X k δ) :
@@ -234,9 +234,9 @@ theorem allRowsOut_len_le {G : Graph} {X : Finset ℕ} {k δ : ℕ}
     | cons s t ih =>
       simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
       have h1 := emitRowWords_len_le C s
-      omega
+      wr_omega
   have := hgo (allCanonicalRowSpecs k δ)
-  omega
+  wr_omega
 
 /-! ## Section 2: Row-model emission Word-RAM procedures -/
 
@@ -393,21 +393,21 @@ lemma constListOff_succ {ls : List (List ℕ)} {u : ℕ} (hu : u < ls.length) :
   unfold constListOff
   rw [List.take_succ_eq_append_getElem hu, List.flatMap_append, List.length_append,
     List.flatMap_singleton, encList, List.length_cons]
-  omega
+  wr_omega
 
 lemma constListOff_end (ls : List (List ℕ)) :
     constListOff ls ls.length = (encLists ls).length := by
   unfold constListOff encLists
-  rw [List.take_length, List.length_cons]; omega
+  rw [List.take_length, List.length_cons]; wr_omega
 
 lemma tbl_getElem_of_drop {tbl pref suf : List ℕ} {pos idx : ℕ}
     (hdrop : tbl.drop pos = pref ++ suf) (hidx : idx < pref.length)
     (hlt : pos + idx < tbl.length) :
     tbl[pos + idx]'hlt = pref[idx]'hidx := by
   have h1 : (tbl.drop pos).getD idx 0 = tbl[pos + idx]'hlt := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; omega), List.getElem_drop]
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; wr_omega), List.getElem_drop]
   have h2 : (tbl.drop pos).getD idx 0 = pref[idx]'hidx := by
-    rw [hdrop, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hidx]
+    rw [hdrop, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hidx]
   exact h1.symm.trans h2
 
 lemma list_set_at_prefix_end {base pref : List ℕ} {val : ℕ}
@@ -432,11 +432,11 @@ lemma list_copySlice_prefix_end {src base pref : List ℕ} {lo m : ℕ} :
 lemma gf_targets_slice_eq {K : ℕ} {f : ℕ → List ℕ} {tail : List ℕ} {c : ℕ} (hc : c < K) :
     ((targets K f ++ tail).drop (start f c)).take (f c).length = f c := by
   have hblen := length_targets K f
-  have hsm := start_mono f (show c + 1 ≤ K by omega)
+  have hsm := start_mono f (show c + 1 ≤ K by wr_omega)
   have hss := start_succ f c
-  rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by
-    rw [List.length_drop, hblen]; omega)]
-  exact List.ext_getElem (by rw [List.length_take, List.length_drop, hblen]; omega) fun j hj1 hj2 => by
+  rw [List.drop_append_of_le_length (by wr_omega), List.take_append_of_le_length (by
+    rw [List.length_drop, hblen]; wr_omega)]
+  exact List.ext_getElem (by rw [List.length_take, List.length_drop, hblen]; wr_omega) fun j hj1 hj2 => by
     rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
       targets_getD hc hj2, List.getD_eq_getElem _ _ hj2]
 
@@ -503,29 +503,29 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
       gfEmitRowVertsCost k δ x.2.2.2.1 x.2.2.1) := by
   sep_enter ⟨tbl, tblPos0, spec, cV, cVTail, out0, outPos0, head0, om0⟩
     with hdropE htbl_fit hhead0 hom0 hout_fit hv_w htbl_w hout_w houtMeta_w hw1
-  set K := k + δ
+  wr_set K := k + δ
   rcases hdropE with ⟨tblTail, htbl_drop⟩
   have hcs_len : spec.constituents.length = spec.rN := spec.constituents_len
   have hrN_le : spec.rN ≤ K := spec.rN_le
   have hcVOff_len := length_offsets K cV
   have hcVBuf_len := length_targets K cV
-  have hrN_eq : tbl[tblPos0]'(by unfold encLists at htbl_fit; simp at htbl_fit; omega) = spec.rN := by
-    have h1 := tbl_getElem_of_drop htbl_drop (idx := 0) (by simp [encLists]) (by unfold encLists at htbl_fit; simp at htbl_fit; omega)
+  have hrN_eq : tbl[tblPos0]'(by unfold encLists at htbl_fit; simp at htbl_fit; wr_omega) = spec.rN := by
+    have h1 := tbl_getElem_of_drop htbl_drop (idx := 0) (by simp [encLists]) (by unfold encLists at htbl_fit; simp at htbl_fit; wr_omega)
     simpa [encLists, hcs_len] using h1
   -- `rN := mem[tbl + tblPos]; tblPos := tblPos + 1; mem[outBuf + outPos] := rN; outPos := outPos + 1`
-  have htblPos0_lt : tblPos0 < tbl.length := by unfold encLists at htbl_fit; simp at htbl_fit; omega
-  have houtPos0_lt : outPos0 < out0.length := by unfold encLists at hout_fit; simp at hout_fit; omega
+  have htblPos0_lt : tblPos0 < tbl.length := by unfold encLists at htbl_fit; simp at htbl_fit; wr_omega
+  have houtPos0_lt : outPos0 < out0.length := by unfold encLists at hout_fit; simp at hout_fit; wr_omega
   sep_words
   have htbl_word : tblA + tbl.length ≤ 2 ^ w :=
-    (by assumption : tbl ≠ [] → tblA + tbl.length ≤ 2 ^ w) (List.ne_nil_of_length_pos (by omega))
+    (by assumption : tbl ≠ [] → tblA + tbl.length ≤ 2 ^ w) (List.ne_nil_of_length_pos (by wr_omega))
   sep_step -- rN := mem[tbl + tblPos] (small: `tbl[tblPos0]`)
   sep_step -- tblPos := tblPos + 1
   sep_step -- mem[outBuf + outPos] := rN
   sep_step -- outPos := outPos + 1
   have hout_init : out0.set outPos0 (tbl[tblPos0]'htblPos0_lt) =
       (out0.take outPos0 ++ [spec.rN]) ++ out0.drop (outPos0 + 1) := by
-    have htl : (out0.take outPos0).length = outPos0 := List.length_take_of_le (by omega)
-    have hset := list_set_at_prefix_end (base := out0) (pref := out0.take outPos0) (val := spec.rN) (by omega)
+    have htl : (out0.take outPos0).length = outPos0 := List.length_take_of_le (by wr_omega)
+    have hset := list_set_at_prefix_end (base := out0) (pref := out0.take outPos0) (val := spec.rN) (by wr_omega)
     rw [htl, List.take_append_drop] at hset
     rw [hrN_eq, hset]
   -- Credit accounting: remaining vertex-emission words after index `u`
@@ -538,17 +538,17 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
   have hremCs_0 : remCs 0 ≤ K := by
     simpa [remCs] using rowSpec_constituents_sum_le spec
   have hremEnc_split : ∀ u (hu : u < spec.rN),
-      remEnc u = 1 + ((spec.constituents[u]'(by omega)).flatMap cV).length + remEnc (u + 1) := by
+      remEnc u = 1 + ((spec.constituents[u]'(by wr_omega)).flatMap cV).length + remEnc (u + 1) := by
     intro u hu
-    have hd : spec.constituents.drop u = spec.constituents[u]'(by omega) :: spec.constituents.drop (u + 1) :=
-      List.drop_eq_getElem_cons (by omega)
+    have hd : spec.constituents.drop u = spec.constituents[u]'(by wr_omega) :: spec.constituents.drop (u + 1) :=
+      List.drop_eq_getElem_cons (by wr_omega)
     simp only [remEnc, hd, List.map_cons, List.flatMap_cons, List.length_append, encList, List.length_cons]
-    omega
+    wr_omega
   have hremCs_split : ∀ u (hu : u < spec.rN),
-      remCs u = (spec.constituents[u]'(by omega)).length + remCs (u + 1) := by
+      remCs u = (spec.constituents[u]'(by wr_omega)).length + remCs (u + 1) := by
     intro u hu
-    have hd : spec.constituents.drop u = spec.constituents[u]'(by omega) :: spec.constituents.drop (u + 1) :=
-      List.drop_eq_getElem_cons (by omega)
+    have hd : spec.constituents.drop u = spec.constituents[u]'(by wr_omega) :: spec.constituents.drop (u + 1) :=
+      List.drop_eq_getElem_cons (by wr_omega)
     simp only [remCs, hd, List.map_cons, List.sum_cons]
   have hrem_pref : ∀ u ≤ spec.rN,
       (((spec.constituents.take u).map fun cs => cs.flatMap cV).flatMap encList).length + remEnc u =
@@ -582,8 +582,8 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
   · dsimp only
     rw [hrN_eq] at hhi
     rcases hinv with ⟨_, htblC, houtC, hheadArr, houtArr⟩
-    have hu_cs : u < spec.constituents.length := by omega
-    set cs := spec.constituents[u]'hu_cs
+    have hu_cs : u < spec.constituents.length := by wr_omega
+    wr_set cs := spec.constituents[u]'hu_cs
     have hcs_mem : cs ∈ spec.constituents := List.getElem_mem hu_cs
     have hcs_ne : cs ≠ [] := spec.constituents_ne cs hcs_mem
     have hcs_pos : 0 < cs.length := List.length_pos_of_ne_nil hcs_ne
@@ -597,8 +597,8 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
           have hsubL : (spec.constituents.take (u + 1)).Sublist (spec.constituents.take spec.constituents.length) := by
             rw [List.take_length]; exact List.take_sublist _ _
           have := (hsubL.flatMap encList).length_le
-          omega
-        rw [constListOff_end] at h2; omega
+          wr_omega
+        rw [constListOff_end] at h2; wr_omega
       rw [List.drop_append_of_le_length hsub, drop_encLists_take hu_cs]
       simp [List.append_assoc, cs]
     have htbl_step_le : tblPosC + 1 + cs.length ≤ tbl.length := by
@@ -609,54 +609,54 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
         have hsubL : (spec.constituents.take (u + 1)).Sublist spec.constituents := List.take_sublist _ _
         rw [List.take_length]
         have := (hsubL.flatMap encList).length_le
-        omega
-      dsimp only [cs] at *; omega
-    have hclen_eq : tbl[tblPosC]'(by omega) = cs.length := by
+        wr_omega
+      dsimp only [cs] at *; wr_omega
+    have hclen_eq : tbl[tblPosC]'(by wr_omega) = cs.length := by
       have h1 := tbl_getElem_of_drop (pref := [cs.length]) (suf := cs ++ ((spec.constituents.drop (u + 1)).flatMap encList ++ tblTail))
-        (by simpa using hdrop_u) (idx := 0) (by simp) (by omega)
+        (by simpa using hdrop_u) (idx := 0) (by simp) (by wr_omega)
       simpa using h1
-    have htbl_at : ∀ j (hj : j < cs.length), tbl[tblPosC + 1 + j]'(by omega) = cs[j]'hj := by
+    have htbl_at : ∀ j (hj : j < cs.length), tbl[tblPosC + 1 + j]'(by wr_omega) = cs[j]'hj := by
       intro j hj
       have h1 := tbl_getElem_of_drop (pref := cs.length :: cs)
         (suf := (spec.constituents.drop (u + 1)).flatMap encList ++ tblTail)
-        (by simpa [List.cons_append] using hdrop_u) (idx := 1 + j) (by simp; omega) (by omega)
+        (by simpa [List.cons_append] using hdrop_u) (idx := 1 + j) (by simp; wr_omega) (by wr_omega)
       simpa [Nat.add_assoc, Nat.add_comm 1 j] using h1
-    have hhead_at : tbl[tblPosC + 1]'(by omega) = cs.headD 0 := by
+    have hhead_at : tbl[tblPosC + 1]'(by wr_omega) = cs.headD 0 := by
       have h1 := htbl_at 0 hcs_pos
       cases hcs : cs with
       | nil => exact absurd hcs hcs_ne
       | cons a t => simpa [hcs] using h1
     have hhead_len : headArr.length = K := by
-      rw [hheadArr, List.length_append, List.length_map, List.length_take_of_le (by omega), List.length_drop, hhead0]
-      omega
+      rw [hheadArr, List.length_append, List.length_map, List.length_take_of_le (by wr_omega), List.length_drop, hhead0]
+      wr_omega
     have hvTot_le : (cs.flatMap cV).length < 2 ^ w := by
       have := hv_w u hhi
       rwa [List.getD_eq_getElem _ _ hu_cs] at this
     have hout_rem : outPosC + 1 + (cs.flatMap cV).length ≤ out0.length := by
-      have h1 := hrem_pref u (by omega)
+      have h1 := hrem_pref u (by wr_omega)
       have h2 := hremEnc_split u hhi
-      dsimp only [cs] at *; omega
+      dsimp only [cs] at *; wr_omega
     have houtArr_len : outArr.length = out0.length := by
-      rw [houtArr, List.length_append, List.length_append, List.length_take_of_le (by omega),
-        List.length_cons, List.length_drop]; omega
+      rw [houtArr, List.length_append, List.length_append, List.length_take_of_le (by wr_omega),
+        List.length_cons, List.length_drop]; wr_omega
     -- `clen := mem[tbl + tblPos]; tblPos := tblPos + 1; mem[headBuf + u] := mem[tbl + tblPos]; vTot := 0`
-    have hfit_tp1 : tblPosC + 1 < 2 ^ w := by omega
-    have hfit_tbl1 : tblA + (tblPosC + 1) < 2 ^ w := by omega
-    have hu_hlen : u < headArr.length := by omega
+    have hfit_tp1 : tblPosC + 1 < 2 ^ w := by wr_omega
+    have hfit_tbl1 : tblA + (tblPosC + 1) < 2 ^ w := by wr_omega
+    have hu_hlen : u < headArr.length := by wr_omega
     sep_step -- clen
     sep_step -- tblPos := tblPos + 1
     sep_step -- mem[headBuf + u] := mem[tbl + tblPos]
     sep_step -- vTot := 0
-    have hhead_next : headArr.set u (tbl[tblPosC + 1]'(by omega)) =
+    have hhead_next : headArr.set u (tbl[tblPosC + 1]'(by wr_omega)) =
         (spec.constituents.take (u + 1)).map (fun cs => cs.headD 0) ++ head0.drop (u + 1) := by
-      have hdrop : head0.drop u = head0[u]'(by omega) :: head0.drop (u + 1) :=
-        List.drop_eq_getElem_cons (by omega)
-      rw [hheadArr, hdrop, List.set_append, List.length_map, List.length_take_of_le (by omega),
+      have hdrop : head0.drop u = head0[u]'(by wr_omega) :: head0.drop (u + 1) :=
+        List.drop_eq_getElem_cons (by wr_omega)
+      rw [hheadArr, hdrop, List.set_append, List.length_map, List.length_take_of_le (by wr_omega),
         hhead_at, List.take_succ_eq_append_getElem hu_cs, List.map_append]
       simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc,
         List.singleton_append, List.map_singleton, cs]
     -- Inner loop 1: sum `(cV c).length` over `j in 0 .. cs.length`
-    have hclen_pos : cs.length = tbl[tblPosC]'(by omega) := hclen_eq.symm
+    have hclen_pos : cs.length = tbl[tblPosC]'(by wr_omega) := hclen_eq.symm
     sep_for (fun j (ist : ℕ) =>
       ⟨[tblA, tblPosC + 1, cVOffA, cVBufA, headA, outA, outPosC, outMeta,
         spec.rN, u, cs.length, ((cs.take j).flatMap cV).length, j, ist, t_lo, t_len, t_x],
@@ -665,39 +665,39 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
        [Assn.list tblA tbl,
         Assn.list cVOffA (offsets K cV),
         Assn.list cVBufA (targets K cV ++ cVTail),
-        Assn.list headA (headArr.set u (tbl[tblPosC + 1]'(by omega))),
+        Assn.list headA (headArr.set u (tbl[tblPosC + 1]'(by wr_omega))),
         Assn.list outA outArr,
         Assn.list outMeta om0]⟩) with t_c1
     · rw [hclen_eq] at hhi_1
-      have hc_eq : tbl[tblPosC + 1 + j]'(by omega) = cs[j]'hhi_1 := htbl_at j hhi_1
+      have hc_eq : tbl[tblPosC + 1 + j]'(by wr_omega) = cs[j]'hhi_1 := htbl_at j hhi_1
       have hc_lt : cs[j]'hhi_1 < K := hcs_lt _ (List.getElem_mem hhi_1)
-      have hO0 : (offsets K cV)[cs[j]'hhi_1]'(by omega) = start cV (cs[j]'hhi_1) := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by omega)]
-      have hO1 : (offsets K cV)[cs[j]'hhi_1 + 1]'(by omega) = start cV (cs[j]'hhi_1) + (cV (cs[j]'hhi_1)).length := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by omega), start_succ]
+      have hO0 : (offsets K cV)[cs[j]'hhi_1]'(by wr_omega) = start cV (cs[j]'hhi_1) := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by wr_omega)]
+      have hO1 : (offsets K cV)[cs[j]'hhi_1 + 1]'(by wr_omega) = start cV (cs[j]'hhi_1) + (cV (cs[j]'hhi_1)).length := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by wr_omega), start_succ]
       have hsum_succ : ((cs.take (j + 1)).flatMap cV).length = ((cs.take j).flatMap cV).length + (cV (cs[j]'hhi_1)).length := by
         rw [List.take_succ_eq_append_getElem hhi_1, List.flatMap_append, List.flatMap_singleton, List.length_append]
       have hsum_le : ((cs.take (j + 1)).flatMap cV).length ≤ (cs.flatMap cV).length := by
         have := ((List.take_sublist (j + 1) cs).flatMap cV).length_le; exact this
-      have hfit_j : tblPosC + 1 + j < 2 ^ w := by omega
-      have hfit_tj : tblA + (tblPosC + 1) + j < 2 ^ w := by omega
+      have hfit_j : tblPosC + 1 + j < 2 ^ w := by wr_omega
+      have hfit_tj : tblA + (tblPosC + 1) + j < 2 ^ w := by wr_omega
       sep_step -- c := mem[tbl + tblPos + j]
-      have hc_r : c = cs[j]'hhi_1 := by rw [hc, ← hc_eq]; congr 1; omega
+      have hc_r : c = cs[j]'hhi_1 := by rw [hc, ← hc_eq]; congr 1; wr_omega
       subst hc_r
       sep_step -- vTot := vTot + (mem[cVOff + c + 1] - mem[cVOff + c])
     · -- Write `vTot` to `outBuf[outPos]`, increment `outPos`
       rw [hclen_eq, List.take_length]
-      have hout_lt_arr : outPosC < outArr.length := by omega
+      have hout_lt_arr : outPosC < outArr.length := by wr_omega
       sep_step -- mem[outBuf + outPos] := vTot
       sep_step -- outPos := outPos + 1
-      set prefVerts := ((spec.constituents.take u).map fun cs => cs.flatMap cV).flatMap encList
+      wr_set prefVerts := ((spec.constituents.take u).map fun cs => cs.flatMap cV).flatMap encList
       have hout_after_len :
           outArr.set outPosC (cs.flatMap cV).length =
             (out0.take outPos0 ++ spec.rN :: prefVerts ++ [(cs.flatMap cV).length]) ++
               out0.drop (outPosC + 1) := by
         have hplen : (out0.take outPos0 ++ spec.rN :: prefVerts).length = outPosC := by
-          simp [List.length_take_of_le (by omega : outPos0 ≤ out0.length), houtC]; omega
-        rw [houtArr, ← hplen, list_set_at_prefix_end (by omega), hplen]
+          simp [List.length_take_of_le (by wr_omega : outPos0 ≤ out0.length), houtC]; wr_omega
+        rw [houtArr, ← hplen, list_set_at_prefix_end (by wr_omega), hplen]
       -- Inner loop 2: copy each `cV (cs[j])` into `outBuf`
       let remV : ℕ → ℕ := fun j => ((cs.drop j).flatMap cV).length
       have hremV_0 : remV 0 = (cs.flatMap cV).length := by simp [remV]
@@ -719,43 +719,43 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
          [Assn.list tblA tbl,
           Assn.list cVOffA (offsets K cV),
           Assn.list cVBufA (targets K cV ++ cVTail),
-          Assn.list headA (headArr.set u (tbl[tblPosC + 1]'(by omega))),
+          Assn.list headA (headArr.set u (tbl[tblPosC + 1]'(by wr_omega))),
           Assn.list outA oArr,
           Assn.list outMeta om0]⟩) with ⟨oArr, oPos, t_c2, t_lo2, t_len2, t_x2⟩
       · rcases hinv_1 with ⟨_, hoPos_eq, hoArr_eq⟩
-        have hc_eq : tbl[tblPosC + 1 + j]'(by omega) = cs[j]'hhi_1 := htbl_at j hhi_1
+        have hc_eq : tbl[tblPosC + 1 + j]'(by wr_omega) = cs[j]'hhi_1 := htbl_at j hhi_1
         have hc_lt : cs[j]'hhi_1 < K := hcs_lt _ (List.getElem_mem hhi_1)
-        have hO0 : (offsets K cV)[cs[j]'hhi_1]'(by omega) = start cV (cs[j]'hhi_1) := by
-          rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by omega)]
-        have hO1 : (offsets K cV)[cs[j]'hhi_1 + 1]'(by omega) = start cV (cs[j]'hhi_1) + (cV (cs[j]'hhi_1)).length := by
-          rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by omega), start_succ]
-        have hsm := start_mono cV (show cs[j]'hhi_1 + 1 ≤ K by omega)
+        have hO0 : (offsets K cV)[cs[j]'hhi_1]'(by wr_omega) = start cV (cs[j]'hhi_1) := by
+          rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by wr_omega)]
+        have hO1 : (offsets K cV)[cs[j]'hhi_1 + 1]'(by wr_omega) = start cV (cs[j]'hhi_1) + (cV (cs[j]'hhi_1)).length := by
+          rw [← List.getD_eq_getElem _ 0, offsets_getD cV (by wr_omega), start_succ]
+        have hsm := start_mono cV (show cs[j]'hhi_1 + 1 ≤ K by wr_omega)
         have hss := start_succ cV (cs[j]'hhi_1)
         have hsum_succ : ((cs.take (j + 1)).flatMap cV).length = ((cs.take j).flatMap cV).length + (cV (cs[j]'hhi_1)).length := by
           rw [List.take_succ_eq_append_getElem hhi_1, List.flatMap_append, List.flatMap_singleton, List.length_append]
-        have hrem_j := hremV_add j (by omega)
+        have hrem_j := hremV_add j (by wr_omega)
         have hrem_sp := hremV_split j hhi_1
         have hoArr_len : oArr.length = out0.length := by
           rw [hoArr_eq, List.length_append, List.length_append, List.length_append,
-            List.length_take_of_le (by omega), List.length_cons, List.length_cons, List.length_drop]
-          omega
-        have hfit_tj : tblA + (tblPosC + 1) + j < 2 ^ w := by omega
+            List.length_take_of_le (by wr_omega), List.length_cons, List.length_cons, List.length_drop]
+          wr_omega
+        have hfit_tj : tblA + (tblPosC + 1) + j < 2 ^ w := by wr_omega
         sep_step -- c
-        have hc_r : c = cs[j]'hhi_1 := by rw [hc, ← hc_eq]; congr 1; omega
+        have hc_r : c = cs[j]'hhi_1 := by rw [hc, ← hc_eq]; congr 1; wr_omega
         subst hc_r
         sep_step -- lo
         have hlo_r : lo = start cV (cs[j]'hhi_1) := by rwa [← hO0]
         subst hlo_r
         sep_step -- len
-        have hlen_r : len = (cV (cs[j]'hhi_1)).length := by rw [hO1] at hlen; omega
+        have hlen_r : len = (cV (cs[j]'hhi_1)).length := by rw [hO1] at hlen; wr_omega
         subst hlen_r
         sep_step from (targets K cV ++ cVTail, oArr, start cV (cs[j]'hhi_1), oPos, (cV (cs[j]'hhi_1)).length)
         sep_step -- outPos := outPos + len
-        unfold emitVertsCopyInv; refine ⟨by omega, by omega, ?_⟩
-        set bigPref := out0.take outPos0 ++ spec.rN :: prefVerts ++ (cs.flatMap cV).length :: ((cs.take j).flatMap cV)
+        unfold emitVertsCopyInv; refine ⟨by wr_omega, by wr_omega, ?_⟩
+        wr_set bigPref := out0.take outPos0 ++ spec.rN :: prefVerts ++ (cs.flatMap cV).length :: ((cs.take j).flatMap cV)
         have hbig_len : bigPref.length = oPos := by
-          simp only [bigPref, List.length_append, List.length_take_of_le (by omega : outPos0 ≤ out0.length),
-            List.length_cons]; omega
+          simp only [bigPref, List.length_append, List.length_take_of_le (by wr_omega : outPos0 ≤ out0.length),
+            List.length_cons]; wr_omega
         have hslice := gf_targets_slice_eq (K := K) (f := cV) (tail := cVTail) hc_lt
         rw [hoArr_eq, ← hbig_len, list_copySlice_prefix_end, hslice, hbig_len]
         simp only [bigPref, List.take_succ_eq_append_getElem hhi_1, List.flatMap_append,
@@ -771,18 +771,18 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
             List.map_singleton, List.flatMap_singleton]
           rfl
         have htp_next : tblPosC + 1 + cs.length = tblPos0 + constListOff spec.constituents (u + 1) := by
-          rw [htblC, constListOff_succ hu_cs]; dsimp only [cs]; omega
-        refine ⟨by omega, htp_next, by rw [hpref_next, List.length_append, List.length_cons]; omega,
+          rw [htblC, constListOff_succ hu_cs]; dsimp only [cs]; wr_omega
+        refine ⟨by wr_omega, htp_next, by rw [hpref_next, List.length_append, List.length_cons]; wr_omega,
           hhead_next, ?_⟩
         rw [hoArr_eq, hpref_next]
         simp only [List.append_assoc, List.cons_append]
       · have h1 := hremEnc_split u hhi; have h2 := hremCs_split u hhi
-        rw [hremV_0]; dsimp only [cs] at *; push_cast; omega
+        rw [hremV_0]; dsimp only [cs] at *; push_cast; wr_omega
       · unfold emitVertsCopyInv
         refine ⟨Nat.zero_le _, by simp, ?_⟩
         simpa [List.append_assoc] using hout_after_len
     · have h1 := hremEnc_split u hhi; have h2 := hremCs_split u hhi
-      rw [hclen_eq]; dsimp only [cs] at *; push_cast; omega
+      rw [hclen_eq]; dsimp only [cs] at *; push_cast; wr_omega
   · -- Exit outer loop: write `(tblPos, outPos)` to `outMeta`, return 0!
     rw [hrN_eq] at hinv
     rcases hinv with ⟨_, htblC, houtC, hheadArr, houtArr⟩
@@ -802,7 +802,7 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
         encLists (emitRowVerts cV spec) := by
       simp [encLists, emitRowVerts]
     have houtC_eq : outPosC = outPos0 + (encLists (emitRowVerts cV spec)).length := by
-      rw [houtC, ← hem_eq, List.length_cons]; omega
+      rw [houtC, ← hem_eq, List.length_cons]; wr_omega
     have houtArr_fin : outArr = out0.take outPos0 ++ encLists (emitRowVerts cV spec) ++
         out0.drop (outPos0 + (encLists (emitRowVerts cV spec)).length) := by
       rw [houtArr, hem_eq, houtC_eq]
@@ -812,13 +812,13 @@ theorem gfEmitRowVerts_meets {w k δ : ℕ} {p : Program} {f copySliceP : ℕ}
     sep_apply (congrArg (Assn.list outMeta) (show [tblPosC, outPosC] =
       [tblPos0 + (encLists spec.constituents).length, outPos0 + (encLists (emitRowVerts cV spec)).length] by
       rw [htblC, houtC_eq]))
-    refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+    refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     sep_exists tblA, cVOffA, cVBufA, headA, outA, outMeta
   · unfold gfEmitRowVertsCost
     have hrem0 := hremEnc_0
     have hcs0 := hremCs_0
     have hpos_em : 1 ≤ (encLists (emitRowVerts cV spec)).length := by simp [encLists]
-    rw [hrN_eq]; push_cast; omega
+    rw [hrN_eq]; push_cast; wr_omega
   · unfold emitVertsOuterInv
     refine ⟨Nat.zero_le _, by rw [constListOff_zero], by simp, by simp, ?_⟩
     simp [hout_init]

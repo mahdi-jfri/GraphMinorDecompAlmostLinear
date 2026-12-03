@@ -117,7 +117,7 @@ theorem lcRectPref_length_le (cells : List Cell) (faceAs side otn embV embE : Li
   | zero => simp [lcRectPref]
   | succ k ih =>
     rw [lcRectPref_succ]
-    cases lcRectCell cells faceAs side otn embV embE k <;> simp <;> omega
+    cases lcRectCell cells faceAs side otn embV embE k <;> simp <;> wr_omega
 
 theorem lcRectPref_flat_le (cells : List Cell) (faceAs side otn embV embE : List ℕ)
     (f : Cell → List ℕ)
@@ -129,22 +129,22 @@ theorem lcRectPref_flat_le (cells : List Cell) (faceAs side otn embV embE : List
   induction k with
   | zero => simp [lcRectPref]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < cells.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < cells.length := by wr_omega
     have hsucc : ((cells.map f).take (k + 1)).flatten.length =
         ((cells.map f).take k).flatten.length + (f cells[k]).length := by
       rw [glueFlat_take_succ (cells.map f) (by simpa using hk'), List.length_append,
         List.getElem_map]
     rw [lcRectPref_succ, hsucc]
     cases hc : lcRectCell cells faceAs side otn embV embE k with
-    | none => simp only [Option.toList_none, List.append_nil]; omega
+    | none => simp only [Option.toList_none, List.append_nil]; wr_omega
     | some c =>
       have hfc := hf k c hc
       rw [List.getD_eq_getElem _ _ hk'] at hfc
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, hfc]
-      omega
+      wr_omega
 
 /-- For `xs.length ≥ 2`, `(xs.drop 1).take (xs.length - 2) = xs.tail.dropLast`. -/
 theorem slice_tail_dropLast (xs : List ℕ) :
@@ -153,7 +153,7 @@ theorem slice_tail_dropLast (xs : List ℕ) :
   | nil => rfl
   | cons a as =>
     simp only [List.drop_succ_cons, List.drop_zero, List.tail_cons, List.length_cons]
-    have hsub : as.length + 1 - 2 = as.length - 1 := by omega
+    have hsub : as.length + 1 - 2 = as.length - 1 := by wr_omega
     rw [hsub, List.dropLast_eq_take]
 
 end
@@ -217,8 +217,8 @@ public theorem lcMapCsrItem_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
   sep_enter x with hix hmF hmO hvlt hpF hpO hpT hqF hqO hw
   rcases x with ⟨xss, R, i, tbl, yss, mF, mO⟩
   dsimp only at *
-  set X := xss.getD i [] with hX
-  set Y := X.map (tbl.getD · 0) with hY
+  wr_set X := xss.getD i [] with hX
+  wr_set Y := X.map (tbl.getD · 0) with hY
   have hYL : Y.length = X.length := by simp [Y]
   have hXi : X = xss[i] := List.getD_eq_getElem _ _ hix
   have hsl := glue_flatten_slice xss hix R
@@ -233,11 +233,11 @@ public theorem lcMapCsrItem_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
     intro j hj; simp only [csrListOffs, List.getElem_ofFn]
   have hoL : (csrListOffs xss).length = xss.length + 1 := by simp [csrListOffs]
   sep_step
-  have hlo' : lo = (xss.take i).flatten.length := hlo.trans (hoffs i (by omega))
+  have hlo' : lo = (xss.take i).flatten.length := hlo.trans (hoffs i (by wr_omega))
   subst hlo'
   sep_step
   have hhi' : hi = (xss.take i).flatten.length + X.length :=
-    (hhi.trans (hoffs (i + 1) (by omega))).trans hsuccL
+    (hhi.trans (hoffs (i + 1) (by wr_omega))).trans hsuccL
   subst hhi'
   have hOPL := lcOffsPref_length yss
   sep_step
@@ -380,10 +380,10 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
     hpPO hpVO hpEO hqFa hqNp hqPF hqVF hqEF hqPO hqVO hqEO hw
   rcases x with ⟨cells, faceAs, side, otn, embV, embE, cap⟩
   dsimp only [lcFilterRectCellsCoreCost] at *
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   have hO0 : lcRectPref cells faceAs side otn embV embE 0 = [] := rfl
   have hOP0 : lcOffsPref [] = [] := List.eq_nil_of_length_eq_zero (lcOffsPref_length [])
   sep_apply (show Assn.free qFace nc = Assn.list qFace
@@ -449,8 +449,8 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
       Assn.list qEO (lcOffsPref (O.map Cell.edges) ++
         List.replicate (nc + 1 - (O.map Cell.edges).length) 0)]⟩)
     with ⟨fa0, sd0, f0, np0, nv0, ne0⟩
-  · have hi : i < cells.length := by omega
-    set O := lcRectPref cells faceAs side otn embV embE i with hOdef
+  · have hi : i < cells.length := by wr_omega
+    wr_set O := lcRectPref cells faceAs side otn embV embE i with hOdef
     obtain ⟨hfaSd, hfaOt⟩ := hfaB i hi
     obtain ⟨hcP_b, hcV_b, hcE_b⟩ := hcellsB cells[i] (List.getElem_mem hi)
     have hOL : O.length ≤ i := lcRectPref_length_le cells faceAs side otn embV embE i
@@ -465,40 +465,40 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
         (fun k c h => by unfold lcRectCell at h; split_ifs at h; cases h; simp) i hinv
     have hpS : ((ps.take (i + 1)).flatten).length =
         (ps.take i).flatten.length + cells[i].ports.length := by
-      rw [glueFlat_take_succ ps (by simp [ps]; omega), List.length_append]; simp [ps]
+      rw [glueFlat_take_succ ps (by simp [ps]; wr_omega), List.length_append]; simp [ps]
     have hvS : ((vs.take (i + 1)).flatten).length =
         (vs.take i).flatten.length + cells[i].verts.length := by
-      rw [glueFlat_take_succ vs (by simp [vs]; omega), List.length_append]; simp [vs]
+      rw [glueFlat_take_succ vs (by simp [vs]; wr_omega), List.length_append]; simp [vs]
     have heS : ((es.take (i + 1)).flatten).length =
         (es.take i).flatten.length + cells[i].edges.length := by
-      rw [glueFlat_take_succ es (by simp [es]; omega), List.length_append]; simp [es]
+      rw [glueFlat_take_succ es (by simp [es]; wr_omega), List.length_append]; simp [es]
     have hpL := glueFlat_take_length_le ps (i + 1)
     have hvL := glueFlat_take_length_le vs (i + 1)
     have heL := glueFlat_take_length_le es (i + 1)
-    have hgfa : faceAs.getD (i + 1) 0 = faceAs[i + 1]'(by omega) :=
-      List.getD_eq_getElem _ _ (by omega)
+    have hgfa : faceAs.getD (i + 1) 0 = faceAs[i + 1]'(by wr_omega) :=
+      List.getD_eq_getElem _ _ (by wr_omega)
     have hgc : cells.getD i emptyCell = cells[i] := List.getD_eq_getElem _ _ hi
     have hpi : ps.getD i [] = cells[i].ports := by
-      rw [List.getD_eq_getElem _ _ (by simp [ps]; omega)]; simp [ps]
+      rw [List.getD_eq_getElem _ _ (by simp [ps]; wr_omega)]; simp [ps]
     have hvi : vs.getD i [] = cells[i].verts := by
-      rw [List.getD_eq_getElem _ _ (by simp [vs]; omega)]; simp [vs]
+      rw [List.getD_eq_getElem _ _ (by simp [vs]; wr_omega)]; simp [vs]
     have hei : es.getD i [] = cells[i].edges := by
-      rw [List.getD_eq_getElem _ _ (by simp [es]; omega)]; simp [es]
+      rw [List.getD_eq_getElem _ _ (by simp [es]; wr_omega)]; simp [es]
     have hpS' : ((ps.take (i + 1)).flatten).length = (ps.take i).flatten.length + (ps.getD i []).length := by
       rw [hpi]; exact hpS
     have hvS' : ((vs.take (i + 1)).flatten).length = (vs.take i).flatten.length + (vs.getD i []).length := by
       rw [hvi]; exact hvS
     have heS' : ((es.take (i + 1)).flatten).length = (es.take i).flatten.length + (es.getD i []).length := by
       rw [hei]; exact heS
-    have hfaSd' : faceAs[i + 1]'(by omega) < side.length := by rw [← hgfa]; exact hfaSd
-    have hfaOt' : faceAs[i + 1]'(by omega) < otn.length := by rw [← hgfa]; exact hfaOt
+    have hfaSd' : faceAs[i + 1]'(by wr_omega) < side.length := by rw [← hgfa]; exact hfaSd
+    have hfaOt' : faceAs[i + 1]'(by wr_omega) < otn.length := by rw [← hgfa]; exact hfaOt
     sep_step
     subst hfa
     sep_step
     sep_step
     · have hside1 : side.getD (faceAs.getD (i + 1) 0) 0 = 1 := by
-        rw [hgfa, List.getD_eq_getElem _ _ hfaSd']; omega
-      set c' : Cell := ⟨cells[i].ports.map (embV.getD · 0), cells[i].verts.map (embV.getD · 0),
+        rw [hgfa, List.getD_eq_getElem _ _ hfaSd']; wr_omega
+      wr_set c' : Cell := ⟨cells[i].ports.map (embV.getD · 0), cells[i].verts.map (embV.getD · 0),
         cells[i].edges.map (embE.getD · 0), otn.getD (faceAs.getD (i + 1) 0) 0⟩ with hc'
       have hsome : lcRectCell cells faceAs side otn embV embE i = some c' := by
         unfold lcRectCell; rw [ite_eq_left hside1, hgc]
@@ -518,9 +518,9 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
           (O.map Cell.verts).flatten.length + (vs.getD i []).length := by rw [hBv]; simp
       have hTe : ((lcRectPref cells faceAs side otn embV embE (i + 1)).map Cell.edges).flatten.length =
           (O.map Cell.edges).flatten.length + (es.getD i []).length := by rw [hBe]; simp
-      have hpk : (ps.getD i []).length ≤ cap - (O.map Cell.ports).flatten.length := by rw [hpi]; omega
-      have hvk : (vs.getD i []).length ≤ cap - (O.map Cell.verts).flatten.length := by rw [hvi]; omega
-      have hek : (es.getD i []).length ≤ cap - (O.map Cell.edges).flatten.length := by rw [hei]; omega
+      have hpk : (ps.getD i []).length ≤ cap - (O.map Cell.ports).flatten.length := by rw [hpi]; wr_omega
+      have hvk : (vs.getD i []).length ≤ cap - (O.map Cell.verts).flatten.length := by rw [hvi]; wr_omega
+      have hek : (es.getD i []).length ≤ cap - (O.map Cell.edges).flatten.length := by rw [hei]; wr_omega
       have hpsL : ps.length = nc := by simp [ps, nc]
       have hvsL : vs.length = nc := by simp [vs, nc]
       have hesL : es.length = nc := by simp [es, nc]
@@ -531,7 +531,7 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
       have hf' : f = c'.face := by
         rw [hf, ← List.getD_eq_getElem _ 0 hfaOt', ← hgfa]
       sep_step
-      rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by omega)
+      rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by wr_omega)
         (by simp)]
       sep_step from (⟨ps, List.replicate (cap - ps.flatten.length) 0, i, embV, O.map Cell.ports,
         cap - (O.map Cell.ports).flatten.length, nc + 1 - (O.map Cell.ports).length⟩ :
@@ -540,7 +540,7 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
       have hnp' : np = c'.ports.length := by rw [hnp, hpi]; simp [c']
       sep_step
       rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map fun c => c.ports.length) _
-        (by omega) (by simp)]
+        (by wr_omega) (by simp)]
       sep_step
       sep_step from (⟨vs, List.replicate (cap - vs.flatten.length) 0, i, embV, O.map Cell.verts,
         cap - (O.map Cell.verts).flatten.length, nc + 1 - (O.map Cell.verts).length⟩ :
@@ -564,29 +564,29 @@ public theorem lcFilterRectCellsCore_meets {w : ℕ} {p : Program} {fn mapCsr : 
         rw [lcRectPref_succ, hnone, Option.toList_none, List.append_nil]
       rw [← hstay]
       sep_step
-  · set O := lcRectPref cells faceAs side otn embV embE nc with hOdef
+  · wr_set O := lcRectPref cells faceAs side otn embV embE nc with hOdef
     have hOL : O.length ≤ nc := lcRectPref_length_le cells faceAs side otn embV embE nc
     have e1 : nc + 1 - (O.map Cell.ports).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e2 : nc + 1 - (O.map Cell.verts).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e3 : nc + 1 - (O.map Cell.edges).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have hl1 := lcOffsPref_length (O.map Cell.ports)
     have hl2 := lcOffsPref_length (O.map Cell.verts)
     have hl3 := lcOffsPref_length (O.map Cell.edges)
     simp only [List.length_map] at hl1 hl2 hl3
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.ports).length) (o := O.length)
-      (lcOffsPref (O.map Cell.ports)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.ports)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e1]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.verts).length) (o := O.length)
-      (lcOffsPref (O.map Cell.verts)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.verts)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e2]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.edges).length) (o := O.length)
-      (lcOffsPref (O.map Cell.edges)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.edges)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e3]
     have hfull : O = rectKeptCellsDet cells (fun k => faceAs.getD (k + 1) 0) side otn
         (embV.getD · 0) (embE.getD · 0) := lcRectPref_full cells faceAs side otn embV embE
@@ -685,8 +685,8 @@ public theorem lcRectMasksAndIn_meets {w : ℕ} {p : Program}
   sep_enter x with hMFcap hvc hec hnR hnL hRlt hLlt hpLb hpVF hpEF hpEV hpNR hpNL hpVM hpEM hpIR hpIL hw
   rcases x with ⟨M_rect, capM, nG, mG, rectCells, capC, embV, ndsR, ndsL⟩
   dsimp only [lcRectMasksAndInCost] at *
-  set ovs := (rectCells.map Cell.verts).flatten with hovs
-  set oes := (rectCells.map Cell.edges).flatten with hoes
+  wr_set ovs := (rectCells.map Cell.verts).flatten with hovs
+  wr_set oes := (rectCells.map Cell.edges).flatten with hoes
   have hflatV : ovs = rectCells.flatMap Cell.verts := by simp [ovs, List.flatMap_def]
   have hflatE : oes = rectCells.flatMap Cell.edges := by simp [oes, List.flatMap_def]
   sep_step from (M_rect, capM, nG)
@@ -856,7 +856,7 @@ public theorem lcFilterRectCells_meets {w : ℕ} {p : Program} {fn filterCore ma
     hqFa hqNp hqPF hqVF hqEF hqPO hqVO hqEO hpVM hpEM hpIR hpIL hw
   rcases x with ⟨⟨cells, faceAs, side, otn, embV, embE, cap⟩, M_rect, capM, nG, mG, ndsR, ndsL⟩
   dsimp only [lcFilterRectCellsCost] at *
-  set O := rectKeptCellsDet cells (fun k => faceAs.getD (k + 1) 0) side otn
+  wr_set O := rectKeptCellsDet cells (fun k => faceAs.getD (k + 1) 0) side otn
     (embV.getD · 0) (embE.getD · 0) with hOdef
   have hOeq : O = lcRectPref cells faceAs side otn embV embE cells.length :=
     (lcRectPref_full cells faceAs side otn embV embE).symm
@@ -877,14 +877,14 @@ public theorem lcFilterRectCells_meets {w : ℕ} {p : Program} {fn filterCore ma
   have hkc' : kc = O.length := by assumption
   subst hkc'
   have hvOffL : (csrListOffs (O.map Cell.verts) ++ List.replicate (cells.length - O.length) 0).length =
-      cells.length + 1 := by simp [csrListOffs]; omega
+      cells.length + 1 := by simp [csrListOffs]; wr_omega
   have heOffL : (csrListOffs (O.map Cell.edges) ++ List.replicate (cells.length - O.length) 0).length =
-      cells.length + 1 := by simp [csrListOffs]; omega
-  have htv_eq : (csrListOffs (O.map Cell.verts) ++ List.replicate (cells.length - O.length) 0)[O.length]'(by omega) =
+      cells.length + 1 := by simp [csrListOffs]; wr_omega
+  have htv_eq : (csrListOffs (O.map Cell.verts) ++ List.replicate (cells.length - O.length) 0)[O.length]'(by wr_omega) =
       (O.map Cell.verts).flatten.length := by
     rw [List.getElem_append_left (by simp [csrListOffs])]
     simp only [csrListOffs, List.getElem_ofFn, List.take_of_length_le (by simp : (O.map Cell.verts).length ≤ O.length)]
-  have hte_eq : (csrListOffs (O.map Cell.edges) ++ List.replicate (cells.length - O.length) 0)[O.length]'(by omega) =
+  have hte_eq : (csrListOffs (O.map Cell.edges) ++ List.replicate (cells.length - O.length) 0)[O.length]'(by wr_omega) =
       (O.map Cell.edges).flatten.length := by
     rw [List.getElem_append_left (by simp [csrListOffs])]
     simp only [csrListOffs, List.getElem_ofFn, List.take_of_length_le (by simp : (O.map Cell.edges).length ≤ O.length)]

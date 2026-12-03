@@ -182,7 +182,7 @@ private lemma side_raw_le (b1 : List ℕ) (u : ℕ) (nds : List ℕ) (b2 : List 
       (lcBankSeg b2 (nds.getD 0 0) v).length ≤ b1.length + nds.length + b2.length := by
   have h1 := lcBankSeg_length_le b1 u (nds.getLastD 0)
   have h2 := lcBankSeg_length_le b2 (nds.getD 0 0) v
-  omega
+  wr_omega
 
 public section
 
@@ -209,8 +209,8 @@ theorem lhRunHostEdgePair_meets {w : ℕ} {p : Program} {fn appInner appSide : �
     simp [LhRunHostEdgePairIn.outEdges, e0, e1]
   have hsubF : x.mF - e0.length - e1.length =
       x.mF - (x.outEdges.flatten.length - x.edges.flatten.length) := by
-    rw [← hout]; simp; omega
-  have hsubO : x.mO - 1 - 1 = x.mO - 2 := by omega
+    rw [← hout]; simp; wr_omega
+  have hsubO : x.mO - 1 - 1 = x.mO - 2 := by wr_omega
   rw [hout, hsubF, hsubO]
   sep_run
   rw [hpos_1]; exact congrArg (fun l => l.flatten.length) hout
@@ -240,8 +240,8 @@ theorem lhRunHostSidePair_meets {w : ℕ} {p : Program} {fn appSide : ℕ}
     simp [LhRunHostSidePairIn.outEdges, e0, e1]
   have hsubF : x.mF - e0.length - e1.length =
       x.mF - (x.outEdges.flatten.length - x.edges.flatten.length) := by
-    rw [← hout]; simp; omega
-  have hsubO : x.mO - 1 - 1 = x.mO - 2 := by omega
+    rw [← hout]; simp; wr_omega
+  have hsubO : x.mO - 1 - 1 = x.mO - 2 := by wr_omega
   rw [hout, hsubF, hsubO]
   sep_run
   rw [hpos_1]; exact congrArg (fun l => l.flatten.length) hout

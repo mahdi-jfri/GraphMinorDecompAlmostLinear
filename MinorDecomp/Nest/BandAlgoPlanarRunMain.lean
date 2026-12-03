@@ -115,8 +115,8 @@ private lemma lpRunMain_stageAS_space_lt (C_crop : ℕ × ℕ → ℕ) (C_strip 
   have hge2 : 2 ≤ (C_sh (I.p, I.n) + lpRunMainPackC C_strip (I.p, I.n) +
         (3 * I.n + 2) * (80000000 * C_strip I.p + 350000000) +
         1099999994 * C_strip I.p + 4999999990) * (I.enc.length + 1) :=
-    le_trans (by omega : 2 ≤ 4999999990 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  omega
+    le_trans (by wr_omega : 2 ≤ 4999999990 * 1) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
+  wr_omega
 
 private lemma lpRunMain_stageB_space_le (C_crop : ℕ × ℕ → ℕ) (C_strip : ℕ → ℕ)
     (C_sh : ℕ × ℕ → ℕ) {I : Lemma107PlanarInput} {st : PlanarStripOut}
@@ -142,8 +142,8 @@ private lemma lpRunMain_stageB_space_le (C_crop : ℕ × ℕ → ℕ) (C_strip :
   have hge1 : 1 ≤ (C_sh (I.p, I.n) + lpRunMainPackC C_strip (I.p, I.n) +
         (3 * I.n + 2) * (80000000 * C_strip I.p + 350000000) +
         1099987994 * C_strip I.p + 4999949986) * (I.enc.length + 1) :=
-    le_trans (by omega : 1 ≤ 4999949986 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  omega
+    le_trans (by wr_omega : 1 ≤ 4999949986 * 1) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
+  wr_omega
 
 private lemma lpRunMain_stageC_space_le (C_crop : ℕ × ℕ → ℕ) (C_strip : ℕ → ℕ)
     (C_sh : ℕ × ℕ → ℕ) {I : Lemma107PlanarInput} {st : PlanarStripOut}
@@ -173,12 +173,12 @@ private lemma lpRunMain_stageC_space_le (C_crop : ℕ × ℕ → ℕ) (C_strip :
   have hge1 : 1 ≤ (C_sh (I.p, I.n) + lpRunMainPackC C_strip (I.p, I.n) +
         (3 * I.n + 2) * (80000000 * C_strip I.p + 350000000) +
         1096027994 * C_strip I.p + 4983447886) * (I.enc.length + 1) :=
-    le_trans (by omega : 1 ≤ 4983447886 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  omega
+    le_trans (by wr_omega : 1 ≤ 4983447886 * 1) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
+  wr_omega
 
 private lemma lpRunMain_rectAlloc_ge38 (I : Lemma107PlanarInput) (st : PlanarStripOut) :
     38 ≤ lpRunMainRectAlloc I st := by
-  unfold lpRunMainRectAlloc; omega
+  unfold lpRunMainRectAlloc; wr_omega
 
 private lemma lpRunMain_enc_slots (I : Lemma107PlanarInput) :
     let cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P
@@ -196,13 +196,13 @@ private lemma lpRunMain_enc_slots (I : Lemma107PlanarInput) :
       I.enc[cylOff + gOff]'hg0 = I.S.graph.n ∧
       I.enc[cylOff + gOff + 1]'hg1 = I.S.graph.m := by
   obtain ⟨h1, hg1, hc2, hgc1, hgc2, hh1, hgh0, hgh1, hg1', hgg0, hgg1⟩ := lpRunMain_enc_reads I
-  refine ⟨h1, by omega, hc2, by omega, hh1, by omega, hg1', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨h1, by wr_omega, hc2, by wr_omega, hh1, by wr_omega, hg1', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← List.getD_eq_getElem I.enc 0 h1]; exact hg1
-  · rw [← List.getD_eq_getElem I.enc 0 (by omega)]; exact hgc1
+  · rw [← List.getD_eq_getElem I.enc 0 (by wr_omega)]; exact hgc1
   · rw [← List.getD_eq_getElem I.enc 0 hc2]; exact hgc2
-  · rw [← List.getD_eq_getElem I.enc 0 (by omega)]; exact hgh0
+  · rw [← List.getD_eq_getElem I.enc 0 (by wr_omega)]; exact hgh0
   · rw [← List.getD_eq_getElem I.enc 0 hh1]; exact hgh1
-  · rw [← List.getD_eq_getElem I.enc 0 (by omega)]; exact hgg0
+  · rw [← List.getD_eq_getElem I.enc 0 (by wr_omega)]; exact hgg0
   · rw [← List.getD_eq_getElem I.enc 0 hg1']; exact hgg1
 
 attribute [local irreducible] planarPictureCost
@@ -233,7 +233,7 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
       lpRunPackMainCost x.1 x.2.1)) :
     Meets w p fn (lemma107PlanarRunGcSpec w (bandPlanarPictureRunC C_crop C_strip C_sh)) := by
   sep_enter ⟨I, rem⟩ with hpre hin hhp
-  set tot := planarPictureCost (bandPlanarPictureRunC C_crop C_strip C_sh) I
+  wr_set tot := planarPictureCost (bandPlanarPictureRunC C_crop C_strip C_sh) I
   have hpreL : I.Pre lemma107PlanarD := hpre
   obtain ⟨h1, hc1, hc2, hh0, hh1, hg0, hg1, he1, hec1, hec2, heh0, heh1, heg0, heg1⟩ :=
     lpRunMain_enc_slots I
@@ -249,10 +249,10 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
   clear h1 hc1 hc2 hh0 hh1 hg0 hg1 he1 hec1 hec2 heh0 heh1 heg0 heg1
   -- Stage (a) + Stage 2a
   have hASSp := lpRunMain_stageAS_space_lt C_crop C_strip C_sh I hpreL
-  set remAS := (tot - (1 + planarPictureCost C_crop I + lpRunStripSpace C_strip I)) + rem
+  wr_set remAS := (tot - (1 + planarPictureCost C_crop I + lpRunStripSpace C_strip I)) + rem
   have hFreeAS : Assn.free hp (tot + rem) =
       Assn.free hp (1 + planarPictureCost C_crop I + lpRunStripSpace C_strip I + remAS) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreeAS
   sep_step from (I, inPtr, remAS) with
     hcropDesc hcropFit hhp1Ge hhp1Le hhp2Ge hhp2Le hmzEq hqEq hobEq hmzFit hqFit hobFit hrFit hRle hstEx
@@ -264,31 +264,31 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
   sep_step
   -- Stage (b)
   have hBSp := lpRunMain_stageB_space_le C_crop C_strip C_sh hpreL hst hRle
-  set remB := remAS - lpRunMainRectAlloc I st
+  wr_set remB := remAS - lpRunMainRectAlloc I st
   have hFreeB : Assn.free hp2 remAS = Assn.free hp2 (lpRunMainRectAlloc I st + remB) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreeB
   sep_step from (I, st, remB) with hhp3Eq hcropFitB hrectDescB hrectFitB hRectCard
   -- Stage (c)
   have hCSp := lpRunMain_stageC_space_le C_crop C_strip C_sh hpreL hst hRle hRectCard
-  set remC := remB - lpRunMainRefAlloc I st
+  wr_set remC := remB - lpRunMainRefAlloc I st
   have hFreeC : Assn.free hp3 remB = Assn.free hp3 (lpRunMainRefAlloc I st + remC) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreeC
   sep_step from (I, st, remC) with hhp4Eq hcropFitC hrectDescC hrectFitC hrefDescC hrefFitC hchOk hRefCard
   -- Now we have both hRectCard and hRefCard: invoke lpRunMain_total_bounds!
   obtain ⟨hTotSp, hTotCo⟩ := lpRunMain_total_bounds C_crop C_strip C_sh hpreL hst hRle hRectCard hRefCard
   clear cc hst
   -- Stage (d)
-  set remD := remC - lpRunCyclesSpace I st
+  wr_set remD := remC - lpRunCyclesSpace I st
   have hFreeD : Assn.free hp4 remC = Assn.free hp4 (lpRunCyclesSpace I st + remD) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreeD
   sep_step from (I, st, inPtr, ptCrop_2, ptRect_1, ptRef, surfCh, remD) with hhp5Eq hcycDesc hcycFit
   -- Stage (e)
-  set remSH := remD - planarPictureCost C_sh I
+  wr_set remSH := remD - planarPictureCost C_sh I
   have hFreeSH : Assn.free hp5 remD = Assn.free hp5 (planarPictureCost C_sh I + remSH) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreeSH
   sep_step from (I, st, inPtr, ptCrop_2, ptRect_1, ptRef, ptCyc, surfCh, remSH) with
     hsphDesc hsphFit hch0Ok hch1Ok hhp6Ge hhp6Le
@@ -298,7 +298,7 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
       Assn.free (newHp + (lpRunPackMainSpace I st + rem))
         (remSH - (lpRunPackMainSpace I st + rem)) := by
     rw [← Assn.free_add']
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hFreePack
   sep_step from (I, st, inPtr, ptCrop_2, ptRect_1, ptCyc, ptSph, ch0, ch1, rem) with
     _ _ _ _ houtGe houtLe hvLe houtEq
@@ -325,7 +325,7 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
   have hCond : True ∧
       hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ v ∧ v ≤ hp + tot ∧
       lemma107PlanarRunPost I out :=
-    ⟨trivial, by omega, houtLe, by omega, hPost⟩
+    ⟨trivial, by wr_omega, houtLe, by wr_omega, hPost⟩
   simp only [List.prod_cons, List.prod_nil, mul_one]
   let R : Assn :=
     $ (↑tot - 51 - ↑(planarPictureCost C_crop I + lpRunStripCost C_strip I + 400) - 13 -
@@ -355,7 +355,7 @@ public theorem bandPlanarPictureRun_meets_gc {w : ℕ} {p : Program}
   · dsimp only [R]
     repeat
       (first
-        | exact Assn.noDebt_credits (by omega)
+        | exact Assn.noDebt_credits (by wr_omega)
         | exact Assn.noDebt_pointsTo _ _
         | exact Assn.noDebt_list _ _
         | exact Assn.noDebt_block _ _

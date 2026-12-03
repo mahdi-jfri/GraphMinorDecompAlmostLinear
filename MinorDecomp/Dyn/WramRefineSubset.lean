@@ -82,8 +82,8 @@ theorem refSelSortMin_meets {ws : ℕ} {prog : Program} {f : ℕ}
       [Assn.list pArr xs]⟩ : SInv))
     (fun st => xs.length - st.1)
     from (i + 1, i, 0) with ⟨j, best, v0⟩
-  · have hj_lt : j < xs.length := by omega
-    have hbest_lt : best < xs.length := by omega
+  · have hj_lt : j < xs.length := by wr_omega
+    have hbest_lt : best < xs.length := by wr_omega
     have hmin := hinv_4
     sep_step -- v := mem[pArr + j]
     sep_step -- if v < bestV
@@ -95,9 +95,9 @@ theorem refSelSortMin_meets {ws : ℕ} {prog : Program} {f : ℕ}
         intro r hr1 hr2
         by_cases hrj : r = j
         · subst hrj; exact le_rfl
-        · have h1 := hmin r hr1 (by omega)
+        · have h1 := hmin r hr1 (by wr_omega)
           rw [List.getD_eq_getElem _ 0 hj_lt]
-          omega
+          wr_omega
       have hgj : xs[j]'hj_lt = xs.getD j 0 := (List.getD_eq_getElem _ 0 hj_lt).symm
       rw [hgj]
       sep_step -- j := j + 1
@@ -106,10 +106,10 @@ theorem refSelSortMin_meets {ws : ℕ} {prog : Program} {f : ℕ}
       have hmin' : ∀ r, i ≤ r → r < j + 1 → xs.getD best 0 ≤ xs.getD r 0 := by
         intro r hr1 hr2
         by_cases hrj : r = j
-        · subst hrj; rw [List.getD_eq_getElem _ 0 hj_lt]; omega
-        · exact hmin r hr1 (by omega)
+        · subst hrj; rw [List.getD_eq_getElem _ 0 hj_lt]; wr_omega
+        · exact hmin r hr1 (by wr_omega)
       sep_step -- j := j + 1
-  · have hjeq : j = xs.length := by omega
+  · have hjeq : j = xs.length := by wr_omega
     subst hjeq
     have hres : ∀ (hbest : best < xs.length) r (hr : r < xs.length), i ≤ r → xs[best]'hbest ≤ xs[r]'hr := by
       intro hbest r hr hir
@@ -117,7 +117,7 @@ theorem refSelSortMin_meets {ws : ℕ} {prog : Program} {f : ℕ}
       rwa [List.getD_eq_getElem _ 0 hbest, List.getD_eq_getElem _ 0 hr] at h1
     sep_step -- return best
   · intro r hr1 hr2
-    have hri : r = i := by omega
+    have hri : r = i := by wr_omega
     subst hri
     exact le_rfl
 
@@ -163,10 +163,10 @@ lemma listSwap_perm {xs : List ℕ} {i j : ℕ} (hi : i < xs.length) (hj : j < x
         rw [List.count_cons, List.length_cons, List.range_succ_eq_map, List.map_cons, List.sum_cons,
             List.map_map, ih]
         simp only [Function.comp_def, List.getD_cons_zero, List.getD_cons_succ]
-        by_cases hxa : x = a <;> simp [hxa] <;> omega
+        by_cases hxa : x = a <;> simp [hxa] <;> wr_omega
     rw [hsum (listSwap xs i j), hsum xs, listSwap_length]
-    set f : ℕ → ℕ := fun r => if (listSwap xs i j).getD r 0 = a then 1 else 0
-    set g : ℕ → ℕ := fun r => if xs.getD r 0 = a then 1 else 0
+    wr_set f : ℕ → ℕ := fun r => if (listSwap xs i j).getD r 0 = a then 1 else 0
+    wr_set g : ℕ → ℕ := fun r => if xs.getD r 0 = a then 1 else 0
     have hfg : ∀ r < xs.length, r ≠ i → r ≠ j → f r = g r := by
       intro r hr hri hrj
       dsimp only [f, g]
@@ -191,27 +191,27 @@ lemma listSwap_perm {xs : List ℕ} {i j : ℕ} (hi : i < xs.length) (hj : j < x
       | zero => intro _; simp
       | succ n ih =>
         intro hn
-        have ih' := ih (by omega)
+        have ih' := ih (by wr_omega)
         rw [List.range_succ, List.map_append, List.sum_append, List.map_cons, List.map_nil,
             List.sum_cons, List.sum_nil, List.map_append, List.sum_append, List.map_cons,
             List.map_nil, List.sum_cons, List.sum_nil]
         by_cases hni : n = i
         · subst hni
           have hnj : n ≠ j := hij
-          have hj_iff : (j < n + 1) ↔ (j < n) := by omega
-          simp only [Nat.lt_succ_self, Nat.lt_irrefl, ↓reduceIte, hj_iff] at ih' ⊢; omega
+          have hj_iff : (j < n + 1) ↔ (j < n) := by wr_omega
+          simp only [Nat.lt_succ_self, Nat.lt_irrefl, ↓reduceIte, hj_iff] at ih' ⊢; wr_omega
         · by_cases hnj : n = j
           · subst hnj
-            have hi_iff : (i < n + 1) ↔ (i < n) := by omega
-            simp only [Nat.lt_succ_self, Nat.lt_irrefl, ↓reduceIte, hi_iff] at ih' ⊢; omega
-          · have hi_iff : (i < n + 1) ↔ (i < n) := by omega
-            have hj_iff : (j < n + 1) ↔ (j < n) := by omega
-            have hfn := hfg n (by omega) hni hnj
-            simp only [hi_iff, hj_iff] at ih' ⊢; omega
+            have hi_iff : (i < n + 1) ↔ (i < n) := by wr_omega
+            simp only [Nat.lt_succ_self, Nat.lt_irrefl, ↓reduceIte, hi_iff] at ih' ⊢; wr_omega
+          · have hi_iff : (i < n + 1) ↔ (i < n) := by wr_omega
+            have hj_iff : (j < n + 1) ↔ (j < n) := by wr_omega
+            have hfn := hfg n (by wr_omega) hni hnj
+            simp only [hi_iff, hj_iff] at ih' ⊢; wr_omega
     have hfull := hsum_eq xs.length le_rfl
     simp only [hi, hj, ↓reduceIte] at hfull
     rw [hfi, hfj] at hfull
-    omega
+    wr_omega
 
 /-- In-place selection sort on `pArr[0..len)` (`O(len² + 1)`). -/
 wram_def refSelSort (minP : ℕ) (pArr, len) {
@@ -244,7 +244,7 @@ theorem refSelSort_meets {ws : ℕ} {prog : Program} {f minP : ℕ} {Kmin : ℕ}
       (Kmin + 80) * xs.length * xs.length + 80 * xs.length + 35) := by
   sep_enter xs with hws
   sep_words
-  set stepC := Kmin * xs.length + 80 with hsc_def
+  wr_set stepC := Kmin * xs.length + 80 with hsc_def
   have hpw0 : (xs.take 0).Pairwise (· ≤ ·) := by simp
   sep_step -- i := 0
   sep_while (fun st : ℕ × List ℕ × ℕ × ℕ × ℕ =>
@@ -258,7 +258,7 @@ theorem refSelSort_meets {ws : ℕ} {prog : Program} {f minP : ℕ} {Kmin : ℕ}
       [Assn.list pArr cur]⟩ : SInv))
     (fun st => xs.length - st.1)
     from (0, xs, 0, 0, 0) with ⟨i, cur, b0, vi0, vb0⟩
-  · have hi_lt : i < xs.length := by omega
+  · have hi_lt : i < xs.length := by wr_omega
     have hcur_len : cur.length = xs.length := hinv_1.length_eq
     sep_step from (cur, i) -- best := minP(pArr, i, len)
     have hbest_ge : i ≤ best := by assumption
@@ -269,33 +269,33 @@ theorem refSelSort_meets {ws : ℕ} {prog : Program} {f minP : ℕ} {Kmin : ℕ}
     sep_step -- vb := mem[pArr + best]
     sep_step -- mem[pArr + i] := vb
     sep_step -- mem[pArr + best] := vi
-    set cur' := listSwap cur i best
-    have hcur'_eq : (cur.set i (cur[best]'hbest_lt)).set best (cur[i]'(by omega)) = cur' := by
+    wr_set cur' := listSwap cur i best
+    have hcur'_eq : (cur.set i (cur[best]'hbest_lt)).set best (cur[i]'(by wr_omega)) = cur' := by
       dsimp only [cur', listSwap]
-      rw [List.getD_eq_getElem _ 0 hbest_lt, List.getD_eq_getElem _ 0 (by omega : i < cur.length)]
+      rw [List.getD_eq_getElem _ 0 hbest_lt, List.getD_eq_getElem _ 0 (by wr_omega : i < cur.length)]
     rw [hcur'_eq]
     have hcur'_len : cur'.length = cur.length := listSwap_length cur i best
-    have hperm' : cur'.Perm xs := (listSwap_perm (by omega) hbest_lt).trans hinv_1
+    have hperm' : cur'.Perm xs := (listSwap_perm (by wr_omega) hbest_lt).trans hinv_1
     have htake_eq : cur'.take (i + 1) = cur.take i ++ [cur[best]'hbest_lt] := by
       apply List.ext_getElem
-      · simp [hcur'_len]; omega
+      · simp [hcur'_len]; wr_omega
       · intro r hr1 hr2
         simp only [List.length_take, hcur'_len] at hr1
-        have hr_le : r ≤ i := by omega
-        rw [List.getElem_take, listSwap_getElem (by omega) hbest_lt (by omega)]
+        have hr_le : r ≤ i := by wr_omega
+        rw [List.getElem_take, listSwap_getElem (by wr_omega) hbest_lt (by wr_omega)]
         by_cases hri : r = i
         · subst r
           rw [List.getElem_append_right (by simp)]
-          simp only [List.length_take, Nat.min_eq_left (by omega : i ≤ cur.length), Nat.sub_self,
+          simp only [List.length_take, Nat.min_eq_left (by wr_omega : i ≤ cur.length), Nat.sub_self,
             List.getElem_singleton]
           split_ifs with h1
           · subst h1; rfl
           · rfl
-        · have hlt_i : r < i := by omega
-          have hne_b : r ≠ best := by omega
+        · have hlt_i : r < i := by wr_omega
+          have hne_b : r ≠ best := by wr_omega
           rw [ite_eq_right_iff.mpr (fun h => absurd h hne_b),
               ite_eq_right_iff.mpr (fun h => absurd h hri),
-              List.getElem_append_left (by simp; omega), List.getElem_take]
+              List.getElem_append_left (by simp; wr_omega), List.getElem_take]
     have hpw' : (cur'.take (i + 1)).Pairwise (· ≤ ·) := by
       rw [htake_eq, List.pairwise_append]
       refine ⟨hinv_2, List.pairwise_singleton _ _, fun x hx y hy => ?_⟩
@@ -303,47 +303,47 @@ theorem refSelSort_meets {ws : ℕ} {prog : Program} {f minP : ℕ} {Kmin : ℕ}
       obtain ⟨r, hr, rfl⟩ := List.getElem_of_mem hx
       simp only [List.length_take] at hr
       rw [List.getElem_take]
-      have h1 := hinv_3 r (by omega) best hbest_ge hbest_lt
-      rwa [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 hbest_lt] at h1
+      have h1 := hinv_3 r (by wr_omega) best hbest_ge hbest_lt
+      rwa [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 hbest_lt] at h1
     have hord' : ∀ a < i + 1, ∀ b, i + 1 ≤ b → b < cur'.length → cur'.getD a 0 ≤ cur'.getD b 0 := by
       intro a ha b hb1 hb2
-      have ha_lt : a < cur.length := by omega
-      have hb_lt : b < cur.length := by omega
-      rw [List.getD_eq_getElem _ 0 (by omega), listSwap_getElem (by omega) hbest_lt ha_lt,
-          List.getD_eq_getElem _ 0 (by omega), listSwap_getElem (by omega) hbest_lt hb_lt]
-      have hbi : b ≠ i := by omega
+      have ha_lt : a < cur.length := by wr_omega
+      have hb_lt : b < cur.length := by wr_omega
+      rw [List.getD_eq_getElem _ 0 (by wr_omega), listSwap_getElem (by wr_omega) hbest_lt ha_lt,
+          List.getD_eq_getElem _ 0 (by wr_omega), listSwap_getElem (by wr_omega) hbest_lt hb_lt]
+      have hbi : b ≠ i := by wr_omega
       rw [ite_eq_right_iff.mpr (fun h => absurd h hbi)]
       by_cases hai : a = i
       · subst a
-        have hval_a : (if i = best then cur[i]'(by omega) else cur[best]'hbest_lt) = cur[best]'hbest_lt := by
+        have hval_a : (if i = best then cur[i]'(by wr_omega) else cur[best]'hbest_lt) = cur[best]'hbest_lt := by
           split_ifs with h <;> [subst h; rfl]; rfl
         rw [ite_eq_left_iff.mpr (fun h => absurd rfl h), hval_a]
         split_ifs with hbj
-        · exact hbest_min i (by omega) le_rfl
-        · exact hbest_min b hb_lt (by omega)
-      · have hab : a ≠ best := by omega
+        · exact hbest_min i (by wr_omega) le_rfl
+        · exact hbest_min b hb_lt (by wr_omega)
+      · have hab : a ≠ best := by wr_omega
         rw [ite_eq_right_iff.mpr (fun h => absurd h hab),
             ite_eq_right_iff.mpr (fun h => absurd h hai)]
         split_ifs with hbj
-        · have h1 := hinv_3 a (by omega) i le_rfl (by omega)
-          rwa [List.getD_eq_getElem _ 0 ha_lt, List.getD_eq_getElem _ 0 (by omega)] at h1
-        · have h1 := hinv_3 a (by omega) b (by omega) hb_lt
+        · have h1 := hinv_3 a (by wr_omega) i le_rfl (by wr_omega)
+          rwa [List.getD_eq_getElem _ 0 ha_lt, List.getD_eq_getElem _ 0 (by wr_omega)] at h1
+        · have h1 := hinv_3 a (by wr_omega) b (by wr_omega) hb_lt
           rwa [List.getD_eq_getElem _ 0 ha_lt, List.getD_eq_getElem _ 0 hb_lt] at h1
     have hcr : (0 : ℤ) ≤
         (stepC : ℤ) * ((xs.length : ℤ) - (i : ℤ)) + 12 - 4 - ((Kmin * (cur.length - i) + 35 : ℕ) : ℤ) - 33 -
           ((stepC : ℤ) * ((xs.length : ℤ) - ((i + 1 : ℕ) : ℤ)) + 12) := by
       rw [hcur_len]
-      have hkm : Kmin * (xs.length - i) ≤ Kmin * xs.length := Nat.mul_le_mul_left Kmin (by omega)
-      rw [hsc_def]; push_cast; linarith
+      have hkm : Kmin * (xs.length - i) ≤ Kmin * xs.length := Nat.mul_le_mul_left Kmin (by wr_omega)
+      rw [hsc_def]; push_cast; wr_linarith
     sep_step -- i := i + 1
-  · have hieq : i = xs.length := by omega
+  · have hieq : i = xs.length := by wr_omega
     subst hieq
     have hcur_len : cur.length = xs.length := hinv_1.length_eq
     have hpw : cur.Pairwise (· ≤ ·) := by rwa [← hcur_len, List.take_length] at hinv_2
     sep_step -- return 0
   · dsimp only [stepC]
     push_cast
-    nlinarith
+    wr_nlinarith
 
 /-- If `ys` is a sorted permutation of a duplicate-free list `xs`, then `ys = xs.toFinset.sort (· ≤ ·)`. -/
 lemma sorted_perm_eq_finset_sort {xs ys : List ℕ} (hnd : xs.Nodup)
@@ -411,33 +411,33 @@ theorem refRemapOneBag_meets {ws : ℕ} {prog : Program} {f sortP : ℕ} {Tsort 
        Assn.list pXToV xToV]⟩ : SInv))
     (fun st => bag.length - st.1)
     from (0, 0, 0) with ⟨r, a0, v0⟩
-  · have hr_lt : r < bag.length := by omega
-    set cur := (bag.take r).map (fun a => xToV.getD a 0) ++ bag.drop r
-    have hpref_len : ((bag.take r).map (fun a => xToV.getD a 0)).length = r := by simp; omega
-    have hcur_len : cur.length = bag.length := by simp [cur]; omega
-    have hget_r : cur[r]'(by omega) = bag[r]'hr_lt := by
+  · have hr_lt : r < bag.length := by wr_omega
+    wr_set cur := (bag.take r).map (fun a => xToV.getD a 0) ++ bag.drop r
+    have hpref_len : ((bag.take r).map (fun a => xToV.getD a 0)).length = r := by simp; wr_omega
+    have hcur_len : cur.length = bag.length := by simp [cur]; wr_omega
+    have hget_r : cur[r]'(by wr_omega) = bag[r]'hr_lt := by
       dsimp only [cur]
-      rw [List.getElem_append_right (by omega)]
-      simp [Nat.min_eq_left (by omega : r ≤ bag.length)]
-    have ha_lt : cur[r]'(by omega) < xToV.length := by rw [hget_r]; exact hmem _ (List.getElem_mem hr_lt)
+      rw [List.getElem_append_right (by wr_omega)]
+      simp [Nat.min_eq_left (by wr_omega : r ≤ bag.length)]
+    have ha_lt : cur[r]'(by wr_omega) < xToV.length := by rw [hget_r]; exact hmem _ (List.getElem_mem hr_lt)
     sep_step -- a := mem[pBag + r]
     sep_step -- v := mem[pXToV + a]
     subst v
     sep_step -- mem[pBag + r] := v
-    have hcur_next : cur.set r (xToV[cur[r]'(by omega)]'ha_lt) =
+    have hcur_next : cur.set r (xToV[cur[r]'(by wr_omega)]'ha_lt) =
         (bag.take (r + 1)).map (fun a => xToV.getD a 0) ++ bag.drop (r + 1) := by
       have ha_lt' : bag[r]'hr_lt < xToV.length := hmem _ (List.getElem_mem hr_lt)
-      have hval : xToV[cur[r]'(by omega)]'ha_lt = xToV[bag[r]'hr_lt]'ha_lt' := by
+      have hval : xToV[cur[r]'(by wr_omega)]'ha_lt = xToV[bag[r]'hr_lt]'ha_lt' := by
         congr 1
       rw [hval]
       dsimp only [cur]
-      rw [List.set_append, ite_eq_right_iff.mpr (fun h => by omega), hpref_len, Nat.sub_self,
+      rw [List.set_append, ite_eq_right_iff.mpr (fun h => by wr_omega), hpref_len, Nat.sub_self,
           List.drop_eq_getElem_cons hr_lt, List.set_cons_zero, List.take_add_one,
           List.getElem?_eq_getElem hr_lt, Option.toList_some, List.map_append, List.map_cons,
           List.map_nil, List.append_assoc, List.singleton_append, List.getD_eq_getElem _ 0 ha_lt']
     rw [hcur_next]
     sep_step -- r := r + 1
-  · have hreq : r = bag.length := by omega
+  · have hreq : r = bag.length := by wr_omega
     subst hreq
     rw [List.take_length, List.drop_length, List.append_nil]
     sep_step from (bag.map fun a => xToV.getD a 0)
@@ -464,12 +464,12 @@ lemma subsetNodeMask_even_odd (bl p : ℕ) :
     subsetNodeMask bl (2 * p + 2) = subsetNodeMask bl p ^^^ (1 <<< Nat.log 2 (p + 1)) := by
   constructor
   · conv_lhs => rw [subsetNodeMask]
-    have hne : 2 * p + 1 ≠ 0 := by omega
-    have hdiv : (2 * p + 1 - 1) / 2 = p := by omega
+    have hne : 2 * p + 1 ≠ 0 := by wr_omega
+    have hdiv : (2 * p + 1 - 1) / 2 = p := by wr_omega
     simp [hne, hdiv]
   · conv_lhs => rw [subsetNodeMask]
-    have hdiv : (2 * p + 1) / 2 = p := by omega
-    have hmod : ¬ (2 * p + 2) % 2 = 1 := by omega
+    have hdiv : (2 * p + 1) / 2 = p := by wr_omega
+    have hmod : ¬ (2 * p + 2) % 2 = 1 := by wr_omega
     simp [hdiv, hmod]
 
 /-- Leaf offset `j ∈ [2^bl - 1, 2^(bl+1) - 1)` carrying the exact bitmask `mask < 2^bl` in the
@@ -487,10 +487,10 @@ lemma subsetMaskLeafGo_bounds (mask : ℕ) :
   | d + 1 => by
     have ⟨h1, h2⟩ := subsetMaskLeafGo_bounds mask d
     have hp : 1 ≤ 2 ^ d := Nat.one_le_two_pow
-    have hpow1 : 2 ^ (d + 1) = 2 * 2 ^ d := by rw [Nat.pow_succ]; omega
-    have hpow2 : 2 ^ (d + 2) = 2 * 2 ^ (d + 1) := by rw [Nat.pow_succ]; omega
+    have hpow1 : 2 ^ (d + 1) = 2 * 2 ^ d := by rw [Nat.pow_succ]; wr_omega
+    have hpow2 : 2 ^ (d + 2) = 2 * 2 ^ (d + 1) := by rw [Nat.pow_succ]; wr_omega
     dsimp only [subsetMaskLeafGo]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 lemma subsetMaskLeafGo_log (mask d : ℕ) :
     Nat.log 2 (subsetMaskLeafGo mask d + 1) = d := by
@@ -498,8 +498,8 @@ lemma subsetMaskLeafGo_log (mask d : ℕ) :
   have hp : 1 ≤ 2 ^ d := Nat.one_le_two_pow
   have hp2 : 1 ≤ 2 ^ (d + 1) := Nat.one_le_two_pow
   apply le_antisymm
-  · exact Nat.lt_succ_iff.mp ((Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by omega)).mpr (by omega))
-  · exact (Nat.le_log_iff_pow_le (by decide : 1 < 2) (by omega)).mpr (by omega)
+  · exact Nat.lt_succ_iff.mp ((Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by wr_omega)).mpr (by wr_omega))
+  · exact (Nat.le_log_iff_pow_le (by decide : 1 < 2) (by wr_omega)).mpr (by wr_omega)
 
 lemma subsetNodeMask_leafGo (bl mask : ℕ) (hmask : mask < 2 ^ bl) :
     ∀ d ≤ bl,
@@ -512,7 +512,7 @@ lemma subsetNodeMask_leafGo (bl mask : ℕ) (hmask : mask < 2 ^ bl) :
     simp [subsetMaskLeafGo, subsetNodeMask_zero]
   | succ d ih =>
     intro hd
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     dsimp only [subsetMaskLeafGo]
     have hlog := subsetMaskLeafGo_log mask d
     have hev := subsetNodeMask_even_odd bl (subsetMaskLeafGo mask d)
@@ -524,7 +524,7 @@ lemma subsetNodeMask_leafGo (bl mask : ℕ) (hmask : mask < 2 ^ bl) :
       · by_cases hkd : k < d + 1
         · simp [hkb, hkd]
         · simp [hkb, hkd]
-      · have hknd : ¬ k < d + 1 := by omega
+      · have hknd : ¬ k < d + 1 := by wr_omega
         simp [hkb, hknd]
     have hbit_prev : ∀ k, ((subsetNodeMask bl (subsetMaskLeafGo mask d)).testBit k) =
         if k < bl then (if k < d then mask.testBit k else true) else false := by
@@ -535,7 +535,7 @@ lemma subsetNodeMask_leafGo (bl mask : ℕ) (hmask : mask < 2 ^ bl) :
       · by_cases hkd : k < d
         · simp [hkb, hkd]
         · simp [hkb, hkd]
-      · have hknd : ¬ k < d := by omega
+      · have hknd : ¬ k < d := by wr_omega
         simp [hkb, hknd]
     apply Nat.eq_of_testBit_eq
     intro k
@@ -547,25 +547,25 @@ lemma subsetNodeMask_leafGo (bl mask : ℕ) (hmask : mask < 2 ^ bl) :
       simp only [hb, ↓reduceIte, hev.1, hbit_prev k]
       by_cases hkb : k < bl
       · by_cases hkd : k < d
-        · simp [hkb, hkd, show k < d + 1 by omega]
+        · simp [hkb, hkd, show k < d + 1 by wr_omega]
         · by_cases hkeq : k = d
           · subst hkeq; simp [hkb, hmt]
-          · simp [hkb, hkd, show ¬ k < d + 1 by omega]
+          · simp [hkb, hkd, show ¬ k < d + 1 by wr_omega]
       · simp [hkb]
     · have hmf : mask.testBit d = false := by
         rw [Nat.and_one_is_mod] at hb
-        have : mask >>> d % 2 = 0 := by omega
+        have : mask >>> d % 2 = 0 := by wr_omega
         simp [Nat.testBit, this]
       simp only [hb, ↓reduceIte, hev.2, hlog, Nat.testBit_xor, hbit_prev k, Nat.one_shiftLeft, Nat.testBit_two_pow]
       by_cases hkb : k < bl
       · by_cases hkd : k < d
-        · have hne : d ≠ k := by omega
-          simp [hkb, hkd, hne, show k < d + 1 by omega]
+        · have hne : d ≠ k := by wr_omega
+          simp [hkb, hkd, hne, show k < d + 1 by wr_omega]
         · by_cases hkeq : k = d
           · subst hkeq; simp [hkb, hmf]
-          · have hne : d ≠ k := by omega
-            simp [hkb, hkd, hne, show ¬ k < d + 1 by omega]
-      · have hne : d ≠ k := by omega
+          · have hne : d ≠ k := by wr_omega
+            simp [hkb, hkd, hne, show ¬ k < d + 1 by wr_omega]
+      · have hne : d ≠ k := by wr_omega
         simp [hkb, hne]
 
 /-- Helper 1 for `refBuildSubsetSubtree`: computes `(mask, dep, par)` for offset `j < 2^(bl+1) - 1`,

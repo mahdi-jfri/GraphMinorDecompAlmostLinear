@@ -101,7 +101,7 @@ lemma RefDynValid.of_core {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula numC
   width_all := fun t => by
     have := hv.width_le t
     unfold dynEllAut
-    omega
+    wr_omega
   width_out := fun t _ => hv.width_le t
   clRep := hv.clRep
   witRep := hv.witRep
@@ -152,7 +152,7 @@ lemma RefPotentialDrop.explored_le {m m' : ℕ} {M k : ℕ} {G : SimpleGraph ℕ
   obtain ⟨X, hX, hineq⟩ := h
   refine ⟨X, hX, ?_⟩
   have hH : (0 : ℤ) ≤ (∑ t ∈ W, D.tree.height t : ℤ) := by positivity
-  omega
+  wr_omega
 
 /-- The part of the cost of `refRefine` that the drop of the potential does not pay for: the
 slack of Lemma 5.1, the size of `W`, and a constant. -/
@@ -306,7 +306,7 @@ lemma RefPotentialDrop.potential_le_credits {d : RefRefineIn} {m' : ℕ} {D' : R
     d.unit * tdPotential (leanDynWidth d.k) D' ≤ d.credits := by
   obtain ⟨X, -, hle⟩ := h.explored_le
   unfold RefRefineIn.credits refRefineWork
-  exact Nat.mul_le_mul_left _ (by omega)
+  exact Nat.mul_le_mul_left _ (by wr_omega)
 
 /-- Credits move along a pure fact: if the fact gives `b ≤ a + c`, then `a + c` credits next to it
 pay for `b` credits. The four parts `H₁, …, H₄` are the memory of the post of `refRefineSpec`. -/
@@ -319,7 +319,7 @@ lemma refCredits_shift {P : Prop} {H₁ H₂ H₃ H₄ : Assn} {a b c : ℤ} (h 
   intro hP
   rw [show (⌜P⌝ : Assn) = 1 by simp [hP], one_mul, Assn.credits_mul_credits,
     Assn.credits_sub (a + c) b, ← mul_assoc]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by have := h hP; omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by have := h hP; wr_omega))
 
 /-- **A caller may raise the constant `K`** of `refRefineSpec`: the extra credits
 `(K' - K) * d.credits` in the pre cover the extra credits `(K' - K) * (d.unit * Φ(D'))` of the
@@ -357,7 +357,7 @@ theorem refRefineSpec_mono {ws : ℕ} {prog : Program} {f : ℕ} {C : ℕ → �
       rw [← Nat.add_mul, Nat.add_sub_cancel' hK]
     have hN : K' * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) ≤
         K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) + (K' - K) * d.credits := by
-      omega
+      wr_omega
     exact_mod_cast hN
 
 end RefRefineSpecSec

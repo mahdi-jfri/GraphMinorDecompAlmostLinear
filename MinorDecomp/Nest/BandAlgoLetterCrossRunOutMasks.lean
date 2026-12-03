@@ -118,17 +118,17 @@ private lemma cylEnc_getElem_of_slice {cylEnc sub : List ℕ} {s j : ℕ}
     (hle : s + sub.length ≤ cylEnc.length)
     (hslice : (cylEnc.drop s).take sub.length = sub)
     (hj : j < sub.length) :
-    cylEnc[s + j]'(by omega) = sub[j]'hj := by
+    cylEnc[s + j]'(by wr_omega) = sub[j]'hj := by
   have h1 : ((cylEnc.drop s).take sub.length)[j]'(by rw [hslice]; exact hj) = sub[j]'hj := by
     simp [hslice]
   rw [List.getElem_take, List.getElem_drop] at h1
   exact h1
 
 private lemma graphEncode_getElem_0 (G : Graph) :
-    G.encode[0]'(by rw [graph_encode_length]; omega) = G.n := rfl
+    G.encode[0]'(by rw [graph_encode_length]; wr_omega) = G.n := rfl
 
 private lemma graphEncode_getElem_1 (G : Graph) :
-    G.encode[1]'(by rw [graph_encode_length]; omega) = G.m := by
+    G.encode[1]'(by rw [graph_encode_length]; wr_omega) = G.m := by
   have h : G.encode = G.n :: G.edges.length :: (G.edges.flatMap fun p => [p.1, p.2]) := rfl
   simp only [h]
   rfl
@@ -136,9 +136,9 @@ private lemma graphEncode_getElem_1 (G : Graph) :
 private lemma take_rep_set_edge (xs : List ℕ) {i : ℕ} (hi : i < xs.length) :
     (xs.take i ++ List.replicate (xs.length - i) 0).set i (xs[i]'hi) =
       xs.take (i + 1) ++ List.replicate (xs.length - (i + 1)) 0 := by
-  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by omega) (xs[i]'hi)
+  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by wr_omega) (xs[i]'hi)
   rw [List.length_take_of_le (le_of_lt hi)] at h
-  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by omega]
+  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by wr_omega]
 
 set_option maxHeartbeats 800000 in
 public theorem lcRunOutMasks_meets {w : ℕ} {p : Program} {fn outMasksP : ℕ}
@@ -154,22 +154,22 @@ public theorem lcRunOutMasks_meets {w : ℕ} {p : Program} {fn outMasksP : ℕ}
   have hGencL : x.G.encode.length = 2 + 2 * x.G.m := graph_encode_length x.G
   have hs1Get : x.cylEnc[2]'hcyl2 = x.s1 := by
     rw [← List.getD_eq_getElem _ 0 hcyl2]; exact hcylS1
-  have hnGet : x.cylEnc[x.s1]'(by omega) = x.G.n := by
-    have h := cylEnc_getElem_of_slice hS1Le hSlice (j := 0) (by omega)
+  have hnGet : x.cylEnc[x.s1]'(by wr_omega) = x.G.n := by
+    have h := cylEnc_getElem_of_slice hS1Le hSlice (j := 0) (by wr_omega)
     simpa [graphEncode_getElem_0] using h
-  have hmGet : x.cylEnc[x.s1 + 1]'(by omega) = x.G.m := by
-    have h := cylEnc_getElem_of_slice hS1Le hSlice (j := 1) (by omega)
+  have hmGet : x.cylEnc[x.s1 + 1]'(by wr_omega) = x.G.m := by
+    have h := cylEnc_getElem_of_slice hS1Le hSlice (j := 1) (by wr_omega)
     simpa [graphEncode_getElem_1] using h
-  have hgetC : ∀ k (hk : k < 46), x.cropDesc[k]'(by omega) = x.cropDesc.getD k 0 := fun k hk =>
-    (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hgetR : ∀ k (hk : k < 38), x.rectDesc[k]'(by omega) = x.rectDesc.getD k 0 := fun k hk =>
-    (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hgetC : ∀ k (hk : k < 46), x.cropDesc[k]'(by wr_omega) = x.cropDesc.getD k 0 := fun k hk =>
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hgetR : ∀ k (hk : k < 38), x.rectDesc[k]'(by wr_omega) = x.rectDesc.getD k 0 := fun k hk =>
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step; obtain rfl : s1 = x.s1 := hs1.trans hs1Get
   sep_step; obtain rfl : nV = x.G.n := hnV.trans hnGet
   sep_step; obtain rfl : mE = x.G.m := hmE.trans hmGet
   sep_step
-  set eU := graphEdgeU x.G
-  set eV := graphEdgeV x.G
+  wr_set eU := graphEdgeU x.G
+  wr_set eV := graphEdgeV x.G
   have heUL : eU.length = x.G.m := by simp [eU, graphEdgeU]
   have heVL : eV.length = x.G.m := by simp [eV, graphEdgeV]
   sep_apply (show Assn.free pEdgeU x.G.m =
@@ -189,19 +189,19 @@ public theorem lcRunOutMasks_meets {w : ℕ} {p : Program} {fn outMasksP : ℕ}
       Assn.list pEdgeU (eU.take e ++ List.replicate (x.G.m - e) 0),
       Assn.list pEdgeV (eV.take e ++ List.replicate (x.G.m - e) 0),
       Assn.free pVout x.G.n, Assn.free pEout x.G.m]⟩) with ⟨k0, u0, v0⟩
-  · have he : e < x.G.m := by omega
-    have huGet : x.cylEnc[x.s1 + 2 + e + e]'(by omega) = eU[e]'(by omega) := by
-      have h1 := cylEnc_getElem_of_slice hS1Le hSlice (j := 2 + 2 * e) (by omega)
+  · have he : e < x.G.m := by wr_omega
+    have huGet : x.cylEnc[x.s1 + 2 + e + e]'(by wr_omega) = eU[e]'(by wr_omega) := by
+      have h1 := cylEnc_getElem_of_slice hS1Le hSlice (j := 2 + 2 * e) (by wr_omega)
       have h2 := (lcRunOut_graphEncode_get x.G he).1
-      have h3 : eU[e]'(by omega) = (x.G.edge ⟨e, he⟩).1 := by simp [eU, graphEdgeU]
-      have hidx : x.s1 + 2 + e + e = x.s1 + (2 + 2 * e) := by omega
+      have h3 : eU[e]'(by wr_omega) = (x.G.edge ⟨e, he⟩).1 := by simp [eU, graphEdgeU]
+      have hidx : x.s1 + 2 + e + e = x.s1 + (2 + 2 * e) := by wr_omega
       simp only [hidx]
       exact h1.trans (h2.trans h3.symm)
-    have hvGet : x.cylEnc[x.s1 + e + e + 3]'(by omega) = eV[e]'(by omega) := by
-      have h1 := cylEnc_getElem_of_slice hS1Le hSlice (j := 3 + 2 * e) (by omega)
+    have hvGet : x.cylEnc[x.s1 + e + e + 3]'(by wr_omega) = eV[e]'(by wr_omega) := by
+      have h1 := cylEnc_getElem_of_slice hS1Le hSlice (j := 3 + 2 * e) (by wr_omega)
       have h2 := (lcRunOut_graphEncode_get x.G he).2
-      have h3 : eV[e]'(by omega) = (x.G.edge ⟨e, he⟩).2 := by simp [eV, graphEdgeV]
-      have hidx : x.s1 + e + e + 3 = x.s1 + (3 + 2 * e) := by omega
+      have h3 : eV[e]'(by wr_omega) = (x.G.edge ⟨e, he⟩).2 := by simp [eV, graphEdgeV]
+      have hidx : x.s1 + e + e + 3 = x.s1 + (3 + 2 * e) := by wr_omega
       simp only [hidx]
       exact h1.trans (h2.trans h3.symm)
     sep_step; obtain rfl : k = x.s1 + 2 + e + e := hk
@@ -210,18 +210,18 @@ public theorem lcRunOutMasks_meets {w : ℕ} {p : Program} {fn outMasksP : ℕ}
     sep_step
     sep_step
     · rw [hu, huGet]
-      simpa only [heUL] using take_rep_set_edge eU (i := e) (by omega)
+      simpa only [heUL] using take_rep_set_edge eU (i := e) (by wr_omega)
     · rw [hv, hvGet]
-      simpa only [heVL] using take_rep_set_edge eV (i := e) (by omega)
+      simpa only [heVL] using take_rep_set_edge eV (i := e) (by wr_omega)
   · rw [show eU.take x.G.m ++ List.replicate (x.G.m - x.G.m) 0 = eU by
         rw [Nat.sub_self, List.replicate_zero, List.append_nil, ← heUL, List.take_length],
       show eV.take x.G.m ++ List.replicate (x.G.m - x.G.m) 0 = eV by
         rw [Nat.sub_self, List.replicate_zero, List.append_nil, ← heVL, List.take_length]]
-    sep_step; obtain rfl : pInV = pInnerV := Eq.symm (by rw [hpInnerV, hgetC 1 (by omega), hc1])
-    sep_step; obtain rfl : pInE = pInnerE := Eq.symm (by rw [hpInnerE, hgetC 2 (by omega), hc2])
-    sep_step; obtain rfl : pZ = pZ1 := Eq.symm (by rw [hpZ1, hgetR 1 (by omega), hr1])
-    sep_step; obtain rfl : pRV = pRectV := Eq.symm (by rw [hpRectV, hgetR 16 (by omega), hr16])
-    sep_step; obtain rfl : pRE = pRectE := Eq.symm (by rw [hpRectE, hgetR 17 (by omega), hr17])
+    sep_step; obtain rfl : pInV = pInnerV := Eq.symm (by rw [hpInnerV, hgetC 1 (by wr_omega), hc1])
+    sep_step; obtain rfl : pInE = pInnerE := Eq.symm (by rw [hpInnerE, hgetC 2 (by wr_omega), hc2])
+    sep_step; obtain rfl : pZ = pZ1 := Eq.symm (by rw [hpZ1, hgetR 1 (by wr_omega), hr1])
+    sep_step; obtain rfl : pRV = pRectV := Eq.symm (by rw [hpRectV, hgetR 16 (by wr_omega), hr16])
+    sep_step; obtain rfl : pRE = pRectE := Eq.symm (by rw [hpRectE, hgetR 17 (by wr_omega), hr17])
     sep_step from (⟨x.G, x.innerVMask, x.z1Mask, x.rectVMask, x.portsMask,
       x.innerEMask, x.rectEMask⟩ : OutMasksInput)
     sep_run

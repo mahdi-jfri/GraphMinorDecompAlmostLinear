@@ -52,8 +52,8 @@ public theorem lpRunSph_fits {w : ℕ} (x : LpRunSphIn) (hok : x.Ok) (b : ℕ)
   have hP : x.pl.sp.ports.length = 2 + x.inSide.length + x.inGap.length := by
     rw [show x.pl.sp.ports = x.pl.ports from lpRunSph_ports_eq .., hok.hports, bandOpeningDet]
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_reverse]
-    omega
-  have hlv := hok.hlv 0 (by omega)
+    wr_omega
+  have hlv := hok.hlv 0 (by wr_omega)
   have hSC : x.pl.sp.cells.length + 1 ≤ x.pl.S := hlv.hSC
   have hSV : (x.pl.sp.cells.map Cell.verts).flatten.length ≤ x.pl.S := hlv.hSV
   have hSEd : (x.pl.sp.cells.map Cell.edges).flatten.length ≤ x.pl.S := hlv.hSE
@@ -69,6 +69,6 @@ public theorem lpRunSph_fits {w : ℕ} (x : LpRunSphIn) (hok : x.Ok) (b : ℕ)
   have hmm : (3 * x.pl.n + 1) * x.pl.G.m + x.pl.G.m = (3 * x.pl.n + 2) * x.pl.G.m := by ring
   unfold lpRunSphSpace at hb
   simp only [LpRunSphPtrs.Fits, LpRunSphIn.ptrsAt, LpRunSphIn.ptrs]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wr_omega
 
 end MinorDecomp

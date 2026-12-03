@@ -107,7 +107,7 @@ theorem peelMapSideCost_mono_len {F l1 l2 : ℕ} (h : l1 ≤ l2) :
     peelMapSideCost F l1 ≤ peelMapSideCost F l2 := by
   unfold peelMapSideCost peelMapScanCost peelMapBuildCost
     markCycleFlagsCost alignCycleBySideCost rewirePeelT1Cost
-  omega
+  wr_omega
 
 end
 
@@ -213,7 +213,7 @@ public theorem lcPeelCycle_meets {w : ℕ} {p : Program} {fn peelSide : ℕ}
     assumption
   have hside01 : ∀ z < M.F, side.getD z 0 = 0 ∨ side.getD z 0 = 1 := by assumption
   obtain ⟨hS, hC', hM', hO, hB⟩ := lcPeelDet_eq_of_scan hM hχ hC f_side hsideL hsideIff hside01
-  set C' := M.toMap.alignCycleToSide C f_side with hC'def
+  wr_set C' := M.toMap.alignCycleToSide C f_side with hC'def
   have hC'pos : 0 < C'.length := by rw [hC'def, Map.alignCycleToSide_length]; exact hC.1
   have hT2L : (mapT2Table M.toMap).length = M.F := mapT2Table_length M.toMap
   have hotnL : (oldToNewTable M.toMap side).length = M.F := oldToNewPrefix_length M.toMap side M.F
@@ -225,12 +225,12 @@ public theorem lcPeelCycle_meets {w : ℕ} {p : Program} {fn peelSide : ℕ}
   have hc0lt : (C'.getD 0 f_side).1 < M.F := (C'.getD 0 f_side).2
   sep_step
   have ht' : t = (M.t2 (C'.getD 0 f_side)).1 := by
-    rw [ht, glue_mapT2_getElem M.toMap (C'.getD 0 f_side) (by omega)]
+    rw [ht, glue_mapT2_getElem M.toMap (C'.getD 0 f_side) (by wr_omega)]
   subst ht'
   have htlt : (M.t2 (C'.getD 0 f_side)).1 < M.F := (M.t2 (C'.getD 0 f_side)).2
   sep_step
   have hbdry' : bdry = (lcPeelDet M C f_side).2.2.2 := by
-    rw [hbdry, ← List.getD_eq_getElem _ 0 (by omega)]; exact hB
+    rw [hbdry, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hB
   subst hbdry'
   sep_step
   rw [hM', hO, hS, hC']
@@ -312,9 +312,9 @@ public theorem lcChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hlen hi1 hi2 hPhiF hi1w hi2w hp0 hp1 hp2 hpP hpR hpC hw
   rcases x with ⟨M, f, hf, len, i1, i2, Φ⟩
   dsimp only [lcChordCycleCost] at *
-  set f0 : Fin M.F := ⟨f, hf⟩
-  set ring := lcFaceRing M.toMap f0 len with hring
-  set steps := (i1 + len - i2) % len with hsteps
+  wr_set f0 : Fin M.F := ⟨f, hf⟩
+  wr_set ring := lcFaceRing M.toMap f0 len with hring
+  wr_set steps := (i1 + len - i2) % len with hsteps
   have hsteps_lt : steps < len := Nat.mod_lt _ hlen
   have hringL : ring.length = len := lcFaceRing_length M.toMap f0 len
   have hT0L : (mapT0Table M.toMap).length = M.F := mapT0Table_length M.toMap
@@ -331,23 +331,23 @@ public theorem lcChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pT0 (mapT0Table M.toMap), Assn.list pT1 (mapT1Table M.toMap),
       Assn.list pT2 (mapT2Table M.toMap), Assn.list pPhi Φ,
       Assn.list pRing (glueTabPref len r gr), Assn.free pCyc (Φ.length + steps)]⟩) with a0
-  · have hr : r < len := by omega
+  · have hr : r < len := by wr_omega
     have hPL := glueTabPref_length gr (le_of_lt hr)
     have hcur_lt : (M.toMap.faceStep^[r] f0).1 < M.F := (M.toMap.faceStep^[r] f0).2
     have hset := glueTabPref_set_of gr hr (v := (M.toMap.faceStep^[r] f0).1) (by
       show _ = ring.getD r 0
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact (lcFaceRing_getElem M.toMap f0 hr).symm)
     sep_step
     sep_step
     have ha' : a = (M.toMap.t0 (M.toMap.faceStep^[r] f0)).1 := by
-      rw [ha, glue_mapT0_getElem M.toMap _ (by omega)]
+      rw [ha, glue_mapT0_getElem M.toMap _ (by wr_omega)]
     subst ha'
     have halt : (M.toMap.t0 (M.toMap.faceStep^[r] f0)).1 < M.F :=
       (M.toMap.t0 (M.toMap.faceStep^[r] f0)).2
-    have hnext : (mapT1Table M.toMap)[(M.toMap.t0 (M.toMap.faceStep^[r] f0)).1]'(by omega) =
+    have hnext : (mapT1Table M.toMap)[(M.toMap.t0 (M.toMap.faceStep^[r] f0)).1]'(by wr_omega) =
         (M.toMap.faceStep^[r + 1] f0).1 := by
-      rw [glue_mapT1_getElem M.toMap _ (by omega), Function.iterate_succ_apply']
+      rw [glue_mapT1_getElem M.toMap _ (by wr_omega), Function.iterate_succ_apply']
       rfl
     sep_step
   · have hring_fin : glueTabPref len len gr = ring := by
@@ -364,13 +364,13 @@ public theorem lcChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
        [Assn.list pT0 (mapT0Table M.toMap), Assn.list pT1 (mapT1Table M.toMap),
         Assn.list pT2 (mapT2Table M.toMap), Assn.list pPhi Φ,
         Assn.list pRing ring, Assn.list pCyc (glueTabPref (Φ.length + steps) k gphi)]⟩) with z0
-    · have hk : k < Φ.length := by omega
-      have hPL := glueTabPref_length gphi (show k ≤ Φ.length + steps by omega)
+    · have hk : k < Φ.length := by wr_omega
+      have hPL := glueTabPref_length gphi (show k ≤ Φ.length + steps by wr_omega)
       sep_step
-      have hset := glueTabPref_set_of gphi (show k < Φ.length + steps by omega) (v := Φ[k]) (by
+      have hset := glueTabPref_set_of gphi (show k < Φ.length + steps by wr_omega) (v := Φ[k]) (by
         exact (List.getD_eq_getElem Φ 0 hk).symm)
       sep_step
-    · set arc := (List.range steps).map fun d => (M.toMap.faceStep^[(i2 + d) % len] f0).1 with harc
+    · wr_set arc := (List.range steps).map fun d => (M.toMap.faceStep^[(i2 + d) % len] f0).1 with harc
       have harcL : arc.length = steps := by simp [arc]
       have hmid : glueTabPref (Φ.length + steps) Φ.length gphi =
           Φ ++ arc.take 0 ++ List.replicate (steps - 0) 0 := by
@@ -388,19 +388,19 @@ public theorem lcChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
           Assn.list pT2 (mapT2Table M.toMap), Assn.list pPhi Φ,
           Assn.list pRing ring,
           Assn.list pCyc (Φ ++ arc.take d ++ List.replicate (steps - d) 0)]⟩) with ⟨idx0, z20⟩
-      · have hd : d < steps := by omega
+      · have hd : d < steps := by wr_omega
         have hmod : (i2 + d) % len < len := Nat.mod_lt _ hlen
         sep_step; subst hidx
         sep_step
-        have hz2' : z2 = arc[d]'(by omega) := by
+        have hz2' : z2 = arc[d]'(by wr_omega) := by
           rw [hz2, lcFaceRing_getElem M.toMap f0 hmod]
           simp [arc]
         have hset : (Φ ++ arc.take d ++ List.replicate (steps - d) 0).set (Φ.length + d) z2 =
             Φ ++ arc.take (d + 1) ++ List.replicate (steps - (d + 1)) 0 := by
           rw [hz2']
-          have h1 := glue_set_after (Φ ++ arc.take d) (arc[d]'(by omega))
-            (m := steps - d) (o := Φ.length + d) (by omega) (by simp; omega)
-          rw [h1, List.take_succ_eq_append_getElem (by omega)]
+          have h1 := glue_set_after (Φ ++ arc.take d) (arc[d]'(by wr_omega))
+            (m := steps - d) (o := Φ.length + d) (by wr_omega) (by simp; wr_omega)
+          rw [h1, List.take_succ_eq_append_getElem (by wr_omega)]
           simp [List.append_assoc, Nat.sub_sub]
         sep_step
       · have hfin : Φ ++ arc.take steps ++ List.replicate (steps - steps) 0 =
@@ -416,7 +416,7 @@ public theorem lcChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
         have hzflt : (M.toMap.faceStep^[i2] f0).1 < M.F := (M.toMap.faceStep^[i2] f0).2
         sep_step
         have hfS' : fSide = (M.toMap.t2 (M.toMap.faceStep^[i2] f0)).1 := by
-          rw [hfSide, glue_mapT2_getElem M.toMap _ (by omega)]
+          rw [hfSide, glue_mapT2_getElem M.toMap _ (by wr_omega)]
         subst hfS'
         sep_run
 
@@ -514,7 +514,7 @@ def lcChordPieceCost (x : ChordPieceInput) : ℕ :=
 end
 
 private lemma list_getElem_last' (vs : List ℕ) (h : 0 < vs.length) :
-    vs[vs.length - 1]'(by omega) = vs.getLastD 0 := by
+    vs[vs.length - 1]'(by wr_omega) = vs.getLastD 0 := by
   cases vs with
   | nil => simp at h
   | cons a as =>
@@ -539,18 +539,18 @@ public theorem lcChordPiece_meets {w : ℕ} {p : Program}
     hpRi hpCy hpOn hpTk hpCA hpKp hpOT hpN0 hpN1 hpN2 hpNL hpMe hw
   rcases x with ⟨M, f, hf, Ω, Φ, nds, rTank⟩
   dsimp only [lcChordPieceCost] at *
-  set i1 := Ω.idxOf (nds.getD 0 0) with hi1def
-  set i2 := Ω.idxOf (nds.getLastD 0) with hi2def
-  set steps := (i1 + Ω.length - i2) % Ω.length with hsteps
-  set cyc := lcChordCycleDet M ⟨f, hf⟩ Ω.length i1 i2 Φ with hcycdef
+  wr_set i1 := Ω.idxOf (nds.getD 0 0) with hi1def
+  wr_set i2 := Ω.idxOf (nds.getLastD 0) with hi2def
+  wr_set steps := (i1 + Ω.length - i2) % Ω.length with hsteps
+  wr_set cyc := lcChordCycleDet M ⟨f, hf⟩ Ω.length i1 i2 Φ with hcycdef
   have hsteps_lt : steps < Ω.length := Nat.mod_lt _ hom
   have hcycL : cyc.1.length = Φ.length + steps := by
     simp only [cyc, lcChordCycleDet, List.length_append, glue_lcFlagsFin_length M Φ hPhiF,
       List.length_map, List.length_range, steps]
   have hcost_mono : peelMapSideCost M.F cyc.1.length ≤ peelMapSideCost M.F (Φ.length + Ω.length) :=
-    peelMapSideCost_mono_len (by omega)
+    peelMapSideCost_mono_len (by wr_omega)
   have hv1_eq : nds[0]'hnds = nds.getD 0 0 := (List.getD_eq_getElem nds 0 hnds).symm
-  have hv2_eq : nds[nds.length - 1]'(by omega) = nds.getLastD 0 := list_getElem_last' nds hnds
+  have hv2_eq : nds[nds.length - 1]'(by wr_omega) = nds.getLastD 0 := list_getElem_last' nds hnds
   sep_words
   sep_step
   rw [hv1_eq]
@@ -573,9 +573,9 @@ public theorem lcChordPiece_meets {w : ℕ} {p : Program}
     rw [← Assn.free_add'])
   sep_apply (show Assn.free pCycA (Φ.length + steps) = Assn.free pCycA cyc.1.length by
     rw [hcycLen_eq])
-  have hpCy' : pCyc + cyc.1.length < 2 ^ w := by omega
-  have hpCA' : pCycA + cyc.1.length < 2 ^ w := by omega
-  have hpMe3 : pMeta + 3 + 1 < 2 ^ w := by omega
+  have hpCy' : pCyc + cyc.1.length < 2 ^ w := by wr_omega
+  have hpCA' : pCycA + cyc.1.length < 2 ^ w := by wr_omega
+  have hpMe3 : pMeta + 3 + 1 < 2 ^ w := by wr_omega
   sep_step from (⟨M, cyc.1, cyc.2, rTank⟩ : PeelMapInput)
   have hF'eq : F' = (lcPeelDet M cyc.1 cyc.2).1.F := by assumption
   subst hF'eq

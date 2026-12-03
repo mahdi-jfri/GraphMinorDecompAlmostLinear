@@ -55,18 +55,18 @@ theorem lpChordLookup10_refineChordTab (F0 : ℕ) (M' : NodeMap) (cells : List C
       lcRefineChordFn F0 M' cells center k a b := by
   unfold lpChordLookup10 lcRefineChordFn lcCellRefMeta
   dsimp only
-  set c := cells.getD k emptyCell
-  set base := lcRefineCellBase F0 cells center k
+  wr_set c := cells.getD k emptyCell
+  wr_set base := lcRefineCellBase F0 cells center k
   have hslot : ∀ j < 10, (lcRefineChordTabDet F0 M' cells center).getD (10 * k + j) 0 =
       (lcRefineChordRow M' c false base).getD j 0 := fun j hj => by
     have := lcRefineChordTabDet_slot F0 M' cells center hk hj
     simpa [c, base, hnc] using this
   have hslot0 : (lcRefineChordTabDet F0 M' cells center).getD (10 * k) 0 =
       (lcRefineChordRow M' c false base).getD 0 0 := by
-    simpa using hslot 0 (by omega)
-  simp only [hslot0, hslot 1 (by omega), hslot 2 (by omega), hslot 3 (by omega),
-    hslot 4 (by omega), hslot 5 (by omega), hslot 6 (by omega), hslot 7 (by omega),
-    hslot 8 (by omega), hslot 9 (by omega)]
+    simpa using hslot 0 (by wr_omega)
+  simp only [hslot0, hslot 1 (by wr_omega), hslot 2 (by wr_omega), hslot 3 (by wr_omega),
+    hslot 4 (by wr_omega), hslot 5 (by wr_omega), hslot 6 (by wr_omega), hslot 7 (by wr_omega),
+    hslot 8 (by wr_omega), hslot 9 (by wr_omega)]
   by_cases hc2 : c.ports.length = 2
   · obtain ⟨ha, hnd⟩ := h2 hc2
     rcases List.length_eq_two.mp hc2 with ⟨p0, p1, hp⟩
@@ -101,16 +101,16 @@ theorem lpChordLookup10_remap (tb tb' : List ℕ) (f : ℕ → ℕ) {k k' a b : 
     (h49 : ∀ j, 4 ≤ j → j < 10 → tb'.getD (10 * k' + j) 0 = f (tb.getD (10 * k + j) 0)) :
     lpChordLookup10 tb' k' a b = f (lpChordLookup10 tb k a b) := by
   unfold lpChordLookup10
-  have h0 := h03 0 (by omega); simp only [Nat.add_zero] at h0
-  have h1 := h03 1 (by omega)
-  have h2 := h03 2 (by omega)
-  have h3 := h03 3 (by omega)
-  have h4 := h49 4 (by omega) (by omega)
-  have h5 := h49 5 (by omega) (by omega)
-  have h6 := h49 6 (by omega) (by omega)
-  have h7 := h49 7 (by omega) (by omega)
-  have h8 := h49 8 (by omega) (by omega)
-  have h9 := h49 9 (by omega) (by omega)
+  have h0 := h03 0 (by wr_omega); simp only [Nat.add_zero] at h0
+  have h1 := h03 1 (by wr_omega)
+  have h2 := h03 2 (by wr_omega)
+  have h3 := h03 3 (by wr_omega)
+  have h4 := h49 4 (by wr_omega) (by wr_omega)
+  have h5 := h49 5 (by wr_omega) (by wr_omega)
+  have h6 := h49 6 (by wr_omega) (by wr_omega)
+  have h7 := h49 7 (by wr_omega) (by wr_omega)
+  have h8 := h49 8 (by wr_omega) (by wr_omega)
+  have h9 := h49 9 (by wr_omega) (by wr_omega)
   simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9]
   split_ifs <;> rfl
 
@@ -119,7 +119,7 @@ theorem lpRefWords_length (sp : PlanarSphereDet) (k : ℕ) :
     (lpRefWords sp k).length =
       2 + (sp.cells.getD k emptyCell).ports.length * (sp.cells.getD k emptyCell).ports.length := by
   unfold lpRefWords
-  set ps := (sp.cells.getD k emptyCell).ports
+  wr_set ps := (sp.cells.getD k emptyCell).ports
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_flatMap]
   have hmap : (ps.map fun a => (ps.map fun b => sp.chord k a b).length) =
       List.replicate ps.length ps.length := by
@@ -209,59 +209,59 @@ public theorem lpChordLookup10Proc_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter s with hlen hpCh ha hb h10
   rcases s with ⟨chTab, k, a, b⟩
   dsimp only [lpChordLookup10Cost] at *
-  have hget : ∀ j (hj : j < 10), chTab[10 * k + j]'(by omega) = chTab.getD (10 * k + j) 0 :=
-    fun j hj => (List.getD_eq_getElem chTab 0 (by omega)).symm
-  have hget0 : chTab[10 * k]'(by omega) = chTab.getD (10 * k) 0 :=
-    (List.getD_eq_getElem chTab 0 (by omega)).symm
+  have hget : ∀ j (hj : j < 10), chTab[10 * k + j]'(by wr_omega) = chTab.getD (10 * k + j) 0 :=
+    fun j hj => (List.getD_eq_getElem chTab 0 (by wr_omega)).symm
+  have hget0 : chTab[10 * k]'(by wr_omega) = chTab.getD (10 * k) 0 :=
+    (List.getD_eq_getElem chTab 0 (by wr_omega)).symm
   sep_words
   sep_step
   sep_step; rw [hget0] at hnp; subst np
-  sep_step; rw [hget 1 (by omega)] at hp0; subst p0
-  sep_step; rw [hget 2 (by omega)] at hp1; subst p1
+  sep_step; rw [hget 1 (by wr_omega)] at hp0; subst p0
+  sep_step; rw [hget 2 (by wr_omega)] at hp1; subst p1
   sep_step
   · sep_step
-    · sep_step; rw [hget 4 (by omega)] at hr; subst r
+    · sep_step; rw [hget 4 (by wr_omega)] at hr; subst r
       have hres : chTab.getD (10 * k + 4) 0 = lpChordLookup10 chTab k a b := by
         unfold lpChordLookup10; dsimp only; split_ifs; rfl
       sep_run
-    · sep_step; rw [hget 5 (by omega)] at hr; subst r
+    · sep_step; rw [hget 5 (by wr_omega)] at hr; subst r
       have hres : chTab.getD (10 * k + 5) 0 = lpChordLookup10 chTab k a b := by
         unfold lpChordLookup10; dsimp only; split_ifs; rfl
       sep_run
   · sep_step
     · sep_step
       · sep_step
-        · sep_step; rw [hget 4 (by omega)] at hr; subst r
+        · sep_step; rw [hget 4 (by wr_omega)] at hr; subst r
           have hres : chTab.getD (10 * k + 4) 0 = lpChordLookup10 chTab k a b := by
             unfold lpChordLookup10; dsimp only; split_ifs <;> rfl
           sep_run
-        · sep_step; rw [hget 9 (by omega)] at hr; subst r
+        · sep_step; rw [hget 9 (by wr_omega)] at hr; subst r
           have hres : chTab.getD (10 * k + 9) 0 = lpChordLookup10 chTab k a b := by
-            unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | omega
+            unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | wr_omega
           sep_run
       · sep_step
-        · sep_step; rw [hget 3 (by omega)] at hp2; subst p2
+        · sep_step; rw [hget 3 (by wr_omega)] at hp2; subst p2
           sep_step
-          · sep_step; rw [hget 6 (by omega)] at hr; subst r
+          · sep_step; rw [hget 6 (by wr_omega)] at hr; subst r
             have hres : chTab.getD (10 * k + 6) 0 = lpChordLookup10 chTab k a b := by
-              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | omega
+              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | wr_omega
             sep_run
-          · sep_step; rw [hget 5 (by omega)] at hr; subst r
+          · sep_step; rw [hget 5 (by wr_omega)] at hr; subst r
             have hres : chTab.getD (10 * k + 5) 0 = lpChordLookup10 chTab k a b := by
               unfold lpChordLookup10; dsimp only; split_ifs <;> rfl
             sep_run
         · sep_step
-          · sep_step; rw [hget 8 (by omega)] at hr; subst r
+          · sep_step; rw [hget 8 (by wr_omega)] at hr; subst r
             have hres : chTab.getD (10 * k + 8) 0 = lpChordLookup10 chTab k a b := by
-              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | omega
+              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | wr_omega
             sep_run
-          · sep_step; rw [hget 7 (by omega)] at hr; subst r
+          · sep_step; rw [hget 7 (by wr_omega)] at hr; subst r
             have hres : chTab.getD (10 * k + 7) 0 = lpChordLookup10 chTab k a b := by
-              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | omega
+              unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | wr_omega
             sep_run
-    · sep_step; rw [hget 4 (by omega)] at hr; subst r
+    · sep_step; rw [hget 4 (by wr_omega)] at hr; subst r
       have hres : chTab.getD (10 * k + 4) 0 = lpChordLookup10 chTab k a b := by
-        unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | omega
+        unfold lpChordLookup10; dsimp only; split_ifs <;> first | rfl | wr_omega
       sep_run
 
 /-! ## 2. `lpEmitRefRow` and `lpEmitRefWords`: emit `lpRefWords sp k` -/
@@ -317,17 +317,17 @@ public theorem lpEmitRefRow_meets {w : ℕ} {p : Program} {fn lookupP : ℕ}
   sep_enter x with hlo hch hpPF hpCh hpOut ha h10
   rcases x with ⟨portF, lo, np, chTab, k, a⟩
   dsimp only [lpEmitRefRowCost] at *
-  set ps := (portF.drop lo).take np with hpsdef
-  have hpsL : ps.length = np := by rw [hpsdef, List.length_take, List.length_drop]; omega
+  wr_set ps := (portF.drop lo).take np with hpsdef
+  have hpsL : ps.length = np := by rw [hpsdef, List.length_take, List.length_drop]; wr_omega
   let f : ℕ → ℕ := fun j => if j < np then lpChordLookup10 chTab k a (ps.getD j 0) else 0
   have hfull : glueTabPref np np f = ps.map (fun b => lpChordLookup10 chTab k a b) := by
-    rw [glueTabPref_full (hF := le_rfl) (hzero := fun z hz => by simp [f, show ¬ z < np by omega])]
+    rw [glueTabPref_full (hF := le_rfl) (hzero := fun z hz => by simp [f, show ¬ z < np by wr_omega])]
     apply List.ext_getElem (by simp [hpsL])
     intro j hj1 hj2
     have hjlt : j < np := by simpa using hj1
     rw [surf_getElem_tab, List.getElem_map]
     simp only [f, hjlt, ↓reduceIte]
-    rw [List.getD_eq_getElem ps 0 (by omega)]
+    rw [List.getD_eq_getElem ps 0 (by wr_omega)]
   sep_words
   sep_apply (show Assn.free pOut np = Assn.list pOut (glueTabPref np 0 f) by
     simp [glueTabPref]; rfl)
@@ -336,11 +336,11 @@ public theorem lpEmitRefRow_meets {w : ℕ} {p : Program} {fn lookupP : ℕ}
      j ≤ np, 125 * (np - j) + 20,
      [Assn.list pPortF portF, Assn.list pChTab chTab, Assn.list pOut (glueTabPref np j f)]⟩)
     with ⟨b0, ch0⟩
-  · have hj : j < np := by omega
-    have hbj : portF[lo + j]'(by omega) = ps.getD j 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; simp [hpsdef]
-    have hbw : portF[lo + j]'(by omega) < 2 ^ w :=
-      (by assumption : ∀ v ∈ portF, v < 2 ^ w) _ (List.getElem_mem (by omega))
+  · have hj : j < np := by wr_omega
+    have hbj : portF[lo + j]'(by wr_omega) = ps.getD j 0 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [hpsdef]
+    have hbw : portF[lo + j]'(by wr_omega) < 2 ^ w :=
+      (by assumption : ∀ v ∈ portF, v < 2 ^ w) _ (List.getElem_mem (by wr_omega))
     sep_step
     rw [hbj] at hb hbw
     subst b
@@ -350,7 +350,7 @@ public theorem lpEmitRefRow_meets {w : ℕ} {p : Program} {fn lookupP : ℕ}
     sep_step
     rw [hfj, glueTabPref_set f hj]
     dsimp only [lpChordLookup10Cost]
-    omega
+    wr_omega
   · rw [hfull]; sep_run
 
 @[expose] public section
@@ -425,21 +425,21 @@ private lemma lpEmitRefWords_flatMap_take {α : Type} (l : List α) (f : α → 
     ?_⟩
   rw [List.length_flatMap]
   have hmap : ((l.take i).map fun a => (f a).length) = List.replicate i np := by
-    apply List.ext_getElem (by simp; omega)
+    apply List.ext_getElem (by simp; wr_omega)
     intro j hj _
     simp only [List.getElem_map, List.getElem_take, List.getElem_replicate]
-    exact hf _ (List.getElem_mem (by simp at hj; omega))
+    exact hf _ (List.getElem_mem (by simp at hj; wr_omega))
   rw [hmap, List.sum_replicate, smul_eq_mul]
 
 private lemma lpEmitRefWords_step_cost (np : ℕ) :
-    140 * np + 30 + 35 ≤ 200 * np + 65 := by omega
+    140 * np + 30 + 35 ≤ 200 * np + 65 := by wr_omega
 
 private lemma lpEmitRefWords_total_cost (np : ℕ) :
     (200 * np + 65) * np + 9 * np + 80 ≤ 280 * (2 + np * np) + 60 := by
   by_cases h0 : np = 0
-  · subst h0; omega
+  · subst h0; wr_omega
   · have h1 : np ≤ np * np := Nat.le_mul_self np
-    nlinarith
+    wr_nlinarith
 
 set_option maxHeartbeats 4000000 in
 public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
@@ -449,18 +449,18 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
   sep_enter x with hk hFA hFB hch hagree hpPF hpPO hpFA hpFB hpCh hpOut h10
   rcases x with ⟨sp, chTab, k⟩
   dsimp only [lpEmitRefWordsCost] at *
-  set portsL := sp.cells.map Cell.ports with hportsLdef
-  set portsFlat := portsL.flatten with hpfdef
-  set portsOffs := csrListOffs portsL with hpodef
+  wr_set portsL := sp.cells.map Cell.ports with hportsLdef
+  wr_set portsFlat := portsL.flatten with hpfdef
+  wr_set portsOffs := csrListOffs portsL with hpodef
   have hpOL : portsOffs.length = sp.cells.length + 1 := by simp [portsOffs, portsL, csrListOffs]
   have hkPL : k < portsL.length := by simp [portsL, hk]
   have hc_ports : (sp.cells.getD k emptyCell).ports = portsL[k]'hkPL := by
     rw [List.getD_eq_getElem _ _ hk]; simp [portsL]
-  set ps := portsL[k]'hkPL with hpsdef
+  wr_set ps := portsL[k]'hkPL with hpsdef
   have hps_eq : (sp.cells.getD k emptyCell).ports = ps := hc_ports
   have hslice := lpCsr_flatten_slice portsL hkPL
-  set loV := portsOffs[k]'(by omega) with hlodef
-  set hiV := portsOffs[k + 1]'(by omega) with hhidef
+  wr_set loV := portsOffs[k]'(by wr_omega) with hlodef
+  wr_set hiV := portsOffs[k + 1]'(by wr_omega) with hhidef
   have hlo_le : loV ≤ hiV := hslice.1
   have hhi_le : hiV ≤ portsFlat.length := hslice.2.1
   have hnp_eq : hiV - loV = ps.length := hslice.2.2.1
@@ -468,10 +468,10 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
     rw [← hnp_eq]; exact hslice.2.2.2
   have hrefL : (lpRefWords sp k).length = 2 + ps.length * ps.length := by
     rw [lpRefWords_length, hps_eq]
-  have hfA_eq : sp.faceAs[k]'(by omega) = sp.faceAs.getD k 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hfB_eq : sp.faceBs[k]'(by omega) = sp.faceBs.getD k 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
+  have hfA_eq : sp.faceAs[k]'(by wr_omega) = sp.faceAs.getD k 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hfB_eq : sp.faceBs[k]'(by wr_omega) = sp.faceBs.getD k 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hrowFn : ∀ a ∈ ps, (ps.map fun b => lpChordLookup10 chTab k a b) =
       (ps.map fun b => sp.chord k a b) := fun a ha => by
     apply List.map_congr_left
@@ -492,7 +492,7 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
   sep_step; subst hi
   sep_step; rw [hnp_eq] at hnp; subst np
   sep_step
-  set rowF : ℕ → List ℕ := fun a => ps.map fun b => sp.chord k a b
+  wr_set rowF : ℕ → List ℕ := fun a => ps.map fun b => sp.chord k a b
   have hrowFL : ∀ a ∈ ps, (rowF a).length = ps.length := fun _ _ => by simp [rowF]
   sep_apply (show Assn.list pOut [sp.faceAs.getD k 0, sp.faceBs.getD k 0] *
       Assn.free (pOut + 2) (ps.length * ps.length) =
@@ -510,28 +510,28 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
       Assn.list pOut ([sp.faceAs.getD k 0, sp.faceBs.getD k 0] ++ (ps.take i).flatMap rowF),
       Assn.free (pOut + (2 + i * ps.length)) ((ps.length - i) * ps.length)]⟩)
     with ⟨a0, u0⟩
-  · have hi_lt : i < ps.length := by omega
-    have hai : portsFlat[loV + i]'(by omega) = ps[i]'hi_lt := by
+  · have hi_lt : i < ps.length := by wr_omega
+    have hai : portsFlat[loV + i]'(by wr_omega) = ps[i]'hi_lt := by
       have h1 := congrArg (fun l : List ℕ => l[i]?) hps_slice
       rw [List.getElem?_take_of_lt hi_lt, List.getElem?_drop,
-        List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem hi_lt] at h1
+        List.getElem?_eq_getElem (by wr_omega), List.getElem?_eq_getElem hi_lt] at h1
       exact Option.some.inj h1
     have haw : ps[i]'hi_lt < 2 ^ w := by
       rw [← hai]
-      exact (by assumption : ∀ v ∈ portsFlat, v < 2 ^ w) _ (List.getElem_mem (by omega))
+      exact (by assumption : ∀ v ∈ portsFlat, v < 2 ^ w) _ (List.getElem_mem (by wr_omega))
     have hrem : (ps.length - i) * ps.length = ps.length + (ps.length - (i + 1)) * ps.length := by
-      rw [show ps.length - i = 1 + (ps.length - (i + 1)) by omega, Nat.add_mul, Nat.one_mul]
+      rw [show ps.length - i = 1 + (ps.length - (i + 1)) by wr_omega, Nat.add_mul, Nat.one_mul]
     have hmul_le : (i + 1) * ps.length ≤ ps.length * ps.length :=
       Nat.mul_le_mul_right ps.length hi_lt
     have hpos_eq : 2 + i * ps.length + ps.length = 2 + (i + 1) * ps.length := by
-      rw [Nat.succ_mul]; omega
+      rw [Nat.succ_mul]; wr_omega
     sep_step
     rw [hai] at ha; subst a
     sep_apply (show Assn.free (pOut + (2 + i * ps.length)) ((ps.length - i) * ps.length) =
         Assn.free (pOut + (2 + i * ps.length)) ps.length *
         Assn.free (pOut + (2 + (i + 1) * ps.length)) ((ps.length - (i + 1)) * ps.length) by
       rw [hrem, Assn.free_add', show pOut + (2 + i * ps.length) + ps.length =
-        pOut + (2 + (i + 1) * ps.length) by omega])
+        pOut + (2 + (i + 1) * ps.length) by wr_omega])
     sep_step from (⟨portsFlat, loV, ps.length, chTab, k, ps[i]'hi_lt⟩ : EmitRefRowInput)
     obtain ⟨hfm, hfmlen⟩ := lpEmitRefWords_flatMap_take ps rowF ps.length hrowFL hi_lt
     sep_apply (show Assn.list pOut ([sp.faceAs.getD k 0, sp.faceBs.getD k 0] ++ (ps.take i).flatMap rowF) *
@@ -540,7 +540,7 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
         Assn.list pOut ([sp.faceAs.getD k 0, sp.faceBs.getD k 0] ++ (ps.take (i + 1)).flatMap rowF) by
       rw [hps_slice, hrowFn (ps[i]'hi_lt) (List.getElem_mem hi_lt),
         show 2 + i * ps.length = ([sp.faceAs.getD k 0, sp.faceBs.getD k 0] ++ (ps.take i).flatMap rowF).length by
-          simp [hfmlen]; omega,
+          simp [hfmlen]; wr_omega,
         ← Assn.list_append, List.append_assoc]
       congr 2; exact hfm.symm)
     have hcost_it := lpEmitRefWords_step_cost ps.length
@@ -552,6 +552,6 @@ public theorem lpEmitRefWords_meets {w : ℕ} {p : Program} {fn emitRow : ℕ}
       rw [Nat.sub_self, Nat.zero_mul, Assn.free_zero, mul_one, List.take_length]
       unfold lpRefWords; rw [hps_eq])
     sep_run
-  · rw [hrefL, Nat.sub_zero]; zify at htot; push_cast; linarith
+  · rw [hrefL, Nat.sub_zero]; zify at htot; push_cast; wr_linarith
 
 end MinorDecomp

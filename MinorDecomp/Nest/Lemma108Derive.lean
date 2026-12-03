@@ -51,7 +51,7 @@ theorem ofFn_reverse_eq {α : Type*} {n : ℕ} (f : Fin n → α) :
   ext
   simp only [Fin.val_rev]
   simp at h1
-  omega
+  wr_omega
 
 /-- A cyclic sublist stays one after mapping both lists. -/
 theorem CyclicSublist.map_both {xs Ω : List ℕ} (f : ℕ → ℕ) (h : CyclicSublist xs Ω) :
@@ -73,7 +73,7 @@ theorem ray_at_ring_of_rays (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice
     (x : Fin K) (k : Fin s) :
     ∃ a₀, ∃ ha : a₀ < (P x).verts.length,
       (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ ∧
-      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
+      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by wr_omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
       (∀ j (_hj : j < a₀) (hj' : j < (P x).edges.length),
         (P x).edges[j] ∈ (T.ringOuter hR arcChoice hN k).edges) ∧
       (∀ j (hj : j < (P x).verts.length), a₀ < j →
@@ -90,21 +90,21 @@ theorem ray_at_ring_of_rays (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice
       (T.trackNodes_fullTrace_subset hR (hN.grounded k) (hN.avoids_center k))
       (hP.1 x).1.1 (hP.1 x).1.2.1 hlast ((hP.1 x).2 k)
   have hfind : (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ := by
-    rw [List.findIdx_eq (by omega)]
-    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
+    rw [List.findIdx_eq (by wr_omega)]
+    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by wr_omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
     refine decide_eq_false fun hmem => ?_
-    have := (hV_iff ⟨j, by omega⟩).mp hmem
+    have := (hV_iff ⟨j, by wr_omega⟩).mp hmem
     dsimp only at this
-    omega
-  refine ⟨a₀, by omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
+    wr_omega
+  refine ⟨a₀, by wr_omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
   · intro j hj hlt
     by_cases hle : j ≤ a₁
-    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; omega, hle⟩)
-    · exact Or.inl (hsufV j hj (by omega))
+    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; wr_omega, hle⟩)
+    · exact Or.inl (hsufV j hj (by wr_omega))
   · intro j hj hle
     by_cases hlt : j < a₁
     · exact Or.inr ((hE_iff ⟨j, hj⟩).mpr ⟨hle, hlt⟩)
-    · exact Or.inl (hsufE j hj (by omega))
+    · exact Or.inl (hsufE j hj (by wr_omega))
 
 /-- Agreement on an outer graph passes to a smaller outer graph. -/
 theorem agreesOn_mono {H₁ H₂ W W' : Subgraph} (h : H₁.AgreesOn H₂ W)
@@ -179,10 +179,10 @@ theorem sub_supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN hs
       refine ⟨c, hc, ?_⟩
       have hjle : j ≤ a₀ := by
         by_contra hgt
-        exact hI (hin j hj (by omega))
+        exact hI (hin j hj (by wr_omega))
       change _ ∈ List.take _ _
       rw [hfind]
-      exact List.mem_take_iff_getElem.mpr ⟨j, by omega, rfl⟩
+      exact List.mem_take_iff_getElem.mpr ⟨j, by wr_omega, rfl⟩
   · by_cases hI : e ∈ (T.ringClosedInner hR arcChoice hN k).edges
     · exact Or.inl hI
     · right
@@ -192,16 +192,16 @@ theorem sub_supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN hs
       refine ⟨c, hc, ?_⟩
       have hjlt : j < a₀ := by
         by_contra hge
-        exact hI (hin j hj (by omega))
+        exact hI (hin j hj (by wr_omega))
       change _ ∈ List.take _ _
       rw [hfind]
-      exact List.mem_take_iff_getElem.mpr ⟨j, by omega, rfl⟩
+      exact List.mem_take_iff_getElem.mpr ⟨j, by wr_omega, rfl⟩
   · obtain ⟨a₀, ha, hfind, hout, _, _, _⟩ := ray_at_ring_of_rays hCyl hP c k
     change _ ∈ List.take _ _ at hv
     rw [hfind] at hv
     obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp hv
     have hmem : (P c).verts[j] ∈ (raysOn P Sel).verts ∩ (T.ringOuter hR arcChoice hN k).verts :=
-      ⟨⟨c, hc, List.getElem_mem _⟩, hout j (by omega)⟩
+      ⟨⟨c, hc, List.getElem_mem _⟩, hout j (by wr_omega)⟩
     rw [← hag.1] at hmem
     exact hmem.1
   · obtain ⟨a₀, ha, hfind, _, hout, _, _⟩ := ray_at_ring_of_rays hCyl hP c k
@@ -209,7 +209,7 @@ theorem sub_supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN hs
     rw [hfind] at he
     obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp he
     have hmem : (P c).edges[j] ∈ (raysOn P Sel).edges ∩ (T.ringOuter hR arcChoice hN k).edges :=
-      ⟨⟨c, hc, List.getElem_mem _⟩, hout j (by omega) _⟩
+      ⟨⟨c, hc, List.getElem_mem _⟩, hout j (by wr_omega) _⟩
     rw [← hag.2] at hmem
     exact hmem.1
 
@@ -256,14 +256,14 @@ theorem twoBlock_anti {h : ℕ} {a b : Fin h → Fin (t / 2)} (ha : StrictAnti a
   exact hm.rotate _
 
 theorem allRadials_red (i : Fin (t / 2)) :
-    cy.allRadials ⟨i.1, by have := i.2; omega⟩ = cy.red i := by
+    cy.allRadials ⟨i.1, by have := i.2; wr_omega⟩ = cy.red i := by
   unfold BankedCylinder.allRadials
   simp only [i.2, ↓reduceDIte]
 
 theorem allRadials_blue (j : Fin (t / 2)) :
-    cy.allRadials ⟨t / 2 + j.1, by have := j.2; have := cy.ht_even; omega⟩ = cy.blue j := by
+    cy.allRadials ⟨t / 2 + j.1, by have := j.2; have := cy.ht_even; wr_omega⟩ = cy.blue j := by
   unfold BankedCylinder.allRadials
-  simp only [show ¬ t / 2 + j.1 < t / 2 by omega, ↓reduceDIte]
+  simp only [show ¬ t / 2 + j.1 < t / 2 by wr_omega, ↓reduceDIte]
   congr 1
   ext; simp
 
@@ -272,7 +272,7 @@ end BankedCylinder
 /-! ## The output of Lemma 10.8 -/
 
 /-- The last child cycle. -/
-def Lemma108Out.lastIdx {x : ℕ} (hx : 1 ≤ x) : Fin x := ⟨x - 1, by omega⟩
+def Lemma108Out.lastIdx {x : ℕ} (hx : 1 ≤ x) : Fin x := ⟨x - 1, by wr_omega⟩
 
 namespace Lemma108Out
 
@@ -290,16 +290,16 @@ def cfirst (c : Fin 2) (idx : Fin x) : ℕ := ((out.cylc c).allRadials idx).firs
 def pfirst (c : Fin 2) (idx : Fin x) : ℕ := (cyl.allRadials (out.pray c idx)).first
 
 theorem pray_red (c : Fin 2) (i : Fin (x / 2)) :
-    out.pray c ⟨i.1, by have := i.2; omega⟩ = ⟨(out.rMap c i).1, by
-      have := (out.rMap c i).2; omega⟩ := by
+    out.pray c ⟨i.1, by have := i.2; wr_omega⟩ = ⟨(out.rMap c i).1, by
+      have := (out.rMap c i).2; wr_omega⟩ := by
   unfold pray bankMap
   simp only [i.2, ↓reduceDIte]
 
 theorem pray_blue (c : Fin 2) (j : Fin (x / 2)) :
-    out.pray c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; omega⟩ =
-      ⟨t / 2 + (out.bMap c j).1, by have := (out.bMap c j).2; have := cyl.ht_even; omega⟩ := by
+    out.pray c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; wr_omega⟩ =
+      ⟨t / 2 + (out.bMap c j).1, by have := (out.bMap c j).2; have := cyl.ht_even; wr_omega⟩ := by
   unfold pray bankMap
-  simp only [show ¬ x / 2 + j.1 < x / 2 by omega, ↓reduceDIte]
+  simp only [show ¬ x / 2 + j.1 < x / 2 by wr_omega, ↓reduceDIte]
   congr 3
   ext; simp
 
@@ -321,12 +321,12 @@ theorem pray_injective (c : Fin 2) : Function.Injective (out.pray c) := by
   by_cases ha : a.1 < x / 2 <;> by_cases hb' : b.1 < x / 2 <;>
     simp only [ha, hb', ↓reduceDIte] at hv
   · exact Fin.ext (by have := congrArg Fin.val (hr (Fin.ext hv)); simpa using this)
-  · have := hrt ⟨a.1, ha⟩; omega
-  · have := hrt ⟨b.1, hb'⟩; omega
+  · have := hrt ⟨a.1, ha⟩; wr_omega
+  · have := hrt ⟨b.1, hb'⟩; wr_omega
   · have e := hb (Fin.ext (Nat.add_left_cancel hv))
     have := congrArg Fin.val e
     simp only at this
-    exact Fin.ext (by omega)
+    exact Fin.ext (by wr_omega)
 
 /-- The ends of the child radial paths, in order. -/
 def cfl (c : Fin 2) : List ℕ := List.ofFn (out.cfirst c)
@@ -348,7 +348,7 @@ theorem pfl_nodup (c : Fin 2) : (out.pfl c).Nodup := by
 
 theorem pfl_eq (c : Fin 2) : out.pfl c = cyl.twoBlock (out.rMap c) (out.bMap c) := by
   have he := (out.cylc c).ht_even
-  apply List.ext_getElem (by simp [pfl, BankedCylinder.twoBlock]; omega)
+  apply List.ext_getElem (by simp [pfl, BankedCylinder.twoBlock]; wr_omega)
   intro i h1 h2
   have hi : i < x := by simpa [pfl] using h1
   simp only [pfl, List.getElem_ofFn, BankedCylinder.twoBlock]
@@ -357,17 +357,17 @@ theorem pfl_eq (c : Fin 2) : out.pfl c = cyl.twoBlock (out.rMap c) (out.bMap c) 
       simp; exact hlt
     rw [List.getElem_append_left hl, List.getElem_ofFn]
     unfold pfirst
-    rw [show (⟨i, hi⟩ : Fin x) = ⟨(⟨i, hlt⟩ : Fin (x / 2)).1, by omega⟩ from rfl,
+    rw [show (⟨i, hi⟩ : Fin x) = ⟨(⟨i, hlt⟩ : Fin (x / 2)).1, by wr_omega⟩ from rfl,
       out.pray_red c ⟨i, hlt⟩, cyl.allRadials_red (out.rMap c ⟨i, hlt⟩)]
   · have hl : (List.ofFn fun i => (cyl.red (out.rMap c i)).first).length ≤ i := by
-      simp; omega
+      simp; wr_omega
     rw [List.getElem_append_right hl, List.getElem_ofFn]
     unfold pfirst
     have e : (⟨i, hi⟩ : Fin x) =
-        ⟨x / 2 + (⟨i - x / 2, by omega⟩ : Fin (x / 2)).1, by omega⟩ :=
-      Fin.ext (by simp; omega)
-    rw [e, out.pray_blue c ⟨i - x / 2, by omega⟩, 
-      cyl.allRadials_blue (out.bMap c ⟨i - x / 2, by omega⟩)]
+        ⟨x / 2 + (⟨i - x / 2, by wr_omega⟩ : Fin (x / 2)).1, by wr_omega⟩ :=
+      Fin.ext (by simp; wr_omega)
+    rw [e, out.pray_blue c ⟨i - x / 2, by wr_omega⟩, 
+      cyl.allRadials_blue (out.bMap c ⟨i - x / 2, by wr_omega⟩)]
     simp only [List.length_ofFn]
 
 /-- **The parent ends appear in the order of the child ends, or in the reverse order**. -/
@@ -481,26 +481,26 @@ theorem leg_last (c : Fin 2) (idx : Fin x) :
     (out.legs c idx).last = (out.emb c).vEmb (out.cfirst c idx) := by
   obtain ⟨j, j', hjj, hj', hleg, hemb⟩ := out.leg_spec c idx
   have h1 := congrArg Path.first hemb
-  rw [Path.embed_first (out.crad_path c idx).1, Path.subpath_first (by omega) hj'] at h1
-  rw [hleg, Path.subpath_last (Nat.zero_le _) (by omega)]
+  rw [Path.embed_first (out.crad_path c idx).1, Path.subpath_first (by wr_omega) hj'] at h1
+  rw [hleg, Path.subpath_last (Nat.zero_le _) (by wr_omega)]
   exact h1.symm
 
 /-- The first vertex of a leg is the end of its parent radial path. -/
 theorem leg_first (c : Fin 2) (idx : Fin x) : (out.legs c idx).first = out.pfirst c idx := by
   obtain ⟨j, j', hjj, hj', hleg, -⟩ := out.leg_spec c idx
-  rw [hleg, Path.subpath_first (Nat.zero_le _) (by omega)]
-  exact (Path.first_eq_getElem_zero (by omega)).symm
+  rw [hleg, Path.subpath_first (Nat.zero_le _) (by wr_omega)]
+  exact (Path.first_eq_getElem_zero (by wr_omega)).symm
 
 theorem leg_path (c : Fin 2) (idx : Fin x) :
     (out.legs c idx).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := by
   obtain ⟨j, j', hjj, hj', hleg, -⟩ := out.leg_spec c idx
   rw [hleg]
-  exact Path.subpath_isPathIn (out.pray_path c idx) (Nat.zero_le _) (by omega)
+  exact Path.subpath_isPathIn (out.pray_path c idx) (Nat.zero_le _) (by wr_omega)
 
 theorem leg_sub_ray (c : Fin 2) (idx : Fin x) {v : ℕ} (hv : v ∈ (out.legs c idx).verts) :
     v ∈ (cyl.allRadials (out.pray c idx)).verts := by
   obtain ⟨j, j', hjj, hj', hleg, -⟩ := out.leg_spec c idx
-  rw [hleg, Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)] at hv
+  rw [hleg, Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)] at hv
   obtain ⟨q, -, -, hq, rfl⟩ := hv
   exact List.getElem_mem _
 
@@ -509,13 +509,13 @@ theorem leg_meet (c : Fin 2) (idx : Fin x) {v : ℕ} (hv : v ∈ (out.legs c idx
     (hv' : v ∈ (((out.cylc c).allRadials idx).embed (out.emb c).vEmb (out.emb c).eEmb).verts) :
     v = (out.emb c).vEmb (out.cfirst c idx) := by
   obtain ⟨j, j', hjj, hj', hleg, hemb⟩ := out.leg_spec c idx
-  rw [← out.leg_last c idx, hleg, Path.subpath_last (Nat.zero_le _) (by omega)]
-  rw [hleg, Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)] at hv
-  rw [hemb, Path.mem_subpath_verts_iff (by omega) hj'] at hv'
+  rw [← out.leg_last c idx, hleg, Path.subpath_last (Nat.zero_le _) (by wr_omega)]
+  rw [hleg, Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)] at hv
+  rw [hemb, Path.mem_subpath_verts_iff (by wr_omega) hj'] at hv'
   obtain ⟨q, -, hq1, hq, rfl⟩ := hv
   obtain ⟨q', hq'1, -, hq', he⟩ := hv'
   have := (List.Nodup.getElem_inj_iff (out.pray_path c idx).2.1).mp he
-  have hqj : q = j := by omega
+  have hqj : q = j := by wr_omega
   subst hqj
   rfl
 
@@ -590,17 +590,17 @@ theorem preSub_sub (c : Fin 2) (idx : Fin x) :
   refine ⟨fun v hv => hP.2.2.2.1 v (out.cpre_sub c idx hv), fun e he => ?_⟩
   change e ∈ List.take _ _ at he
   obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp he
-  have hj1 : j < ((out.cylc c).allRadials idx).edges.length := by omega
+  have hj1 : j < ((out.cylc c).allRadials idx).edges.length := by wr_omega
   obtain ⟨hlt, -, hJ⟩ := hP.2.2.2.2 ⟨j, hj1⟩
   have hlen := hP.2.2.1
   have hm1 : ((out.cylc c).allRadials idx).verts.getD j 0 ∈ (out.preSub c idx).verts := by
     change _ ∈ List.take _ _
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    exact List.mem_take_iff_getElem.mpr ⟨j, by omega, rfl⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    exact List.mem_take_iff_getElem.mpr ⟨j, by wr_omega, rfl⟩
   have hm2 : ((out.cylc c).allRadials idx).verts.getD (j + 1) 0 ∈ (out.preSub c idx).verts := by
     change _ ∈ List.take _ _
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    exact List.mem_take_iff_getElem.mpr ⟨j + 1, by omega, rfl⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    exact List.mem_take_iff_getElem.mpr ⟨j + 1, by wr_omega, rfl⟩
   refine ⟨hlt, ?_⟩
   rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact ⟨h1 ▸ hm1, h2 ▸ hm2⟩

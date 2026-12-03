@@ -117,7 +117,7 @@ theorem decompose_bag_card_le {G : Graph} {D : TreeDecomp} {a : ℕ}
       have h1 := h e List.mem_cons_self
       have h2 := ih (fun f hf => h f (List.mem_cons_of_mem _ hf))
       simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.mul_add, Nat.mul_one]
-      omega
+      wr_omega
   exact hs _ he
 
 end MinorDecomp

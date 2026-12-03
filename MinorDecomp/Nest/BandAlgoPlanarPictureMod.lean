@@ -391,13 +391,13 @@ private theorem lpPic_cyclesMod_meets_keep {w : ℕ} {p : Program} {idx : String
   · refine ⟨_, hpl.get (n := "lpRunCycles") (by simp [lpRunCyclesMod]; rfl), fun x args => ?_⟩
     rcases x with ⟨I, st, inPtr, ptCrop, ptRect, ptRef, surfCh⟩
     have hSp : 1 < lpRunCyclesSpace I st := by
-      unfold lpRunCyclesSpace; omega
+      unfold lpRunCyclesSpace; wr_omega
     have hbot : ((lpRunCyclesKeepSpec w).withCost fun x _ =>
         lpRunCyclesCost x.1 x.2.1).pre (I, st, inPtr, ptCrop, ptRect, ptRef, surfCh) args ≤ ⊥ := by
       simp only [Spec.withCost, lpRunCyclesKeepSpec, Assn.iSup_mul]
       refine iSup_le fun _ => ?_
       simp only [mul_assoc]
-      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, _, _, hhp⟩ => (hw1 (by omega)).elim
+      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, _, _, hhp⟩ => (hw1 (by wr_omega)).elim
     refine Tri.mono_pre (Tri.pure_pre (P := fun _ => ⊤) fun (hf : False) => hf.elim) fun ρ => ?_
     calc ⌜ρ = argRegs args⌝ * ((lpRunCyclesKeepSpec w).withCost fun x _ =>
             lpRunCyclesCost x.1 x.2.1).pre (I, st, inPtr, ptCrop, ptRect, ptRef, surfCh) args

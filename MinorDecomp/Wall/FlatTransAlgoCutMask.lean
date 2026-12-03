@@ -69,7 +69,7 @@ theorem flatPrepareCutVertex_meets {w : ℕ} {p : Program} {f degreeP : ℕ}
   sep_run
   all_goals
     simp only [flatCutVertexBit, hk, hget] at *
-    split_ifs <;> first | rfl | omega
+    split_ifs <;> first | rfl | wr_omega
 
 /-- Scan all forest vertices and write the complete cut mask. -/
 wram_def flatPrepareCutMask (oneP : ℕ) (fp, kp, ap, mp, n) {
@@ -131,7 +131,7 @@ theorem flatPrepareCutMask_set {G : SimpleGraph ℕ} (F : FinSubgraph G)
   have hbit (v : ℕ) (hv : v < active.length) :
       (flatWriteMaskPrefix (flatCutVertexBit active.length parents kids active) mask active.length).getD v 0 ≠ 0 ↔
         v ∈ F.leaves ∪ F.deg3Verts := by
-    rw [flatWriteMaskPrefix_getD _ _ hv (by omega), flatCutVertexBit_ne_zero_iff,
+    rw [flatWriteMaskPrefix_getD _ _ hv (by wr_omega), flatCutVertexBit_ne_zero_iff,
       hactive v hv, hdegree v hv]
     simp only [Finset.mem_union, FinSubgraph.leaves, FinSubgraph.deg3Verts, Finset.mem_filter]
     exact and_or_left

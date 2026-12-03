@@ -93,7 +93,7 @@ theorem lhRun_cropOuterCellsDet_congr (cells : List Cell) (shrunk : List ℕ) (M
   intro i hi
   rw [List.mem_range] at hi
   have hsf : shrunk.getD i 0 < M.F := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hsh _ (List.getElem_mem _)
   have heq : (s1.getD (shrunk.getD i 0) 0 == 1) = (s2.getD (shrunk.getD i 0) 0 == 1) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq]
@@ -315,7 +315,7 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
   let Γ_dir := lcOrientDir idx.T.map F_g Ω_raw (pt 0) (pt (idx.r - 1)) (pt idx.r)
   let Γ_g_fin := alignCycleBySideDet idx.T.map.toMap Γ_dir (lcSideMaskDet idx.T.map.toMap F_g idx.T.centerFlag)
   have hr2 := hf.hr2
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   -- Read xFA, xLA, yFA, yLA from pPts
   sep_step; subst xFA
   sep_step; subst xLA
@@ -327,8 +327,8 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
         (lhRay idx k).verts.getD (rc.b0.getD k 0) 0)[k]'hk = pt k := fun k hk => by
     dsimp only [pt]
     rw [List.getElem_map, List.getElem_range, hrc_b0]
-  rw [hpts_get 0 (by simp; omega), hpts_get (idx.r - 1) (by simp; omega),
-    hpts_get (2 * idx.r) (by simp; omega), hpts_get (3 * idx.r - 1) (by simp; omega)]
+  rw [hpts_get 0 (by simp; wr_omega), hpts_get (idx.r - 1) (by simp; wr_omega),
+    hpts_get (2 * idx.r) (by simp; wr_omega), hpts_get (3 * idx.r - 1) (by simp; wr_omega)]
   -- Prepare bandCrop side conditions
   have hΓ_len : Γ_g_fin.length = rc.Ω_g.length := by rw [hrc_Ω, List.length_map]
   have hM_val := hf.hM_val
@@ -350,7 +350,7 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     have h := hFam0.2.2.1
     have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
     have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; omega
+    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
     simpa only [hX0, hXL, hYF, hYL] using h
   have hixL := hFam0_idx.1
@@ -396,7 +396,7 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     have h := hFam0.1
     have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
     have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; omega
+    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
     simpa only [hX0, hXL, hYF, hYL] using h.symm
   have hYA_eq : (cropBanksDet rc.Ω_g (pt 0) (pt (idx.r - 1)) (pt (2 * idx.r))
@@ -404,16 +404,16 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     have h := hFam0.2.1
     have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
     have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; omega
+    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
     simpa only [hX0, hXL, hYF, hYL] using h.symm
   have hLrotL : (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).length = rc.Ω_g.length := List.length_rotate ..
   have hXA_le : (cr.X_sub 0).length ≤ rc.Ω_g.length := by
     rw [← hXA_eq, List.length_map]; unfold cropBanksDet; dsimp only
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hYA_le : (cr.Y_sub 0).length ≤ rc.Ω_g.length := by
     rw [← hYA_eq, List.length_map]; unfold cropBanksDet; dsimp only
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
   rw [hM'_eq, hkeptF_eq, ← hrc_kV, ← hrc_kE, ← hrc_Sg, ← hrc_mCI0, hXA_eq, hYA_eq]
   -- Collapse scratch atoms into Assn.block
   have hOnC3L : (cycleMarkArray idx.T.map.toMap Γ_g_fin).length = FT := by simp [cycleMarkArray, FT]
@@ -550,7 +550,7 @@ public theorem lhRunCropPeelFinish_meets {w : ℕ} {p : Program}
     hpKF hpLbt hpOLb hpOTN hpCA hpT2 hpHdr hw10
   rcases x with ⟨M, side, sideRef, cycA, outerFlag, fOut, outerOut, holeOut, labOut⟩
   dsimp only [lhRunCropPeelFinishSpec, Spec.withCost, lhRunCropPeelFinishCost] at *
-  set keptF := keptFlagsBySide M.toMap sideRef
+  wr_set keptF := keptFlagsBySide M.toMap sideRef
   have hKeptF_len : (keptF.map Fin.val).length = fOut := by simp [hKeptFL]
   have hLbt_len : (tab M.F M.labN).length = M.F := by simp
   have hKeptF_lt : ∀ v ∈ ((keptF.map Fin.val).drop 0).take fOut, v < (tab M.F M.labN).length := by
@@ -559,9 +559,9 @@ public theorem lhRunCropPeelFinish_meets {w : ℕ} {p : Program}
     rw [List.drop_zero, ← hKeptF_len, List.take_length] at hv
     rcases List.mem_map.mp hv with ⟨z, _, rfl⟩; exact z.2
   sep_apply (lhRun_free_split pOutLb fOut M.F hfOutLe)
-  have hpKF_f : pKeptF + (keptF.map Fin.val).length < 2 ^ w := by omega
-  have hpOLb_f : pOutLb + fOut < 2 ^ w := by omega
-  have h0fOut : 0 + fOut ≤ (keptF.map Fin.val).length := by omega
+  have hpKF_f : pKeptF + (keptF.map Fin.val).length < 2 ^ w := by wr_omega
+  have hpOLb_f : pOutLb + fOut < 2 ^ w := by wr_omega
+  have h0fOut : 0 + fOut ≤ (keptF.map Fin.val).length := by wr_omega
   sep_step from (⟨keptF.map Fin.val, 0, fOut, tab M.F M.labN⟩ : MapIdxSliceInput)
   have hOutLb_eq : (((keptF.map Fin.val).drop 0).take fOut).map (fun v => (tab M.F M.labN).getD v 0) =
       labOut := by
@@ -578,17 +578,17 @@ public theorem lhRunCropPeelFinish_meets {w : ℕ} {p : Program}
   have hf0_eq : cycA[0]'hCycAPos = cycA.getD 0 0 := (List.getD_eq_getElem _ 0 hCycAPos).symm
   rw [hf0_eq]
   sep_step; subst t2f0
-  have ht2_eq : (mapT2Table M.toMap)[cycA.getD 0 0]'(by omega) =
+  have ht2_eq : (mapT2Table M.toMap)[cycA.getD 0 0]'(by wr_omega) =
       (mapT2Table M.toMap).getD (cycA.getD 0 0) 0 :=
-    (List.getD_eq_getElem _ 0 (by omega)).symm
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have ht2_lt : (mapT2Table M.toMap).getD (cycA.getD 0 0) 0 < M.F := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; simp [mapT2Table]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [mapT2Table]
   rw [ht2_eq]
   sep_step; subst holeOut_1
-  have h1 : (oldToNewTable M.toMap side)[outerFlag.1]'(by omega) = outerOut := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), hotn_eq, hOuterEq]
-  have h2 : (oldToNewTable M.toMap side)[(mapT2Table M.toMap).getD (cycA.getD 0 0) 0]'(by omega) = holeOut := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), hotn_eq, hHoleEq]
+  have h1 : (oldToNewTable M.toMap side)[outerFlag.1]'(by wr_omega) = outerOut := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), hotn_eq, hOuterEq]
+  have h2 : (oldToNewTable M.toMap side)[(mapT2Table M.toMap).getD (cycA.getD 0 0) 0]'(by wr_omega) = holeOut := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), hotn_eq, hHoleEq]
   rw [h1, h2]
   sep_apply (show Assn.free pOutHdr 2 = Assn.list pOutHdr [0, 0] by simp [Assn.free, List.replicate])
   sep_step
@@ -596,7 +596,7 @@ public theorem lhRunCropPeelFinish_meets {w : ℕ} {p : Program}
   sep_apply (list_pad_le_block_peel pKeptF M.F fOut (keptF.map Fin.val) hKeptF_len hfOutLe)
   sep_apply (Assn.list_le_block (show cycA.length = cycA.length from rfl))
   have hCostMS : cropMapIdxSliceCost fOut ≤ cropMapIdxSliceCost M.F := by
-    dsimp only [cropMapIdxSliceCost]; omega
+    dsimp only [cropMapIdxSliceCost]; wr_omega
   sep_step
 
 end MinorDecomp

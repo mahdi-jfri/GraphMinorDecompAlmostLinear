@@ -51,7 +51,7 @@ lemma swapPop_length {α : Type*} [Inhabited α] (xs : List α) (idx : ℕ) :
 
 lemma swapPop_getElem_of_ne {α : Type*} [Inhabited α] {xs : List α} {idx j : ℕ}
     (hidx : idx < xs.length) (hj : j < xs.length - 1) (hne : j ≠ idx) :
-    (swapPop xs idx)[j]'(by rw [swapPop_length]; omega) = xs[j]'(by omega) := by
+    (swapPop xs idx)[j]'(by rw [swapPop_length]; wr_omega) = xs[j]'(by wr_omega) := by
   unfold swapPop
   split_ifs with hlt
   · rw [List.getElem_dropLast, List.getElem_set_ne hne.symm]
@@ -59,10 +59,10 @@ lemma swapPop_getElem_of_ne {α : Type*} [Inhabited α] {xs : List α} {idx j : 
 
 lemma swapPop_getElem_self {α : Type*} [Inhabited α] {xs : List α} {idx : ℕ}
     (hlt : idx + 1 < xs.length) :
-    (swapPop xs idx)[idx]'(by rw [swapPop_length]; omega) = xs[xs.length - 1]'(by omega) := by
+    (swapPop xs idx)[idx]'(by rw [swapPop_length]; wr_omega) = xs[xs.length - 1]'(by wr_omega) := by
   unfold swapPop
   simp only [hlt, ↓reduceIte]
-  rw [List.getElem_dropLast, List.getElem_set_self, List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getElem_dropLast, List.getElem_set_self, List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-- Embed an index in `swapPop xs idx` back into the original index in `xs`, avoiding `idx`. -/
 def swapPopIdx (len idx j : ℕ) : ℕ :=
@@ -70,24 +70,24 @@ def swapPopIdx (len idx j : ℕ) : ℕ :=
 
 lemma swapPopIdx_lt {len idx j : ℕ} (hidx : idx < len) (hj : j < len - 1) :
     swapPopIdx len idx j < len := by
-  unfold swapPopIdx; split_ifs <;> omega
+  unfold swapPopIdx; split_ifs <;> wr_omega
 
 lemma swapPopIdx_ne {len idx j : ℕ} (hj : j < len - 1) :
     swapPopIdx len idx j ≠ idx := by
-  unfold swapPopIdx; split_ifs <;> omega
+  unfold swapPopIdx; split_ifs <;> wr_omega
 
 lemma swapPopIdx_inj {len idx j₁ j₂ : ℕ} (hj₁ : j₁ < len - 1) (hj₂ : j₂ < len - 1)
     (heq : swapPopIdx len idx j₁ = swapPopIdx len idx j₂) : j₁ = j₂ := by
   unfold swapPopIdx at heq
-  split_ifs at heq <;> omega
+  split_ifs at heq <;> wr_omega
 
 lemma swapPop_getElem_eq_swapPopIdx {α : Type*} [Inhabited α] {xs : List α} {idx j : ℕ}
     (hidx : idx < xs.length) (hj : j < xs.length - 1) :
-    (swapPop xs idx)[j]'(by rw [swapPop_length]; omega) =
+    (swapPop xs idx)[j]'(by rw [swapPop_length]; wr_omega) =
       xs[swapPopIdx xs.length idx j]'(swapPopIdx_lt hidx hj) := by
   unfold swapPopIdx
   split_ifs with hji
-  · subst hji; exact swapPop_getElem_self (by omega)
+  · subst hji; exact swapPop_getElem_self (by wr_omega)
   · exact swapPop_getElem_of_ne hidx hj hji
 
 lemma mem_of_mem_swapPop {α : Type*} [Inhabited α] {xs : List α} {idx : ℕ}
@@ -101,13 +101,13 @@ lemma mem_swapPop_of_getElem_ne {α : Type*} [Inhabited α] {xs : List α} {idx 
     (hidx : idx < xs.length) (ha : a < xs.length) (hne : a ≠ idx) :
     xs[a]'ha ∈ swapPop xs idx := by
   by_cases hlast : a + 1 = xs.length
-  · have hlt : idx + 1 < xs.length := by omega
+  · have hlt : idx + 1 < xs.length := by wr_omega
     have hget := swapPop_getElem_self (xs := xs) hlt
-    have heq : xs.length - 1 = a := by omega
+    have heq : xs.length - 1 = a := by wr_omega
     simp only [heq] at hget
     rw [← hget]
     exact List.getElem_mem _
-  · have ha' : a < xs.length - 1 := by omega
+  · have ha' : a < xs.length - 1 := by wr_omega
     rw [← swapPop_getElem_of_ne hidx ha' hne]
     exact List.getElem_mem _
 
@@ -118,7 +118,7 @@ def IsOffWallPath (G_off : Graph) (L : List ℕ) : Prop :=
   2 ≤ L.length ∧
   L.Nodup ∧
   (∀ v ∈ L, v < G_off.n) ∧
-  (∀ i (hi : i + 1 < L.length), hasEdge G_off (L[i]'(by omega)) (L[i + 1]'hi))
+  (∀ i (hi : i + 1 < L.length), hasEdge G_off (L[i]'(by wr_omega)) (L[i + 1]'hi))
 
 /-- A simple `H`-path `L` in `G_off` whose endpoints lie in `W_V` and internal vertices avoid `W_V`. -/
 def IsOffWallHPath (G_off : Graph) (W_V : Set ℕ) (L : List ℕ) : Prop :=
@@ -140,8 +140,8 @@ lemma list_headD_eq_getElem0 {L : List ℕ} (h : 0 < L.length) : L.headD 0 = L[0
   cases L with | nil => simp at h | cons _ _ => rfl
 
 lemma list_getLastD_eq_getElem {L : List ℕ} (h : 0 < L.length) :
-    L.getLastD 0 = L[L.length - 1]'(by omega) := by
-  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+    L.getLastD 0 = L[L.length - 1]'(by wr_omega) := by
+  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
 
 lemma list_headD_reverse {L : List ℕ} (h : 0 < L.length) :
     L.reverse.headD 0 = L.getLastD 0 := by
@@ -163,32 +163,32 @@ lemma IsOffWallPath.reverse {G_off : Graph} {L : List ℕ} (hL : IsOffWallPath G
   intro i hi
   rw [List.length_reverse] at hi
   rw [List.getElem_reverse, List.getElem_reverse]
-  have h1 := hadj (L.length - 1 - (i + 1)) (by omega)
-  have heq : L.length - 1 - (i + 1) + 1 = L.length - 1 - i := by omega
+  have h1 := hadj (L.length - 1 - (i + 1)) (by wr_omega)
+  have heq : L.length - 1 - (i + 1) + 1 = L.length - 1 - i := by wr_omega
   exact hasEdge_symm (by simpa only [heq] using h1)
 
 lemma IsOffWallPath.take {G_off : Graph} {L : List ℕ} (hL : IsOffWallPath G_off L)
     {k : ℕ} (hk2 : 2 ≤ k) (hkle : k ≤ L.length) :
     IsOffWallPath G_off (L.take k) := by
   rcases hL with ⟨_, hnd, hlt, hadj⟩
-  refine ⟨by rw [List.length_take]; omega, hnd.sublist (List.take_sublist k L),
+  refine ⟨by rw [List.length_take]; wr_omega, hnd.sublist (List.take_sublist k L),
     fun v hv => hlt v (List.mem_of_mem_take hv), ?_⟩
   intro i hi
   rw [List.length_take] at hi
   rw [List.getElem_take, List.getElem_take]
-  exact hadj i (by omega)
+  exact hadj i (by wr_omega)
 
 lemma IsOffWallPath.drop {G_off : Graph} {L : List ℕ} (hL : IsOffWallPath G_off L)
     {k : ℕ} (hk : k + 2 ≤ L.length) :
     IsOffWallPath G_off (L.drop k) := by
   rcases hL with ⟨_, hnd, hlt, hadj⟩
-  refine ⟨by rw [List.length_drop]; omega, hnd.sublist (List.drop_sublist k L),
+  refine ⟨by rw [List.length_drop]; wr_omega, hnd.sublist (List.drop_sublist k L),
     fun v hv => hlt v (List.mem_of_mem_drop hv), ?_⟩
   intro i hi
   rw [List.length_drop] at hi
   rw [List.getElem_drop, List.getElem_drop]
-  have heq : k + (i + 1) = (k + i) + 1 := by omega
-  simpa only [heq] using hadj (k + i) (by omega)
+  have heq : k + (i + 1) = (k + i) + 1 := by wr_omega
+  simpa only [heq] using hadj (k + i) (by wr_omega)
 
 lemma IsOffWallPath.append_tail {G_off : Graph} {A B : List ℕ}
     (hA : IsOffWallPath G_off A) (hB : IsOffWallPath G_off B)
@@ -207,7 +207,7 @@ lemma IsOffWallPath.append_tail {G_off : Graph} {A B : List ℕ}
     have hAB_disj : ∀ x ∈ A, ∀ y ∈ bs, x ≠ y := by
       intro x hx y hy heq; subst heq
       exact hb0_not_bs (hdisj x hx (List.mem_cons_of_mem b0 hy) ▸ hy)
-    refine ⟨by simp; omega, List.nodup_append.2 ⟨hAnd, hbs_nd, hAB_disj⟩, ?_, ?_⟩
+    refine ⟨by simp; wr_omega, List.nodup_append.2 ⟨hAnd, hbs_nd, hAB_disj⟩, ?_, ?_⟩
     · intro v hv
       rcases List.mem_append.1 hv with hv | hv
       · exact hAlt v hv
@@ -215,28 +215,28 @@ lemma IsOffWallPath.append_tail {G_off : Graph} {A B : List ℕ}
     · intro i hi
       rw [List.length_append] at hi
       by_cases hiA : i + 1 < A.length
-      · rw [List.getElem_append_left (by omega), List.getElem_append_left hiA]
+      · rw [List.getElem_append_left (by wr_omega), List.getElem_append_left hiA]
         exact hAadj i hiA
       · by_cases hiEq : i + 1 = A.length
-        · rw [List.getElem_append_left (by omega), List.getElem_append_right (by omega)]
-          have h1 : A[i]'(by omega) = b0 := by
-            have := list_getLastD_eq_getElem (by omega : 0 < A.length)
-            have heqi : i = A.length - 1 := by omega
+        · rw [List.getElem_append_left (by wr_omega), List.getElem_append_right (by wr_omega)]
+          have h1 : A[i]'(by wr_omega) = b0 := by
+            have := list_getLastD_eq_getElem (by wr_omega : 0 < A.length)
+            have heqi : i = A.length - 1 := by wr_omega
             simpa only [heqi, ← this] using hmeet
-          have hbs_pos : 1 ≤ bs.length := by simp at hBlen; omega
-          have heq0 : i + 1 - A.length = 0 := by omega
-          have h2 : bs[i + 1 - A.length]'(by omega) = (b0 :: bs)[1]'(by simp; omega) := by
+          have hbs_pos : 1 ≤ bs.length := by simp at hBlen; wr_omega
+          have heq0 : i + 1 - A.length = 0 := by wr_omega
+          have h2 : bs[i + 1 - A.length]'(by wr_omega) = (b0 :: bs)[1]'(by simp; wr_omega) := by
             simp only [heq0, List.getElem_cons_succ]
           rw [h1, h2]
-          exact hBadj 0 (by simp; omega)
-        · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)]
-          have hstep := hBadj (i + 1 - A.length) (by simp at hBlen ⊢; omega)
-          have heq1 : (b0 :: bs)[i + 1 - A.length]'(by simp at hBlen ⊢; omega) =
-              bs[i - A.length]'(by omega) := by
-            have hpos : i + 1 - A.length = (i - A.length) + 1 := by omega
+          exact hBadj 0 (by simp; wr_omega)
+        · rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega)]
+          have hstep := hBadj (i + 1 - A.length) (by simp at hBlen ⊢; wr_omega)
+          have heq1 : (b0 :: bs)[i + 1 - A.length]'(by simp at hBlen ⊢; wr_omega) =
+              bs[i - A.length]'(by wr_omega) := by
+            have hpos : i + 1 - A.length = (i - A.length) + 1 := by wr_omega
             simp only [hpos, List.getElem_cons_succ]
-          have heq2 : (b0 :: bs)[i + 1 - A.length + 1]'(by simp at hBlen ⊢; omega) =
-              bs[i + 1 - A.length]'(by omega) := by
+          have heq2 : (b0 :: bs)[i + 1 - A.length + 1]'(by simp at hBlen ⊢; wr_omega) =
+              bs[i + 1 - A.length]'(by wr_omega) := by
             simp only [List.getElem_cons_succ]
           rw [← heq1, ← heq2]
           exact hstep
@@ -280,31 +280,31 @@ theorem offWallPath_to_gmGraph {G : Graph} (hG : G.IsValid)
   have hle_ind : (G.toGMGraph hG).induce (V(G.toGMGraph hG) \ Z) ≤ G.toGMGraph hG :=
     (G.toGMGraph hG).induce_le Set.sdiff_subset
   have hstepG : ∀ k : Fin (L.length - 1),
-      ∃ j : Fin G.m, Joins (G.edge j) (L[k.1]'(by omega)) (L[k.1 + 1]'(by omega)) ∧
+      ∃ j : Fin G.m, Joins (G.edge j) (L[k.1]'(by wr_omega)) (L[k.1 + 1]'(by wr_omega)) ∧
         j.1 ∉ E(H_drawn.graph) ∧ (G.edge j).1 ∉ Z ∧ (G.edge j).2 ∉ Z := by
     intro k
-    obtain ⟨e', hjoin⟩ := (hasEdge_iff_exists_fin _ _ _).mp (hadj k.1 (by omega))
+    obtain ⟨e', hjoin⟩ := (hasEdge_iff_exists_fin _ _ _).mp (hadj k.1 (by wr_omega))
     obtain ⟨j, heq, hnotW, h1, h2⟩ := offWallGraph_edge_spec hWE hZ hG (j' := e')
     exact ⟨j, heq ▸ hjoin, hnotW, h1, h2⟩
   have hV_spec : ∀ v ∈ L, v < G.n ∧ v ∉ Z := by
     intro v hv
     rcases List.mem_iff_getElem.mp hv with ⟨k, hk, rfl⟩
     by_cases hk1 : k + 1 < L.length
-    · obtain ⟨j, hjoin, _, h1, h2⟩ := hstepG ⟨k, by omega⟩
+    · obtain ⟨j, hjoin, _, h1, h2⟩ := hstepG ⟨k, by wr_omega⟩
       have hgv := hG _ (List.getElem_mem j.2)
       rcases hjoin with ⟨ha, _⟩ | ⟨_, hb⟩
       · rw [← ha]; exact ⟨hgv.1, h1⟩
       · rw [← hb]; exact ⟨hgv.2, h2⟩
-    · obtain ⟨j, hjoin, _, h1, h2⟩ := hstepG ⟨k - 1, by omega⟩
+    · obtain ⟨j, hjoin, _, h1, h2⟩ := hstepG ⟨k - 1, by wr_omega⟩
       have hgv := hG _ (List.getElem_mem j.2)
-      have hsub : k - 1 + 1 = k := by omega
+      have hsub : k - 1 + 1 = k := by wr_omega
       simp only [hsub] at hjoin
       rcases hjoin with ⟨_, hb⟩ | ⟨ha, _⟩
       · rw [← hb]; exact ⟨hgv.2, h2⟩
       · rw [← ha]; exact ⟨hgv.1, h1⟩
   let P_md : Path := ⟨L, List.ofFn fun k : Fin (L.length - 1) => (hstepG k).choose.1⟩
   have hP_md : P_md.IsPathIn G {v | v < G.n} {e | e < G.m} := by
-    refine ⟨hne, hnd, by simp [P_md]; omega, fun v hv => (hV_spec v hv).1, ?_⟩
+    refine ⟨hne, hnd, by simp [P_md]; wr_omega, fun v hv => (hV_spec v hv).1, ?_⟩
     intro ⟨k, hk⟩
     have hk' : k < L.length - 1 := by simpa [P_md] using hk
     have hsp := (hstepG ⟨k, hk'⟩).choose_spec
@@ -314,7 +314,7 @@ theorem offWallPath_to_gmGraph {G : Graph} (hG : G.IsValid)
     have hed : G.edge ⟨P_md.edges[k]'hk, hget ▸ hlt⟩ = G.edge (hstepG ⟨k, hk'⟩).choose := by
       congr 1; exact Fin.ext hget
     change Joins (G.edge ⟨P_md.edges[k]'hk, hget ▸ hlt⟩) (L.getD k 0) (L.getD (k + 1) 0)
-    rw [hed, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [hed, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     exact hsp.1
   let P_gm := P_md.toGMSubgraph G hG hP_md
   have hPgm_G := Path.toGMSubgraph_isGraphPathWithEnds hG hP_md
@@ -392,9 +392,9 @@ lemma Valid.leaves_nodup {G_off : Graph} {W_V : Set ℕ} {S : RawSpider} (hS : S
     simp only [leaves, List.nodup_cons, List.mem_singleton, List.not_mem_nil, not_false_eq_true,
       List.nodup_nil, and_true]
     intro heq
-    rw [list_headD_eq_getElem0 (by omega), list_getLastD_eq_getElem (by omega)] at heq
+    rw [list_headD_eq_getElem0 (by wr_omega), list_getLastD_eq_getElem (by wr_omega)] at heq
     have := (List.Nodup.getElem_inj_iff hnd).mp heq
-    omega
+    wr_omega
   | many c rs =>
     rcases hS with ⟨_, hray, hdisj⟩
     simp only [leaves]
@@ -407,9 +407,9 @@ lemma Valid.leaves_nodup {G_off : Graph} {W_V : Set ℕ} {S : RawSpider} (hS : S
     have hri := hray (rs[i]'hi) (List.getElem_mem hi)
     have hrj := hray (rs[j]'hj) (List.getElem_mem hj)
     have hmi : (rs[i]'hi).getLastD 0 ∈ rs[i]'hi := by
-      rw [list_getLastD_eq_getElem (by have := hri.1.1; omega)]; exact List.getElem_mem _
+      rw [list_getLastD_eq_getElem (by have := hri.1.1; wr_omega)]; exact List.getElem_mem _
     have hmj : (rs[i]'hi).getLastD 0 ∈ rs[j]'hj := by
-      rw [hij, list_getLastD_eq_getElem (by have := hrj.1.1; omega)]; exact List.getElem_mem _
+      rw [hij, list_getLastD_eq_getElem (by have := hrj.1.1; wr_omega)]; exact List.getElem_mem _
     have heqc := hdisj i j hi hj hne _ hmi hmj
     exact hri.2.2.1 (heqc ▸ hri.2.2.2.1)
 
@@ -417,7 +417,7 @@ lemma Valid.leaves_length_ge_two {G_off : Graph} {W_V : Set ℕ} {S : RawSpider}
     (hS : S.Valid G_off W_V) : 2 ≤ S.leaves.length := by
   cases S with
   | two L => simp [leaves]
-  | many c rs => simp only [leaves, List.length_map]; have := hS.1; omega
+  | many c rs => simp only [leaves, List.length_map]; have := hS.1; wr_omega
 
 lemma Valid.leaves_eq_inter_wall {G_off : Graph} {W_V : Set ℕ} {S : RawSpider}
     (hS : S.Valid G_off W_V) : {v | v ∈ S.leaves} = S.verts ∩ W_V := by
@@ -429,16 +429,16 @@ lemma Valid.leaves_eq_inter_wall {G_off : Graph} {W_V : Set ℕ} {S : RawSpider}
     simp only [leaves, verts, List.mem_cons, List.not_mem_nil, or_false, mem_ofPred_eq]
     constructor
     · rintro (rfl | rfl)
-      · exact ⟨by rw [list_headD_eq_getElem0 (by omega)]; exact List.getElem_mem _, hhead⟩
-      · exact ⟨by rw [list_getLastD_eq_getElem (by omega)]; exact List.getElem_mem _, hlast⟩
+      · exact ⟨by rw [list_headD_eq_getElem0 (by wr_omega)]; exact List.getElem_mem _, hhead⟩
+      · exact ⟨by rw [list_getLastD_eq_getElem (by wr_omega)]; exact List.getElem_mem _, hlast⟩
     · rintro ⟨hvL, hvW⟩
       rcases List.mem_iff_getElem.mp hvL with ⟨i, hi, rfl⟩
       by_cases hi0 : i = 0
-      · left; subst hi0; rw [list_headD_eq_getElem0 (by omega)]
+      · left; subst hi0; rw [list_headD_eq_getElem0 (by wr_omega)]
       · by_cases hil : i + 1 = L.length
-        · right; rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        · right; rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         · exfalso
-          have hni := hint i (by omega) (by omega)
+          have hni := hint i (by wr_omega) (by wr_omega)
           rw [List.getD_eq_getElem _ _ hi] at hni
           exact hni hvW
   | many c rs =>
@@ -447,16 +447,16 @@ lemma Valid.leaves_eq_inter_wall {G_off : Graph} {W_V : Set ℕ} {S : RawSpider}
     constructor
     · rintro ⟨R, hR, rfl⟩
       have hr := hray R hR
-      exact ⟨⟨R, hR, by rw [list_getLastD_eq_getElem (by have := hr.1.1; omega)]; exact List.getElem_mem _⟩,
+      exact ⟨⟨R, hR, by rw [list_getLastD_eq_getElem (by have := hr.1.1; wr_omega)]; exact List.getElem_mem _⟩,
         hr.2.2.2.1⟩
     · rintro ⟨⟨R, hR, hvR⟩, hvW⟩
       have hr := hray R hR
       rcases List.mem_iff_getElem.mp hvR with ⟨i, hi, rfl⟩
       by_cases hil : i + 1 = R.length
       · refine ⟨R, hR, ?_⟩
-        rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
       · exfalso
-        have hni := hr.2.2.2.2 i (by omega)
+        have hni := hr.2.2.2.2 i (by wr_omega)
         rw [List.getD_eq_getElem _ _ hi] at hni
         exact hni hvW
 
@@ -478,19 +478,19 @@ lemma dropRay_spec {G_off : Graph} {W_V : Set ℕ} {c r : ℕ} {rs : List (List 
     (∀ a (ha : a < rs'.length), ∀ v, v ∈ rs'[a]'ha → v ∈ rs[r]'hr → v = c) ∧
     S'.offWallVerts W_V ⊆ (RawSpider.many c rs).offWallVerts W_V := by
   rcases hS with ⟨h3, hrays, hray_disj⟩
-  set rs' := swapPop rs r
+  wr_set rs' := swapPop rs r
   have hrs'_len : rs'.length = rs.length - 1 := swapPop_length rs r
   have hrs'_mem : ∀ Q ∈ rs', Q ∈ rs := fun Q hQ => mem_of_mem_swapPop hr hQ
   have hrs'_disj : ∀ a b (ha : a < rs'.length) (hb : b < rs'.length), a ≠ b →
       ∀ v, v ∈ rs'[a]'ha → v ∈ rs'[b]'hb → v = c := by
     intro a b ha hb hab v hva hvb
-    rw [swapPop_getElem_eq_swapPopIdx hr (by omega)] at hva hvb
-    exact hray_disj _ _ (swapPopIdx_lt hr (by omega)) (swapPopIdx_lt hr (by omega))
-      (fun h => hab (swapPopIdx_inj (by omega) (by omega) h)) v hva hvb
+    rw [swapPop_getElem_eq_swapPopIdx hr (by wr_omega)] at hva hvb
+    exact hray_disj _ _ (swapPopIdx_lt hr (by wr_omega)) (swapPopIdx_lt hr (by wr_omega))
+      (fun h => hab (swapPopIdx_inj (by wr_omega) (by wr_omega) h)) v hva hvb
   have hrs'_disj_R : ∀ a (ha : a < rs'.length), ∀ v, v ∈ rs'[a]'ha → v ∈ rs[r]'hr → v = c := by
     intro a ha v hva hvR
-    rw [swapPop_getElem_eq_swapPopIdx hr (by omega)] at hva
-    exact hray_disj _ r (swapPopIdx_lt hr (by omega)) hr (swapPopIdx_ne (by omega)) v hva hvR
+    rw [swapPop_getElem_eq_swapPopIdx hr (by wr_omega)] at hva
+    exact hray_disj _ r (swapPopIdx_lt hr (by wr_omega)) hr (swapPopIdx_ne (by wr_omega)) v hva hvR
   have hmain : (dropRay c r rs).Valid G_off W_V ∧
       (dropRay c r rs).leaves = rs'.map (fun Q => Q.getLastD 0) ∧
       (dropRay c r rs).verts = {v | ∃ Q ∈ rs', v ∈ Q} := by
@@ -503,44 +503,44 @@ lemma dropRay_spec {G_off : Graph} {W_V : Set ℕ} {c r : ℕ} {rs : List (List 
         else RawSpider.many c rs').verts = {v | ∃ Q ∈ rs', v ∈ Q}
     by_cases h2 : rs'.length = 2
     · simp only [h2, ↓reduceIte]
-      set A := rs'[0]'(by omega)
-      set B := rs'[1]'(by omega)
-      have hA_eq : rs'.getD 0 [] = A := List.getD_eq_getElem _ _ (by omega)
-      have hB_eq : rs'.getD 1 [] = B := List.getD_eq_getElem _ _ (by omega)
+      wr_set A := rs'[0]'(by wr_omega)
+      wr_set B := rs'[1]'(by wr_omega)
+      have hA_eq : rs'.getD 0 [] = A := List.getD_eq_getElem _ _ (by wr_omega)
+      have hB_eq : rs'.getD 1 [] = B := List.getD_eq_getElem _ _ (by wr_omega)
       rw [hA_eq, hB_eq]
-      have hA_ray := hrays A (hrs'_mem A (List.getElem_mem (by omega)))
-      have hB_ray := hrays B (hrs'_mem B (List.getElem_mem (by omega)))
+      have hA_ray := hrays A (hrs'_mem A (List.getElem_mem (by wr_omega)))
+      have hB_ray := hrays B (hrs'_mem B (List.getElem_mem (by wr_omega)))
       have hAB_disj : ∀ x, x ∈ A.reverse → x ∈ B → x = B.headD 0 := by
         intro x hxA hxB
         rw [hB_ray.2.1]
-        exact hrs'_disj 0 1 (by omega) (by omega) (by omega) x (List.mem_reverse.mp hxA) hxB
+        exact hrs'_disj 0 1 (by wr_omega) (by wr_omega) (by wr_omega) x (List.mem_reverse.mp hxA) hxB
       have hP : IsOffWallPath G_off (A.reverse ++ B.tail) :=
         IsOffWallPath.append_tail hA_ray.1.reverse hB_ray.1
-          (by rw [list_getLastD_reverse (by have := hA_ray.1.1; omega), hA_ray.2.1, hB_ray.2.1])
+          (by rw [list_getLastD_reverse (by have := hA_ray.1.1; wr_omega), hA_ray.2.1, hB_ray.2.1])
           hAB_disj
       refine ⟨⟨hP, ?_, ?_, ?_⟩, ?_, ?_⟩
-      · rw [IsOffWallPath.append_tail_headD (by simp; have := hA_ray.1.1; omega),
-          list_headD_reverse (by have := hA_ray.1.1; omega)]
+      · rw [IsOffWallPath.append_tail_headD (by simp; have := hA_ray.1.1; wr_omega),
+          list_headD_reverse (by have := hA_ray.1.1; wr_omega)]
         exact hA_ray.2.2.2.1
       · rw [IsOffWallPath.append_tail_getLastD hB_ray.1.1]
         exact hB_ray.2.2.2.1
       · intro i hi0 hi1 hvW
-        rw [List.getD_eq_getElem _ _ (by omega)] at hvW
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hvW
         by_cases hiA : i < A.reverse.length
         · rw [List.getElem_append_left hiA, List.getElem_reverse] at hvW
           rw [List.length_reverse] at hiA
-          have hni := hA_ray.2.2.2.2 (A.length - 1 - i) (by omega)
-          rw [List.getD_eq_getElem _ _ (by omega)] at hni
+          have hni := hA_ray.2.2.2.2 (A.length - 1 - i) (by wr_omega)
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at hni
           exact hni hvW
         · have hiA' : A.length ≤ i := by simpa [List.length_reverse] using hiA
-          rw [List.getElem_append_right (by omega)] at hvW
+          rw [List.getElem_append_right (by wr_omega)] at hvW
           cases hBeq : B with
           | nil => have := hB_ray.1.1; simp [hBeq] at this
           | cons b0 bt =>
             simp only [hBeq, List.tail_cons, List.length_append, List.length_reverse] at hvW hi1
             have hni := hB_ray.2.2.2.2 (i - A.length + 1) (by
-              simp only [hBeq, List.length_cons] at hi1 ⊢; omega)
-            rw [List.getD_eq_getElem _ _ (by simp only [hBeq, List.length_cons] at hi1 ⊢; omega)] at hni
+              simp only [hBeq, List.length_cons] at hi1 ⊢; wr_omega)
+            rw [List.getD_eq_getElem _ _ (by simp only [hBeq, List.length_cons] at hi1 ⊢; wr_omega)] at hni
             simp only [hBeq, List.getElem_cons_succ] at hni
             exact hni hvW
       · cases hrs'eq : rs' with
@@ -555,17 +555,17 @@ lemma dropRay_spec {G_off : Graph} {W_V : Set ℕ} {c r : ℕ} {rs : List (List 
               have hA0 : A = q0 := by simp [A, hrs'eq]
               have hB1 : B = q1 := by simp [B, hrs'eq]
               simp only [RawSpider.leaves, List.map_cons, List.map_nil]
-              rw [IsOffWallPath.append_tail_headD (by simp; have := hA_ray.1.1; omega),
-                list_headD_reverse (by have := hA_ray.1.1; omega),
+              rw [IsOffWallPath.append_tail_headD (by simp; have := hA_ray.1.1; wr_omega),
+                list_headD_reverse (by have := hA_ray.1.1; wr_omega),
                 IsOffWallPath.append_tail_getLastD hB_ray.1.1, hA0, hB1]
       · ext v; simp only [RawSpider.verts, mem_ofPred_eq, List.mem_append, List.mem_reverse]
         constructor
         · rintro (hvA | hvB)
-          · exact ⟨A, List.getElem_mem (by omega), hvA⟩
-          · exact ⟨B, List.getElem_mem (by omega), List.mem_of_mem_tail hvB⟩
+          · exact ⟨A, List.getElem_mem (by wr_omega), hvA⟩
+          · exact ⟨B, List.getElem_mem (by wr_omega), List.mem_of_mem_tail hvB⟩
         · rintro ⟨Q, hQ, hvQ⟩
           rcases List.mem_iff_getElem.mp hQ with ⟨a, ha, rfl⟩
-          have ha01 : a = 0 ∨ a = 1 := by omega
+          have ha01 : a = 0 ∨ a = 1 := by wr_omega
           rcases ha01 with rfl | rfl
           · exact Or.inl hvQ
           · cases hBeq : B with
@@ -576,11 +576,11 @@ lemma dropRay_spec {G_off : Graph} {W_V : Set ℕ} {c r : ℕ} {rs : List (List 
               rcases List.mem_cons.mp hvQ with rfl | hvt
               · left
                 have hb0c : v = c := by have := hB_ray.2.1; rw [hBeq] at this; exact this
-                rw [hb0c, ← hA_ray.2.1, list_headD_eq_getElem0 (by have := hA_ray.1.1; omega)]
+                rw [hb0c, ← hA_ray.2.1, list_headD_eq_getElem0 (by have := hA_ray.1.1; wr_omega)]
                 exact List.getElem_mem _
               · exact Or.inr (by simp [hvt])
     · simp only [h2, ↓reduceIte]
-      exact ⟨⟨by omega, fun Q hQ => hrays Q (hrs'_mem Q hQ), hrs'_disj⟩, rfl, rfl⟩
+      exact ⟨⟨by wr_omega, fun Q hQ => hrays Q (hrs'_mem Q hQ), hrs'_disj⟩, rfl, rfl⟩
   refine ⟨hmain.1, hmain.2.1, hmain.2.2, hrs'_disj_R, ?_⟩
   intro v ⟨hv, hvW⟩
   rw [hmain.2.2] at hv
@@ -615,11 +615,11 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
     rcases hS with ⟨hP, hhead, hlast, hint⟩
     obtain ⟨P, hP_path, hPV, hPE, hVZ⟩ := offWallPath_to_gmGraph hG hHG hWE hZ hP
     have hfl_ne : L.headD 0 ≠ L.getLastD 0 := by
-      rw [list_headD_eq_getElem0 (by have := hP.1; omega),
-        list_getLastD_eq_getElem (by have := hP.1; omega)]
+      rw [list_headD_eq_getElem0 (by have := hP.1; wr_omega),
+        list_getLastD_eq_getElem (by have := hP.1; wr_omega)]
       intro heq
       have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq
-      have := hP.1; omega
+      have := hP.1; wr_omega
     have hP_inter : V(P) ∩ V(H_drawn.graph) = {L.headD 0, L.getLastD 0} := by
       have h1 := Valid.leaves_eq_inter_wall (S := two L) ⟨hP, hhead, hlast, hint⟩
       rw [hPV]
@@ -636,7 +636,7 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
     rcases hS with ⟨h3, hrays, hdisj⟩
     have hnd_leaves := Valid.leaves_nodup (S := many c rs) ⟨h3, hrays, hdisj⟩
     have hc_notW : c ∉ V(H_drawn.graph) :=
-      (hrays (rs[0]'(by omega)) (List.getElem_mem (by omega))).2.2.1
+      (hrays (rs[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))).2.2.1
     have hlift : ∀ R : List ℕ, R ∈ rs →
         ∃ P : _root_.Graph ℕ ℕ,
           IsGraphPathWithEnds G' P c (R.getLastD 0) ∧
@@ -654,13 +654,13 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
       · rintro ⟨hvR, hvW⟩
         rcases List.mem_iff_getElem.mp hvR with ⟨i, hi, rfl⟩
         by_cases hil : i + 1 = R.length
-        · rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        · rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         · exfalso
-          have hni := hr.2.2.2.2 i (by omega)
+          have hni := hr.2.2.2.2 i (by wr_omega)
           rw [List.getD_eq_getElem _ _ hi] at hni
           exact hni hvW
       · rintro rfl
-        exact ⟨by rw [list_getLastD_eq_getElem (by have := hr.1.1; omega)]; exact List.getElem_mem _,
+        exact ⟨by rw [list_getLastD_eq_getElem (by have := hr.1.1; wr_omega)]; exact List.getElem_mem _,
           hr.2.2.2.1⟩
     let Lfin : Finset ℕ := (many c rs).leaves.toFinset
     have hLcard : 3 ≤ Lfin.card := by
@@ -681,7 +681,7 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
         (∀ v ∈ R, v < G.n ∧ v ∉ Z) := by
       intro u hu
       rcases (hfindR u hu).choose_spec with ⟨hR1, hR2⟩
-      set P0 := (hlift _ hR1).choose
+      wr_set P0 := (hlift _ hR1).choose
       have hsp := (hlift _ hR1).choose_spec
       have hray_eq : rayOf u = P0 := by simp only [rayOf, hu, ↓reduceDIte]; rfl
       refine ⟨hR1, hR2, ?_, ?_, ?_, ?_, hsp.2.2.2.2⟩
@@ -729,10 +729,10 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
           · exfalso
             have hr1 := hrays R hR
             have hm1 : R.getLastD 0 ∈ rs[i1]'hi1 := by
-              rw [h1, list_getLastD_eq_getElem (by have := hr1.1.1; omega)]; exact List.getElem_mem _
+              rw [h1, list_getLastD_eq_getElem (by have := hr1.1.1; wr_omega)]; exact List.getElem_mem _
             have hm2 : R.getLastD 0 ∈ rs[i2]'hi2 := by
               have hr2 := hrays _ hR'
-              have hlen2 : 0 < (hfindR (R.getLastD 0) hu).choose.length := by have := hr2.1.1; omega
+              have hlen2 : 0 < (hfindR (R.getLastD 0) hu).choose.length := by have := hr2.1.1; wr_omega
               rw [← hL', h2, list_getLastD_eq_getElem hlen2]
               exact List.getElem_mem _
             exact hr1.2.2.1 ((hdisj i1 i2 hi1 hi2 heq _ hm1 hm2) ▸ hr1.2.2.2.1)
@@ -746,9 +746,9 @@ theorem Valid.toSpiderTree {G : Graph} (hG : G.IsValid)
       rw [hV] at hvu
       exact hVZ v hvu
     have hc_mem_T : c ∈ V(T.tree) := by
-      rw [hTV_eq]; refine ⟨rs[0]'(by omega), List.getElem_mem (by omega), ?_⟩
-      have hr0 := hrays (rs[0]'(by omega)) (List.getElem_mem (by omega))
-      rw [← hr0.2.1, list_headD_eq_getElem0 (by have := hr0.1.1; omega)]; exact List.getElem_mem _
+      rw [hTV_eq]; refine ⟨rs[0]'(by wr_omega), List.getElem_mem (by wr_omega), ?_⟩
+      have hr0 := hrays (rs[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))
+      rw [← hr0.2.1, list_headD_eq_getElem0 (by have := hr0.1.1; wr_omega)]; exact List.getElem_mem _
     refine ⟨T, hTL, hTV_eq, hVZ_all, fun _ => ⟨rayOf, ⟨hc_mem_T, hc_notW⟩, ?_, ?_⟩⟩
     · intro u hu
       have h := hrayOf_spec u (hTL ▸ hu)
@@ -886,7 +886,7 @@ lemma RawForestLocalMin.leaf_unique_subwall_of_three {G_off : Graph} {W_V : Set 
       have hv_fin : v ∈ (F[j₀]'hj₀).leaves.toFinset.erase w₀ :=
         Finset.mem_erase.mpr ⟨Ne.symm hne, List.mem_toFinset.mpr hv⟩
       have hpos : 0 < (((F[j₀]'hj₀).leaves.toFinset.erase w₀).erase v).card := by
-        rw [Finset.card_erase_of_mem hv_fin, Finset.card_erase_of_mem hw_fin]; omega
+        rw [Finset.card_erase_of_mem hv_fin, Finset.card_erase_of_mem hw_fin]; wr_omega
       obtain ⟨u', hu'⟩ := Finset.card_pos.mp hpos
       have hu'1 := Finset.mem_erase.mp hu'
       have hu'2 := Finset.mem_erase.mp hu'1.2
@@ -918,58 +918,58 @@ theorem rawForest_exists_escape_of_uncovered {G : Graph} (hG : G.IsValid)
     ⟨ps, hne, hnd, hlen, hhead, hlast, hint, hadj⟩
   let T : Set ℕ := (V(H_drawn.graph) \ V((H_sub i₀).graph)) ∪ rawForestOffWall V(H_drawn.graph) F
   have hex : ∃ q, 0 < q ∧ q < ps.length ∧ ps[q]! ∈ T := by
-    refine ⟨ps.length - 1, by omega, by omega, Or.inl ?_⟩
+    refine ⟨ps.length - 1, by wr_omega, by wr_omega, Or.inl ?_⟩
     have hget : ps[ps.length - 1]! = ps.getLastD 0 := by
-      rw [getElem!_pos ps (ps.length - 1) (by omega), ← list_getLastD_eq_getElem (by omega)]
+      rw [getElem!_pos ps (ps.length - 1) (by wr_omega), ← list_getLastD_eq_getElem (by wr_omega)]
     rwa [hget]
   let q := Nat.find hex
   have hq_spec := Nat.find_spec hex
   have hq_min : ∀ r, 0 < r → r < q → ps[r]! ∉ T := fun r hr0 hrq hmem =>
-    Nat.find_min hex hrq ⟨hr0, by omega, hmem⟩
+    Nat.find_min hex hrq ⟨hr0, by wr_omega, hmem⟩
   let pref := ps.take (q + 1)
-  have hpref_len : 2 ≤ pref.length := by simp [pref]; omega
+  have hpref_len : 2 ≤ pref.length := by simp [pref]; wr_omega
   have hpref_nd : pref.Nodup := hnd.sublist (List.take_sublist _ _)
   have hvalid := offWallGraph_isValid hG we mz
   have hpref_adj : ∀ i (hi : i + 1 < pref.length),
-      hasEdge (offWallGraph G we mz) (pref[i]'(by omega)) (pref[i + 1]'hi) := by
+      hasEdge (offWallGraph G we mz) (pref[i]'(by wr_omega)) (pref[i + 1]'hi) := by
     intro i hi
     simp only [pref, List.length_take] at hi
     simp only [pref, List.getElem_take]
-    obtain ⟨e', hj'⟩ := hadj i (by omega)
+    obtain ⟨e', hj'⟩ := hadj i (by wr_omega)
     exact (hasEdge_iff_exists_fin _ _ _).mpr ⟨e', hj'⟩
   have hpref_lt : ∀ v ∈ pref, v < (offWallGraph G we mz).n := by
     intro v hv
     rcases List.mem_iff_getElem.mp hv with ⟨k, hk, rfl⟩
     by_cases hk1 : k + 1 < pref.length
     · exact (hasEdge_lt hvalid (hpref_adj k hk1)).1
-    · have h1 := hpref_adj (k - 1) (by omega)
-      have heq : k - 1 + 1 = k := by omega
+    · have h1 := hpref_adj (k - 1) (by wr_omega)
+      have heq : k - 1 + 1 = k := by wr_omega
       exact (hasEdge_lt hvalid (by simpa only [heq] using h1)).2
   have hrev_path := (IsOffWallPath.reverse ⟨hpref_len, hpref_nd, hpref_lt, hpref_adj⟩)
   have hq_pos : 0 < q := hq_spec.1
   have hq_lt : q < ps.length := hq_spec.2.1
-  have hpref_eq : pref.length = q + 1 := by simp [pref]; omega
+  have hpref_eq : pref.length = q + 1 := by simp [pref]; wr_omega
   refine ⟨pref.reverse, hrev_path.1, hrev_path.2.1, hrev_path.2.2.1, ?_, ?_, ?_, hrev_path.2.2.2⟩
-  · rw [list_headD_reverse (by omega), list_getLastD_eq_getElem (by omega)]
-    have heq : pref.length - 1 = q := by omega
+  · rw [list_headD_reverse (by wr_omega), list_getLastD_eq_getElem (by wr_omega)]
+    have heq : pref.length - 1 = q := by wr_omega
     simp only [pref, heq, List.getElem_take]
     have hqm := hq_spec.2.2
     rwa [getElem!_pos ps q hq_lt] at hqm
-  · rw [list_getLastD_reverse (by omega), list_headD_eq_getElem0 (by omega)]
+  · rw [list_getLastD_reverse (by wr_omega), list_headD_eq_getElem0 (by wr_omega)]
     simp only [pref, List.getElem_take]
-    rwa [← list_headD_eq_getElem0 (by omega)]
+    rwa [← list_headD_eq_getElem0 (by wr_omega)]
   · intro i hi0 hi1
     rw [List.length_reverse] at hi1
-    have hidx : pref.reverse.getD i 0 = ps[q - i]'(by omega) := by
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_reverse]; omega), List.getElem_reverse]
-      have heq : pref.length - 1 - i = q - i := by omega
+    have hidx : pref.reverse.getD i 0 = ps[q - i]'(by wr_omega) := by
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_reverse]; wr_omega), List.getElem_reverse]
+      have heq : pref.length - 1 - i = q - i := by wr_omega
       simp only [pref, heq, List.getElem_take]
     rw [hidx]
-    have hnotT : ps[q - i]'(by omega) ∉ T := by
-      have hqm := hq_min (q - i) (by omega) (by omega)
-      rwa [getElem!_pos ps (q - i) (by omega)] at hqm
-    have hnotW : ps[q - i]'(by omega) ∉ V(H_drawn.graph) := hint (q - i) (by omega) (by omega) (by omega)
-    have hnotF : ps[q - i]'(by omega) ∉ rawForestOffWall V(H_drawn.graph) F := fun hf => hnotT (Or.inr hf)
+    have hnotT : ps[q - i]'(by wr_omega) ∉ T := by
+      have hqm := hq_min (q - i) (by wr_omega) (by wr_omega)
+      rwa [getElem!_pos ps (q - i) (by wr_omega)] at hqm
+    have hnotW : ps[q - i]'(by wr_omega) ∉ V(H_drawn.graph) := hint (q - i) (by wr_omega) (by wr_omega) (by wr_omega)
+    have hnotF : ps[q - i]'(by wr_omega) ∉ rawForestOffWall V(H_drawn.graph) F := fun hf => hnotT (Or.inr hf)
     refine ⟨?_, hnotT, fun hin => hnotW (hsubV i₀ ((H_sub i₀).insideVerts_subset hin))⟩
     rintro (hw | hf)
     · exact hnotW hw
@@ -1012,11 +1012,11 @@ theorem rawForestCase1_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     intro S hS; rw [Set.disjoint_left]; intro v hvS hvNew
     rcases List.mem_iff_getElem.mp hvNew.1 with ⟨i, hi, rfl⟩
     by_cases hi0 : i = 0
-    · subst hi0; rw [← list_headD_eq_getElem0 (by omega)] at hvNew; exact hvNew.2 hyW
+    · subst hi0; rw [← list_headD_eq_getElem0 (by wr_omega)] at hvNew; exact hvNew.2 hyW
     · by_cases hil : i + 1 = vs.length
-      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         exact hvNew.2 (heq ▸ hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast))
-      · have hni := (hint i (by omega) (by omega)).1
+      · have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni; exact hni (Or.inr ⟨S, hS, hvS⟩)
   refine ⟨?_, ?_, ?_⟩
   · intro S hS
@@ -1028,21 +1028,21 @@ theorem rawForestCase1_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     by_cases hiF : i < F.length <;> by_cases hjF : j < F.length
     · simp only [rawForestCase1, List.getElem_append_left hiF, List.getElem_append_left hjF]
       exact hF.pairwise_disj i j hiF hjF hne
-    · have hj_eq : j = F.length := by omega
+    · have hj_eq : j = F.length := by wr_omega
       subst hj_eq
       simp only [rawForestCase1, List.getElem_append_left hiF, List.getElem_append_right le_rfl,
         Nat.sub_self, List.getElem_cons_zero]
       exact hS_disj _ (List.getElem_mem hiF)
-    · have hi_eq : i = F.length := by omega
+    · have hi_eq : i = F.length := by wr_omega
       subst hi_eq
       simp only [rawForestCase1, List.getElem_append_left hjF, List.getElem_append_right le_rfl,
         Nat.sub_self, List.getElem_cons_zero]
       exact (hS_disj _ (List.getElem_mem hjF)).symm
-    · omega
+    · wr_omega
   · intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi_lt | hi_eq
     · obtain ⟨j, hj, hcov⟩ := hF.covers i hi_lt
-      refine ⟨j, by simp [rawForestCase1]; omega, ?_⟩
+      refine ⟨j, by simp [rawForestCase1]; wr_omega, ?_⟩
       simpa only [rawForestCase1, List.getElem_append_left hj] using hcov
     · have hi_m : i = ⟨m, hm⟩ := Fin.ext hi_eq
       subst hi_m
@@ -1071,56 +1071,56 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   have hS_old : (RawSpider.two L).Valid G_off W_V := hFj ▸ hF.spiders_valid _ (List.getElem_mem hj)
   rcases hS_old with ⟨⟨hLlen, hLnd, hLlt, hLadj⟩, hLhead, hLlast, hLint⟩
   have hpos_gt0 : 0 < pos := by
-    by_contra h0; have hp0 : pos = 0 := by omega
-    subst hp0; rw [← list_headD_eq_getElem0 (by omega)] at hy_eq; exact hy_notW (hy_eq ▸ hLhead)
+    by_contra h0; have hp0 : pos = 0 := by wr_omega
+    subst hp0; rw [← list_headD_eq_getElem0 (by wr_omega)] at hy_eq; exact hy_notW (hy_eq ▸ hLhead)
   have hpos_lt1 : pos + 1 < L.length := by
     by_contra h1
     have hlast_eq : L[pos]'hpos_lt = L.getLastD 0 := by
-      rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+      rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
     rw [hlast_eq] at hy_eq; exact hy_notW (hy_eq ▸ hLlast)
   have hy_getD : L.getD pos 0 = vs.headD 0 := by rw [List.getD_eq_getElem _ _ hpos_lt, hy_eq]
-  set y := L.getD pos 0
+  wr_set y := L.getD pos 0
   have hy_eq' : y = L[pos]'hpos_lt := by rw [hy_getD, hy_eq]
   have hy_notW' : y ∉ W_V := by rw [hy_getD]; exact hy_notW
-  set R0 := (L.take (pos + 1)).reverse
-  set R1 := L.drop pos
+  wr_set R0 := (L.take (pos + 1)).reverse
+  wr_set R1 := L.drop pos
   have hR0_ray : IsOffWallRay G_off W_V y R0 := by
-    refine ⟨(IsOffWallPath.take ⟨hLlen, hLnd, hLlt, hLadj⟩ (by omega) (by omega)).reverse, ?_, hy_notW', ?_, ?_⟩
-    · rw [list_headD_reverse (by simp; omega), list_getLastD_eq_getElem (by simp; omega)]
+    refine ⟨(IsOffWallPath.take ⟨hLlen, hLnd, hLlt, hLadj⟩ (by wr_omega) (by wr_omega)).reverse, ?_, hy_notW', ?_, ?_⟩
+    · rw [list_headD_reverse (by simp; wr_omega), list_getLastD_eq_getElem (by simp; wr_omega)]
       simp only [List.length_take, List.getElem_take]
-      have heq : min (pos + 1) L.length - 1 = pos := by omega
+      have heq : min (pos + 1) L.length - 1 = pos := by wr_omega
       simp only [heq, hy_eq']
-    · rw [list_getLastD_reverse (by simp; omega), list_headD_eq_getElem0 (by simp; omega)]
+    · rw [list_getLastD_reverse (by simp; wr_omega), list_headD_eq_getElem0 (by simp; wr_omega)]
       simp only [List.getElem_take]
-      rwa [← list_headD_eq_getElem0 (by omega)]
+      rwa [← list_headD_eq_getElem0 (by wr_omega)]
     · intro i hi
       simp only [R0, List.length_reverse, List.length_take] at hi
-      rw [List.getD_eq_getElem _ _ (by simp [R0]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [R0]; wr_omega)]
       simp only [R0, List.getElem_reverse, List.length_take, List.getElem_take]
-      have hni := hLint (min (pos + 1) L.length - 1 - i) (by omega) (by omega)
-      rwa [List.getD_eq_getElem _ _ (by omega)] at hni
+      have hni := hLint (min (pos + 1) L.length - 1 - i) (by wr_omega) (by wr_omega)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hni
   have hR1_ray : IsOffWallRay G_off W_V y R1 := by
-    refine ⟨IsOffWallPath.drop ⟨hLlen, hLnd, hLlt, hLadj⟩ (by omega), ?_, hy_notW', ?_, ?_⟩
-    · rw [list_headD_eq_getElem0 (by simp [R1]; omega)]
+    refine ⟨IsOffWallPath.drop ⟨hLlen, hLnd, hLlt, hLadj⟩ (by wr_omega), ?_, hy_notW', ?_, ?_⟩
+    · rw [list_headD_eq_getElem0 (by simp [R1]; wr_omega)]
       simp only [R1, List.getElem_drop, Nat.add_zero, hy_eq']
-    · rw [list_getLastD_eq_getElem (by simp [R1]; omega)]
+    · rw [list_getLastD_eq_getElem (by simp [R1]; wr_omega)]
       simp only [R1, List.length_drop, List.getElem_drop]
-      have heq : pos + (L.length - pos - 1) = L.length - 1 := by omega
+      have heq : pos + (L.length - pos - 1) = L.length - 1 := by wr_omega
       simp only [heq]
-      rwa [← list_getLastD_eq_getElem (by omega)]
+      rwa [← list_getLastD_eq_getElem (by wr_omega)]
     · intro i hi
       simp only [R1, List.length_drop] at hi
-      rw [List.getD_eq_getElem _ _ (by simp [R1]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [R1]; wr_omega)]
       simp only [R1, List.getElem_drop]
-      have hni := hLint (pos + i) (by omega) (by omega)
-      rwa [List.getD_eq_getElem _ _ (by omega)] at hni
+      have hni := hLint (pos + i) (by wr_omega) (by wr_omega)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hni
   have hvs_ray : IsOffWallRay G_off W_V y vs := by
     refine ⟨⟨hlen, hnd, hlt, hadj⟩, hy_getD.symm, hy_notW',
       hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast), ?_⟩
     intro i hi
     by_cases hi0 : i = 0
-    · subst hi0; rw [List.getD_eq_getElem _ _ (by omega), ← list_headD_eq_getElem0 (by omega)]; exact hy_notW
-    · exact fun hW => (hint i (by omega) hi).1 (Or.inl hW)
+    · subst hi0; rw [List.getD_eq_getElem _ _ (by wr_omega), ← list_headD_eq_getElem0 (by wr_omega)]; exact hy_notW
+    · exact fun hW => (hint i (by wr_omega) hi).1 (Or.inl hW)
   have hR0_R1 : ∀ v, v ∈ R0 → v ∈ R1 → v = y := by
     intro v hv0 hv1
     rcases List.mem_iff_getElem.mp (List.mem_reverse.mp hv0) with ⟨a, ha, rfl⟩
@@ -1129,25 +1129,25 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     simp only [R1, List.length_drop, List.getElem_drop] at hb hab
     simp only [List.getElem_take] at hab ⊢
     have hidx := (List.Nodup.getElem_inj_iff hLnd).mp hab.symm
-    have ha_eq : a = pos := by omega
+    have ha_eq : a = pos := by wr_omega
     subst ha_eq; exact hy_eq'.symm
   have hvs_L : ∀ v, v ∈ L → v ∈ vs → v = y := by
     intro v hvL hvvs
     rcases List.mem_iff_getElem.mp hvvs with ⟨i, hi, rfl⟩
     by_cases hi0 : i = 0
-    · subst hi0; rw [← list_headD_eq_getElem0 (by omega), hy_getD]
+    · subst hi0; rw [← list_headD_eq_getElem0 (by wr_omega), hy_getD]
     · by_cases hil : i + 1 = vs.length
       · exfalso
-        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         rw [heq] at hvL
         exact hloc.no_inside_vert_of_uncovered hsubV hdisj hF huncov j hj (vs.getLastD 0) (hFj.symm ▸ hvL) hlast
       · exfalso
-        have hni := (hint i (by omega) (by omega)).1
+        have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni
         by_cases hvW : vs[i]'hi ∈ W_V
         · exact hni (Or.inl hvW)
         · exact hni (Or.inr ⟨RawSpider.two L, hFj ▸ List.getElem_mem hj, hvL, hvW⟩)
-  set S_new := RawSpider.many y [R0, R1, vs]
+  wr_set S_new := RawSpider.many y [R0, R1, vs]
   have hS_valid : S_new.Valid G_off W_V := by
     refine ⟨le_rfl, ?_, ?_⟩
     · intro R hR
@@ -1158,8 +1158,8 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
       · exact hvs_ray
     · intro a b ha hb hab v hva hvb
       simp only [List.length_cons, List.length_nil] at ha hb
-      have : a = 0 ∨ a = 1 ∨ a = 2 := by omega
-      have : b = 0 ∨ b = 1 ∨ b = 2 := by omega
+      have : a = 0 ∨ a = 1 ∨ a = 2 := by wr_omega
+      have : b = 0 ∨ b = 1 ∨ b = 2 := by wr_omega
       rcases ‹a = 0 ∨ a = 1 ∨ a = 2› with rfl | rfl | rfl <;>
         rcases ‹b = 0 ∨ b = 1 ∨ b = 2› with rfl | rfl | rfl
       · exact (hab rfl).elim
@@ -1174,15 +1174,15 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   have hS_leaves : S_new.leaves = [L.headD 0, L.getLastD 0, vs.getLastD 0] := by
     simp only [S_new, RawSpider.leaves, List.map_cons, List.map_nil]
     congr 1
-    · rw [list_getLastD_reverse (by simp; omega), list_headD_eq_getElem0 (by simp; omega)]
+    · rw [list_getLastD_reverse (by simp; wr_omega), list_headD_eq_getElem0 (by simp; wr_omega)]
       simp only [List.getElem_take]
-      exact (list_headD_eq_getElem0 (by omega)).symm
+      exact (list_headD_eq_getElem0 (by wr_omega)).symm
     · congr 1
-      rw [list_getLastD_eq_getElem (by simp [R1]; omega)]
+      rw [list_getLastD_eq_getElem (by simp [R1]; wr_omega)]
       simp only [R1, List.length_drop, List.getElem_drop]
-      have heq : pos + (L.length - pos - 1) = L.length - 1 := by omega
+      have heq : pos + (L.length - pos - 1) = L.length - 1 := by wr_omega
       simp only [heq]
-      exact (list_getLastD_eq_getElem (by omega)).symm
+      exact (list_getLastD_eq_getElem (by wr_omega)).symm
   have hS_off_sub : S_new.offWallVerts W_V ⊆
       (RawSpider.two L).offWallVerts W_V ∪ {v | v ∈ vs ∧ v ∉ W_V} := by
     intro v ⟨⟨R, hR, hvR⟩, hvW⟩
@@ -1198,12 +1198,12 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     by_cases hi0 : i = 0
     · subst hi0
       have h1 : vs[0]'hi ∈ (RawSpider.two L).offWallVerts W_V :=
-        ⟨by rw [← list_headD_eq_getElem0 (by omega), hy_eq]; exact List.getElem_mem hpos_lt, hv_notW⟩
+        ⟨by rw [← list_headD_eq_getElem0 (by wr_omega), hy_eq]; exact List.getElem_mem hpos_lt, hv_notW⟩
       exact Set.disjoint_left.mp (hF.pairwise_disj j j' hj hj' hne.symm) (hFj.symm ▸ h1) hv_Fj'
     · by_cases hil : i + 1 = vs.length
-      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         exact hv_notW (heq ▸ hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast))
-      · have hni := (hint i (by omega) (by omega)).1
+      · have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni; exact hni (Or.inr ⟨F[j']'hj', List.getElem_mem hj', hv_Fj'⟩)
   refine ⟨?_, ?_, ?_⟩
   · intro S hS
@@ -1217,7 +1217,7 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     have ha' : a < F.length := by simpa [rawForestCase2] using ha
     have hb' : b < F.length := by simpa [rawForestCase2] using hb
     by_cases haj : a = j <;> by_cases hbj : b = j
-    · omega
+    · wr_omega
     · subst haj
       simp only [rawForestCase2, List.getElem_set_self, List.getElem_set_ne (Ne.symm hbj)]
       have hpw := hF.pairwise_disj a b ha' hb' hab; rw [hFj] at hpw
@@ -1233,7 +1233,7 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   · intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi_lt | hi_eq
     · obtain ⟨idx, hidx, v, hv, u, hu, hvin, huout⟩ := hF.covers i hi_lt
-      refine ⟨idx, by simp [rawForestCase2]; omega, ?_⟩
+      refine ⟨idx, by simp [rawForestCase2]; wr_omega, ?_⟩
       by_cases hidx_j : idx = j
       · subst hidx_j
         simp only [rawForestCase2, List.getElem_set_self]
@@ -1249,7 +1249,7 @@ theorem rawForestCase2_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
       subst hi_m
       obtain ⟨u, huL, huOut⟩ := hloc.spider_has_leaf_outside hdisj hF hj ⟨m, hm⟩
       rw [hFj] at huL
-      refine ⟨j, by simp [rawForestCase2]; omega, ?_⟩
+      refine ⟨j, by simp [rawForestCase2]; wr_omega, ?_⟩
       simp only [rawForestCase2, List.getElem_set_self]
       refine ⟨vs.getLastD 0, ?_, u, ?_, hlast, huOut⟩
       · change vs.getLastD 0 ∈ S_new.leaves; rw [hS_leaves]; simp
@@ -1275,34 +1275,34 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   rcases hvs with ⟨hlen, hnd, hlt, _, hlast, hint, hadj⟩
   have hS_old : (RawSpider.many c rs).Valid G_off W_V := hFj ▸ hF.spiders_valid _ (List.getElem_mem hj)
   rcases hS_old with ⟨h3, hrays, hray_disj⟩
-  have hc_notW : c ∉ W_V := (hrays (rs[0]'(by omega)) (List.getElem_mem (by omega))).2.2.1
+  have hc_notW : c ∉ W_V := (hrays (rs[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))).2.2.1
   have hvs_ray : IsOffWallRay G_off W_V c vs := by
     refine ⟨⟨hlen, hnd, hlt, hadj⟩, hy_eq, hc_notW,
       hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast), ?_⟩
     intro i hi
     by_cases hi0 : i = 0
-    · subst hi0; rw [List.getD_eq_getElem _ _ (by omega), ← list_headD_eq_getElem0 (by omega), hy_eq]; exact hc_notW
-    · exact fun hW => (hint i (by omega) hi).1 (Or.inl hW)
+    · subst hi0; rw [List.getD_eq_getElem _ _ (by wr_omega), ← list_headD_eq_getElem0 (by wr_omega), hy_eq]; exact hc_notW
+    · exact fun hW => (hint i (by wr_omega) hi).1 (Or.inl hW)
   have hvs_rs : ∀ R ∈ rs, ∀ v, v ∈ R → v ∈ vs → v = c := by
     intro R hR v hvR hvvs
     rcases List.mem_iff_getElem.mp hvvs with ⟨i, hi, rfl⟩
     by_cases hi0 : i = 0
-    · subst hi0; rw [← list_headD_eq_getElem0 (by omega), hy_eq]
+    · subst hi0; rw [← list_headD_eq_getElem0 (by wr_omega), hy_eq]
     · by_cases hil : i + 1 = vs.length
       · exfalso
-        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         rw [heq] at hvR
         exact hloc.no_inside_vert_of_uncovered hsubV hdisj hF huncov j hj (vs.getLastD 0)
           (hFj.symm ▸ ⟨R, hR, hvR⟩) hlast
       · exfalso
-        have hni := (hint i (by omega) (by omega)).1
+        have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni
         by_cases hvW : vs[i]'hi ∈ W_V
         · exact hni (Or.inl hvW)
         · exact hni (Or.inr ⟨RawSpider.many c rs, hFj ▸ List.getElem_mem hj, ⟨R, hR, hvR⟩, hvW⟩)
-  set S_new := RawSpider.many c (rs ++ [vs])
+  wr_set S_new := RawSpider.many c (rs ++ [vs])
   have hS_valid : S_new.Valid G_off W_V := by
-    refine ⟨by simp; omega, ?_, ?_⟩
+    refine ⟨by simp; wr_omega, ?_, ?_⟩
     · intro R hR
       rcases List.mem_append.1 hR with hR | hR
       · exact hrays R hR
@@ -1312,17 +1312,17 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
       by_cases haR : a < rs.length <;> by_cases hbR : b < rs.length
       · rw [List.getElem_append_left haR] at hva; rw [List.getElem_append_left hbR] at hvb
         exact hray_disj a b haR hbR hab v hva hvb
-      · have hb_eq : b = rs.length := by omega
+      · have hb_eq : b = rs.length := by wr_omega
         subst hb_eq
         rw [List.getElem_append_left haR] at hva
         simp only [List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_cons_zero] at hvb
         exact hvs_rs _ (List.getElem_mem haR) v hva hvb
-      · have ha_eq : a = rs.length := by omega
+      · have ha_eq : a = rs.length := by wr_omega
         subst ha_eq
         rw [List.getElem_append_left hbR] at hvb
         simp only [List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_cons_zero] at hva
         exact hvs_rs _ (List.getElem_mem hbR) v hvb hva
-      · omega
+      · wr_omega
   have hS_off_sub : S_new.offWallVerts W_V ⊆
       (RawSpider.many c rs).offWallVerts W_V ∪ {v | v ∈ vs ∧ v ∉ W_V} := by
     intro v ⟨⟨R, hR, hvR⟩, hvW⟩
@@ -1336,16 +1336,16 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     by_cases hi0 : i = 0
     · subst hi0
       have hc_in : c ∈ (RawSpider.many c rs).offWallVerts W_V := by
-        refine ⟨⟨rs[0]'(by omega), List.getElem_mem (by omega), ?_⟩, hc_notW⟩
-        have hr0 := hrays (rs[0]'(by omega)) (List.getElem_mem (by omega))
-        rw [← hr0.2.1, list_headD_eq_getElem0 (by have := hr0.1.1; omega)]; exact List.getElem_mem _
-      have heq : vs[0]'hi = c := by rw [← list_headD_eq_getElem0 (by omega), hy_eq]
+        refine ⟨⟨rs[0]'(by wr_omega), List.getElem_mem (by wr_omega), ?_⟩, hc_notW⟩
+        have hr0 := hrays (rs[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))
+        rw [← hr0.2.1, list_headD_eq_getElem0 (by have := hr0.1.1; wr_omega)]; exact List.getElem_mem _
+      have heq : vs[0]'hi = c := by rw [← list_headD_eq_getElem0 (by wr_omega), hy_eq]
       have hc_in' : vs[0]'hi ∈ (F[j]'hj).offWallVerts W_V := by rw [hFj, heq]; exact hc_in
       exact Set.disjoint_left.mp (hF.pairwise_disj j j' hj hj' hne.symm) hc_in' hv_Fj'
     · by_cases hil : i + 1 = vs.length
-      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         exact hv_notW (heq ▸ hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast))
-      · have hni := (hint i (by omega) (by omega)).1
+      · have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni; exact hni (Or.inr ⟨F[j']'hj', List.getElem_mem hj', hv_Fj'⟩)
   refine ⟨?_, ?_, ?_⟩
   · intro S hS
@@ -1359,7 +1359,7 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     have ha' : a < F.length := by simpa [rawForestCase3] using ha
     have hb' : b < F.length := by simpa [rawForestCase3] using hb
     by_cases haj : a = j <;> by_cases hbj : b = j
-    · omega
+    · wr_omega
     · subst haj
       simp only [rawForestCase3, List.getElem_set_self, List.getElem_set_ne (Ne.symm hbj)]
       have hpw := hF.pairwise_disj a b ha' hb' hab; rw [hFj] at hpw
@@ -1375,7 +1375,7 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   · intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi_lt | hi_eq
     · obtain ⟨idx, hidx, v, hv, u, hu, hvin, huout⟩ := hF.covers i hi_lt
-      refine ⟨idx, by simp [rawForestCase3]; omega, ?_⟩
+      refine ⟨idx, by simp [rawForestCase3]; wr_omega, ?_⟩
       by_cases hidx_j : idx = j
       · subst hidx_j
         simp only [rawForestCase3, List.getElem_set_self]
@@ -1389,7 +1389,7 @@ theorem rawForestCase3_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
       subst hi_m
       obtain ⟨u, huL, huOut⟩ := hloc.spider_has_leaf_outside hdisj hF hj ⟨m, hm⟩
       rw [hFj] at huL
-      refine ⟨j, by simp [rawForestCase3]; omega, ?_⟩
+      refine ⟨j, by simp [rawForestCase3]; wr_omega, ?_⟩
       simp only [rawForestCase3, List.getElem_set_self]
       refine ⟨vs.getLastD 0, by simp [RawSpider.leaves], u, ?_, hlast, huOut⟩
       simp only [RawSpider.leaves, List.map_append, List.mem_append]; exact Or.inl huL
@@ -1416,82 +1416,82 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   rcases hvs with ⟨hlen, hnd, hlt, _, hlast, hint, hadj⟩
   have hS_old : (RawSpider.many c rs).Valid G_off W_V := hFj ▸ hF.spiders_valid _ (List.getElem_mem hj)
   rcases hS_old with ⟨h3, hrays, hray_disj⟩
-  set R := rs[r]'hr
+  wr_set R := rs[r]'hr
   have hR_getD : rs.getD r [] = R := List.getD_eq_getElem rs [] hr
   have hR_ray : IsOffWallRay G_off W_V c R := hrays R (List.getElem_mem hr)
   rcases hR_ray with ⟨hRpath, hRhead, hc_notW, hRlast, hRint⟩
   have hpos_gt0 : 0 < pos := by
-    by_contra h0; have hp0 : pos = 0 := by omega
-    subst hp0; rw [← list_headD_eq_getElem0 (by have := hRpath.1; omega), hRhead] at hy_eq
+    by_contra h0; have hp0 : pos = 0 := by wr_omega
+    subst hp0; rw [← list_headD_eq_getElem0 (by have := hRpath.1; wr_omega), hRhead] at hy_eq
     exact hy_ne_c hy_eq
   have hpos_lt1 : pos + 1 < R.length := by
     by_contra h1
     have hlast_eq : R[pos]'hpos_lt = R.getLastD 0 := by
-      rw [list_getLastD_eq_getElem (by have := hRpath.1; omega)]; congr 1; omega
+      rw [list_getLastD_eq_getElem (by have := hRpath.1; wr_omega)]; congr 1; wr_omega
     rw [hlast_eq] at hy_eq; exact hy_notW (hy_eq ▸ hRlast)
   have hvs_rs : ∀ R' ∈ rs, ∀ v, v ∈ R' → v ∈ vs → v = vs.headD 0 := by
     intro R' hR' v hvR' hvvs
     rcases List.mem_iff_getElem.mp hvvs with ⟨i, hi, rfl⟩
     by_cases hi0 : i = 0
-    · subst hi0; rw [← list_headD_eq_getElem0 (by omega)]
+    · subst hi0; rw [← list_headD_eq_getElem0 (by wr_omega)]
     · by_cases hil : i + 1 = vs.length
       · exfalso
-        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+        have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         rw [heq] at hvR'
         exact hloc.no_inside_vert_of_uncovered hsubV hdisj hF huncov j hj (vs.getLastD 0)
           (hFj.symm ▸ ⟨R', hR', hvR'⟩) hlast
       · exfalso
-        have hni := (hint i (by omega) (by omega)).1
+        have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni
         by_cases hvW : vs[i]'hi ∈ W_V
         · exact hni (Or.inl hvW)
         · exact hni (Or.inr ⟨RawSpider.many c rs, hFj ▸ List.getElem_mem hj, ⟨R', hR', hvR'⟩, hvW⟩)
   -- Properties of `S_j' = dropRay c r rs`
-  set rs' := swapPop rs r
-  set S_j' := RawSpider.dropRay c r rs
+  wr_set rs' := swapPop rs r
+  wr_set S_j' := RawSpider.dropRay c r rs
   obtain ⟨hSj'_valid, hSj'_leaves, hSj'_verts, hrs'_disj_R, hSj'_sub_old⟩ :=
     RawSpider.dropRay_spec ⟨h3, hrays, hray_disj⟩ hr
   -- New 2-leaf spider `S_new = two ((R.drop pos).reverse ++ vs.tail)`
-  set Rtail := (R.drop pos).reverse
-  set L_new := Rtail ++ vs.tail
-  set S_new := RawSpider.two L_new
-  have hRtail_path : IsOffWallPath G_off Rtail := (hRpath.drop (by omega)).reverse
+  wr_set Rtail := (R.drop pos).reverse
+  wr_set L_new := Rtail ++ vs.tail
+  wr_set S_new := RawSpider.two L_new
+  have hRtail_path : IsOffWallPath G_off Rtail := (hRpath.drop (by wr_omega)).reverse
   have hRtail_last : Rtail.getLastD 0 = vs.headD 0 := by
-    rw [list_getLastD_reverse (by simp; omega), list_headD_eq_getElem0 (by simp; omega)]
+    rw [list_getLastD_reverse (by simp; wr_omega), list_headD_eq_getElem0 (by simp; wr_omega)]
     simp only [List.getElem_drop, Nat.add_zero]
     exact hy_eq.symm
   have hRtail_head : Rtail.headD 0 = R.getLastD 0 := by
-    rw [list_headD_reverse (by simp; omega), list_getLastD_eq_getElem (by simp; omega)]
+    rw [list_headD_reverse (by simp; wr_omega), list_getLastD_eq_getElem (by simp; wr_omega)]
     simp only [List.length_drop, List.getElem_drop]
-    have heq : pos + (R.length - pos - 1) = R.length - 1 := by omega
+    have heq : pos + (R.length - pos - 1) = R.length - 1 := by wr_omega
     simp only [heq]
-    exact (list_getLastD_eq_getElem (by have := hRpath.1; omega)).symm
+    exact (list_getLastD_eq_getElem (by have := hRpath.1; wr_omega)).symm
   have hLnew_path : IsOffWallPath G_off L_new :=
     IsOffWallPath.append_tail hRtail_path ⟨hlen, hnd, hlt, hadj⟩ hRtail_last
       (fun x hx1 hx2 => hvs_rs R (List.getElem_mem hr) x (List.mem_of_mem_drop (List.mem_reverse.mp hx1)) hx2)
   have hLnew_head : L_new.headD 0 = R.getLastD 0 := by
-    rw [IsOffWallPath.append_tail_headD (by have := hRtail_path.1; omega), hRtail_head]
+    rw [IsOffWallPath.append_tail_headD (by have := hRtail_path.1; wr_omega), hRtail_head]
   have hLnew_last : L_new.getLastD 0 = vs.getLastD 0 :=
     IsOffWallPath.append_tail_getLastD hlen
   have hSnew_valid : S_new.Valid G_off W_V := by
     refine ⟨hLnew_path, hLnew_head ▸ hRlast,
       hLnew_last ▸ hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast), ?_⟩
     intro i hi0 hi1 hvW
-    rw [List.getD_eq_getElem _ _ (by omega)] at hvW
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at hvW
     by_cases hiR : i < Rtail.length
     · rw [List.getElem_append_left hiR] at hvW
       simp only [Rtail, List.getElem_reverse, List.length_drop, List.getElem_drop] at hvW
-      have hni := hRint (pos + (R.length - pos - 1 - i)) (by omega)
-      rw [List.getD_eq_getElem _ _ (by omega)] at hni; exact hni hvW
-    · rw [List.getElem_append_right (by omega)] at hvW
+      have hni := hRint (pos + (R.length - pos - 1 - i)) (by wr_omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hni; exact hni hvW
+    · rw [List.getElem_append_right (by wr_omega)] at hvW
       cases hveq : vs with
       | nil => simp [hveq] at hlen
       | cons v0 vt =>
         simp only [hveq, List.tail_cons] at hvW hi1
         have hidx : i - Rtail.length + 1 < vs.length := by
-          simp only [L_new, hveq, List.tail_cons, List.length_append, List.length_cons] at hi1 ⊢; omega
-        have hni := (hint (i - Rtail.length + 1) (by omega) (by
-          simp only [L_new, hveq, List.tail_cons, List.length_append, List.length_cons] at hi1 ⊢; omega)).1
+          simp only [L_new, hveq, List.tail_cons, List.length_append, List.length_cons] at hi1 ⊢; wr_omega
+        have hni := (hint (i - Rtail.length + 1) (by wr_omega) (by
+          simp only [L_new, hveq, List.tail_cons, List.length_append, List.length_cons] at hi1 ⊢; wr_omega)).1
         rw [List.getD_eq_getElem _ _ hidx] at hni
         simp only [hveq, List.getElem_cons_succ] at hni
         exact hni (Or.inl hvW)
@@ -1499,9 +1499,9 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     intro hc_in
     rcases List.mem_iff_getElem.mp hc_in with ⟨t, ht, hct⟩
     simp only [List.length_drop, List.getElem_drop] at ht hct
-    have h0 : R[0]'(by have := hRpath.1; omega) = c := by
-      rw [← list_headD_eq_getElem0 (by have := hRpath.1; omega), hRhead]
-    have := (List.Nodup.getElem_inj_iff hRpath.2.1).mp (hct.trans h0.symm); omega
+    have h0 : R[0]'(by have := hRpath.1; wr_omega) = c := by
+      rw [← list_headD_eq_getElem0 (by have := hRpath.1; wr_omega), hRhead]
+    have := (List.Nodup.getElem_inj_iff hRpath.2.1).mp (hct.trans h0.symm); wr_omega
   have hSj'_Snew_disj : Disjoint (S_j'.offWallVerts W_V) (S_new.offWallVerts W_V) := by
     rw [Set.disjoint_left]; intro v hv1 hv2
     rw [RawSpider.offWallVerts, hSj'_verts] at hv1
@@ -1527,12 +1527,12 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     by_cases hi0 : i = 0
     · subst hi0
       have h1 : vs[0]'hi ∈ (RawSpider.many c rs).offWallVerts W_V :=
-        ⟨⟨R, List.getElem_mem hr, by rw [← list_headD_eq_getElem0 (by omega), hy_eq]; exact List.getElem_mem hpos_lt⟩, hv_notW⟩
+        ⟨⟨R, List.getElem_mem hr, by rw [← list_headD_eq_getElem0 (by wr_omega), hy_eq]; exact List.getElem_mem hpos_lt⟩, hv_notW⟩
       exact Set.disjoint_left.mp (hF.pairwise_disj j j' hj hj' hne.symm) (hFj.symm ▸ h1) hv_Fj'
     · by_cases hil : i + 1 = vs.length
-      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by omega)]; congr 1; omega
+      · have heq : vs[i]'hi = vs.getLastD 0 := by rw [list_getLastD_eq_getElem (by wr_omega)]; congr 1; wr_omega
         exact hv_notW (heq ▸ hsubV ⟨m, hm⟩ ((H_sub ⟨m, hm⟩).insideVerts_subset hlast))
-      · have hni := (hint i (by omega) (by omega)).1
+      · have hni := (hint i (by wr_omega) (by wr_omega)).1
         rw [List.getD_eq_getElem _ _ hi] at hni; exact hni (Or.inr ⟨F[j']'hj', List.getElem_mem hj', hv_Fj'⟩)
   -- Local minimality at step `m` gives every leaf of `F[j]` its own unique covered subwall `i' < m`!
   have h3_F : 3 ≤ (F[j]'hj).leaves.length := by rw [hFj]; simp [RawSpider.leaves]; exact h3
@@ -1555,9 +1555,9 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   · intro a b ha hb hab
     simp only [List.length_append, List.length_set, List.length_singleton] at ha hb
     by_cases haF : a < F.length <;> by_cases hbF : b < F.length
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       by_cases haj : a = j <;> by_cases hbj : b = j
-      · omega
+      · wr_omega
       · subst haj
         simp only [List.getElem_set_self, List.getElem_set_ne (Ne.symm hbj)]
         exact Set.disjoint_of_subset_left hSj'_sub_old (hFj ▸ hF.pairwise_disj a b haF hbF hab)
@@ -1566,9 +1566,9 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
         exact (Set.disjoint_of_subset_left hSj'_sub_old (hFj ▸ hF.pairwise_disj b a hbF haF hab.symm)).symm
       · simp only [List.getElem_set_ne (Ne.symm haj), List.getElem_set_ne (Ne.symm hbj)]
         exact hF.pairwise_disj a b haF hbF hab
-    · have hb_eq : b = F.length := by omega
+    · have hb_eq : b = F.length := by wr_omega
       subst hb_eq
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp)]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp)]
       simp only [List.length_set, Nat.sub_self, List.getElem_cons_zero]
       by_cases haj : a = j
       · subst haj; simp only [List.getElem_set_self]; exact hSj'_Snew_disj
@@ -1576,9 +1576,9 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
         exact (Set.disjoint_of_subset_left hSnew_sub_old_vs
           (Set.disjoint_union_left.mpr ⟨hFj ▸ hF.pairwise_disj j a hj haF (Ne.symm haj),
             hvs_off_disj a haF haj⟩)).symm
-    · have ha_eq : a = F.length := by omega
+    · have ha_eq : a = F.length := by wr_omega
       subst ha_eq
-      rw [List.getElem_append_right (by simp), List.getElem_append_left (by simp; omega)]
+      rw [List.getElem_append_right (by simp), List.getElem_append_left (by simp; wr_omega)]
       simp only [List.length_set, Nat.sub_self, List.getElem_cons_zero]
       by_cases hbj : b = j
       · subst hbj; simp only [List.getElem_set_self]; exact hSj'_Snew_disj.symm
@@ -1586,7 +1586,7 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
         exact Set.disjoint_of_subset_left hSnew_sub_old_vs
           (Set.disjoint_union_left.mpr ⟨hFj ▸ hF.pairwise_disj j b hj hbF (Ne.symm hbj),
             hvs_off_disj b hbF hbj⟩)
-    · omega
+    · wr_omega
   · intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi_lt | hi_eq
     · obtain ⟨idx, hidx, v, hv, u, hu, hvin, huout⟩ := hF.covers i hi_lt
@@ -1596,7 +1596,7 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
         · refine ⟨F.length, by simp, ?_⟩
           rw [List.getElem_append_right (by simp)]
           simp only [List.length_set, Nat.sub_self, List.getElem_cons_zero]
-          have hneq : i ≠ ⟨m, hm⟩ := fun h => by have hv := congrArg Fin.val h; dsimp at hv; omega
+          have hneq : i ≠ ⟨m, hm⟩ := fun h => by have hv := congrArg Fin.val h; dsimp at hv; wr_omega
           exact ⟨R.getLastD 0, by simp only [S_new, RawSpider.leaves, hLnew_head, List.mem_cons, List.not_mem_nil, or_false]; exact Or.inl trivial,
             vs.getLastD 0, by simp only [S_new, RawSpider.leaves, hLnew_last, List.mem_cons, List.not_mem_nil, or_false]; exact Or.inr trivial,
             hv_R ▸ hvin, Set.disjoint_left.mp (hdisj hneq.symm) ((H_sub ⟨m, hm⟩).insideVerts_subset hlast)⟩
@@ -1612,10 +1612,10 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
           have hlen2 : 2 ≤ S_j'.leaves.length := hSj'_valid.leaves_length_ge_two
           have hnd2 : S_j'.leaves.Nodup := hSj'_valid.leaves_nodup
           have hex_u' : ∃ u' ∈ S_j'.leaves, u' ≠ v := by
-            by_cases h0 : S_j'.leaves[0]'(by omega) = v
-            · refine ⟨S_j'.leaves[1]'(by omega), List.getElem_mem _, fun h1 => ?_⟩
-              have := (List.Nodup.getElem_inj_iff hnd2).mp (h1.trans h0.symm); omega
-            · exact ⟨S_j'.leaves[0]'(by omega), List.getElem_mem _, h0⟩
+            by_cases h0 : S_j'.leaves[0]'(by wr_omega) = v
+            · refine ⟨S_j'.leaves[1]'(by wr_omega), List.getElem_mem _, fun h1 => ?_⟩
+              have := (List.Nodup.getElem_inj_iff hnd2).mp (h1.trans h0.symm); wr_omega
+            · exact ⟨S_j'.leaves[0]'(by wr_omega), List.getElem_mem _, h0⟩
           obtain ⟨u', hu'_leaf, hu'_ne_v⟩ := hex_u'
           have hu'_old : u' ∈ (F[idx]'hidx).leaves := by
             rw [hFj]; rw [hSj'_leaves] at hu'_leaf
@@ -1629,18 +1629,18 @@ theorem rawForestCase4_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
             exact Set.disjoint_left.mp (hdisj hne) ((H_sub i_v).insideVerts_subset hv_in_iv)
               ((H_sub i).insideVerts_subset hvin)
           subst hiv_eq
-          refine ⟨idx, by simp; omega, ?_⟩
-          rw [List.getElem_append_left (by simp; omega), List.getElem_set_self]
+          refine ⟨idx, by simp; wr_omega, ?_⟩
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_set_self]
           exact ⟨v, hv_in_j', u', hu'_leaf, hvin, huniq_v u' hu'_old hu'_ne_v⟩
-      · refine ⟨idx, by simp; omega, ?_⟩
-        rw [List.getElem_append_left (by simp; omega), List.getElem_set_ne (Ne.symm hidx_j)]
+      · refine ⟨idx, by simp; wr_omega, ?_⟩
+        rw [List.getElem_append_left (by simp; wr_omega), List.getElem_set_ne (Ne.symm hidx_j)]
         exact ⟨v, hv, u, hu, hvin, huout⟩
     · have hi_m : i = ⟨m, hm⟩ := Fin.ext hi_eq
       subst hi_m
       have hR_leaf : R.getLastD 0 ∈ (F[j]'hj).leaves := by
         rw [hFj]; simp only [RawSpider.leaves, List.mem_map]; exact ⟨R, List.getElem_mem hr, rfl⟩
       obtain ⟨i₀, hi₀_lt, hR_in_i₀, _⟩ := hall_ess (R.getLastD 0) hR_leaf
-      have hi₀_ne_m : i₀ ≠ ⟨m, hm⟩ := fun h => by have := congrArg Fin.val h; omega
+      have hi₀_ne_m : i₀ ≠ ⟨m, hm⟩ := fun h => by have := congrArg Fin.val h; wr_omega
       have hR_out : R.getLastD 0 ∉ V((H_sub ⟨m, hm⟩).graph) :=
         Set.disjoint_left.mp (hdisj hi₀_ne_m) ((H_sub i₀).insideVerts_subset hR_in_i₀)
       refine ⟨F.length, by simp, ?_⟩
@@ -1665,12 +1665,12 @@ theorem rawForestEraseSpider_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
   · intro i hi
     obtain ⟨j', hj', hne, hcov⟩ := hred i hi
     by_cases hlast : j' + 1 = F.length
-    · refine ⟨j₀, by rw [swapPop_length]; omega, ?_⟩
-      have hget := swapPop_getElem_self (xs := F) (idx := j₀) (by omega)
-      have heq : F.length - 1 = j' := by omega
+    · refine ⟨j₀, by rw [swapPop_length]; wr_omega, ?_⟩
+      have hget := swapPop_getElem_self (xs := F) (idx := j₀) (by wr_omega)
+      have heq : F.length - 1 = j' := by wr_omega
       simp only [heq] at hget; rwa [hget]
-    · refine ⟨j', by rw [swapPop_length]; omega, ?_⟩
-      rwa [swapPop_getElem_of_ne hj₀ (by omega) hne]
+    · refine ⟨j', by rw [swapPop_length]; wr_omega, ?_⟩
+      rwa [swapPop_getElem_of_ne hj₀ (by wr_omega) hne]
 
 /-- Pruning step 2: delete a redundant ray `r` from a `≥ 3`-leaf spider `F[j₀] = many c rs`
 via `F.set j₀ (RawSpider.dropRay c r rs)`. -/
@@ -1698,7 +1698,7 @@ theorem rawForestEraseLeaf_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
     have ha' : a < F.length := by simpa using ha
     have hb' : b < F.length := by simpa using hb
     by_cases haj : a = j₀ <;> by_cases hbj : b = j₀
-    · omega
+    · wr_omega
     · subst haj
       simp only [List.getElem_set_self, List.getElem_set_ne (Ne.symm hbj)]
       have hpw := hF.pairwise_disj a b ha' hb' hab; rw [hFj] at hpw
@@ -1711,9 +1711,9 @@ theorem rawForestEraseLeaf_valid {G_off : Graph} {W_V : Set ℕ} {k m : ℕ}
       exact hF.pairwise_disj a b ha' hb' hab
   · intro i hi
     rcases hred i hi with ⟨j', hj', hne, hcov⟩ | ⟨v, hv, u, hu, hvn, hun, hvin, huout⟩
-    · refine ⟨j', by simp; omega, ?_⟩
+    · refine ⟨j', by simp; wr_omega, ?_⟩
       rwa [List.getElem_set_ne (Ne.symm hne)]
-    · refine ⟨j₀, by simp; omega, ?_⟩
+    · refine ⟨j₀, by simp; wr_omega, ?_⟩
       rw [List.getElem_set_self]
       have hmem_drop : ∀ x ∈ (F[j₀]'hj₀).leaves, x ≠ (rs[r]'hr).getLastD 0 →
           x ∈ (RawSpider.dropRay c r rs).leaves := by
@@ -1862,8 +1862,8 @@ theorem rawForest_sound_and_complete {G : Graph} (hG : G.IsValid)
   have hr_ge_m : mStar ≤ theorem_9_2_boundR l mStar p := le_max_left _ _
   have hr_pos : 0 < theorem_9_2_boundR l mStar p := by
     have h1 : 64 ≤ theorem_9_2_boundR l mStar p :=
-      le_trans (by omega) ((le_max_right _ _).trans (le_max_right _ _))
-    omega
+      le_trans (by wr_omega) ((le_max_right _ _).trans (le_max_right _ _))
+    wr_omega
   have hdisj : Pairwise (fun i₁ i₂ => Disjoint V((H_sub i₁).graph) V((H_sub i₂).graph)) :=
     fun i₁ i₂ hne => disjoint_of_pos_wallSubgraphDist (lt_of_lt_of_le hr_pos (hdist i₁ i₂ hne))
   -- Helper: Finset filter card = List.finRange filter length
@@ -1887,7 +1887,7 @@ theorem rawForest_sound_and_complete {G : Graph} (hG : G.IsValid)
     intro v hdeg
     let Tset := Finset.univ.filter (fun j : Fin F.length => v ∈ (PF.spiders j).leaves)
     have hlT : l ≤ Tset.card := by rwa [hfilt_eq v]
-    have hpos : 0 < Tset.card := by omega
+    have hpos : 0 < Tset.card := by wr_omega
     obtain ⟨j₀, hj₀⟩ := Finset.card_pos.mp hpos
     have hv_leaf0 : v ∈ (PF.spiders j₀).leaves := (Finset.mem_filter.mp hj₀).2
     have hVZ := hTZ j₀ v ((T j₀).mem_tree_and_wall_of_mem_leaves hv_leaf0).1

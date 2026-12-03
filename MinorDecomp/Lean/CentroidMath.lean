@@ -67,7 +67,7 @@ lemma TreeAdj.start_le {D : TreeDecomp} {Tadj : ℕ → List ℕ}
     have hcard := (SimpleGraph.isTree_iff_connected_and_card.mp hT).2
     rw [Nat.card_fin, Nat.card_eq_fintype_card, ← Set.toFinset_card D.tree.edgeSet] at hcard
     simpa [SimpleGraph.edgeFinset] using hcard
-  omega
+  wr_omega
 
 /-! ## Rooted tree order and parent array -/
 
@@ -89,7 +89,7 @@ namespace RootedOrder
 
 lemma k_pos {D : TreeDecomp} (hT : D.tree.IsTree) : 0 < D.k := by
   obtain ⟨u⟩ := hT.connected.nonempty
-  exact Nat.pos_of_ne_zero (fun h0 => by have := u.2; omega)
+  exact Nat.pos_of_ne_zero (fun h0 => by have := u.2; wr_omega)
 
 lemma mem_ord {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par)
     (u : Fin D.k) : u.1 ∈ ord := by
@@ -104,7 +104,7 @@ lemma idxOf_lt {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par
     (u : Fin D.k) : ord.idxOf u.1 < D.k := by
   have := List.idxOf_lt_length_of_mem (hR.mem_ord u)
   have := hR.ord_len
-  omega
+  wr_omega
 
 lemma getD_idxOf {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par)
     (u : Fin D.k) : ord.getD (ord.idxOf u.1) 0 = u.1 := by
@@ -126,7 +126,7 @@ lemma idxOf_zero {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord p
 lemma idxOf_pos_of_ne_zero {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par)
     {u : Fin D.k} (hu : u.1 ≠ 0) : 0 < ord.idxOf u.1 := by
   by_contra h0
-  have hidx : ord.idxOf u.1 = 0 := by omega
+  have hidx : ord.idxOf u.1 = 0 := by wr_omega
   have := hR.getD_idxOf u
   rw [hidx, hR.ord_zero] at this
   exact hu this.symm
@@ -134,7 +134,7 @@ lemma idxOf_pos_of_ne_zero {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrd
 lemma par_lt {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par)
     (u : Fin D.k) : par.getD u.1 0 < D.k := by
   by_cases hu : u.1 = 0
-  · rw [hu, hR.par_zero]; exact Nat.pos_of_ne_zero (fun h0 => by have := u.2; omega)
+  · rw [hu, hR.par_zero]; exact Nat.pos_of_ne_zero (fun h0 => by have := u.2; wr_omega)
   · have hpos := hR.idxOf_pos_of_ne_zero hu
     have hlt := hR.idxOf_lt u
     obtain ⟨_, _, _, _, hp, _⟩ := hR.par_step (ord.idxOf u.1) hpos hlt
@@ -151,11 +151,11 @@ lemma idxOf_par_lt {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord
   have hlt := hR.idxOf_lt u
   obtain ⟨j, hji, hordj, _, _, _⟩ := hR.par_step (ord.idxOf u.1) hpos hlt
   rw [hR.getD_idxOf u] at hordj
-  have hj_lt : j < D.k := by omega
+  have hj_lt : j < D.k := by wr_omega
   have hidx := hR.idxOf_getD hj_lt
   rw [hordj] at hidx
   change ord.idxOf (par.getD u.1 0) < ord.idxOf u.1
-  omega
+  wr_omega
 
 lemma adj_parFin {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par)
     {u : Fin D.k} (hu : u.1 ≠ 0) :
@@ -180,7 +180,7 @@ lemma zero_mem_treeBranch_par {D : TreeDecomp} {ord par : List ℕ}
   induction m using Nat.strongRecOn with
   | ind m ih =>
     intro u hm hu
-    set p := hR.parFin u
+    wr_set p := hR.parFin u
     have hup : D.tree.Adj u p := hR.adj_parFin hu
     by_cases hp0 : p.1 = 0
     · have hp_eq : p = ⟨0, k_pos hT⟩ := Fin.ext hp0
@@ -194,7 +194,7 @@ lemma zero_mem_treeBranch_par {D : TreeDecomp} {ord par : List ℕ}
         have hp_def : (hR.parFin u).1 = p.1 := rfl
         rw [heq] at hlt2
         rw [hp_def] at hlt
-        omega
+        wr_omega
       exact treeBranch_subset_of_adj_ne hT hup (hR.adj_parFin hp0) hpp_ne h0_p
 
 /-- Any neighbour `v` of `u` other than `par u` is a child of `u` (i.e., `v ≠ 0` and `par v = u`). -/
@@ -263,7 +263,7 @@ lemma mem_subtree_iff {D : TreeDecomp} {ord par : List ℕ}
           have hpc' : hR.parFin c = u := Fin.ext hpc
           rw [hpc'] at h1
           rw [← heq] at h2
-          omega
+          wr_omega
         exact treeBranch_subset_of_adj_ne hT (hR.adj_parFin hu0).symm huc hc_ne_par hxc
 
 end RootedOrder
@@ -381,7 +381,7 @@ lemma isCentroid_of_heavy_par_and_no_heavy_child {G : Graph} {D : TreeDecomp}
     change D.branchWeight G owner wt c v + D.branchWeight G owner wt v c = totalWt G wt at hadd
     rw [hsub_c] at hgt
     change 2 * D.branchWeight G owner wt c v ≤ totalWt G wt
-    omega
+    wr_omega
   · obtain ⟨hv0, hpv⟩ := hR.parFin_eq_of_adj_ne hT hcv hvpar
     have hle := hdown v hcv hvpar
     have hpc_eq : hR.parFin v = c := Fin.ext hpv
@@ -469,7 +469,7 @@ lemma TGood.length_lt {k v : ℕ} {P Qs : List ℕ} (hg : TGood k P Qs) (hv : v 
   have := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup (List.nodup_cons.mpr ⟨hnot, hg.nodup⟩), Finset.card_range,
     List.length_cons] at this
-  omega
+  wr_omega
 
 lemma TGood.relax {k u v : ℕ} {P Qs : List ℕ} (hg : TGood k P Qs) (hu : u < k) (hv : v < k) :
     TGood k (trelax k u (P, Qs) v).1 (trelax k u (P, Qs) v).2 := by
@@ -483,11 +483,11 @@ lemma TGood.relax {k u v : ℕ} {P Qs : List ℕ} (hg : TGood k P Qs) (hu : u < 
       fun x hx => ?_, fun x hx => ?_⟩
     · rcases List.mem_append.mp hx with hx | hx
       · exact hg.lt x hx
-      · simp only [List.mem_singleton] at hx; omega
+      · simp only [List.mem_singleton] at hx; wr_omega
     · by_cases hxv : x = v
       · subst hxv
         have hget : (P.set x u).getD x 0 = u := by
-          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; wr_omega),
             Option.getD_some, List.getElem_set_self]
         simp only [List.mem_append, List.mem_singleton, or_true, hget, ne_eq, true_iff]
         exact Nat.ne_of_lt hu
@@ -533,7 +533,7 @@ lemma tscan_spec {k u : ℕ} {vs : List ℕ} (hu : u < k) (hvs : ∀ v ∈ vs, v
           rcases List.mem_cons.mp hx with rfl | hx
           · have : x ∉ new := fun h => (hnewG x h).2 (by simp)
             rw [hold x this, List.getD_eq_getElem?_getD,
-              List.getElem?_eq_getElem (by simp; omega), Option.getD_some, List.getElem_set_self]
+              List.getElem?_eq_getElem (by simp; wr_omega), Option.getD_some, List.getElem_set_self]
           · exact hnewP x hx
         · intro x hx
           simp only [List.mem_cons, not_or] at hx
@@ -585,11 +585,11 @@ lemma tbfsInv_init {D : TreeDecomp} (Tadj : ℕ → List ℕ) (hk : 0 < D.k) :
   have h0P : (bfsInitD D.k 0).getD 0 0 = 0 := by
     simp [bfsInitD, List.getD_eq_getElem?_getD, hk]
   refine ⟨⟨by simp [bfsInitD], List.nodup_singleton 0, by simpa using hk, ?_⟩,
-    by simp, by simp, rfl, h0P, fun i h1 h2 => by simp at h2; omega, by simp⟩
+    by simp, by simp, rfl, h0P, fun i h1 h2 => by simp at h2; wr_omega, by simp⟩
   intro x hx
   simp only [List.mem_singleton, bfsInitD, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_range hx, Option.map_some, Option.getD_some]
-  split_ifs with h <;> omega
+  split_ifs with h <;> wr_omega
 
 lemma TbfsInv.step {D : TreeDecomp} {Tadj : ℕ → List ℕ} {hd : ℕ} {Qs P : List ℕ}
     (hadj : TreeAdj D Tadj) (hi : TbfsInv D Tadj hd Qs P) (hhd : hd < Qs.length) :
@@ -617,7 +617,7 @@ lemma TbfsInv.step {D : TreeDecomp} {Tadj : ℕ → List ℕ} {hd : ℕ} {Qs P :
     rw [← hi.ord_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi.pos_len,
       Option.getD_some]
     exact List.getElem_mem hi.pos_len
-  refine ⟨hg', by simp; omega, by simp; omega, ?_, by rw [hkeep 0 h0Q, hi.par_zero], ?_, ?_⟩
+  refine ⟨hg', by simp; wr_omega, by simp; wr_omega, ?_, by rw [hkeep 0 h0Q, hi.par_zero], ?_, ?_⟩
   · rw [List.getD_append _ _ _ _ hi.pos_len, hi.ord_zero]
   · intro i hi1 hi2
     by_cases hlt : i < Qs.length
@@ -627,11 +627,11 @@ lemma TbfsInv.step {D : TreeDecomp} {Tadj : ℕ → List ℕ} {hd : ℕ} {Qs P :
         exact List.getElem_mem hlt
       rw [hkeep _ hqiQ]
       obtain ⟨j, hji, hj_eq, hu', hp', hadj'⟩ := hi.par_step i hi1 hlt
-      exact ⟨j, hji, by rw [List.getD_append _ _ _ _ (by omega), hj_eq], hu', hp', hadj'⟩
-    · have hge : Qs.length ≤ i := by omega
-      have hnew_lt : i - Qs.length < new.length := by simp at hi2; omega
+      exact ⟨j, hji, by rw [List.getD_append _ _ _ _ (by wr_omega), hj_eq], hu', hp', hadj'⟩
+    · have hge : Qs.length ≤ i := by wr_omega
+      have hnew_lt : i - Qs.length < new.length := by simp at hi2; wr_omega
       rw [List.getD_append_right _ _ _ _ hge]
-      set v := new.getD (i - Qs.length) 0
+      wr_set v := new.getD (i - Qs.length) 0
       have hv_new : v ∈ new := by
         dsimp only [v]
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hnew_lt, Option.getD_some]
@@ -640,12 +640,12 @@ lemma TbfsInv.step {D : TreeDecomp} {Tadj : ℕ → List ℕ} {hd : ℕ} {Qs P :
       have hvk : v < D.k := hadj.1 u huk v (hnewG v hv_new).1
       have huv : D.tree.Adj ⟨v, hvk⟩ ⟨u, huk⟩ :=
         ((hadj.2.1 ⟨u, huk⟩ ⟨v, hvk⟩).mpr (hnewG v hv_new).1).symm
-      refine ⟨hd, by omega, ?_, hvk, by rw [hPv]; exact huk, ?_⟩
+      refine ⟨hd, by wr_omega, ?_, hvk, by rw [hPv]; exact huk, ?_⟩
       · rw [List.getD_append _ _ _ _ hhd, hu, hPv]
       · have hpeq : (⟨P'.getD v 0, by rw [hPv]; exact huk⟩ : Fin D.k) = ⟨u, huk⟩ := Fin.ext hPv
         rwa [hpeq]
   · intro x hx y hy
-    rw [List.take_append_of_le_length (by omega), htake] at hx
+    rw [List.take_append_of_le_length (by wr_omega), htake] at hx
     rcases List.mem_append.mp hx with hx | hx
     · exact List.mem_append_left _ (hi.closed x hx y hy)
     · simp only [List.mem_singleton] at hx; subst hx
@@ -679,16 +679,16 @@ lemma TbfsInv.toRootedOrder {D : TreeDecomp} {Tadj : ℕ → List ℕ} {Qs P : L
     have hle := Finset.card_le_card hsub
     rw [Finset.card_range, List.toFinset_card_of_nodup hi.good.nodup] at hle
     have hge := hi.good.length_le
-    omega
+    wr_omega
   refine ⟨hlen, ⟨hlen, hi.good.len, hi.good.nodup, hi.good.lt, hi.ord_zero, hi.par_zero, ?_⟩⟩
   intro i h1 h2
-  exact hi.par_step i h1 (by omega)
+  exact hi.par_step i h1 (by wr_omega)
 
 lemma qcells_eq_of_length {k : ℕ} {Qs : List ℕ} (h : Qs.length = k) :
     qcells k Qs = Qs := by
   refine List.ext_getElem (by simp [qcells, h]) fun i hi _ => ?_
   simp only [qcells, List.getElem_map, List.getElem_range]
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
 
 /-! ## List invariants for Pass 3 (bottom-up subtree sums `subAt`) -/
 
@@ -726,7 +726,7 @@ lemma subAt_k (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : ℕ �
     rw [Finset.filter_eq_empty_iff]
     intro c _ ⟨_, _, hge⟩
     have := hR.idxOf_lt c
-    omega
+    wr_omega
   rw [hempty, Finset.sum_empty, add_zero]
 
 lemma subAt_getElem_le_subWt (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : ℕ → ℕ)
@@ -756,12 +756,12 @@ lemma subAt_getElem_eq_subWt_of_le (G : Graph) (D : TreeDecomp) (owner : ℕ →
     have hlt := hR.idxOf_par_lt hc0
     change ord.idxOf (par.getD c.1 0) < ord.idxOf c.1 at hlt
     rw [hpc] at hlt
-    exact ⟨hc0, hpc, by omega⟩
+    exact ⟨hc0, hpc, by wr_omega⟩
 
 lemma subAt_one_getElem (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : ℕ → ℕ)
     {ord par : List ℕ} (hT : D.tree.IsTree) (hR : RootedOrder D ord par) (u : Fin D.k) :
     (subAt G D owner wt hR 1).getD u.1 0 = subWt G D owner wt hR u :=
-  subAt_getElem_eq_subWt_of_le G D owner wt hT hR (by omega)
+  subAt_getElem_eq_subWt_of_le G D owner wt hT hR (by wr_omega)
 
 lemma subAt_step (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : ℕ → ℕ)
     {ord par : List ℕ} (hT : D.tree.IsTree) (hR : RootedOrder D ord par)
@@ -783,10 +783,10 @@ lemma subAt_step (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : �
     intro h0
     have := hR.idxOf_zero (RootedOrder.k_pos hT)
     rw [← h0, hidx_u] at this
-    omega
+    wr_omega
   have hp_lt : p < D.k := hR.par_lt uF
   have hu_val : (subAt G D owner wt hR (j + 1)).getD u 0 = subWt G D owner wt hR uF :=
-    subAt_getElem_eq_subWt_of_le G D owner wt hT hR (i := j + 1) (u := uF) (by omega)
+    subAt_getElem_eq_subWt_of_le G D owner wt hT hR (i := j + 1) (u := uF) (by wr_omega)
   refine List.ext_getElem (by simp [subAt]) fun t ht _ => ?_
   simp only [List.length_set, length_subAt] at ht
   simp only [List.getElem_set]
@@ -801,21 +801,21 @@ lemma subAt_step (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : �
       c.1 ≠ 0 ∧ par.getD c.1 0 = p ∧ j ≤ ord.idxOf c.1)
     have hnot : uF ∉ S₁ := by
       simp only [S₁, Finset.mem_filter, Finset.mem_univ, true_and, hidx_u]
-      omega
+      wr_omega
     have hins : insert uF S₁ = S₂ := by
       ext c
       simp only [S₁, S₂, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
       · rintro (rfl | ⟨h1, h2, h3⟩)
-        · exact ⟨hu0, rfl, by omega⟩
-        · exact ⟨h1, h2, by omega⟩
+        · exact ⟨hu0, rfl, by wr_omega⟩
+        · exact ⟨h1, h2, by wr_omega⟩
       · rintro ⟨h1, h2, h3⟩
         by_cases hcj : ord.idxOf c.1 = j
         · left
           have h1' := hR.getD_idxOf c
           rw [hcj] at h1'
           exact Fin.ext h1'.symm
-        · right; exact ⟨h1, h2, by omega⟩
+        · right; exact ⟨h1, h2, by wr_omega⟩
     change bagWt G.n D owner wt p + ∑ c ∈ S₁, subWt G D owner wt hR c + subWt G D owner wt hR uF =
       bagWt G.n D owner wt p + ∑ c ∈ S₂, subWt G D owner wt hR c
     rw [← hins, Finset.sum_insert hnot]
@@ -826,11 +826,11 @@ lemma subAt_step (G : Graph) (D : TreeDecomp) (owner : ℕ → Fin D.k) (wt : �
     ext c
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
-    · exact fun ⟨h1, h2, h3⟩ => ⟨h1, h2, by omega⟩
+    · exact fun ⟨h1, h2, h3⟩ => ⟨h1, h2, by wr_omega⟩
     · rintro ⟨h1, h2, h3⟩
       refine ⟨h1, h2, ?_⟩
       by_contra hlt
-      have hcj : ord.idxOf c.1 = j := by omega
+      have hcj : ord.idxOf c.1 = j := by wr_omega
       have hce : c.1 = u := by
         have := hR.getD_idxOf c
         rw [hcj] at this
@@ -853,24 +853,24 @@ lemma degTail_zero_le {D : TreeDecomp} {Tadj : ℕ → List ℕ} {ord par : List
 lemma degTail_step_le (Tadj : ℕ → List ℕ) {ord : List ℕ} {idx idx' : ℕ}
     (h1 : idx < idx') (h2 : idx' < ord.length) :
     (Tadj (ord.getD idx 0)).length + degTail Tadj ord idx' ≤ degTail Tadj ord idx := by
-  have hlt : idx < ord.length := by omega
+  have hlt : idx < ord.length := by wr_omega
   unfold degTail degsum
   rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.sum_cons,
     List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some]
   apply Nat.add_le_add_left
   have hdd : (ord.drop (idx + 1)).drop (idx' - (idx + 1)) = ord.drop idx' := by
-    rw [List.drop_drop]; congr 1; omega
+    rw [List.drop_drop]; congr 1; wr_omega
   have hdrop : ord.drop (idx + 1) = (ord.drop (idx + 1)).take (idx' - (idx + 1)) ++
       ord.drop idx' := by
     rw [← hdd, List.take_append_drop]
   rw [hdrop, List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 lemma deg_le_degTail (Tadj : ℕ → List ℕ) {ord : List ℕ} {idx : ℕ} (hlt : idx < ord.length) :
     (Tadj (ord.getD idx 0)).length ≤ degTail Tadj ord idx := by
   unfold degTail degsum
   rw [List.drop_eq_getElem_cons hlt, List.map_cons, List.sum_cons,
     List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some]
-  omega
+  wr_omega
 
 end MinorDecomp

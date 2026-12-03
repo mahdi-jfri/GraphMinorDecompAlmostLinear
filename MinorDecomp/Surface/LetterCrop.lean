@@ -49,7 +49,7 @@ def letterRayEdges {K : ℕ} (P : Fin K → Path) (k : ℕ) : List ℕ :=
 theorem take_ofFn {α : Type*} {K k : ℕ} (f : Fin K → α) (hk : k ≤ K) :
     (List.ofFn f).take k = List.ofFn fun j : Fin k => f ⟨j.1, Nat.lt_of_lt_of_le j.2 hk⟩ := by
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro i h1 h2
     simp
 
@@ -111,7 +111,7 @@ private theorem selectedRays_eq {K : ℕ} {P : Fin K → Path} {k : ℕ} (hk : k
   apply List.flatMap_congr
   intro q hq
   have h := hm.1 q hq
-  rw [dite_eq_left ⟨h.1, h.2.1⟩, dite_eq_left ⟨by omega, by omega⟩]
+  rw [dite_eq_left ⟨h.1, h.2.1⟩, dite_eq_left ⟨by wr_omega, by wr_omega⟩]
 
 variable {S : Society} {R : Rendition} (T : TracedMap S R)
 
@@ -126,12 +126,12 @@ theorem letterCrop_hit (hS : S.IsValid) (hR : R.IsRendition S) (hCyl : R.IsCylin
     (hP : T.IsRays hR arcChoice hN hs P) {k : ℕ} (hk : k ≤ K) {pairs : List (ℕ × ℕ)}
     (hm : IsPartialMatching k pairs) {Ps_J : List Path}
     (h : RealizesMatching (cropGraph S.graph
-      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-        (hN.avoids_center ⟨c.1 - 2, by omega⟩)))
+      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+        (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩)))
       (letterRayEdges P k) (letterDelV S (letterX P k))) (letterX P k) pairs Ps_J) :
     IsRayLinkage S P pairs (Ps_J.map (liftPath (cropOrigE S.graph
-      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-        (hN.avoids_center ⟨c.1 - 2, by omega⟩)))
+      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+        (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩)))
       (letterRayEdges P k) (letterDelV S (letterX P k)))))
       (T.ringOuter hR arcChoice hN c) := by
   rw [letterX_eq hk] at h ⊢
@@ -144,7 +144,7 @@ theorem letterCrop_hit (hS : S.IsValid) (hR : R.IsRendition S) (hCyl : R.IsCylin
   obtain ⟨hreal, hprop, -, hcot⟩ := hsound
   refine ⟨⟨fun p hp => ?_, hm.2⟩, realizes_of_getD hreal (fun p hp => ?_) ?_, hprop, ?_⟩
   · have := hm.1 p hp
-    exact ⟨by omega, by omega, this.2.2⟩
+    exact ⟨by wr_omega, by wr_omega, this.2.2⟩
   · have := hm.1 p hp
     rw [← letterX_eq hk]
     exact ⟨letterX_getD this.1, letterX_getD this.2.1⟩
@@ -165,12 +165,12 @@ theorem letterCrop_miss (hR : R.IsRendition S) (hCyl : R.IsCylindrical)
     (hP : T.IsRays hR arcChoice hN hs P) {k : ℕ} (hk : k ≤ K) {pairs : List (ℕ × ℕ)}
     (hm : IsPartialMatching k pairs)
     (h : ¬ ∃ Ps_J, RealizesMatching (cropGraph S.graph
-      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-        (hN.avoids_center ⟨c.1 - 2, by omega⟩)))
+      (T.innerMask arcChoice (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+        (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩)))
       (letterRayEdges P k) (letterDelV S (letterX P k))) (letterX P k) pairs Ps_J) :
-    ¬ ∃ L, IsRayLinkage S P pairs L (T.ringOuter hR arcChoice hN ⟨c.1 - 2, by omega⟩) := by
+    ¬ ∃ L, IsRayLinkage S P pairs L (T.ringOuter hR arcChoice hN ⟨c.1 - 2, by wr_omega⟩) := by
   rintro ⟨L, -, hL2, hL3, hL4⟩
-  have hlen : (letterX P k).length = k := by simp [letterX]; omega
+  have hlen : (letterX P k).length = k := by simp [letterX]; wr_omega
   have hPs : RealizesMatching S.graph (letterX P k) pairs L := by
     refine realizes_of_getD hL2 (fun p hp => ?_) ?_
     · have := hm.1 p hp
@@ -183,14 +183,14 @@ theorem letterCrop_miss (hR : R.IsRendition S) (hCyl : R.IsCylindrical)
     (fun v hv hne => (letterDelV_getD_ne_zero hv).mp hne) (by rw [hlen]; exact hm) hPs hL3 ?_)
   intro j hj e he heO
   have hjL : j < L.length := hL2.1 ▸ hj
-  have hin : e ∈ (unionPaths L).edges ∩ (T.ringOuter hR arcChoice hN ⟨c.1 - 2, by omega⟩).edges :=
+  have hin : e ∈ (unionPaths L).edges ∩ (T.ringOuter hR arcChoice hN ⟨c.1 - 2, by wr_omega⟩).edges :=
     ⟨⟨_, by rw [List.getD_eq_getElem _ _ hjL]; exact List.getElem_mem hjL, he⟩, heO⟩
   rw [hL4.2] at hin
   obtain ⟨Q, hQ, heQ⟩ := hin.1
   unfold selectedRays at hQ
   obtain ⟨q, hq, hQq⟩ := List.mem_flatMap.mp hQ
   have hqm := hm.1 q hq
-  rw [dite_eq_left ⟨by omega, by omega⟩] at hQq
+  rw [dite_eq_left ⟨by wr_omega, by wr_omega⟩] at hQq
   rcases List.mem_pair.mp hQq with rfl | rfl
   · exact (mem_letterRayEdges hk).mpr ⟨⟨q.1, hqm.1⟩, heQ⟩
   · exact (mem_letterRayEdges hk).mpr ⟨⟨q.2, hqm.2.1⟩, heQ⟩
@@ -198,14 +198,14 @@ theorem letterCrop_miss (hR : R.IsRendition S) (hCyl : R.IsCylindrical)
 /-- A partial matching on `a` positions is one on `b ≥ a` positions. -/
 theorem IsPartialMatching.mono {a b : ℕ} {pairs : List (ℕ × ℕ)} (h : IsPartialMatching a pairs)
     (hab : a ≤ b) : IsPartialMatching b pairs :=
-  ⟨fun p hp => ⟨by have := h.1 p hp; omega, by have := h.1 p hp; omega, (h.1 p hp).2.2⟩, h.2⟩
+  ⟨fun p hp => ⟨by have := h.1 p hp; wr_omega, by have := h.1 p hp; wr_omega, (h.1 p hp).2.2⟩, h.2⟩
 
 /-- The pairing of a letter of width `r` is a partial matching on the first `4r` radial paths. -/
 theorem isPartialMatching_letter (ℓ : SurfaceLetter) (r : ℕ) :
     IsPartialMatching (4 * r) (surfaceWordPairs [ℓ] r) := by
   refine (isPartialMatching_surfaceWordPairs [ℓ] r).mono ?_
   rw [SurfaceWord.blockCount_singleton]
-  cases ℓ <;> simp only [letterFamilies] <;> omega
+  cases ℓ <;> simp only [letterFamilies] <;> wr_omega
 
 end
 

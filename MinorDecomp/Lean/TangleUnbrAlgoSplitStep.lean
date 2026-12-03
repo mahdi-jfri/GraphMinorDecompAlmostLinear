@@ -54,10 +54,10 @@ theorem connChipSplitStep_meets {w : â„•} {prog : Program} {f splitP labelsP : â
   have hArenaWord := hNewAddrs.hTorsoEP
   have hParIndex : x.S.teNext+x.S.teNext < S'.hTorsoE.length := by
     rw [hArenaLen,hSp.capTE_eq]
-    omega
+    wr_omega
   have hChildIndex : x.S.teNext+x.S.teNext+1 < S'.hTorsoE.length := by
     rw [hArenaLen,hSp.capTE_eq]
-    omega
+    wr_omega
   sep_apply (sbdAssn_unfold x.L S')
   sep_apply (sbdEdgeAssn_unfold x.L S')
   sep_step
@@ -81,7 +81,7 @@ theorem connChipSplitStep_meets {w : â„•} {prog : Program} {f splitP labelsP : â
     exact (connChipSplit_moved_labels hVA.1 hSp hi).1.trans_le hReverseCap
   have hMapLen : x.C.length â‰¤ mapOut'.length := by rwa [h_64]
   have hMapWord : moP+mapOut'.length < 2^w := by rwa [h_64]
-  have hnWord : x.C.length+1 < 2^w := by omega
+  have hnWord : x.C.length+1 < 2^w := by wr_omega
   have hNodup := connChipSplit_moved_nodup hVA.1 hSp hMapLen
   sep_apply (sbdEdgeAssn_unfold x.L S').symm
   sep_apply (sbdAssn_unfold x.L S').symm
@@ -93,6 +93,8 @@ theorem connChipSplitStep_meets {w : â„•} {prog : Program} {f splitP labelsP : â
     parentP, childP, reverseP, S', vOut', bdOut', gBdOut', touched', mapOut',
     a0', a1', b0', b1', c0', c1'
   simp only [Expr.size]
-  omega
+  wr_omega
+  -- register 19 holds `result = x.S.nodeNext`
+  exact hresult
 
 end MinorDecomp

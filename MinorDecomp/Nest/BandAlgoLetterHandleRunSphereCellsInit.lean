@@ -123,13 +123,13 @@ public theorem lhRunSphCellsInit_meets {w : ℕ} {p : Program} {fn : ℕ}
     dsimp only [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10,
       lhRunSphCellsQPtrs, LhRunSphQPtrs.words]
     simp only [List.cons.injEq, and_true, true_and]
-    exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega⟩
   sep_apply (show Assn.list hp _ =
       Assn.list hp [pSrcA, pSrcR1, pSrcA, pSrcR0, pSrcA, pSrcR1, pSrcA, pSrcR0] by rw [h8])
   sep_apply (show Assn.list (hp + 12) l10 =
       Assn.list (hp + 12) (lhRunSphCellsQPtrs hp capN capP capV capE).words by rw [h11])
   sep_step
-  dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsInitCost] at *; omega
+  dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsInitCost] at *; wr_omega
 
 end MinorDecomp

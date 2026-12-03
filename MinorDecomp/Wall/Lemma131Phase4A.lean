@@ -197,11 +197,11 @@ public theorem l131Phase4WorkPost_meets {w : ℕ} {p : Program} {f workPostP : �
     Meets w p f ((l131Phase4WorkPostSpec w).withCost fun (s, _, _) _ =>
       workPostPeelCost s.gws.length s.kept.length + 220) := by
   sep_enter ⟨s, pA, pPtrs⟩ with hw1 hgws hkept hpA hpP hpB hpSL hpGws hpKept hpCF1 hpS2 hpO2
-  set k := s.kept.length; set nC := s.cFace1.length
-  set pOut4 := s.pBuf; set pOmW := pOut4 + 4; set pOnW := pOmW + s.gws.length
-  set pAnn := pOnW + s.nG; set pCF2 := pAnn + k; set pNext := pCF2 + nC
+  wr_set k := s.kept.length; wr_set nC := s.cFace1.length
+  wr_set pOut4 := s.pBuf; wr_set pOmW := pOut4 + 4; wr_set pOnW := pOmW + s.gws.length
+  wr_set pAnn := pOnW + s.nG; wr_set pCF2 := pAnn + k; wr_set pNext := pCF2 + nC
   have hsp_eq : pNext = s.pBuf + l131Phase4PostSpace s.gws.length s.nG k nC := by
-    dsimp only [pNext, pCF2, pAnn, pOnW, pOmW, pOut4, l131Phase4PostSpace]; omega
+    dsimp only [pNext, pCF2, pAnn, pOnW, pOmW, pOut4, l131Phase4PostSpace]; wr_omega
   have hAW : s.argWords =
       [s.pSLab, s.pGws, s.gws.length, s.pKept, k, s.pCF1, s.pSide2, s.pOTN2] := rfl
   have hPW : l131Phase4PostPtrs s.gws.length s.nG k nC s.pBuf =
@@ -221,7 +221,7 @@ public theorem l131Phase4WorkPost_meets {w : ℕ} {p : Program} {f workPostP : �
   sep_apply (congrArg (Assn.list pA) hAW.symm)
   sep_apply (congrArg (Assn.list pPtrs) hPW.symm)
   sep_step
-  · dsimp only [k]; omega
+  · dsimp only [k]; wr_omega
 
 public theorem l131Phase4WorkVerts_meets {w : ℕ} {p : Program} {f workMarkVP colWorkVP : ℕ}
     (hp : p.procs[f]? = some (l131Phase4WorkVerts workMarkVP colWorkVP))
@@ -231,10 +231,10 @@ public theorem l131Phase4WorkVerts_meets {w : ℕ} {p : Program} {f workMarkVP c
       l131Phase4WorkVertsCost s.wLab.length s.ceV.length s.ann.length
         (s.ann.map fun i => (s.fV i).length).sum s.inZ.length) := by
   sep_enter ⟨s, pA, pBuf, pOut⟩ with hw1 hwl hcv hann hpA hpBuf hpOut hpZ hpWL hpCV hpAnn hpVO hpVD
-  set nG := s.inZ.length
-  set pWVM := pBuf; set pVsW := pWVM + nG; set pVTW := pVsW + nG
+  wr_set nG := s.inZ.length
+  wr_set pWVM := pBuf; wr_set pVsW := pWVM + nG; wr_set pVTW := pVsW + nG
   have hsp : Assn.free pBuf (3 * nG) = Assn.free pWVM nG * Assn.free pVsW nG * Assn.free pVTW nG := by
-    rw [show 3 * nG = nG + (nG + nG) by omega, free_split_p4a, free_split_p4a, ← mul_assoc]
+    rw [show 3 * nG = nG + (nG + nG) by wr_omega, free_split_p4a, free_split_p4a, ← mul_assoc]
   sep_apply hsp
   have hAW : s.argWords =
       [nG, s.pInZ, s.pWLab, s.wLab.length, s.pCeV, s.ceV.length, s.pAnn, s.ann.length, s.pVO, s.pVD] := rfl
@@ -251,7 +251,7 @@ public theorem l131Phase4WorkVerts_meets {w : ℕ} {p : Program} {f workMarkVP c
   sep_step from (s.inZ, workVMarkList wm)
   (try subst nWork)
   sep_step; sep_step; sep_step; sep_step
-  rw [show pBuf + nG + nG + nG = pBuf + 3 * nG by omega]
+  rw [show pBuf + nG + nG + nG = pBuf + 3 * nG by wr_omega]
   sep_apply (Assn.list_le_block (a := pWVM) (n := nG) hwvmL)
   sep_apply (congrArg (Assn.list pA) hAW.symm)
   dsimp only [l131Phase4WorkVertsCost, workMarkVertsCost, markCellsValCost, wm, nG]
@@ -441,16 +441,16 @@ private lemma markCellsMappedFold_le_p4 (idxs : List ℕ) (f : ℕ → List ℕ)
     simp only [markCellsMappedFold]
     rw [markMappedFold_getD _ 0 mapTbl (baseVal + m) _ _ x (by rw [hlen]; exact hx)]
     split_ifs
-    · omega
-    · have := ih (by omega) x hx; omega
+    · wr_omega
+    · have := ih (by wr_omega) x hx; wr_omega
 
 public theorem l131Phase4WorkEdgesAlloc_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131Phase4WorkEdgesAlloc) :
     Meets w p f ((l131Phase4WorkEdgesAllocSpec w).withCost fun _ _ => 280) := by
   sep_enter ⟨mG, kAnn, capS, pBuf, pPtrs⟩ with hpB hpP
-  set k1 := kAnn + 1; set k2 := k1 + 1
+  wr_set k1 := kAnn + 1; wr_set k2 := k1 + 1
   have hsp : l131Phase4WorkEdgesSpace mG kAnn capS = mG + mG + mG + mG + 3 + k2 + k1 + mG + capS := by
-    dsimp only [l131Phase4WorkEdgesSpace, k2, k1]; omega
+    dsimp only [l131Phase4WorkEdgesSpace, k2, k1]; wr_omega
   rw [hsp] at hpB
   sep_apply (show Assn.free pPtrs 10 =
       Assn.list pPtrs (List.replicate 5 0) * Assn.list (pPtrs + 5) (List.replicate 5 0) by
@@ -490,14 +490,14 @@ public theorem l131Phase4WorkEdges_meets {w : ℕ} {p : Program} {f workMarkEP c
       l131Phase4WorkEdgesCost s.ceE.length s.ann.length
         (s.ann.map fun i => (s.fE i).length).sum s.mG) := by
   sep_enter ⟨s, pA, pPtrs⟩ with hce hann h2k hpA hpP hpB hpCE hpAnn hpEO hpED hpCTG
-  set k := s.ann.length
-  set pWEOw := s.pBuf; set pEW := pWEOw + s.mG; set pETW := pEW + s.mG
-  set pEWOw := pETW + s.mG; set pB3 := pEWOw + s.mG; set pWBOff := pB3 + 3
-  set pWBCur := pWBOff + (k + 2); set pWBDat := pWBCur + (k + 1)
-  set pSwork := pWBDat + s.mG; set pNext := pSwork + s.capS
+  wr_set k := s.ann.length
+  wr_set pWEOw := s.pBuf; wr_set pEW := pWEOw + s.mG; wr_set pETW := pEW + s.mG
+  wr_set pEWOw := pETW + s.mG; wr_set pB3 := pEWOw + s.mG; wr_set pWBOff := pB3 + 3
+  wr_set pWBCur := pWBOff + (k + 2); wr_set pWBDat := pWBCur + (k + 1)
+  wr_set pSwork := pWBDat + s.mG; wr_set pNext := pSwork + s.capS
   have hsp_eq : pNext = s.pBuf + l131Phase4WorkEdgesSpace s.mG k s.capS := by
     dsimp only [pNext, pSwork, pWBDat, pWBCur, pWBOff, pB3, pEWOw, pETW, pEW, pWEOw,
-      l131Phase4WorkEdgesSpace]; omega
+      l131Phase4WorkEdgesSpace]; wr_omega
   have hAW : s.argWords = [s.mG, s.pCeE, s.ceE.length, s.pAnn, k, s.pEO, s.pED, s.pCTG] := rfl
   have hPW : l131Phase4WorkEdgesPtrs s.mG k s.capS s.pBuf =
       [pWEOw, pEW, pETW, pEWOw, pB3, pWBOff, pWBCur, pWBDat, pSwork, pNext] := rfl
@@ -512,6 +512,8 @@ public theorem l131Phase4WorkEdges_meets {w : ℕ} {p : Program} {f workMarkEP c
   sep_step; (try subst pWBOff_1); sep_step; (try subst pWBCur_1); sep_step; (try subst pWBDat_1)
   sep_step; sep_step; sep_step
   let me : WorkMarkEdgesInput := ⟨s.ceE, s.ann, s.nC, s.mG, s.fE, s.compEdgeToG⟩
+  have hpWEOw_fit : pWEOw + me.mG < 2 ^ w := by
+    dsimp only [pWEOw, me, l131Phase4WorkEdgesSpace] at hpB ⊢; wr_omega
   sep_step from me
   let ow := workEOwnerList me
   have howL : ow.length = s.mG := by
@@ -527,7 +529,7 @@ public theorem l131Phase4WorkEdges_meets {w : ℕ} {p : Program} {f workMarkEP c
     have h2 := markCellsMappedFold_le_p4 s.ann s.fE s.compEdgeToG 2
       (markSliceFold s.ceE 0 1 (List.replicate s.mG 0) s.ceE.length) he1 k le_rfl e hlt1
     dsimp only [ow, workEOwnerList, me, k] at h2 ⊢
-    omega
+    wr_omega
   rw [← howL]
   sep_step from (⟨ow, k, pWBOff, pWBCur, pWBDat⟩ : WorkCollectBucketInput)
   (try subst mW)
@@ -542,7 +544,7 @@ public theorem l131Phase4WorkEdges_meets {w : ℕ} {p : Program} {f workMarkEP c
     have hl : (workEdgeOwners ow s.mG).length = (workEdgesPref ow s.mG).length := by simp [workEdgeOwners]
     rw [show pEWOw + (workEdgesPref ow s.mG).length = pEWOw + (workEdgeOwners ow s.mG).length by rw [hl],
       Assn.free, ← Assn.list_append]
-    exact Assn.list_le_block (by simp [hl]; omega))
+    exact Assn.list_le_block (by simp [hl]; wr_omega))
   sep_apply (congrArg (Assn.list pA) hAW.symm)
   sep_apply (congrArg (Assn.list pPtrs) hPW.symm)
   dsimp only [l131Phase4WorkEdgesCost, workMarkEdgesCost, markCellsMappedValCost, me, k]

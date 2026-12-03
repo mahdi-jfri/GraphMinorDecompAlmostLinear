@@ -73,30 +73,30 @@ theorem glueNodeMap_encode_getD (M : NodeMap) {z : ℕ} (hz : z < M.F) :
   rw [nodeMap_encode_eq_tables, mapT0Table_eq_tab, mapT1Table_eq_tab, mapT2Table_eq_tab]
   simp only [nodeMapLabEnc, List.getD_eq_getElem?_getD]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [show 1 + z = z + 1 by omega, List.getElem?_cons_succ,
-      List.getElem?_append_left (by simp; omega), List.getElem?_append_left (by simp; omega),
-      List.getElem?_append_left (by simp; omega), hA _ _ hz]
+  · rw [show 1 + z = z + 1 by wr_omega, List.getElem?_cons_succ,
+      List.getElem?_append_left (by simp; wr_omega), List.getElem?_append_left (by simp; wr_omega),
+      List.getElem?_append_left (by simp; wr_omega), hA _ _ hz]
     rfl
-  · rw [show 1 + M.F + z = (M.F + z) + 1 by omega, List.getElem?_cons_succ,
-      List.getElem?_append_left (by simp; omega), List.getElem?_append_left (by simp; omega),
-      List.getElem?_append_right (by simp), surf_length_tab, show M.F + z - M.F = z by omega,
+  · rw [show 1 + M.F + z = (M.F + z) + 1 by wr_omega, List.getElem?_cons_succ,
+      List.getElem?_append_left (by simp; wr_omega), List.getElem?_append_left (by simp; wr_omega),
+      List.getElem?_append_right (by simp), surf_length_tab, show M.F + z - M.F = z by wr_omega,
       hA _ _ hz]
     rfl
-  · rw [show 1 + 2 * M.F + z = (M.F + M.F + z) + 1 by omega, List.getElem?_cons_succ,
-      List.getElem?_append_left (by simp; omega), List.getElem?_append_right (by simp)]
+  · rw [show 1 + 2 * M.F + z = (M.F + M.F + z) + 1 by wr_omega, List.getElem?_cons_succ,
+      List.getElem?_append_left (by simp; wr_omega), List.getElem?_append_right (by simp)]
     simp only [List.length_append, surf_length_tab]
-    rw [show M.F + M.F + z - (M.F + M.F) = z by omega, hA _ _ hz]
+    rw [show M.F + M.F + z - (M.F + M.F) = z by wr_omega, hA _ _ hz]
     rfl
-  · rw [show 1 + 3 * M.F + z = (M.F + M.F + M.F + z) + 1 by omega, List.getElem?_cons_succ,
-      List.getElem?_append_right (by simp; omega)]
+  · rw [show 1 + 3 * M.F + z = (M.F + M.F + M.F + z) + 1 by wr_omega, List.getElem?_cons_succ,
+      List.getElem?_append_right (by simp; wr_omega)]
     simp only [List.length_append, surf_length_tab]
-    rw [show M.F + M.F + M.F + z - (M.F + M.F + M.F) = z by omega, hA _ _ hz]
+    rw [show M.F + M.F + M.F + z - (M.F + M.F + M.F) = z by wr_omega, hA _ _ hz]
     rfl
 
 theorem glueNodeMap_encode_length (M : NodeMap) : M.encode.length = 1 + 4 * M.F := by
   rw [nodeMap_encode_eq_tables]
   simp [mapT0Table, mapT1Table, mapT2Table, nodeMapLabEnc]
-  omega
+  wr_omega
 
 theorem glueNodeMap_encode_getD_zero (M : NodeMap) : M.encode.getD 0 0 = M.F := by
   rw [nodeMap_encode_eq_tables]; rfl
@@ -106,17 +106,17 @@ theorem glueNodeMap_encode_getD_zero (M : NodeMap) : M.encode.getD 0 0 = M.F := 
 
 theorem glueTabPref_length {cap k : ℕ} (f : ℕ → ℕ) (hk : k ≤ cap) :
     (glueTabPref cap k f).length = cap := by
-  simp [glueTabPref]; omega
+  simp [glueTabPref]; wr_omega
 
 theorem glueTabPref_zero (cap : ℕ) (f : ℕ → ℕ) : glueTabPref cap 0 f = List.replicate cap 0 := by
   simp [glueTabPref, tab]
 
 theorem glueTabPref_set {cap k : ℕ} (f : ℕ → ℕ) (hk : k < cap) :
     (glueTabPref cap k f).set k (f k) = glueTabPref cap (k + 1) f := by
-  have h := surf_set_acc (tab k f) (r := cap - k) (by omega) (f k)
+  have h := surf_set_acc (tab k f) (r := cap - k) (by wr_omega) (f k)
   rw [surf_length_tab] at h
   simp only [glueTabPref]
-  rw [h, show cap - k - 1 = cap - (k + 1) by omega]
+  rw [h, show cap - k - 1 = cap - (k + 1) by wr_omega]
   congr 1
   simp [tab, List.range_succ]
 
@@ -175,7 +175,7 @@ public theorem lcUnpackMap_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcUnpackMapSpec w).withCost fun x _ => lcUnpackMapCost x.1.F) := by
   sep_enter ⟨M, cap⟩ with hcap hpE hp0 hp1 hp2 hpL hw3
   have hlen := glueNodeMap_encode_length M
-  have hF0 : M.encode[0]'(by omega) = M.F := by
+  have hF0 : M.encode[0]'(by wr_omega) = M.F := by
     rw [← List.getD_eq_getElem _ 0]; exact glueNodeMap_encode_getD_zero M
   sep_apply (show Assn.free pT0 cap = Assn.list pT0 (glueTabPref cap 0 M.t0N) by
     rw [glueTabPref_zero]; rfl)
@@ -193,8 +193,8 @@ public theorem lcUnpackMap_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list pT0 (glueTabPref cap z M.t0N), Assn.list pT1 (glueTabPref cap z M.t1N),
       Assn.list pT2 (glueTabPref cap z M.t2N), Assn.list pLb (glueTabPref cap z M.labN)]⟩)
     with ⟨a0, b0, c0, d0⟩
-  · have hz : z < M.F := by omega
-    have hzc : z < cap := by omega
+  · have hz : z < M.F := by wr_omega
+    have hzc : z < cap := by wr_omega
     obtain ⟨g0, g1, g2, g3⟩ := glueNodeMap_encode_getD M hz
     have hl0 := glueTabPref_length M.t0N (le_of_lt hzc)
     have hl1 := glueTabPref_length M.t1N (le_of_lt hzc)
@@ -202,22 +202,22 @@ public theorem lcUnpackMap_meets {w : ℕ} {p : Program} {fn : ℕ}
     have hl3 := glueTabPref_length M.labN (le_of_lt hzc)
     sep_step
     have ha' : a = M.t0N z := by
-      rw [ha, ← g0]; exact (List.getD_eq_getElem _ _ (by omega)).symm.trans (by congr 1; omega)
+      rw [ha, ← g0]; exact (List.getD_eq_getElem _ _ (by wr_omega)).symm.trans (by congr 1; wr_omega)
     subst ha'
     sep_step; rw [glueTabPref_set M.t0N hzc]
     sep_step
     have hb' : b = M.t1N z := by
-      rw [hb, ← g1]; exact (List.getD_eq_getElem _ _ (by omega)).symm.trans (by congr 1; omega)
+      rw [hb, ← g1]; exact (List.getD_eq_getElem _ _ (by wr_omega)).symm.trans (by congr 1; wr_omega)
     subst hb'
     sep_step; rw [glueTabPref_set M.t1N hzc]
     sep_step
     have hc' : c = M.t2N z := by
-      rw [hc, ← g2]; exact (List.getD_eq_getElem _ _ (by omega)).symm.trans (by congr 1; omega)
+      rw [hc, ← g2]; exact (List.getD_eq_getElem _ _ (by wr_omega)).symm.trans (by congr 1; wr_omega)
     subst hc'
     sep_step; rw [glueTabPref_set M.t2N hzc]
     sep_step
     have hd' : d = M.labN z := by
-      rw [hd, ← g3]; exact (List.getD_eq_getElem _ _ (by omega)).symm.trans (by congr 1; omega)
+      rw [hd, ← g3]; exact (List.getD_eq_getElem _ _ (by wr_omega)).symm.trans (by congr 1; wr_omega)
     subst hd'
     sep_step; rw [glueTabPref_set M.labN hzc]
   · rw [glueTabPref_full hcap (fun _ hz => surf_t0N_of_le M.toMap hz),
@@ -225,7 +225,7 @@ public theorem lcUnpackMap_meets {w : ℕ} {p : Program} {fn : ℕ}
       glueTabPref_full hcap (fun _ hz => surf_t2N_of_le M.toMap hz),
       glueTabPref_full hcap (fun _ hz => surf_labN_of_le M hz)]
     sep_run
-  · dsimp only [lcUnpackMapCost]; omega
+  · dsimp only [lcUnpackMapCost]; wr_omega
 
 /-! ## 2. `lcNodeMask`: the mask of the nodes of a map -/
 
@@ -306,9 +306,9 @@ public theorem lcNodeMask_meets {w : ℕ} {p : Program} {fn : ℕ}
      z ≤ M.F, 50 * (M.F - z) + 2,
      [Assn.list pLb (tab cap M.labN), Assn.list pNode (nodeMaskPref M n z)]⟩)
     with ⟨c0, nop0, u0⟩
-  · have hz : z < M.F := by omega
+  · have hz : z < M.F := by wr_omega
     have hmL := nodeMaskPref_length M n z
-    have hg : (tab cap M.labN)[z]'(by simp; omega) = M.labN z := by simp
+    have hg : (tab cap M.labN)[z]'(by simp; wr_omega) = M.labN z := by simp
     sep_step; rw [hg] at hc; subst hc
     sep_step
     · rw [nodeMaskPref_succ, ite_eq_left hcond]
@@ -318,10 +318,10 @@ public theorem lcNodeMask_meets {w : ℕ} {p : Program} {fn : ℕ}
       sep_step
       · rw [nodeMaskPref_succ, ite_eq_right hcond, ite_eq_left hcond_1]
         sep_run
-      · rw [nodeMaskPref_succ, ite_eq_right hcond, ite_eq_right (by omega)]
+      · rw [nodeMaskPref_succ, ite_eq_right hcond, ite_eq_right (by wr_omega)]
         sep_run
   · sep_run
-  · dsimp only [lcNodeMaskCost]; omega
+  · dsimp only [lcNodeMaskCost]; wr_omega
 
 /-! ## 3. `lcEdgeCellTab`: the cell of each edge -/
 
@@ -406,18 +406,18 @@ public theorem lcSetSlice_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (st : ℕ) =>
     ⟨[arrPtr, off, len, maskPtr, mask0.length, val, i, st], i ≤ len, 40 * (len - i) + 10,
      [Assn.list arrPtr arr, Assn.list maskPtr (acc i)]⟩) with x0
-  · have hi : i < len := by omega
+  · have hi : i < len := by wr_omega
     have haccL : (acc i).length = mask0.length := lcSetFold_length _ _ _
     have hstep : acc (i + 1) =
-        if arr[off + i]'(by omega) < (acc i).length then
-          (acc i).set (arr[off + i]'(by omega)) val else acc i := by
+        if arr[off + i]'(by wr_omega) < (acc i).length then
+          (acc i).set (arr[off + i]'(by wr_omega)) val else acc i := by
       dsimp only [acc, lcSetFold]
-      have htk : (arr.drop off).take (i + 1) = (arr.drop off).take i ++ [arr[off + i]'(by omega)] := by
-        rw [List.take_succ_eq_append_getElem (by simp; omega), List.getElem_drop]
+      have htk : (arr.drop off).take (i + 1) = (arr.drop off).take i ++ [arr[off + i]'(by wr_omega)] := by
+        rw [List.take_succ_eq_append_getElem (by simp; wr_omega), List.getElem_drop]
       rw [htk, List.foldl_append, List.foldl_cons, List.foldl_nil]; rfl
     sep_step
-    by_cases hlt : arr[off + i]'(by omega) < mask0.length
-    · have hstep' : acc (i + 1) = (acc i).set (arr[off + i]'(by omega)) val := by
+    by_cases hlt : arr[off + i]'(by wr_omega) < mask0.length
+    · have hstep' : acc (i + 1) = (acc i).set (arr[off + i]'(by wr_omega)) val := by
         rw [hstep, haccL, ite_eq_left hlt]
       sep_run
     · have hstep' : acc (i + 1) = acc i := by
@@ -452,14 +452,14 @@ public theorem lcEdgeCellTab_meets {w : ℕ} {p : Program} {fn setSlice : ℕ}
       lcEdgeCellTabCost (x.1.map Cell.edges).flatten.length x.1.length) := by
   sep_enter ⟨cells, m⟩ with hflW hofW hmW hnW hw2
   dsimp only [lcEdgeCellTabCost]
-  set xss := cells.map Cell.edges with hxss
+  wr_set xss := cells.map Cell.edges with hxss
   have hxL : xss.length = cells.length := by simp [xss]
   let tot := xss.flatten.length
   let prefLen (k : ℕ) : ℕ := (xss.take k).flatten.length
   have hprefLe : ∀ k, prefLen k ≤ tot := fun k => by
     have hsp : xss.flatten = (xss.take k).flatten ++ (xss.drop k).flatten := by
       rw [← List.flatten_append, List.take_append_drop]
-    have := congrArg List.length hsp; simp only [List.length_append] at this; dsimp [prefLen, tot]; omega
+    have := congrArg List.length hsp; simp only [List.length_append] at this; dsimp [prefLen, tot]; wr_omega
   sep_apply (show Assn.free maskPtr m = Assn.list maskPtr (edgeCellPref cells m 0) by rfl)
   sep_for (fun k (st : ℕ × ℕ × ℕ) =>
     ⟨[flatPtr, offsPtr, cells.length, maskPtr, m, k, st.1, st.2.1, st.2.2],
@@ -468,8 +468,8 @@ public theorem lcEdgeCellTab_meets {w : ℕ} {p : Program} {fn setSlice : ℕ}
      [Assn.list flatPtr xss.flatten, Assn.list offsPtr (csrListOffs xss),
       Assn.list maskPtr (edgeCellPref cells m k)]⟩)
     with ⟨lo0, hi0, r0⟩
-  · have hk : k < cells.length := by omega
-    have hkx : k < xss.length := by omega
+  · have hk : k < cells.length := by wr_omega
+    have hkx : k < xss.length := by wr_omega
     have hofLen : (csrListOffs xss).length = cells.length + 1 := by simp [csrListOffs, hxL]
     have hmaskL := edgeCellPref_length cells m k
     have hpref_next : prefLen (k + 1) = prefLen k + (xss[k]'hkx).length := by
@@ -479,9 +479,9 @@ public theorem lcEdgeCellTab_meets {w : ℕ} {p : Program} {fn setSlice : ℕ}
     have hpref_le1 : prefLen (k + 1) ≤ tot := hprefLe (k + 1)
     have hxk : xss[k]'hkx = (cells.getD k emptyCell).edges := by
       simp [xss, List.getElem?_eq_getElem hk]
-    have hlo_g : (csrListOffs xss)[k]'(by omega) = prefLen k := by
+    have hlo_g : (csrListOffs xss)[k]'(by wr_omega) = prefLen k := by
       simp only [csrListOffs, List.getElem_ofFn]; rfl
-    have hhi_g : (csrListOffs xss)[k + 1]'(by omega) = prefLen (k + 1) := by
+    have hhi_g : (csrListOffs xss)[k + 1]'(by wr_omega) = prefLen (k + 1) := by
       simp only [csrListOffs, List.getElem_ofFn]; rfl
     have hslice : (xss.flatten.drop (prefLen k)).take (xss[k]'hkx).length = xss[k]'hkx := by
       have hsp : xss.flatten = (xss.take k).flatten ++ ((xss[k]'hkx) ++ (xss.drop (k + 1)).flatten) := by
@@ -491,7 +491,7 @@ public theorem lcEdgeCellTab_meets {w : ℕ} {p : Program} {fn setSlice : ℕ}
       rw [List.drop_left, List.take_append_of_le_length le_rfl, List.take_length]
     sep_step; obtain rfl : lo = prefLen k := hlo_1.trans hlo_g
     sep_step; obtain rfl : hi = prefLen (k + 1) := hhi_1.trans hhi_g
-    have hdiff : prefLen (k + 1) - prefLen k = (xss[k]'hkx).length := by omega
+    have hdiff : prefLen (k + 1) - prefLen k = (xss[k]'hkx).length := by wr_omega
     sep_step from (xss.flatten, prefLen k, (xss[k]'hkx).length, edgeCellPref cells m k, k)
     rw [hslice, hxk, ← edgeCellPref_succ]
   · have hprefFin : prefLen cells.length ≤ tot := hprefLe cells.length
@@ -542,7 +542,7 @@ public theorem lcRelabelLabN_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some lcRelabelLabN) :
     Meets w p fn ((lcRelabelLabNSpec w).withCost fun x _ => lcRelabelLabNCost x.1.F) := by
   sep_enter ⟨M, cap, embV⟩ with hcap hemb hpL hpE hpO hw2
-  set M' := relabelNodeMap M fun u => embV.getD u 0 with hM'
+  wr_set M' := relabelNodeMap M fun u => embV.getD u 0 with hM'
   have hF' : M'.F = M.F := rfl
   sep_apply (show Assn.free pOut cap = Assn.list pOut (glueTabPref cap 0 M'.labN) by
     rw [glueTabPref_zero]; rfl)
@@ -552,10 +552,10 @@ public theorem lcRelabelLabN_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pLb (tab cap M.labN), Assn.list pEmbV embV,
       Assn.list pOut (glueTabPref cap z M'.labN)]⟩)
     with ⟨c0, u0, v0⟩
-  · have hz : z < M.F := by omega
-    have hzc : z < cap := by omega
+  · have hz : z < M.F := by wr_omega
+    have hzc : z < cap := by wr_omega
     have hoL := glueTabPref_length M'.labN (le_of_lt hzc)
-    have hg : (tab cap M.labN)[z]'(by simp; omega) = M.labN z := by simp
+    have hg : (tab cap M.labN)[z]'(by simp; wr_omega) = M.labN z := by simp
     have hlab' : M'.labN z = labCode ((M.lab ⟨z, hz⟩).map fun u => embV.getD u 0) := by
       rw [hM']; simp [relabelNodeMap, NodeMap.labN, hz]
     have hl : labCode (M.lab ⟨z, hz⟩) = M.labN z := by simp [NodeMap.labN, hz]
@@ -582,7 +582,7 @@ public theorem lcRelabelLabN_meets {w : ℕ} {p : Program} {fn : ℕ}
       sep_step
       have hv' : v = embV.getD a 0 := by
         rw [hv]
-        exact (List.getD_eq_getElem _ _ (by omega)).symm.trans (by congr 1; omega)
+        exact (List.getD_eq_getElem _ _ (by wr_omega)).symm.trans (by congr 1; wr_omega)
       subst hv'
       have hset1 : (glueTabPref cap z M'.labN).set z (embV.getD a 0 + 1) =
           glueTabPref cap (z + 1) M'.labN := by
@@ -590,6 +590,6 @@ public theorem lcRelabelLabN_meets {w : ℕ} {p : Program} {fn : ℕ}
       sep_step
   · rw [glueTabPref_full hcap (fun _ hz => surf_labN_of_le M' hz)]
     sep_run
-  · dsimp only [lcRelabelLabNCost]; omega
+  · dsimp only [lcRelabelLabNCost]; wr_omega
 
 end MinorDecomp

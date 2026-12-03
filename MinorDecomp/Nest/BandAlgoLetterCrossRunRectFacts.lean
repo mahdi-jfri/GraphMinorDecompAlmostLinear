@@ -44,7 +44,7 @@ structure LcRunStripFacts (idx : Lemma107Idx) (st : LetterCrossStripOut) : Prop 
   strip :
     let cr := letterCrossCropDet idx
     let Z : Finset ℕ := (Finset.range cr.S_g.graph.n).filter fun v => st.M_Z.getD v 0 ≠ 0
-    ∃ sd : DrawnIsolatedStrip cr.S_g Z (8 * idx.n) (by omega),
+    ∃ sd : DrawnIsolatedStrip cr.S_g Z (8 * idx.n) (by wr_omega),
       (∀ k : Fin (8 * idx.n), sd.rails k = stripRail cr.S_g.graph Z
         (canonicalLiftTx cr.S_g.graph Z st.Q_orig) st.XQ k.1) ∧
       sd.X' = st.XQ ∧
@@ -95,12 +95,12 @@ private theorem lt_m_of_delEdgeNewId_lt {G : Graph} {Z : Finset ℕ} {e : ℕ}
   rw [← delEdgeOrig_length] at h
   have hsub : delEdgeOrig G Z <+: (List.range e).filter (edgeMissesZ G Z) := by
     unfold delEdgeOrig
-    have he : e = G.m + (e - G.m) := by omega
+    have he : e = G.m + (e - G.m) := by wr_omega
     conv_rhs => rw [he, List.range_add]
     rw [List.filter_append]
     exact List.prefix_append _ _
   have hle : (delEdgeOrig G Z).length ≤ delEdgeNewId G Z e := hsub.length_le
-  omega
+  wr_omega
 
 private theorem lcRunCrop_keptV_len (idx : Lemma107Idx) :
     (letterCrossCropDet idx).S_g.graph.n = (letterCrossCropDet idx).keptV.length := rfl
@@ -124,7 +124,7 @@ private theorem drawnStrip_pack {S₁ S₂ : Society} {Z₁ Z₂ : Finset ℕ} {
     (hproper : ∀ k : Fin (8 * n), ∀ v ∈ (sd.rails k).inner, v ∉ S₁.sites)
     (hdisj : ∀ a b : Fin (8 * n), a ≠ b →
       Disjoint {v | v ∈ (sd.rails a).verts} {v | v ∈ (sd.rails b).verts}) :
-    ∃ sd₂ : DrawnIsolatedStrip S₂ Z₂ (8 * n) (by omega),
+    ∃ sd₂ : DrawnIsolatedStrip S₂ Z₂ (8 * n) (by wr_omega),
       (∀ k : Fin (8 * n), sd₂.rails k = stripRail S₂.graph Z₂
         (canonicalLiftTx S₂.graph Z₂ Q_orig) XQ k.1) ∧
       sd₂.X' = XQ ∧ sd₂.Y' = YQ.reverse ∧
@@ -203,9 +203,9 @@ theorem lcRunStrip_hQ_miss_of_isPathIn {G : Graph} {Z : Finset ℕ} {Q_orig : Tr
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
   obtain ⟨he_lt, _, hjoins⟩ := hedges ⟨i, hi⟩
   have hv1 : P.verts.getD i 0 ∉ Z := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact hmissV _ (List.getElem_mem _)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hmissV _ (List.getElem_mem _)
   have hv2 : P.verts.getD (i + 1) 0 ∉ Z := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact hmissV _ (List.getElem_mem _)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hmissV _ (List.getElem_mem _)
   have hget : G.edges.getD (P.edges[i]'hi) (0, 0) = G.edge ⟨P.edges[i]'hi, he_lt⟩ :=
     List.getD_eq_getElem G.edges (0, 0) he_lt
   rw [edgeMissesZ, decide_eq_true_eq, hget]
@@ -224,7 +224,7 @@ theorem lcRunStripFacts_of_valid (idx : Lemma107Idx)
     LcRunStripFacts idx st := by
   classical
   let cr := letterCrossCropDet idx
-  have hn1 : 1 ≤ idx.n := by omega
+  have hn1 : 1 ≤ idx.n := by wr_omega
   obtain ⟨sc⟩ := letterCrossStrip_cert idx hn hs hc_room hK cc st hValid
   have hSg_eq : sc.ext.rc.S_g = cr.S_g := by rw [sc.hrc, cc.hS_g_eq]
   have hS_g_val : cr.S_g.IsValid := cc.hS_g_eq.symm ▸ cc.rc.hS_g
@@ -280,7 +280,7 @@ theorem lcRunStripFacts_of_valid (idx : Lemma107Idx)
       by_contra hle
       have hlen1 : q.verts.length = 1 := by
         have hpos : 0 < q.verts.length := List.length_pos_iff.mpr hq_ne
-        omega
+        wr_omega
       have hfl : q.first = q.last := by
         cases hv : q.verts with
         | nil => exact absurd hv hq_ne
@@ -361,7 +361,7 @@ theorem lcRunStripFacts_of_valid (idx : Lemma107Idx)
     have hYlen : 8 * idx.n ≤ sc.ext.st.Y'.length := by
       have := sc.ext.st.hY'_sub.length_le; simpa using this
     simp only [stripRenumberedSociety, List.length_map, List.length_append, ← sc.hX', ← sc.hY']
-    omega
+    wr_omega
   exact {
     hn := hn1
     hS := hS_g_val

@@ -90,8 +90,8 @@ paths from `join` to `rayEnd`, pulled back to the children. -/
   child_valid := fun o =>
     ⟨(ch o).hS_c, (ch o).hCyl_c, d.childRay_isRays hP hmq hA hgap hq (ch o)⟩
   rings := fun o k => d.child_rings hmq hA (ch o) k
-  rayEnd := fun o k => d.rayEnd hP (by omega) o k
-  rayEnd_spec := fun o k => ⟨d.join_lt_rayEnd hP (by omega) o k, d.rayEnd_spec hP (by omega) o k⟩
+  rayEnd := fun o k => d.rayEnd hP (by wr_omega) o k
+  rayEnd_spec := fun o k => ⟨d.join_lt_rayEnd hP (by wr_omega) o k, d.rayEnd_spec hP (by wr_omega) o k⟩
   rays := fun o k => d.childRay_embed hP hmq hA (ch o) k
   inner_enclose := fun o => d.child_enclose hmq hA hq (ch o)
   extend_paths := fun pairs' F hF => d.ext_paths hP hmq hA hCyl hgap hq ch pairs' F hF
@@ -108,7 +108,7 @@ theorem bandChildren (hCyl : R.IsCylindrical) {hs : 0 < s} (hP : T.IsRays hR arc
     (hA' : (d.toPicture hP).IsAssignment m Z₂ side) :
     Nonempty (BandChildren (d.toPicture hP) m q hmq hq Z₂ side) := by
   have hA : d.IsAssign m Z₂ side := (d.isAssignment_iff hP m Z₂ side).mp hA'
-  obtain ⟨out⟩ := d.holesFill (by omega) hA
+  obtain ⟨out⟩ := d.holesFill (by wr_omega) hA
   exact ⟨d.childrenOf hCyl hP hgap hmq hq hA out fun o => (d.childOf hmq hA o).some⟩
 
 include d in

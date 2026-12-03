@@ -57,14 +57,14 @@ theorem refRemapAllBags_meetsO :
       fun (bag, _) _ => 325 * (bag.length * bag.length + 1)) :=
     hone.withCost_mono fun (bag, _) _ => by
       dsimp only
-      have : bag.length ≤ bag.length * bag.length + 1 := by nlinarith
-      nlinarith
+      have : bag.length ≤ bag.length * bag.length + 1 := by wr_nlinarith
+      wr_nlinarith
   have hall := refRemapAllBags_meets
     (hs "refRemapAllBags" (fun i => refRemapAllBags (i "refRemapOneBag"))
       (by simp [refineSubsetMod]))
     hone'
   refine hall.withCost_mono fun d _ => ?_
-  nlinarith
+  wr_nlinarith
 
 /-! ## The layout of `D_X` -/
 
@@ -276,7 +276,7 @@ theorem refExpandStage_meets {ws : ℕ} {prog : Program} {f remapP expandP hdrP 
     RefRemapAllIn) with hremap
   have hsh : 1 <<< (d.B + 1) = 2 ^ (d.B + 1) := Nat.one_shiftLeft _
   have hpow1 : 1 ≤ 2 ^ (d.B + 1) := Nat.one_le_two_pow
-  have h2p : 2 ^ (d.B + 1) < 2 ^ ws := by omega
+  have h2p : 2 ^ (d.B + 1) < 2 ^ ws := by wr_omega
   have hcapB : refExpandCap d.ms d.B ≤ refExpandCap d.ms d.B * d.B :=
     Nat.le_mul_of_pos_right _ hB1
   have hspace : refExpandSpace d.ms d.B = 4 * refExpandCap d.ms d.B +
@@ -285,7 +285,7 @@ theorem refExpandStage_meets {ws : ℕ} {prog : Program} {f remapP expandP hdrP 
   sep_step -- sub
   rw [hsh] at hsub
   subst hsub
-  have hmsub : d.ms * (2 ^ (d.B + 1) - 1) ≤ refExpandCap d.ms d.B := by omega
+  have hmsub : d.ms * (2 ^ (d.B + 1) - 1) ≤ refExpandCap d.ms d.B := by wr_omega
   sep_step -- capX
   rw [hcapE] at hcapX
   subst hcapX
@@ -309,8 +309,8 @@ theorem refExpandStage_meets {ws : ℕ} {prog : Program} {f remapP expandP hdrP 
   sep_step from (⟨d.ms, d.B, d.capIn, d.rootIn, d.out.outPar, d.out.outLeft, d.out.outRight,
     d.out.outBL, bagF, refExpandCap d.ms d.B⟩ : RefExpandAllIn) with hexpInv hmXle hmXeq
   subst hpXLeft hpXRight hpXBL hpXBag hpSubBase hpMasks hpSubDep
-  have hrootW : d.rootIn < 2 ^ ws := by omega
-  have hmXW : mX < 2 ^ ws := by omega
+  have hrootW : d.rootIn < 2 ^ ws := by wr_omega
+  have hmXW : mX < 2 ^ ws := by wr_omega
   sep_step from (⟨d.rootIn, mX, refExpandCap d.ms d.B, hp, hp + refExpandCap d.ms d.B,
     hp + refExpandCap d.ms d.B + refExpandCap d.ms d.B,
     hp + refExpandCap d.ms d.B + refExpandCap d.ms d.B + refExpandCap d.ms d.B,
@@ -329,7 +329,7 @@ theorem refExpandStage_meets {ws : ℕ} {prog : Program} {f remapP expandP hdrP 
     (2 ^ (d.B + 1) - 1)
   sep_step -- return mX
   simp only [refExpandAllCost]
-  omega
+  wr_omega
 
 /-- The cost of `refExpandStage` up to a constant: the costs of `refRemapAllBags` and of
 `refExpandAllSubsets`, `O(ms * B ^ 2 + ms * 2 ^ B * B + 1)`, for callees with the given constants
@@ -348,12 +348,12 @@ theorem refExpandStage_meetsO (Kr Ke : ℕ) :
   have hKe' : Meets ws prog expandP ((refExpandAllSubsetsSpec ws).withCost fun d _ =>
       Ke * refExpandAllCost d) := hKe
   refine (refExpandStage_meets hf hKr hKe' (tdWriteHdr9_meets hhdr)).withCost_mono fun d _ => ?_
-  set R := d.ms * (d.B * d.B + 1)
-  set E := d.ms * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1)
-  have h1 : Kr * (R + 1) ≤ Kr * (R + E + 1) := Nat.mul_le_mul_left _ (by omega)
-  have h2 : Ke * (E + 1) ≤ Ke * (R + E + 1) := Nat.mul_le_mul_left _ (by omega)
-  have h3 : 300 ≤ 300 * (R + E + 1) := by omega
-  nlinarith
+  wr_set R := d.ms * (d.B * d.B + 1)
+  wr_set E := d.ms * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1)
+  have h1 : Kr * (R + 1) ≤ Kr * (R + E + 1) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Ke * (E + 1) ≤ Ke * (R + E + 1) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : 300 ≤ 300 * (R + E + 1) := by wr_omega
+  wr_nlinarith
 
 /-! ## From the shallow stage to the expansion stage -/
 
@@ -378,7 +378,7 @@ lemma refExpand_pre_of_shallow {ws w ms capOut pOutPar hpEnd : ℕ} {G : Graph} 
   obtain ⟨hms, hparL, hleftL, hrightL, hblL, hbagL, hnode⟩ := hflat
   unfold RefExpandStagePre
   dsimp only
-  refine ⟨by omega, D.tree.root.2, hms, hparL, hleftL, hrightL, hblL, hbagL, hnd,
+  refine ⟨by wr_omega, D.tree.root.2, hms, hparL, hleftL, hrightL, hblL, hbagL, hnd,
     fun r hr => ?_, hws1, hws2⟩
   have hb : refBagOf D r = D.bag ⟨r, hr⟩ := by simp only [refBagOf, hr, ↓reduceDIte]
   obtain ⟨hbl, hrow, hpar, hleft, hright, -⟩ := hnode ⟨r, hr⟩
@@ -387,15 +387,15 @@ lemma refExpand_pre_of_shallow {ws w ms capOut pOutPar hpEnd : ℕ} {G : Graph} 
   · rw [← hn]; exact Finset.mem_range.mp (hD.1 _ ha)
   · by_cases hroot' : (⟨r, hr⟩ : Fin ms) = D.tree.root
     · rw [show r = D.tree.root.1 from congrArg Fin.val hroot', hroot] at hp
-      omega
+      wr_omega
     · obtain ⟨p, hpp⟩ := Option.ne_none_iff_exists'.mp
         (fun h => hroot' ((RootedTree.parent_eq_none_iff _).mp h))
       rw [hpar hroot' p hpp]; exact p.2
   · rcases hleft with h | ⟨h, -⟩
-    · simp only at h; omega
+    · simp only at h; wr_omega
     · exact h
   · rcases hright with h | ⟨h, -⟩
-    · simp only at h; omega
+    · simp only at h; wr_omega
     · exact h
 
 end RefExpandStage

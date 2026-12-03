@@ -36,7 +36,7 @@ theorem flatLabelTransactionPrefix_column (P : Transaction) (n : ℕ)
     rw [List.getD_eq_getElem _ _ hi] at heq
     have hidx : (bounds i).1 + t < (P.paths[i]'hi).verts.length := by
       have hb := hbound i hi
-      omega
+      wr_omega
     rw [List.getD_eq_getElem _ _ hidx] at heq
     exact heq ▸ List.getElem_mem hidx
   change ∀ k, k ≤ P.paths.length →
@@ -50,8 +50,8 @@ theorem flatLabelTransactionPrefix_column (P : Transaction) (n : ℕ)
     exact ⟨fun h => Nat.noConfusion h, False.elim⟩
   | succ k ih =>
     intro hk
-    have hklt : k < P.paths.length := by omega
-    have hprev := ih (by omega)
+    have hklt : k < P.paths.length := by wr_omega
+    have hprev := ih (by wr_omega)
     have hlen := flatLabelTransactionPrefix_length P (List.replicate n 0) bounds k
     rw [flatLabelTransactionPrefix, flatLabelSlicePrefix_getD _ _ _ _ _ v (by
       rw [hlen, List.length_replicate]
@@ -68,14 +68,14 @@ theorem flatLabelTransactionPrefix_column (P : Transaction) (n : ℕ)
           intro hhj
           exact hdisj k hklt j hj heq v (hmem k hklt hhit) (hmem j hj hhj)
         simp only [hmiss, and_false, iff_false]
-        omega
+        wr_omega
     · rw [ite_eq_right hhit, hprev]
       constructor
       · rintro ⟨hjk, hhj⟩
-        exact ⟨by omega, hhj⟩
+        exact ⟨by wr_omega, hhj⟩
       · rintro ⟨hjk, hhj⟩
         have hne : j ≠ k := fun h => hhit (h ▸ hhj)
-        exact ⟨by omega, hhj⟩
+        exact ⟨by wr_omega, hhj⟩
 
 /-- A prefix of `k` path labels contains only labels from zero through `k`. -/
 theorem flatLabelTransactionPrefix_le (P : Transaction) (n : ℕ)

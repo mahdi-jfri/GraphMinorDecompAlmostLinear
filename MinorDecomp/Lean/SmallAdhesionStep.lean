@@ -163,9 +163,9 @@ lemma edgeSide_eq (h : IsContractedOf 𝒯' 𝒯 u v w π) {x y : 𝒯.ι} (hxy 
   ext e
   rw [mem_edgeSide, mem_edgeSide]
   refine exists_congr fun he => ?_
-  set ℓ := 𝒯.lmap.symm ⟨e, he⟩
-  have hℓu : ℓ.1 ≠ u := fun h' => by have := ℓ.2; rw [h'] at this; have := h.deg_u; omega
-  have hℓv : ℓ.1 ≠ v := fun h' => by have := ℓ.2; rw [h'] at this; have := h.deg_v; omega
+  wr_set ℓ := 𝒯.lmap.symm ⟨e, he⟩
+  have hℓu : ℓ.1 ≠ u := fun h' => by have := ℓ.2; rw [h'] at this; have := h.deg_u; wr_omega
+  have hℓv : ℓ.1 ≠ v := fun h' => by have := ℓ.2; rw [h'] at this; have := h.deg_v; wr_omega
   have hℓ' : 𝒯'.tree.degree (π ℓ.1) ≤ 1 := by rw [h.degree_other hℓu hℓv]; exact ℓ.2
   have hsymm : (𝒯'.lmap.symm ⟨e, he⟩).1 = π ℓ.1 := by
     have hval : 𝒯'.lmap ⟨π ℓ.1, hℓ'⟩ = ⟨e, he⟩ := by
@@ -221,7 +221,7 @@ private lemma isTangleUnbreakable_contract_side (h : IsContractedOf 𝒯' 𝒯 u
     ((𝒯'.torso w).contractSet (((𝒯.tree.neighborFinset u).erase v).image π)).IsTangleUnbreakable
       k := by
   classical
-  set X := ((𝒯.tree.neighborFinset u).erase v).image π
+  wr_set X := ((𝒯.tree.neighborFinset u).erase v).image π
   have huv : u ∈ 𝒯.tree.neighborFinset v := 𝒯.mem_nbr.mpr h.adj_uv.symm
   refine HGraph.IsTangleUnbreakable.relabel (f := fun s => if s = u then none else some (π s))
     ?_ ?_ ?_ hv
@@ -301,7 +301,7 @@ theorem preserves (h : IsContractedOf 𝒯' 𝒯 u v w π) {k : ℕ}
     by_cases htuv : t = u ∨ t = v
     · -- The new node: glue `torso(u)` and `torso(v)` along the separation of `uv`.
       rw [(h.toGraph.map_eq_w_iff t).mpr htuv]
-      set X := ((𝒯.tree.neighborFinset u).erase v).image π
+      wr_set X := ((𝒯.tree.neighborFinset u).erase v).image π
       have hX : X ⊆ (𝒯'.torso w).edges := by
         change _ ⊆ 𝒯'.tree.neighborFinset w
         rw [h.nbr_w]; exact Finset.subset_union_left

@@ -48,13 +48,13 @@ lemma btree_potential_le : ∀ {t : BTree} {B3 ℓ : ℕ},
       have ih := btree_potential_le (ℓ := ℓ) hc
       simp only [BTree.potential, btreeHeightSum, BTree.height]
       have h1 := Nat.mul_le_mul_right (1 + c.height) (gFun_mono (ℓ := ℓ) hB)
-      nlinarith
+      wr_nlinarith
   | .binary B l r, B3, ℓ, ⟨hB, hl, hr⟩ => by
       have ihl := btree_potential_le (ℓ := ℓ) hl
       have ihr := btree_potential_le (ℓ := ℓ) hr
       simp only [BTree.potential, btreeHeightSum, BTree.height]
       have h1 := Nat.mul_le_mul_right (1 + max l.height r.height) (gFun_mono (ℓ := ℓ) hB)
-      nlinarith
+      wr_nlinarith
 
 end BTreeHeightSum
 
@@ -66,8 +66,8 @@ theorem rc_rounds_le_four_log {r alive m : ℕ} (hal : 1 ≤ alive) (hm : 1 ≤ 
     (hgeo : 6 ^ r * alive ≤ 5 ^ r * m) :
     r ≤ 4 * Nat.log 2 m + 3 := by
   by_contra hgt
-  have hr_ge : 4 * (Nat.log 2 m + 1) ≤ r := by omega
-  set k := Nat.log 2 m + 1
+  have hr_ge : 4 * (Nat.log 2 m + 1) ≤ r := by wr_omega
+  wr_set k := Nat.log 2 m + 1
   have hm_lt : m < 2 ^ k := Nat.lt_pow_succ_log_self (by decide : 1 < 2) m
   have h4 : 2 * 5 ^ 4 ≤ 6 ^ 4 := by decide
   have hpow : 2 ^ k * 5 ^ (4 * k) ≤ 6 ^ (4 * k) := by
@@ -77,7 +77,7 @@ theorem rc_rounds_le_four_log {r alive m : ℕ} (hal : 1 ≤ alive) (hm : 1 ≤ 
       _ = 6 ^ (4 * k) := (pow_mul 6 4 k).symm
   have h56 : 5 ^ (r - 4 * k) ≤ 6 ^ (r - 4 * k) := Nat.pow_le_pow_left (by decide) _
   have hfull : 2 ^ k * 5 ^ r ≤ 6 ^ r := by
-    have hre : r = 4 * k + (r - 4 * k) := by omega
+    have hre : r = 4 * k + (r - 4 * k) := by wr_omega
     rw [hre, pow_add, pow_add]
     calc 2 ^ k * (5 ^ (4 * k) * 5 ^ (r - 4 * k))
         = (2 ^ k * 5 ^ (4 * k)) * 5 ^ (r - 4 * k) := by ring
@@ -88,7 +88,7 @@ theorem rc_rounds_le_four_log {r alive m : ℕ} (hal : 1 ≤ alive) (hm : 1 ≤ 
     rw [Nat.mul_comm (5 ^ r) m]
     exact Nat.mul_lt_mul_of_pos_right hm_lt h5pos
   have hle : 6 ^ r ≤ 6 ^ r * alive := Nat.le_mul_of_pos_right _ hal
-  omega
+  wr_omega
 
 lemma rc_geo_step {r alive alive' m : ℕ}
     (hgeo : 6 ^ r * alive ≤ 5 ^ r * m) (hstep : 6 * alive' ≤ 5 * alive) :
@@ -258,7 +258,7 @@ lemma rc_rake_btree_correct {V : Type*} [Fintype V] [DecidableEq V]
     calc bagZ.card ≤ (D.bag top_p ∪ D.bag bot_p).card + (D.bag top_u).card := Finset.card_union_le _ _
       _ ≤ (D.bag top_p).card + (D.bag bot_p).card + (D.bag top_u).card :=
           Nat.add_le_add_right (Finset.card_union_le _ _) _
-      _ ≤ B0 + B0 + B0 := by have := hW top_p; have := hW bot_p; have := hW top_u; omega
+      _ ≤ B0 + B0 + B0 := by have := hW top_p; have := hW bot_p; have := hW top_u; wr_omega
       _ = 3 * B0 := by ring
   have hbagZ_sub : bagZ ⊆ VG :=
     Finset.union_subset (Finset.union_subset (hD.1 top_p) (hD.1 bot_p)) (hD.1 top_u)
@@ -346,7 +346,7 @@ lemma rc_comp_btree_correct {V : Type*} [Fintype V] [DecidableEq V]
     calc bagZ.card ≤ (D.bag top_u ∪ D.bag top_v).card + (D.bag bot_v).card := Finset.card_union_le _ _
       _ ≤ (D.bag top_u).card + (D.bag top_v).card + (D.bag bot_v).card :=
           Nat.add_le_add_right (Finset.card_union_le _ _) _
-      _ ≤ B0 + B0 + B0 := by have := hW top_u; have := hW top_v; have := hW bot_v; omega
+      _ ≤ B0 + B0 + B0 := by have := hW top_u; have := hW top_v; have := hW bot_v; wr_omega
       _ = 3 * B0 := by ring
   have hbagZ_sub : bagZ ⊆ VG :=
     Finset.union_subset (Finset.union_subset (hD.1 top_u) (hD.1 top_v)) (hD.1 bot_v)

@@ -146,7 +146,7 @@ theorem torso_copy (hVA : S.ValidAdh G) (tN : S.ActiveNode)
       Pt.adj.Adj u v ↔ (hVA.1.toSBD.torso tN).primalSimple.Adj (vMap.getD u 0) (vMap.getD v 0) := by
   classical
   have hV := hVA.1
-  set f := arenaEdgeNbr hV tN ht
+  wr_set f := arenaEdgeNbr hV tN ht
   have hvt : ∀ i < H.n, vertOf i ∈ S.torsoVertSet tN.1 := fun i hi => hP.vert_mem i hi
   have hginj : ∀ i < H.n, ∀ j < H.n,
       S.vGlob.getD (vertOf i) 0 = S.vGlob.getD (vertOf j) 0 → i = j := by
@@ -227,8 +227,8 @@ which has at most `2` vertices. -/
 lemma card_arena_inc_le (hVA : S.ValidAdh G) {k : ℕ} (hk : 1 ≤ k) (hS : SmallDWL G k S hVA)
     (hr : G.rank ≤ 2) (tN : S.ActiveNode) (ht : 2 ≤ S.activeTree.degree tN) {e : ℕ}
     (he : e ∈ S.torsoEdgeSet tN.1) : (S.hg.toHGraph.inc e).card ≤ k + 1 := by
-  set hV := hVA.1
-  set s := arenaEdgeNbr hV tN ht e
+  wr_set hV := hVA.1
+  wr_set s := arenaEdgeNbr hV tN ht e
   have hadj : S.activeTree.Adj tN s := arenaEdgeNbr_adj hV ht he
   have hsub : S.hg.toHGraph.inc e ⊆ S.torsoVertSet tN.1 := fun lv hlv =>
     mem_torsoVertSet_of_inc he hlv
@@ -242,7 +242,7 @@ lemma card_arena_inc_le (hVA : S.ValidAdh G) {k : ℕ} (hk : 1 ≤ k) (hS : Smal
     split_ifs at h1 with hh
     · have h2 : (G.inc (hV.toSBD.leafVal s hh)).card ≤ G.rank :=
         Finset.le_sup (f := fun e => (G.inc e).card) (hV.toSBD.leafVal_mem s hh)
-      exact (Finset.card_le_card h1).trans (h2.trans (by omega))
+      exact (Finset.card_le_card h1).trans (h2.trans (by wr_omega))
     · exact absurd (Nat.le_of_lt_succ (Nat.lt_of_not_le hs)) hh
 
 end SBDState

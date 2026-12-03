@@ -99,8 +99,8 @@ lemma rcRakeApplyStepModel_ok {m capOut B0 p : ℕ} {role partner topBL topBag :
   split_ifs with hr
   · obtain ⟨hu_m, hne, hnxt⟩ := hpart hr
     rcases hok with ⟨hcp, hcl, hcr, hon, hbbl, hbbag, hop, hol, hor, hobl, hobag, _, hon_lt, hbot_ok⟩
-    set B3 := 3 * B0
-    set bagZ := sortedUnion (sortedUnion ((flatRow topBag B0 p).take (topBL.getD p 0))
+    wr_set B3 := 3 * B0
+    wr_set bagZ := sortedUnion (sortedUnion ((flatRow topBag B0 p).take (topBL.getD p 0))
       ((flatRow st.botBag B0 p).take (st.botBL.getD p 0)))
       ((flatRow topBag B0 (partner.getD p m)).take (topBL.getD (partner.getD p m) 0))
     have hbagZ_le : bagZ.length ≤ B3 := by
@@ -112,11 +112,11 @@ lemma rcRakeApplyStepModel_ok {m capOut B0 p : ℕ} {role partner topBL topBag :
         rw [List.length_take]; exact le_trans (Nat.min_le_right _ _) (by unfold flatRow; exact List.length_take_le _ _)
       exact sortedUnion3_length_le_three_mul h1 h2 h3
     have hrow_len : (bagZ ++ List.replicate (B3 - bagZ.length) 0).length = B3 := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     refine ⟨hcp, ?_, ?_, by simp [rcApplyRakeOneModel, hon], hbbl, hbbag,
       by simp [rcApplyRakeOneModel, hop], by simp [rcApplyRakeOneModel, hol],
       by simp [rcApplyRakeOneModel, hor], by simp [rcApplyRakeOneModel, hobl],
-      flatSetRow_length hobag hrow_len hnxt, by dsimp only; omega, ?_, hbot_ok⟩
+      flatSetRow_length hobag hrow_len hnxt, by dsimp only; wr_omega, ?_, hbot_ok⟩
     · dsimp only [rcApplyRakeOneModel]; split_ifs <;> simp [hcl]
     · dsimp only [rcApplyRakeOneModel]; split_ifs <;> simp [hcr]
     · intro x hx
@@ -124,7 +124,7 @@ lemma rcRakeApplyStepModel_ok {m capOut B0 p : ℕ} {role partner topBL topBag :
       by_cases hxp : p = x
       · subst hxp; rw [List.getD_eq_getElem _ _ (by simp [hon, hp]), List.getElem_set_self]; exact hnxt
       · rw [List.getD_eq_getElem _ _ (by simp [hon, hx]), List.getElem_set_ne hxp,
-          ← List.getD_eq_getElem _ _ (by omega)]; exact hon_lt x hx
+          ← List.getD_eq_getElem _ _ (by wr_omega)]; exact hon_lt x hx
   · exact hok
 
 lemma rcCompApplyStepModel_ok {m capOut B0 u : ℕ} {role partner topBL topBag : List ℕ}
@@ -135,9 +135,9 @@ lemma rcCompApplyStepModel_ok {m capOut B0 u : ℕ} {role partner topBL topBag :
   split_ifs with hr
   · obtain ⟨hv_m, hne, hnxt⟩ := hpart hr
     rcases hok with ⟨hcp, hcl, hcr, hon, hbbl, hbbag, hop, hol, hor, hobl, hobag, _, hon_lt, hbot_ok⟩
-    set v := partner.getD u m
-    set B3 := 3 * B0
-    set bagZ := sortedUnion (sortedUnion ((flatRow topBag B0 u).take (topBL.getD u 0))
+    wr_set v := partner.getD u m
+    wr_set B3 := 3 * B0
+    wr_set bagZ := sortedUnion (sortedUnion ((flatRow topBag B0 u).take (topBL.getD u 0))
       ((flatRow topBag B0 v).take (topBL.getD v 0)))
       ((flatRow st.botBag B0 v).take (st.botBL.getD v 0))
     have hbagZ_le : bagZ.length ≤ B3 := by
@@ -149,21 +149,21 @@ lemma rcCompApplyStepModel_ok {m capOut B0 u : ℕ} {role partner topBL topBag :
         rw [List.length_take]; exact le_trans (Nat.min_le_right _ _) (by unfold flatRow; exact List.length_take_le _ _)
       exact sortedUnion3_length_le_three_mul h1 h2 h3
     have hrow_len : (bagZ ++ List.replicate (B3 - bagZ.length) 0).length = B3 := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     have hbv_len : (flatRow st.botBag B0 v).length = B0 := flatRow_length hbbag hv_m
     refine ⟨?_, by simp [rcApplyCompOneModel, hcl], by simp [rcApplyCompOneModel, hcr],
       by simp [rcApplyCompOneModel, hon], by simp [rcApplyCompOneModel, hbbl],
       flatSetRow_length hbbag hbv_len hu,
       by simp [rcApplyCompOneModel, hop], by simp [rcApplyCompOneModel, hol],
       by simp [rcApplyCompOneModel, hor], by simp [rcApplyCompOneModel, hobl],
-      flatSetRow_length hobag hrow_len hnxt, by dsimp only; omega, ?_, ?_⟩
+      flatSetRow_length hobag hrow_len hnxt, by dsimp only; wr_omega, ?_, ?_⟩
     · dsimp only [rcApplyCompOneModel]; split_ifs <;> simp [hcp]
     · intro x hx
       dsimp only [rcApplyCompOneModel]
       by_cases hxu : u = x
       · subst hxu; rw [List.getD_eq_getElem _ _ (by simp [hon, hu]), List.getElem_set_self]; exact hnxt
       · rw [List.getD_eq_getElem _ _ (by simp [hon, hx]), List.getElem_set_ne hxu,
-          ← List.getD_eq_getElem _ _ (by omega)]; exact hon_lt x hx
+          ← List.getD_eq_getElem _ _ (by wr_omega)]; exact hon_lt x hx
     · intro x hx
       dsimp only [rcApplyCompOneModel]
       by_cases hxu : u = x
@@ -172,7 +172,7 @@ lemma rcCompApplyStepModel_ok {m capOut B0 u : ℕ} {role partner topBL topBag :
           flatRow_flatSetRow_self hbbag hbv_len hu]
         exact hbot_ok v hv_m
       · rw [List.getD_eq_getElem _ _ (by simp [hbbl, hx]), List.getElem_set_ne hxu,
-          ← List.getD_eq_getElem _ _ (by omega),
+          ← List.getD_eq_getElem _ _ (by wr_omega),
           flatRow_flatSetRow_ne hbbag hbv_len hu hx (Ne.symm hxu)]
         exact hbot_ok x hx
   · exact hok
@@ -270,22 +270,22 @@ theorem rcApplyRakeStep_meets {ws : ℕ} {prog : Program} {f rakeOneP : ℕ} {Tr
     Meets ws prog f ((rcApplyRakeStepSpec ws).withCost fun d _ => Trk d.B0 + 60) := by
   sep_enter d with hp_m hrl hpl htbl htbag htop_ok hst_ok hpart htmp hws
   sep_words
-  have hrp_get : d.role[d.p]'(by omega) = d.role.getD d.p 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hpr_p : pRole + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+  have hrp_get : d.role[d.p]'(by wr_omega) = d.role.getD d.p 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hpr_p : pRole + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- rp := mem[pRole + p]
   have hrp1 : rp = d.role.getD d.p 0 := by rw [hrp, hrp_get]
   subst hrp1
   sep_step -- if rp == 2
   · have hr2 : d.role.getD d.p 0 = 2 := hcond
     obtain ⟨hu_m, hne, hnxt⟩ := hpart hr2
-    set u := d.partner.getD d.p d.m
-    have hu_get : d.partner[d.p]'(by omega) = u := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hpp_p : pPartner + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    wr_set u := d.partner.getD d.p d.m
+    have hu_get : d.partner[d.p]'(by wr_omega) = u := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hpp_p : pPartner + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hnxt1_ws : d.st.nextOut + 1 < 2 ^ ws := by
       have : d.st.out.outPar.length = d.capOut := hst_ok.2.2.2.2.2.2.1
       have hcap_ws : d.capOut < 2 ^ ws := by
-        have := hwords_10 (List.ne_nil_of_length_pos (by omega)); omega
-      omega
+        have := hwords_10 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      wr_omega
     sep_step -- seq_assoc
     sep_step -- u := mem[pPartner + p]
     have hu1 : u_1 = u := by rw [hu_1, hu_get]
@@ -440,7 +440,7 @@ theorem rcApplyRakePass_meets {ws : ℕ} {prog : Program} {f rakeStepP : ℕ} {T
     Meets ws prog f ((rcApplyRakePassSpec ws).withCost fun d _ => d.alive * (Tstep d.B0 + 40) + 30) := by
   sep_enter d with halive hrl hpl htbl htbag htop_ok hst0_ok hact htmp hws
   sep_words
-  set stepC := Tstep d.B0 + 40 with hsc_def
+  wr_set stepC := Tstep d.B0 + 40 with hsc_def
   sep_step -- nextOut := nextOut0
   sep_step -- i := 0
   sep_while (fun st : ℕ × RcPassState × ℕ =>
@@ -461,16 +461,16 @@ theorem rcApplyRakePass_meets {ws : ℕ} {prog : Program} {f rakeStepP : ℕ} {T
     with ⟨i, cur, p0⟩
   · rw [RcRakePassInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq, hcur_ok⟩
-    have hi_lt : i < d.alive := by omega
-    have hi_act : i < d.active.length := by omega
-    set p := d.active.getD i d.m
+    have hi_lt : i < d.alive := by wr_omega
+    have hi_act : i < d.active.length := by wr_omega
+    wr_set p := d.active.getD i d.m
     have hp_get : d.active[i]'hi_act = p := (List.getD_eq_getElem _ _ hi_act).symm
     obtain ⟨hp_m, hpart⟩ := hact i hi_lt
     have hpart' : d.role.getD p 0 = 2 → d.partner.getD p d.m < d.m ∧ p ≠ d.partner.getD p d.m ∧ cur.nextOut < d.capOut := by
       rw [hcur_eq]; exact hpart
-    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hws_sub : d.m * d.B0 + d.capOut * (3 * d.B0) + d.capTmp + 3 * d.B0 + 64 < 2 ^ ws := by omega
+    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hws_sub : d.m * d.B0 + d.capOut * (3 * d.B0) + d.capTmp + 3 * d.B0 + 64 < 2 ^ ws := by wr_omega
     have hstep_split : ((d.alive : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.alive : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
@@ -484,11 +484,11 @@ theorem rcApplyRakePass_meets {ws : ℕ} {prog : Program} {f rakeStepP : ℕ} {T
       rw [hcur_eq]; rfl
     have hinv' : RcRakePassInv d (i + 1)
         (rcRakeApplyStepModel d.m d.capOut d.B0 d.role d.partner d.topBL d.topBag p cur) := by
-      rw [RcRakePassInv_def]; exact ⟨by omega, hloop', hok'⟩
+      rw [RcRakePassInv_def]; exact ⟨by wr_omega, hloop', hok'⟩
     sep_step -- i := i + 1
   · rw [RcRakePassInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq, _⟩
-    have hi_eq : i = d.alive := by omega
+    have hi_eq : i = d.alive := by wr_omega
     subst hi_eq; subst hcur_eq
     sep_step -- return nextOut
   · rw [RcRakePassInv_def]; exact ⟨Nat.zero_le _, rfl, hst0_ok⟩

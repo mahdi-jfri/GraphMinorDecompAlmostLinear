@@ -252,10 +252,10 @@ private theorem smallSocietySpec_vacuous {w d : ℕ} {T : ℕ → ℕ → ℕ} {
   sep_enter ⟨q, S, r⟩ with hq hS ha hh
   have hge : 2 ≤ smallSocietySpace d q S.size := by
     unfold smallSocietySpace
-    calc 2 ≤ q + S.size + 2 := by omega
+    calc 2 ≤ q + S.size + 2 := by wr_omega
       _ = (q + S.size + 2) ^ 1 := (pow_one _).symm
-      _ ≤ (q + S.size + 2) ^ (d + 1) := Nat.pow_le_pow_right (by omega) (by omega)
-  omega
+      _ ≤ (q + S.size + 2) ^ (d + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  wr_omega
 
 private theorem smallTx_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (hStd : smallStdMod.Placed p idx) (hTx : smallTxMod.Placed p idx)

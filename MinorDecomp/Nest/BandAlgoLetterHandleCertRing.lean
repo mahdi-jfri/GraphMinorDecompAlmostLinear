@@ -244,7 +244,7 @@ theorem letterRingCropDet_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hCyl : i
   let G := idx.S.graph; let T := idx.T; let M := T.map
   let g_fin : Fin idx.s := ⟨idx.c + Wall.lemma106L idx.p + 1, bandStep_g_lt hn hc_room⟩
   have hg_lt : idx.c + Wall.lemma106L idx.p + 1 < idx.s := g_fin.2
-  have hr0_lt : idx.c + 1 < idx.s := lt_of_le_of_lt (by omega) hg_lt
+  have hr0_lt : idx.c + 1 < idx.s := lt_of_le_of_lt (by wr_omega) hg_lt
   let r0_fin : Fin idx.s := ⟨idx.c + 1, hr0_lt⟩
   let F_g := T.fullTrace idx.hR (idx.hN.grounded g_fin) (idx.hN.avoids_center g_fin)
   let Γ_g := T.posTrace F_g
@@ -307,7 +307,7 @@ theorem letterRingCropDet_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hCyl : i
     hΩ_labs hΩ_cyc hΩ_nd hΩ_track out_det D_in IT
   -- The restriction points: the last places of the radial paths on `Ω_g`.
   let omMask := markListMask G.n Ω_g
-  have hg_pos : 0 < g_fin.1 := by dsimp only [g_fin]; omega
+  have hg_pos : 0 < g_fin.1 := by dsimp only [g_fin]; wr_omega
   have hray : ∀ k (hk : k < idx.K), lhRay idx k = idx.P ⟨k, hk⟩ := fun k hk => lhRay_of_lt idx hk
   have hpt_spec : ∀ k (hk : k < idx.K),
       ∃ hb : lastIdxInMask omMask (lhRay idx k).verts < (lhRay idx k).verts.length,
@@ -328,17 +328,17 @@ theorem letterRingCropDet_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hCyl : i
   let x0 := letterRingPt idx Ω_g 0
   let xa := letterRingPt idx Ω_g (idx.r - 1)
   let xb := letterRingPt idx Ω_g idx.r
-  have hx0Ω := (hpt_mem 0 (by omega)).1
-  have hxaΩ := (hpt_mem (idx.r - 1) (by omega)).1
+  have hx0Ω := (hpt_mem 0 (by wr_omega)).1
+  have hxaΩ := (hpt_mem (idx.r - 1) (by wr_omega)).1
   have hxbΩ := (hpt_mem idx.r hrK).1
   have hxa_ne : xa ≠ x0 := by
     intro heq
-    have h1 := (hpt_mem (idx.r - 1) (by omega)).2
-    have h0 := (hpt_mem 0 (by omega)).2
-    rw [hray _ (by omega)] at h1
-    rw [hray _ (by omega)] at h0
-    have hne : (⟨idx.r - 1, by omega⟩ : Fin idx.K) ≠ ⟨0, by omega⟩ := fun h => by
-      have := congrArg Fin.val h; dsimp at this; omega
+    have h1 := (hpt_mem (idx.r - 1) (by wr_omega)).2
+    have h0 := (hpt_mem 0 (by wr_omega)).2
+    rw [hray _ (by wr_omega)] at h1
+    rw [hray _ (by wr_omega)] at h0
+    have hne : (⟨idx.r - 1, by wr_omega⟩ : Fin idx.K) ≠ ⟨0, by wr_omega⟩ := fun h => by
+      have := congrArg Fin.val h; dsimp at this; wr_omega
     exact Set.disjoint_left.mp (hP.2.1 _ _ hne) h1 (by change xa ∈ _; rw [heq]; exact h0)
   -- 1. The traced cycle and its labels.
   let chordT (k a b : ℕ) : ℕ :=
@@ -547,9 +547,9 @@ theorem letterRingCropDet_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hCyl : i
     fun k hk => by
       rw [List.getD_eq_getElem _ _ (by simp [b0L, hk])]; simp [b0L]
   have hx0_det : (lhRay idx 0).verts.getD (b0L.getD 0 0) 0 = x0 := by
-    rw [hb0_get 0 (by omega)]; rfl
+    rw [hb0_get 0 (by wr_omega)]; rfl
   have hxa_det : (lhRay idx (idx.r - 1)).verts.getD (b0L.getD (idx.r - 1) 0) 0 = xa := by
-    rw [hb0_get _ (by omega)]; rfl
+    rw [hb0_get _ (by wr_omega)]; rfl
   have hxb_det : (lhRay idx idx.r).verts.getD (b0L.getD idx.r 0) 0 = xb := by
     rw [hb0_get _ hrn]; rfl
   have hdir_det : (if (Ω_raw.rotate (Ω_raw.idxOf x0)).idxOf xa <
@@ -634,7 +634,7 @@ theorem letterRingCropDet_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hCyl : i
     let r0_sub : Fin g_fin.1 := ⟨idx.c + 1, by
       dsimp only [g_fin]
       have hLpos : 0 < Wall.lemma106L idx.p := by simp [Wall.lemma106L]
-      omega⟩
+      wr_omega⟩
     have hpm := pullVertMask_closedInner_iff T idx.hR hCyl idx.arcChoice idx.hN g_fin rc r0_sub
       hkeptV_len hcomp.2.1 hinV_r0
     rw [hcr_eq]

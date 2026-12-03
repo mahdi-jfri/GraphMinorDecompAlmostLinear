@@ -95,7 +95,7 @@ theorem rimS_regV {m : ℕ} {o : Fin κ.openings} {v : ℕ} (hv : v ∈ d.rimS m
   split_ifs at hv with hm
   · exact Or.inl (d.ports_Vout o v hv)
   · obtain ⟨h, hD⟩ := hv
-    exact Or.inr ⟨o, h, by omega, (d.sph o).mem_insideV_of_D hD⟩
+    exact Or.inr ⟨o, h, by wr_omega, (d.sph o).mem_insideV_of_D hD⟩
 
 /-- **The region meets the kept flags and cells of the sphere of `o` only on the boundary cycle of
 `o`.** -/
@@ -116,7 +116,7 @@ theorem reg_out_rim {m : ℕ} (hm : m ≤ 3 * n) {o : Fin κ.openings} {v : ℕ}
       rw [if_pos rfl]
       exact d.Vout_meet o v hV hdrawn
     · exact absurd h0 (lt_irrefl 0)
-  have hi : m - 1 < 3 * n + 2 := by omega
+  have hi : m - 1 < 3 * n + 2 := by wr_omega
   have hpos : 0 < m := Nat.pos_of_ne_zero hm0
   -- a vertex of the strict inside of level `m - 1` has no kept flag or cell
   have key : v ∈ (d.sph o).insideV ⟨m - 1, hi⟩ → v ∉ ((d.sph o).D ⟨m - 1, hi⟩).verts →
@@ -139,7 +139,7 @@ theorem reg_out_rim {m : ℕ} (hm : m ≤ 3 * n) {o : Fin κ.openings} {v : ℕ}
       · exact hrim hD
       · exact (key hvi hD).elim
     · have hf := d.foreign o o' (Ne.symm hoo) v ((d.sph o').insideV_mono
-        (Fin.mk_le_mk.mpr (by omega)) hvi)
+        (Fin.mk_le_mk.mpr (by wr_omega)) hvi)
       rcases hdrawn with hnode | ⟨c', hc', hvc'⟩
       · exact (hf.1 hnode).elim
       · exact (hf.2 c' hc' hvc').elim
@@ -203,7 +203,7 @@ theorem ctr_conds {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
         unfold rimS at hS
         rw [if_pos rfl] at hS
         exact hnode ((d.sph o).ports_node hS)
-      have hi : m - 1 < 3 * n + 2 := by omega
+      have hi : m - 1 < 3 * n + 2 := by wr_omega
       rcases hR' with hE | ⟨o', h'', hpos, hei⟩
       · obtain ⟨_, h1, h2⟩ := d.Eout_sub e hE
         have hV : v ∈ d.Vout := by
@@ -238,7 +238,7 @@ theorem ctr_conds {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
             subst this
             exact hcell k hk hk'
         · exact (d.foreign o o' (Ne.symm hoo) v ((d.sph o').insideV_mono
-            (Fin.mk_le_mk.mpr (by omega)) hvi)).2 _ (List.getElem_mem k.2) hvk
+            (Fin.mk_le_mk.mpr (by wr_omega)) hvi)).2 _ (List.getElem_mem k.2) hvk
     refine ⟨h, ⟨hr1, hz1, hs, fun k hk hvk => hend _ (Or.inl rfl) k hk hvk⟩,
       ⟨hr2, hz2, hs2, fun k hk hvk => hend _ (Or.inr rfl) k hk hvk⟩⟩
   · rintro v ⟨hR', _, _, _⟩ z hz hl
@@ -335,19 +335,19 @@ theorem child_holeE {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
         · obtain ⟨_, hi1, _⟩ := (d.sph o').insideE_ends hei
           obtain ⟨_, he1, _⟩ := (d.sph o).cell_edges _ (List.getElem_mem k.2) e hek
           exact ((d.foreign o o' (Ne.symm hoo) _ ((d.sph o').insideV_mono
-            (Fin.mk_le_mk.mpr (by omega)) hi1)).2 _ (List.getElem_mem k.2) he1).elim
+            (Fin.mk_le_mk.mpr (by wr_omega)) hi1)).2 _ (List.getElem_mem k.2) he1).elim
 
 /-- **The child of opening `o`** for an assignment at level `m`: `BandSphere.child` with the
 center `ctrV`, `ctrE`. -/
 theorem childOf {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (hA : d.IsAssign m Z₂ side) (o : Fin κ.openings) :
-    Nonempty ((d.sph o).SphereChild m q (by omega) (setList S.graph.n (d.ctrV m Z₂ side o))
+    Nonempty ((d.sph o).SphereChild m q (by wr_omega) (setList S.graph.n (d.ctrV m Z₂ side o))
       (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)) := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   obtain ⟨c1, c3, c5⟩ := d.ctr_conds hm hA o
   have hV := fun v => mem_setList (v := v) (d.ctrV_lt (m := m) (Z₂ := Z₂) (side := side) (o := o))
   have hE := fun e => mem_setList (v := e) (d.ctrE_lt (m := m) (Z₂ := Z₂) (side := side) (o := o))
-  refine (d.sph o).child m q (by omega) _ _ (d.rev o)
+  refine (d.sph o).child m q (by wr_omega) _ _ (d.rev o)
     (fun v hv => (hV v).mpr (c1 v hv))
     (fun v hv => d.ctrV_lt v ((hV v).mp hv))
     (fun e he => by
@@ -359,19 +359,19 @@ theorem childOf {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
 
 theorem childOf_verts {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (hA : d.IsAssign m Z₂ side) {o : Fin κ.openings}
-    (ch : (d.sph o).SphereChild m q (by omega) (setList S.graph.n (d.ctrV m Z₂ side o))
+    (ch : (d.sph o).SphereChild m q (by wr_omega) (setList S.graph.n (d.ctrV m Z₂ side o))
       (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)) (v : ℕ) :
     v ∈ ch.H_c.verts ↔ v ∈ d.holeV m Z₂ side o := by
   rw [ch.hH_verts v, mem_setList d.ctrV_lt]
-  exact d.child_holeV (by omega) hA o v
+  exact d.child_holeV (by wr_omega) hA o v
 
 theorem childOf_edges {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (hA : d.IsAssign m Z₂ side) {o : Fin κ.openings}
-    (ch : (d.sph o).SphereChild m q (by omega) (setList S.graph.n (d.ctrV m Z₂ side o))
+    (ch : (d.sph o).SphereChild m q (by wr_omega) (setList S.graph.n (d.ctrV m Z₂ side o))
       (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)) (e : ℕ) :
     e ∈ ch.H_c.edges ↔ e ∈ d.holeE m Z₂ side o := by
   rw [ch.hH_edges e, mem_setList d.ctrE_lt]
-  exact d.child_holeE (by omega) hA o e
+  exact d.child_holeE (by wr_omega) hA o e
 
 end BandSphereData
 

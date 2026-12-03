@@ -36,7 +36,7 @@ private lemma lpCMain_mul_zero_credits {P Q : Assn}
     (hP : ∀ h c, P h c → c = 0) (hQ : ∀ h c, Q h c → c = 0) :
     ∀ h c, (P * Q) h c → c = 0 := by
   rintro h c ⟨h₁, h₂, c₁, c₂, _, _, rfl, hp, hq⟩
-  rw [hP h₁ c₁ hp, hQ h₂ c₂ hq]; omega
+  rw [hP h₁ c₁ hp, hQ h₂ c₂ hq]; wr_omega
 
 private lemma lpCMain_list_zero_credits (a : ℕ) (xs : List ℕ) :
     ∀ h c, Assn.list a xs h c → c = 0 := by
@@ -62,7 +62,7 @@ private lemma lpCMain_drop_Q {P Q : Assn} {a n : ℕ}
   have hB : 0 ≤ c := Assn.noDebt_block a n h c
     (hblk h c ⟨h₁, h₂, c₁, c₂, hdisj, hunion, hc, hP, hQ⟩)
   have hc1 : c₁ = 0 := hP0 h₁ c₁ hP
-  exact ⟨h₁, h₂, c₁, c₂, hdisj, hunion, hc, hP, by show (0 : ℤ) ≤ c₂; omega⟩
+  exact ⟨h₁, h₂, c₁, c₂, hdisj, hunion, hc, hP, by show (0 : ℤ) ≤ c₂; wr_omega⟩
 
 /-! ## 2. Stage (a) Entry `lpRunCrop` and `lpRunCrop_meets` -/
 
@@ -96,15 +96,15 @@ public theorem lpRunCrop_meets {w : ℕ} {prog : Program} {fn cropStageP : ℕ}
     Meets w prog fn ((lpRunMainCropSpec w lpRunCropC).withCost fun x _ =>
       planarPictureCost lpRunCropC x.1) := by
   sep_enter ⟨I, rem⟩ with hpre hinFit hhpFit
-  set E := I.enc.length
+  wr_set E := I.enc.length
   have hsp : lpCropStageSpace E ≤ planarPictureCost lpRunCropC I := by
-    dsimp [lpCropStageSpace, planarPictureCost, lpRunCropC]; omega
+    dsimp [lpCropStageSpace, planarPictureCost, lpRunCropC]; wr_omega
   have hcost : lpCropStageCost E + 40 ≤ planarPictureCost lpRunCropC I := by
-    dsimp [lpCropStageCost, planarPictureCost, lpRunCropC]; omega
-  set rem' := planarPictureCost lpRunCropC I - lpCropStageSpace E + rem
+    dsimp [lpCropStageCost, planarPictureCost, lpRunCropC]; wr_omega
+  wr_set rem' := planarPictureCost lpRunCropC I - lpCropStageSpace E + rem
   have hrem_eq : planarPictureCost lpRunCropC I + rem = lpCropStageSpace E + rem' := by
-    dsimp [rem']; omega
-  have hhp_fit' : hp + lpCropStageSpace E + rem' < 2 ^ w := by omega
+    dsimp [rem']; wr_omega
+  have hhp_fit' : hp + lpCropStageSpace E + rem' < 2 ^ w := by wr_omega
   rw [hrem_eq]
   sep_step from (⟨I, rem'⟩ : Lemma107PlanarInput × ℕ)
   have hptDesc : pt.pDesc = hp := by assumption
@@ -112,10 +112,10 @@ public theorem lpRunCrop_meets {w : ℕ} {prog : Program} {fn cropStageP : ℕ}
   have hhi : newHp ≤ hp + lpCropStageSpace E := by assumption
   have hptFits : pt.Fits I w := by assumption
   have hblk : lpRunCropTabs I pt * Q ≤ Assn.block hp (newHp - hp) := by assumption
-  have hhi' : newHp ≤ hp + planarPictureCost lpRunCropC I := by omega
+  have hhi' : newHp ≤ hp + planarPictureCost lpRunCropC I := by wr_omega
   have hfree_eq : hp + lpCropStageSpace E - newHp + rem' =
       rem + (hp + planarPictureCost lpRunCropC I - newHp) := by
-    dsimp [rem']; omega
+    dsimp [rem']; wr_omega
   sep_apply (show Assn.free newHp (hp + lpCropStageSpace E - newHp + rem') =
       Assn.free newHp rem * Assn.free (newHp + rem) (hp + planarPictureCost lpRunCropC I - newHp) by
     rw [hfree_eq]; exact Assn.free_add' newHp rem _)
@@ -144,6 +144,6 @@ public theorem lpRunCrop_meets {w : ℕ} {prog : Program} {fn cropStageP : ℕ}
           ac_rfl
   refine le_trans (Assn.mul_le_mul_of_le le_rfl hrearr) ?_
   sep_entail
-  dsimp only [E] at hcost; omega
+  dsimp only [E] at hcost; wr_omega
 
 end MinorDecomp

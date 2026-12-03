@@ -48,7 +48,7 @@ private lemma foldl_nxt_le (l : List ℕ) (t b : ℕ) :
   | cons x l ih =>
     simp only [List.foldl_cons]
     refine (ih _).trans ?_
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 private lemma foldl_nxt_mem (l : List ℕ) (t b : ℕ)
     (h : l.foldl (fun b x => if t < x then (if x < b then x else b) else b) b < b) :
@@ -63,7 +63,7 @@ private lemma foldl_nxt_mem (l : List ℕ) (t b : ℕ)
       by_cases h2 : l.foldl (fun b x => if t < x then (if x < b then x else b) else b) x < x
       · exact ⟨List.mem_cons_of_mem _ (ih x h2).1, (ih x h2).2⟩
       · have he : l.foldl (fun b x => if t < x then (if x < b then x else b) else b) x = x :=
-          le_antisymm (foldl_nxt_le l t x) (by omega)
+          le_antisymm (foldl_nxt_le l t x) (by wr_omega)
         rw [he]; exact ⟨List.mem_cons_self .., hx.1⟩
     · have hb : (if t < x then (if x < b then x else b) else b) = b := by
         split_ifs <;> first | rfl | (exfalso; exact hx ⟨by assumption, by assumption⟩)
@@ -82,7 +82,7 @@ private lemma foldl_nxt_min (l : List ℕ) (t b x : ℕ) (hx : x ∈ l) (htx : t
       · rw [ite_eq_left hy.1, ite_eq_left hy.2]
         by_cases hxy : x < y
         · exact ih y hx' hxy
-        · exact (foldl_nxt_le l t y).trans (by omega)
+        · exact (foldl_nxt_le l t y).trans (by wr_omega)
       · have hb : (if t < y then (if y < b then y else b) else b) = b := by
           split_ifs <;> first | rfl | (exfalso; exact hy ⟨by assumption, by assumption⟩)
         rw [hb]; exact ih b hx' hxb
@@ -98,12 +98,12 @@ private lemma lcNxt_min {l : List ℕ} {t s1 x : ℕ} (hx : x ∈ l) (htx : t < 
 lemma lt_lcNxt {l : List ℕ} {t s1 : ℕ} (h : t < s1) : t < lcNxt l t s1 := by
   by_cases h2 : lcNxt l t s1 < s1
   · exact (lcNxt_mem h2).2
-  · have := lcNxt_le l t s1; omega
+  · have := lcNxt_le l t s1; wr_omega
 
 lemma lcNxt_self (l : List ℕ) (s1 : ℕ) : lcNxt l s1 s1 = s1 := by
   by_contra h
   have h2 : lcNxt l s1 s1 < s1 := lt_of_le_of_ne (lcNxt_le l s1 s1) h
-  have := (lcNxt_mem h2).2; omega
+  have := (lcNxt_mem h2).2; wr_omega
 
 /-- The entry of `l` in place `j` in increasing order (`lcSeq l s1 0 = 0`), or `s1` once the
 entries run out. -/
@@ -119,13 +119,13 @@ private lemma lcSeq_le (l : List ℕ) (s1 j : ℕ) : lcSeq l s1 j ≤ s1 := by
 private lemma lcSeq_lt_of_lt {l : List ℕ} {s1 i j : ℕ} (hij : i < j) (hj : lcSeq l s1 j < s1) :
     lcSeq l s1 i < lcSeq l s1 j := by
   induction j with
-  | zero => omega
+  | zero => wr_omega
   | succ j ih =>
     have hjs : lcSeq l s1 j < s1 := by
       by_contra hc
-      have he : lcSeq l s1 j = s1 := le_antisymm (lcSeq_le l s1 j) (by omega)
+      have he : lcSeq l s1 j = s1 := le_antisymm (lcSeq_le l s1 j) (by wr_omega)
       have : lcSeq l s1 (j + 1) = s1 := by simp only [lcSeq]; rw [he]; exact lcNxt_self l s1
-      omega
+      wr_omega
     have hstep : lcSeq l s1 j < lcSeq l s1 (j + 1) := lt_lcNxt hjs
     rcases Nat.lt_succ_iff_lt_or_eq.mp hij with h | h
     · exact (ih h hjs).trans hstep
@@ -146,7 +146,7 @@ private lemma filter_le_succ {l : List ℕ} {s1 : ℕ} (hl : ∀ x ∈ l, x < s1
     · exact Or.inl ⟨hx, hxj⟩
     · right
       have hmin : lcSeq l s1 (j + 1) ≤ x := by
-        rw [hd]; exact lcNxt_min hx (by omega) (hl x hx)
+        rw [hd]; exact lcNxt_min hx (by wr_omega) (hl x hx)
       have hxe : x = lcSeq l s1 (j + 1) := le_antisymm hle hmin
       have hlt : lcSeq l s1 (j + 1) < s1 := hxe ▸ hl x hx
       rw [ite_eq_left hlt]; exact Finset.mem_singleton.mpr hxe
@@ -155,7 +155,7 @@ private lemma filter_le_succ {l : List ℕ} {s1 : ℕ} (hl : ∀ x ∈ l, x < s1
       have := lt_lcNxt (l := l) (t := lcSeq l s1 j) (s1 := s1)
       by_cases hjs : lcSeq l s1 j < s1
       · rw [hd]; exact le_of_lt (lt_lcNxt hjs)
-      · have he : lcSeq l s1 j = s1 := le_antisymm (lcSeq_le l s1 j) (by omega)
+      · have he : lcSeq l s1 j = s1 := le_antisymm (lcSeq_le l s1 j) (by wr_omega)
         rw [hd, he, lcNxt_self]
     · split_ifs at hx with hlt
       · rw [Finset.mem_singleton] at hx
@@ -185,7 +185,7 @@ theorem toFinset_eq_of_lcSeq {l l' : List ℕ} {s1 r : ℕ}
       · rintro ⟨hx, rfl⟩; exact absurd (hl _ hx).1 (lt_irrefl 0)
       · rintro ⟨hx, rfl⟩; exact absurd (hl' _ hx).1 (lt_irrefl 0)
     | succ j ih =>
-      rw [filter_le_succ hl1 j, ih (by omega), heq (j + 1) hj, heq j (by omega),
+      rw [filter_le_succ hl1 j, ih (by wr_omega), heq (j + 1) hj, heq j (by wr_omega),
         ← filter_le_succ hl1' j]
   have hfull : ∀ m : List ℕ, (∀ x ∈ m, x < s1) → m.toFinset.card ≤ r →
       (∀ j ≤ r, lcSeq m s1 j = lcSeq l s1 j) →
@@ -201,12 +201,12 @@ theorem toFinset_eq_of_lcSeq {l l' : List ℕ} {s1 r : ℕ}
         have hjs : lcSeq l s1 j < s1 := by
           rcases Nat.lt_or_ge j r with h | h
           · exact (lcSeq_lt_of_lt h hrs).trans hrs
-          · rw [show j = r by omega]; exact hrs
-        obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+          · rw [show j = r by wr_omega]; exact hrs
+        obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
         refine Finset.mem_filter.mpr ⟨List.mem_toFinset.mpr (lcNxt_mem hjs).1, ?_⟩
         rcases Nat.lt_or_ge (j' + 1) r with h | h
         · exact le_of_lt (lcSeq_lt_of_lt h hrs)
-        · rw [show j' + 1 = r by omega]
+        · rw [show j' + 1 = r by wr_omega]
       have hinj : Set.InjOn (lcSeq l s1) (Finset.Icc 1 r : Set ℕ) := by
         intro i hi j hj hij
         simp only [Finset.coe_Icc, Set.mem_Icc] at hi hj
@@ -215,20 +215,20 @@ theorem toFinset_eq_of_lcSeq {l l' : List ℕ} {s1 r : ℕ}
         · have hjs : lcSeq l s1 j < s1 := by
             rcases Nat.lt_or_ge j r with h' | h'
             · exact (lcSeq_lt_of_lt h' hrs).trans hrs
-            · rw [show j = r by omega]; exact hrs
+            · rw [show j = r by wr_omega]; exact hrs
           exact absurd hij (ne_of_lt (lcSeq_lt_of_lt h hjs))
         · have his : lcSeq l s1 i < s1 := by
             rcases Nat.lt_or_ge i r with h' | h'
             · exact (lcSeq_lt_of_lt h' hrs).trans hrs
-            · rw [show i = r by omega]; exact hrs
+            · rw [show i = r by wr_omega]; exact hrs
           exact absurd hij.symm (ne_of_lt (lcSeq_lt_of_lt h his))
       have hcard : r ≤ (m.toFinset.filter (· ≤ lcSeq l s1 r)).card := by
         rw [hmf]
         have := Finset.card_le_card hsub
         rw [Finset.card_image_of_injOn hinj, Nat.card_Icc] at this
-        omega
+        wr_omega
       exact (Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (hmr.trans hcard)).symm
-    · have he : lcSeq l s1 r = s1 := le_antisymm (lcSeq_le l s1 r) (by omega)
+    · have he : lcSeq l s1 r = s1 := le_antisymm (lcSeq_le l s1 r) (by wr_omega)
       rw [he]
       ext x
       simp only [Finset.mem_filter, List.mem_toFinset]
@@ -327,20 +327,20 @@ end LcCond
 open HGraph in
 lemma one_le_chipTreeMaxNodes (a b : ℕ) : 1 ≤ chipTreeMaxNodes a b := by
   unfold chipTreeMaxNodes
-  have := Nat.choose_pos (n := a + b + 1) (k := b + 1) (by omega)
-  omega
+  have := Nat.choose_pos (n := a + b + 1) (k := b + 1) (by wr_omega)
+  wr_omega
 
 open HGraph in
 lemma chipTreeMaxNodes_mono {a a' b b' : ℕ} (ha : a ≤ a') (hb : b ≤ b') :
     chipTreeMaxNodes a b ≤ chipTreeMaxNodes a' b' := by
   unfold chipTreeMaxNodes
   have h1 : Nat.choose (a + b + 1) (b + 1) ≤ Nat.choose (a' + b + 1) (b + 1) :=
-    Nat.choose_le_choose _ (by omega)
+    Nat.choose_le_choose _ (by wr_omega)
   have h2 : Nat.choose (a' + b + 1) (b + 1) ≤ Nat.choose (a' + b' + 1) (b' + 1) := by
-    rw [← Nat.choose_symm_of_eq_add (show a' + b + 1 = a' + (b + 1) by omega),
-      ← Nat.choose_symm_of_eq_add (show a' + b' + 1 = a' + (b' + 1) by omega)]
-    exact Nat.choose_le_choose _ (by omega)
-  omega
+    rw [← Nat.choose_symm_of_eq_add (show a' + b + 1 = a' + (b + 1) by wr_omega),
+      ← Nat.choose_symm_of_eq_add (show a' + b' + 1 = a' + (b' + 1) by wr_omega)]
+    exact Nat.choose_le_choose _ (by wr_omega)
+  wr_omega
 
 /-! ## The hyperedges at a vertex in the store -/
 
@@ -357,7 +357,7 @@ lemma HGState.Valid.vEdges_spec {S : HGState} (hV : S.Valid) {v : ℕ} (hv : v <
     have ha₁ := (hvprops s₁ hs₁).2
     have hb₁ := hdll.bounds s₁ hs₁
     have hb₂ := hdll.bounds s₂ hs₂
-    set e₀ := S.incE.getD s₁ 0
+    wr_set e₀ := S.incE.getD s₁ 0
     have he₁ : s₁ ∈ S.eSlots e₀ :=
       ((hV.duality s₁ hb₁.1 hb₁.2).mp (hv₁.symm ▸ hs₁)).1
     have he₂ : s₂ ∈ S.eSlots e₀ := by

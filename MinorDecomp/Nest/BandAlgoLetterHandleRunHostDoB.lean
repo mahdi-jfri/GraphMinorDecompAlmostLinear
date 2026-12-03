@@ -219,27 +219,27 @@ private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h 
 
 private lemma free_split_le (a m n : ℕ) (h : m ≤ n) :
     Assn.free a n = Assn.free a m * Assn.free (a + m) (n - m) := by
-  conv_lhs => rw [show n = m + (n - m) by omega]
+  conv_lhs => rw [show n = m + (n - m) by wr_omega]
   exact lhRunSph_free_peel a m (n - m)
 
 private lemma doPeelR_slice_top (pSlice S : ℕ) :
     Assn.free pSlice (60 * S) =
       Assn.free pSlice (10 * S) * Assn.free (pSlice + 10 * S) (10 * S) *
       Assn.free (pSlice + 20 * S) (40 * S) := by
-  have h60 : 60 * S = 10 * S + (10 * S + 40 * S) := by omega
+  have h60 : 60 * S = 10 * S + (10 * S + 40 * S) := by wr_omega
   rw [h60, lhRunSph_free_peel pSlice (10 * S), lhRunSph_free_peel (pSlice + 10 * S) (10 * S),
-      show pSlice + 10 * S + 10 * S = pSlice + 20 * S by omega]
+      show pSlice + 10 * S + 10 * S = pSlice + 20 * S by wr_omega]
   ac_rfl
 
 private lemma free_split_10S_ch2 (a S : ℕ) (hS4 : 4 ≤ S) :
     Assn.free a (10 * S) =
       Assn.free a 2 * Assn.free (a + 2) 2 * Assn.free (a + 4) 3 *
       Assn.free (a + 7) (2 * S) * Assn.free (a + 7 + 2 * S) (10 * S - 7 - 2 * S) := by
-  have h10 : 10 * S = 2 + (2 + (3 + (2 * S + (10 * S - 7 - 2 * S)))) := by omega
+  have h10 : 10 * S = 2 + (2 + (3 + (2 * S + (10 * S - 7 - 2 * S)))) := by wr_omega
   conv_lhs => rw [h10]
   rw [lhRunSph_free_peel a 2, lhRunSph_free_peel (a + 2) 2,
       lhRunSph_free_peel (a + 2 + 2) 3, lhRunSph_free_peel (a + 2 + 2 + 3) (2 * S),
-      show a + 2 + 2 = a + 4 by omega, show a + 4 + 3 = a + 7 by omega]
+      show a + 2 + 2 = a + 4 by wr_omega, show a + 4 + 3 = a + 7 by wr_omega]
   ac_rfl
 
 private lemma doPeelR_merge_50S (pSlice S : ℕ) (l1 l2 lO lF : List ℕ)
@@ -265,10 +265,10 @@ private lemma doPeelR_merge_50S (pSlice S : ℕ) (l1 l2 lO lF : List ℕ)
         · exact Assn.free_le_block _ _
         · exact Assn.free_le_block _ _
     _ = Assn.block (pSlice + 10 * S) (50 * S) := by
-        rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-            lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-            lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega)]
-        congr 1; omega
+        rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+            lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+            lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma doPeelR_phi_le (x : LhRunHostDoPeelRIn) (w : ℕ) (hOk : x.Ok w) :
     (x.sl.peel.chs.map (·.2.2)).flatten.length ≤ 2 * x.sl.S := by
@@ -278,14 +278,14 @@ private lemma doPeelR_phi_le (x : LhRunHostDoPeelRIn) (w : ℕ) (hOk : x.Ok w) :
       x.pack.Φ0.length + x.pack.Φ1.length := by
     simp [LhRunHostPackCh2In.chs]
   have h3 := hOk.hPackCap
-  omega
+  wr_omega
 
 private lemma doPeelR_arith {w pSlice S : ℕ} (hS4 : 4 ≤ S) (hSliceW : pSlice + 60 * S < 2 ^ w) :
     23 < 2 ^ w ∧ 10 < 2 ^ w ∧ 7 < 2 ^ w ∧ 4 < 2 ^ w ∧ 3 < 2 ^ w ∧ 2 < 2 ^ w ∧
     10 * S < 2 ^ w ∧
     pSlice + 10 * S < 2 ^ w ∧ pSlice + 10 * S + 2 < 2 ^ w ∧
     pSlice + 10 * S + 4 < 2 ^ w ∧ pSlice + 10 * S + 7 < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostPackCh2In.Ok LhRunHostPeelFarIn.Ok
   LhRunHostPeelFarIn.peel LhRunHostPeelFarSliceIn.mapRo LhRunHostPeelFarSliceIn.outTabs
@@ -325,9 +325,9 @@ public theorem lhRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn packCh2P peelS
     rw [doPeelR_slice_top, free_split_10S_ch2 (x.sl.pSlice + 10 * x.sl.S) x.sl.S hS4,
       hpI1, hpI2, hpPhiO, hpPhiF, hPackCap]; ac_rfl)
   -- Load 3 descriptor fields, compute `pPack`
-  sep_step; rw [getElem_of_getD (by omega) hOk.hRc3] at hfr; subst hfr
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hRc3] at hfr; subst hfr
   sep_step; rw [getElem_of_getD hoLam hOk.hSpLam] at hlen; subst hlen
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp23] at hpChD; subst hpChD
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp23] at hpChD; subst hpChD
   sep_step; subst hpPack
   -- Call 1: `packCh2P`
   sep_step from x.pack
@@ -374,8 +374,8 @@ private lemma doPeelN_slice_split (pSlice F gamLen S : ℕ) (hS4 : 4 ≤ S) (hFS
       Assn.free (pSlice + 11 * S + lhRunHostPeelNearScrSize F gamLen)
         (19 * S - lhRunHostPeelNearScrSize F gamLen) := by
   have hScr : lhRunHostPeelNearScrSize F gamLen ≤ 19 * S := by
-    unfold lhRunHostPeelNearScrSize; omega
-  have h30 : 30 * S = 2 * S + (S + (S + (S + (S + (5 * S + 19 * S))))) := by omega
+    unfold lhRunHostPeelNearScrSize; wr_omega
+  have h30 : 30 * S = 2 * S + (S + (S + (S + (S + (5 * S + 19 * S))))) := by wr_omega
   rw [h30,
     lhRunSph_free_peel pSlice (2 * S),
     lhRunSph_free_peel (pSlice + 2 * S) S,
@@ -383,17 +383,17 @@ private lemma doPeelN_slice_split (pSlice F gamLen S : ℕ) (hS4 : 4 ≤ S) (hFS
     lhRunSph_free_peel (pSlice + 2 * S + S + S) S,
     lhRunSph_free_peel (pSlice + 2 * S + S + S + S) S,
     lhRunSph_free_peel (pSlice + 2 * S + S + S + S + S) (5 * S),
-    show pSlice + 2 * S + S = pSlice + 3 * S by omega,
-    show pSlice + 3 * S + S = pSlice + 4 * S by omega,
-    show pSlice + 4 * S + S = pSlice + 5 * S by omega,
-    show pSlice + 5 * S + S = pSlice + 6 * S by omega,
-    show pSlice + 6 * S + 5 * S = pSlice + 11 * S by omega,
-    free_split_le pSlice (F + F) (2 * S) (by omega),
+    show pSlice + 2 * S + S = pSlice + 3 * S by wr_omega,
+    show pSlice + 3 * S + S = pSlice + 4 * S by wr_omega,
+    show pSlice + 4 * S + S = pSlice + 5 * S by wr_omega,
+    show pSlice + 5 * S + S = pSlice + 6 * S by wr_omega,
+    show pSlice + 6 * S + 5 * S = pSlice + 11 * S by wr_omega,
+    free_split_le pSlice (F + F) (2 * S) (by wr_omega),
     free_split_le (pSlice + 2 * S) F S hFS,
     free_split_le (pSlice + 3 * S) F S hFS,
     free_split_le (pSlice + 4 * S) F S hFS,
     free_split_le (pSlice + 5 * S) F S hFS,
-    free_split_le (pSlice + 6 * S) (1 + 4 * F) (5 * S) (by omega),
+    free_split_le (pSlice + 6 * S) (1 + 4 * F) (5 * S) (by wr_omega),
     free_split_le (pSlice + 11 * S) (lhRunHostPeelNearScrSize F gamLen) (19 * S) hScr]
   ac_rfl
 
@@ -404,7 +404,7 @@ private lemma doPeelN_merge_side (p F S : ℕ) (hFS : F ≤ S) :
       ≤ Assn.block (p + F) F * Assn.block (p + (F + F)) (2 * S - (F + F)) := by
         gcongr; exact Assn.free_le_block _ _
     _ = Assn.block (p + F) (2 * S - F) := by
-        rw [lhRunSph_block_add_eq (by omega)]; congr 1; omega
+        rw [lhRunSph_block_add_eq (by wr_omega)]; congr 1; wr_omega
 
 private lemma doPeelN_merge_sub (p a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) :
     Assn.block (p + a) (b - a) * Assn.free (p + b) (c - b) ≤ Assn.block (p + a) (c - a) := by
@@ -412,7 +412,7 @@ private lemma doPeelN_merge_sub (p a b c : ℕ) (hab : a ≤ b) (hbc : b ≤ c) 
       ≤ Assn.block (p + a) (b - a) * Assn.block (p + b) (c - b) := by
         gcongr; exact Assn.free_le_block _ _
     _ = Assn.block (p + a) (c - a) := by
-        rw [lhRunSph_block_add_eq (by omega)]; congr 1; omega
+        rw [lhRunSph_block_add_eq (by wr_omega)]; congr 1; wr_omega
 
 private lemma doPeelN_merge_scr (pSlice F gamLen S : ℕ) (hFS : F ≤ S) (hGamS : gamLen ≤ S) :
     Assn.block (pSlice + 11 * S) (lhRunHostPeelNearScrSize F gamLen) *
@@ -420,14 +420,14 @@ private lemma doPeelN_merge_scr (pSlice F gamLen S : ℕ) (hFS : F ≤ S) (hGamS
       (19 * S - lhRunHostPeelNearScrSize F gamLen) ≤
     Assn.block (pSlice + 11 * S) (19 * S) := by
   have hScr : lhRunHostPeelNearScrSize F gamLen ≤ 19 * S := by
-    unfold lhRunHostPeelNearScrSize; omega
+    unfold lhRunHostPeelNearScrSize; wr_omega
   calc _
       ≤ Assn.block (pSlice + 11 * S) (lhRunHostPeelNearScrSize F gamLen) *
         Assn.block (pSlice + 11 * S + lhRunHostPeelNearScrSize F gamLen)
           (19 * S - lhRunHostPeelNearScrSize F gamLen) := by
         gcongr; exact Assn.free_le_block _ _
     _ = Assn.block (pSlice + 11 * S) (19 * S) := by
-        rw [lhRunSph_block_add_eq (by omega)]; congr 1; omega
+        rw [lhRunSph_block_add_eq (by wr_omega)]; congr 1; wr_omega
 
 private lemma doPeelN_arith {w hp S : ℕ} (hS4 : 4 ≤ S) (hSliceW : hp + 16 + 770 * S < 2 ^ w) :
     740 < 2 ^ w ∧ 64 < 2 ^ w ∧ 38 < 2 ^ w ∧ 37 < 2 ^ w ∧ 36 < 2 ^ w ∧ 35 < 2 ^ w ∧
@@ -440,13 +440,13 @@ private lemma doPeelN_arith {w hp S : ℕ} (hS4 : 4 ≤ S) (hSliceW : hp + 16 + 
     hp + 16 + 740 * S + 2 * S < 2 ^ w ∧ hp + 16 + 740 * S + 3 * S < 2 ^ w ∧
     hp + 16 + 740 * S + 4 * S < 2 ^ w ∧ hp + 16 + 740 * S + 5 * S < 2 ^ w ∧
     hp + 16 + 740 * S + 6 * S < 2 ^ w ∧ hp + 16 + 740 * S + 11 * S < 2 ^ w := by
-  omega
+  wr_omega
 
 private lemma doPeelN_lt_w {a b S hp w : ℕ} (h1 : a ≤ b) (h2 : b ≤ S)
-    (h3 : hp + 16 + 770 * S < 2 ^ w) : a < 2 ^ w := by omega
+    (h3 : hp + 16 + 770 * S < 2 ^ w) : a < 2 ^ w := by wr_omega
 
 private lemma doPeelN_enc_le {e f F S : ℕ} (he : e = 1 + 4 * f) (hf : f ≤ F) (hF : F ≤ S)
-    (hS4 : 4 ≤ S) : e ≤ 1 + 4 * F ∧ 1 + 4 * F ≤ 5 * S := by omega
+    (hS4 : 4 ≤ S) : e ≤ 1 + 4 * F ∧ 1 + 4 * F ≤ 5 * S := by wr_omega
 
 set_option maxHeartbeats 600000 in
 /-- Correctness and linear cost of `lhRunHostDoPeelN`. -/
@@ -468,14 +468,14 @@ public theorem lhRunHostDoPeelN_meets {w : ℕ} {p : Program} {fn peelNearP : �
   sep_apply (show Assn.free (x.hp + 13) 1 = Assn.list (x.hp + 13) [0] from rfl)
   -- Compute `pSlice` and load 8 fields from `pSpD` (before splitting `30 * S`!)
   sep_step; subst hpSlice
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp12] at hF; subst hF
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp14] at hfOut; subst hfOut
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp19] at hgamLen; subst hgamLen
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp35] at hpT0; subst hpT0
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp36] at hpT1; subst hpT1
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp37] at hpT2; subst hpT2
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp38] at hpLab; subst hpLab
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp64] at hpGamTop; subst hpGamTop
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp12] at hF; subst hF
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp14] at hfOut; subst hfOut
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp19] at hgamLen; subst hgamLen
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp35] at hpT0; subst hpT0
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp36] at hpT1; subst hpT1
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp37] at hpT2; subst hpT2
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp38] at hpLab; subst hpLab
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp64] at hpGamTop; subst hpGamTop
   -- Split `30 * S` into exact `lhRunHostPeelNear` free buffers
   sep_apply (show Assn.free (x.hp + 16 + 740 * x.S) (30 * x.S) * Assn.free (x.hp + 6) 1 =
       Assn.free x.peel.pSide (x.peel.A_sph.F + x.peel.A_sph.F) *

@@ -185,20 +185,20 @@ private theorem free_split_core_hc (hp S : ℕ) (hS : 1 ≤ S) :
       Assn.free (hp + 38 + 15694 * S) (106 * S - 38) := by
   have h1 : 15800 * S = 13 + (4 + (7 + (1 + (1 + (2 + (1 + (9 +
       (1577 * S + (50 * S + (130 * S + (4511 * S + (9426 * S + (106 * S - 38))))))))))))) := by
-    omega
+    wr_omega
   conv_lhs => rw [h1]
   repeat rw [Assn.free_add]
-  have e1 : hp + 13 + 4 = hp + 17 := by omega
-  have e2 : hp + 17 + 7 = hp + 24 := by omega
-  have e3 : hp + 24 + 1 = hp + 25 := by omega
-  have e4 : hp + 25 + 1 = hp + 26 := by omega
-  have e5 : hp + 26 + 2 = hp + 28 := by omega
-  have e6 : hp + 28 + 1 = hp + 29 := by omega
-  have e7 : hp + 29 + 9 = hp + 38 := by omega
-  have e8 : hp + 38 + 1577 * S + 50 * S = hp + 38 + 1627 * S := by omega
-  have e9 : hp + 38 + 1627 * S + 130 * S = hp + 38 + 1757 * S := by omega
-  have e10 : hp + 38 + 1757 * S + 4511 * S = hp + 38 + 6268 * S := by omega
-  have e11 : hp + 38 + 6268 * S + 9426 * S = hp + 38 + 15694 * S := by omega
+  have e1 : hp + 13 + 4 = hp + 17 := by wr_omega
+  have e2 : hp + 17 + 7 = hp + 24 := by wr_omega
+  have e3 : hp + 24 + 1 = hp + 25 := by wr_omega
+  have e4 : hp + 25 + 1 = hp + 26 := by wr_omega
+  have e5 : hp + 26 + 2 = hp + 28 := by wr_omega
+  have e6 : hp + 28 + 1 = hp + 29 := by wr_omega
+  have e7 : hp + 29 + 9 = hp + 38 := by wr_omega
+  have e8 : hp + 38 + 1577 * S + 50 * S = hp + 38 + 1627 * S := by wr_omega
+  have e9 : hp + 38 + 1627 * S + 130 * S = hp + 38 + 1757 * S := by wr_omega
+  have e10 : hp + 38 + 1757 * S + 4511 * S = hp + 38 + 6268 * S := by wr_omega
+  have e11 : hp + 38 + 6268 * S + 9426 * S = hp + 38 + 15694 * S := by wr_omega
   rw [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11]
   simp only [Assn.free]; ac_rfl
 
@@ -239,9 +239,9 @@ private theorem skel_pack_hc (hp S bLen : ℕ) (lFl lB : List ℕ)
     _ = Assn.block (hp + 38) (1577 * S) := by
         rw [mul_assoc,
           block_merge_hc (hp + 38 + 40 * S) bLen (1537 * S - bLen) rfl,
-          show bLen + (1537 * S - bLen) = 1537 * S by omega,
+          show bLen + (1537 * S - bLen) = 1537 * S by wr_omega,
           block_merge_hc (hp + 38) (40 * S) (1537 * S) rfl]
-        congr 1; omega
+        congr 1; wr_omega
 
 private theorem core_all_pack_hc (hp S : ℕ) (hS : 1 ≤ S)
     (aHdr aHMap aMpA aMpR aMpN aGt aSN aON aSA aOA aSR aOR : Assn)
@@ -270,17 +270,17 @@ private theorem core_all_pack_hc (hp S : ℕ) (hS : 1 ≤ S)
         Assn.block (hp + 38 + 15694 * S) (106 * S - 38) := by gcongr
     _ = Assn.block hp (15800 * S) := by
         rw [block_merge_hc hp 38 (1577 * S) rfl,
-          block_merge_hc hp (38 + 1577 * S) (50 * S) (by omega),
-          block_merge_hc hp (38 + 1577 * S + 50 * S) (130 * S) (by omega),
-          block_merge_hc hp (38 + 1577 * S + 50 * S + 130 * S) (4511 * S) (by omega),
-          block_merge_hc hp (38 + 1577 * S + 50 * S + 130 * S + 4511 * S) (9426 * S) (by omega),
+          block_merge_hc hp (38 + 1577 * S) (50 * S) (by wr_omega),
+          block_merge_hc hp (38 + 1577 * S + 50 * S) (130 * S) (by wr_omega),
+          block_merge_hc hp (38 + 1577 * S + 50 * S + 130 * S) (4511 * S) (by wr_omega),
+          block_merge_hc hp (38 + 1577 * S + 50 * S + 130 * S + 4511 * S) (9426 * S) (by wr_omega),
           block_merge_hc hp (38 + 1577 * S + 50 * S + 130 * S + 4511 * S + 9426 * S)
-            (106 * S - 38) (by omega)]
-        congr 1; omega
+            (106 * S - 38) (by wr_omega)]
+        congr 1; wr_omega
 
 private theorem lcRunHostSize_pos_hc (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostCoreSpace_eq (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     lcRunHostCoreSpace idx st = 15800 * lcRunHostSize idx st := by
@@ -297,7 +297,7 @@ private theorem lcRunHostCore_cost_le (idx : Lemma107Idx) (st : LetterCrossStrip
   have hS := lcRunHostSize_pos_hc idx st
   unfold lcRunHostReadSizeCost lcRunHostDoSkelCost lcRunHostDoPeelACost lcRunHostDoPeelRCost
     lcRunHostDoPeelNCost lcRunHostDoPasteCost lcRunHostCoreCost
-  omega
+  wr_omega
 
 private theorem lcRunHostListsIn_cs_len (idx : Lemma107Idx) (st : LetterCrossStripOut) (c : ℕ) :
     (lcCrossHostCorners (lcRunHostListsIn idx st c)).length = 4 := by
@@ -405,14 +405,14 @@ public theorem lcRunHostCore_meets {w : ℕ} {p : Program}
   have hCrD : ptCr.pDesc + 46 < 2 ^ w := hCrF.1
   have hRcD : ptRc.pDesc + 38 < 2 ^ w := hRcF.1
   have hRfD : ptRf.pDesc + 16 < 2 ^ w := hRfF.1
-  have hSW : lcRunHostSize idx st < 2 ^ w := by omega
-  have hhp1 : hp + 38 + 1577 * lcRunHostSize idx st < 2 ^ w := by omega
-  have hhp2 : hp + 38 + 1627 * lcRunHostSize idx st < 2 ^ w := by omega
-  have hhp3 : hp + 38 + 1757 * lcRunHostSize idx st < 2 ^ w := by omega
-  have hhp4 : hp + 38 + 6268 * lcRunHostSize idx st < 2 ^ w := by omega
-  have hhp5 : hp + 38 + 15694 * lcRunHostSize idx st < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have hw16 : 16 < 2 ^ w := by omega
+  have hSW : lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hhp1 : hp + 38 + 1577 * lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hhp2 : hp + 38 + 1627 * lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hhp3 : hp + 38 + 1757 * lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hhp4 : hp + 38 + 6268 * lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hhp5 : hp + 38 + 15694 * lcRunHostSize idx st < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hw16 : 16 < 2 ^ w := by wr_omega
   have hEsLe : (lcCrossHostEdgeLists (lcRunHostListsIn idx st (40 * lcRunHostSize idx st))).flatten.length + 1 ≤
       40 * lcRunHostSize idx st := hFacts.hLists.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   sep_apply (lcRunHostCoreInTabs_unfold idx st ptCr ptRc ptRf ptSp)
@@ -484,22 +484,22 @@ public theorem lcRunHostCore_meets {w : ℕ} {p : Program}
     hSW hhp1 hhp2 hhp3 hhp4 hhp5 hw4 hw16
   sep_apply (free_le_block_hc (hp + 38 + 15694 * lcRunHostSize idx st)
     (106 * lcRunHostSize idx st - 38))
-  set S := lcRunHostSize idx st
-  set B := lcRunHostB idx st
-  set farA := lcRunHostFarA idx st
-  set farR := lcRunHostFarR idx st
-  set near := lcRunHostNear idx st
-  set lx := lcRunHostListsIn idx st (40 * S)
-  set cs := lcCrossHostCorners lx
-  set es := lcCrossHostEdgeLists lx
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set gt := sp.Γ.getD (3 * idx.n + 1) []
-  set res := letterPasteRingDet B (lcRunHostPcs idx st)
+  wr_set S := lcRunHostSize idx st
+  wr_set B := lcRunHostB idx st
+  wr_set farA := lcRunHostFarA idx st
+  wr_set farR := lcRunHostFarR idx st
+  wr_set near := lcRunHostNear idx st
+  wr_set lx := lcRunHostListsIn idx st (40 * S)
+  wr_set cs := lcCrossHostCorners lx
+  wr_set es := lcCrossHostEdgeLists lx
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set gt := sp.Γ.getD (3 * idx.n + 1) []
+  wr_set res := letterPasteRingDet B (lcRunHostPcs idx st)
   have hFlLen : (es.flatten ++ List.replicate (40 * S - es.flatten.length) 0).length = 40 * S := by
-    rw [List.length_append, List.length_replicate]; omega
+    rw [List.length_append, List.length_replicate]; wr_omega
   have hHdrLe := header_pack_hc hp
     [pHMap, hp + 38 + 6268 * S + 3, hp + 38 + 6268 * S + 3 + farA.1.F,
       hp + 38 + 6268 * S + 3 + farA.1.F + farR.1.F, near.2.2.2, hp + 38 + 1757 * S, gt.length,
@@ -576,7 +576,7 @@ public theorem lcRunHostCore_meets {w : ℕ} {p : Program}
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (le_iSup_of_le hp (le_iSup_of_le pHMap (le_iSup_of_le junkCore le_rfl)))
     le_rfl)
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.noDebt_credits (by omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.noDebt_credits (by wr_omega)) le_rfl) ?_
   refine le_trans (le_of_eq (mul_comm _ _)) ?_
   refine Assn.mul_le_mul_of_le ?_ le_rfl
   simp only [mul_assoc]

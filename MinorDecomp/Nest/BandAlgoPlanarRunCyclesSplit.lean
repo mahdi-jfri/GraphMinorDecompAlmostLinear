@@ -195,8 +195,8 @@ theorem lpRunCyc_input_split (I : Lemma107PlanarInput) (p : ℕ) :
       Assn.list (p + partStart I.parts 0) (encParts (cylParts I.T I.hR I.arcChoice I.hN I.P)) *
       Assn.list (p + partStart I.parts 4) (List.ofFn (fun j => (I.blk j).1)) *
       lpRunCycInRest I p := by
-  have h := lp_encParts_focus2 p I.parts (i := 0) (j := 4) (by omega)
-    (by rw [lpRunCyc_parts_length]; omega)
+  have h := lp_encParts_focus2 p I.parts (i := 0) (j := 4) (by wr_omega)
+    (by rw [lpRunCyc_parts_length]; wr_omega)
   obtain ⟨h0, h4⟩ := lpRunCyc_parts I
   dsimp only at h
   rw [h0, h4] at h
@@ -214,14 +214,14 @@ theorem lpRunCycInHead_getD (I : Lemma107PlanarInput) :
   have hL := lpRunCyc_parts_length I
   have hs : partStart I.parts 0 = 9 := by simp [partStart, hL]
   have hE : 9 ≤ I.enc.length := by
-    rw [show I.enc = encParts I.parts from rfl, encParts_length, hL]; omega
-  refine ⟨by simp [lpRunCycInHead, hs]; omega, ?_, ?_⟩
-  · have h := encParts_getD_start I.parts (i := 0) (by omega)
+    rw [show I.enc = encParts I.parts from rfl, encParts_length, hL]; wr_omega
+  refine ⟨by simp [lpRunCycInHead, hs]; wr_omega, ?_, ?_⟩
+  · have h := encParts_getD_start I.parts (i := 0) (by wr_omega)
     rw [lpRunCycInHead, hs]
     rw [hs] at h
     simp only [List.getD_eq_getElem?_getD, List.getElem?_take] at h ⊢
     simpa [Lemma107PlanarInput.enc] using h
-  · have h := encParts_getD_start I.parts (i := 4) (by omega)
+  · have h := encParts_getD_start I.parts (i := 4) (by wr_omega)
     rw [lpRunCycInHead, hs]
     simp only [List.getD_eq_getElem?_getD, List.getElem?_take] at h ⊢
     simpa [Lemma107PlanarInput.enc] using h

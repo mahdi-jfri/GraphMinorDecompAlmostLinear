@@ -32,11 +32,11 @@ variable {B : ℕ}
 
 theorem rtB_add (hB : 2 ≤ B) {a b i j : ℕ} (ha : a ≤ B ^ i) (hb : b ≤ B ^ j) :
     a + b ≤ B ^ (i + j + 1) := by
-  have h1 : B ^ i ≤ B ^ (i + j) := Nat.pow_le_pow_right (by omega) (by omega)
-  have h2 : B ^ j ≤ B ^ (i + j) := Nat.pow_le_pow_right (by omega) (by omega)
+  have h1 : B ^ i ≤ B ^ (i + j) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have h2 : B ^ j ≤ B ^ (i + j) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h3 : B ^ (i + j + 1) = B ^ (i + j) * B := pow_succ _ _
   have h4 : B ^ (i + j) * 2 ≤ B ^ (i + j) * B := Nat.mul_le_mul_left _ hB
-  omega
+  wr_omega
 
 theorem rtB_mul {a b i j : ℕ} (ha : a ≤ B ^ i) (hb : b ≤ B ^ j) : a * b ≤ B ^ (i + j) := by
   rw [pow_add]; exact Nat.mul_le_mul ha hb
@@ -53,7 +53,7 @@ theorem rtB_ite (hB : 2 ≤ B) {c : Prop} [Decidable c] {a b i j : ℕ} (ha : a 
   · exact le_trans (Nat.le_add_left b a) (rtB_add hB ha hb)
 
 theorem rtB_le (hB : 2 ≤ B) {a e E : ℕ} (ha : a ≤ B ^ e) (hE : e ≤ E) : a ≤ B ^ E :=
-  le_trans ha (Nat.pow_le_pow_right (by omega) hE)
+  le_trans ha (Nat.pow_le_pow_right (by wr_omega) hE)
 
 /-! The forms that the tactic `rtbnd` uses: each names the exponent of its result, and checks
 it by evaluation (`Nat.ble`). -/
@@ -202,11 +202,11 @@ lemma ml49Qc_bnd (hB : 2 ≤ B) (hL : 1000000000 ≤ B) (hk : k ≤ B ^ 1) (hs :
     refine Finset.sup_le fun n hn => Finset.sup_le fun m hm => ?_
     simp only [Finset.mem_range] at hn hm
     have hn1 : n ≤ B ^ 1 := by
-      have := hss; omega
+      have := hss; wr_omega
     have hm2 : m ≤ B ^ 2 := by
       have h1 : n ≤ B := by rw [pow_one] at hn1; exact hn1
       have h2 : n * n ≤ B ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul h1 h1
-      omega
+      wr_omega
     have hPs : mlPs n k ≤ B ^ 10 := by unfold mlPs; rtbnd
     have hrun' := mlRunCost_bnd hB hL hk hs hn1 hm2 hPs h4 hs6 hs2 (hbag n hn1)
     simp only [ml49Cost, mlBigCost, mlBigCoreCost, lpW, alW, lpIterCost, mlLeafRunCost,
@@ -262,10 +262,10 @@ theorem thRT_le_closed (c44 c45 c47 c48 k : ℕ) :
   rw [← hc]
   have hcv : c = 30 + c44 + c48 + 6 * (c47 + 4) + (c44 + 2) * (c45 + 1) := by rw [hc]; rfl
   obtain ⟨a, ha⟩ : ∃ a, a = k + 1 := ⟨_, rfl⟩
-  have ha1 : 1 ≤ a := by omega
+  have ha1 : 1 ≤ a := by wr_omega
   have haa1 : 1 ≤ a * a := Nat.mul_le_mul ha1 ha1
-  have haaa : a * a ≤ a * a * a := Nat.le_mul_of_pos_right _ (by omega)
-  have haA : a ≤ a * a * a := le_trans (Nat.le_mul_of_pos_right _ (by omega)) haaa
+  have haaa : a * a ≤ a * a * a := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have haA : a ≤ a * a * a := le_trans (Nat.le_mul_of_pos_right _ (by wr_omega)) haaa
   obtain ⟨A, hA⟩ : ∃ A, A = a * a * a := ⟨_, rfl⟩
   rw [← hA] at haaa haA
   have hA1 : 1 ≤ A := le_trans ha1 haA
@@ -276,111 +276,111 @@ theorem thRT_le_closed (c44 c45 c47 c48 k : ℕ) :
   have hlin : ∀ t, t ≤ c * A → t ≤ B ^ 1 := fun t ht =>
     le_trans (Nat.lt_pow_self (by norm_num)).le (hpow t ht)
   have h30 : 2 ^ 30 ≤ B := by
-    have := hpow 30 (le_trans (by omega) hcA); rwa [pow_one] at this
+    have := hpow 30 (le_trans (by wr_omega) hcA); rwa [pow_one] at this
   have hL : 1000000000 ≤ B := le_trans (by norm_num) h30
   have hB : 2 ≤ B := le_trans (by norm_num) hL
-  have hlit : ∀ n, n ≤ 1000000000 → n ≤ B ^ 1 := fun n hn => by rw [pow_one]; omega
+  have hlit : ∀ n, n ≤ 1000000000 → n ≤ B ^ 1 := fun n hn => by rw [pow_one]; wr_omega
   -- `t ≤ c A` for the exponents, from `u ≤ c` and `v ≤ A`
   have hmul : ∀ u v, u ≤ c → v ≤ A → u * v ≤ c * A := fun u v hu hv => Nat.mul_le_mul hu hv
   -- arithmetic of the exponents
   have hc45c : c45 ≤ c := by
     have : c45 ≤ (c44 + 2) * (c45 + 1) :=
-      le_trans (by omega : c45 ≤ c45 + 1) (Nat.le_mul_of_pos_left _ (by omega))
-    omega
+      le_trans (by wr_omega : c45 ≤ c45 + 1) (Nat.le_mul_of_pos_left _ (by wr_omega))
+    wr_omega
   have he45e : ((c44 + 1) * a + 1) * (c45 * a) ≤ ((c44 + 2) * (c45 + 1)) * (a * a) := by
     calc ((c44 + 1) * a + 1) * (c45 * a) ≤ ((c44 + 2) * a) * ((c45 + 1) * a) := by
-          refine Nat.mul_le_mul ?_ (Nat.mul_le_mul_right _ (by omega))
-          rw [show (c44 + 2) * a = (c44 + 1) * a + a by ring]; omega
+          refine Nat.mul_le_mul ?_ (Nat.mul_le_mul_right _ (by wr_omega))
+          rw [show (c44 + 2) * a = (c44 + 1) * a + a by ring]; wr_omega
       _ = ((c44 + 2) * (c45 + 1)) * (a * a) := by ring
-  have hkaa : k ≤ a * a := le_trans (by omega : k ≤ a) (Nat.le_mul_of_pos_right _ (by omega))
+  have hkaa : k ≤ a * a := le_trans (by wr_omega : k ≤ a) (Nat.le_mul_of_pos_right _ (by wr_omega))
   have hσa : (c47 + 1) * (a * a) + 3 ≤ (c47 + 4) * (a * a) := by
-    rw [show (c47 + 4) * (a * a) = (c47 + 1) * (a * a) + 3 * (a * a) by ring]; omega
+    rw [show (c47 + 4) * (a * a) = (c47 + 1) * (a * a) + 3 * (a * a) by ring]; wr_omega
   -- the numbers of `x = thP0 …` that the rate reads
-  set x := thP0 c44 c45 c47 c48 k with hx
+  wr_set x := thP0 c44 c45 c47 c48 k with hx
   have hxk : x.k = k := rfl
-  have hk : x.k ≤ B ^ 1 := hlin _ (by rw [hxk]; exact le_trans (by omega) (hmul 1 A (by omega) le_rfl))
-  have hc44 : x.c44 ≤ B ^ 1 := hlin _ (le_trans (show c44 ≤ c by omega) hcA)
+  have hk : x.k ≤ B ^ 1 := hlin _ (by rw [hxk]; exact le_trans (by wr_omega) (hmul 1 A (by wr_omega) le_rfl))
+  have hc44 : x.c44 ≤ B ^ 1 := hlin _ (le_trans (show c44 ≤ c by wr_omega) hcA)
   have hc45 : x.c45 ≤ B ^ 1 := hlin _ (le_trans hc45c hcA)
-  have hc47 : x.c47 ≤ B ^ 1 := hlin _ (le_trans (show c47 ≤ c by omega) hcA)
-  have hc48 : x.c48 ≤ B ^ 1 := hlin _ (le_trans (show c48 ≤ c by omega) hcA)
+  have hc47 : x.c47 ≤ B ^ 1 := hlin _ (le_trans (show c47 ≤ c by wr_omega) hcA)
+  have hc48 : x.c48 ≤ B ^ 1 := hlin _ (le_trans (show c48 ≤ c by wr_omega) hcA)
   have hMr : thMr x.k ≤ B ^ 2 := by
     rw [hxk]; unfold thMr
     have h1 : (2000000 : ℕ) ≤ B ^ 1 := hlit _ (by norm_num)
     have h2 : 2 ^ (16 * (k + 1)) ≤ B ^ 1 :=
-      hpow _ (by rw [← ha]; exact hmul 16 a (by omega) haA)
+      hpow _ (by rw [← ha]; exact hmul 16 a (by wr_omega) haA)
     exact rtB_mul h1 h2
   have he44 : x.e44 ≤ B ^ 1 := by
     show 1 * 2 ^ (c44 * (k + 1) * (k + 1)) ≤ B ^ 1
     rw [one_mul, ← ha, Nat.mul_assoc]
-    exact hpow _ (hmul _ _ (by omega) haaa)
+    exact hpow _ (hmul _ _ (by wr_omega) haaa)
   have hs45 : x.s45 ≤ B ^ 1 := by
     show 1 * 2 ^ ((c44 + 1) * (k + 1)) ≤ B ^ 1
     rw [one_mul, ← ha]
-    exact hpow _ (hmul _ _ (by omega) haA)
+    exact hpow _ (hmul _ _ (by wr_omega) haA)
   have he45 : x.e45 ≤ B ^ 1 := by
     show 1 * (1 * 2 ^ ((c44 + 1) * (k + 1)) + 1) ^ (c45 * (k + 1)) ≤ B ^ 1
     rw [one_mul, one_mul, ← ha]
     have h1 : 2 ^ ((c44 + 1) * a) + 1 ≤ 2 ^ ((c44 + 1) * a + 1) := by
-      rw [pow_succ]; have := Nat.one_le_two_pow (n := (c44 + 1) * a); omega
+      rw [pow_succ]; have := Nat.one_le_two_pow (n := (c44 + 1) * a); wr_omega
     refine le_trans (pow_le_two_pow _ h1) (hpow _ ?_)
-    exact le_trans he45e (hmul _ _ (by omega) haaa)
+    exact le_trans he45e (hmul _ _ (by wr_omega) haaa)
   have hs47le : x.s47 ≤ 2 ^ (c47 * (a * a)) := by
     show 1 * (k + 1) ^ (c47 * (k + 1)) ≤ _
     rw [one_mul, ← ha]
     refine le_trans (pow_le_two_pow _ (Nat.lt_two_pow_self).le) (Nat.pow_le_pow_right (by norm_num)
       (le_of_eq (by ring)))
-  have hs47 : x.s47 ≤ B ^ 1 := le_trans hs47le (hpow _ (hmul _ _ (by omega) haaa))
+  have hs47 : x.s47 ≤ B ^ 1 := le_trans hs47le (hpow _ (hmul _ _ (by wr_omega) haaa))
   have he47 : x.e47 ≤ B ^ 1 := by
     show 1 * (k + 1) ^ (c47 * (k + 1) * (k + 1)) ≤ B ^ 1
     rw [one_mul, ← ha]
     refine le_trans (pow_le_two_pow _ (Nat.lt_two_pow_self).le) (hpow _ ?_)
     calc a * (c47 * a * a) = c47 * (a * a * a) := by ring
-      _ ≤ c * A := hmul _ _ (by omega) hA.ge
+      _ ≤ c * A := hmul _ _ (by wr_omega) hA.ge
   have h4 : 4 ^ x.k ≤ B ^ 1 := by
     rw [hxk, show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
-    exact hpow _ (le_trans (by omega) (hmul 2 a (by omega) haA))
+    exact hpow _ (le_trans (by wr_omega) (hmul 2 a (by wr_omega) haA))
   have h8 : 8 ^ x.k ≤ B ^ 1 := by
     rw [hxk, show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_mul]
-    exact hpow _ (le_trans (by omega) (hmul 3 a (by omega) haA))
+    exact hpow _ (le_trans (by wr_omega) (hmul 3 a (by wr_omega) haA))
   have h44 : 4 ^ (4 * x.k) ≤ B ^ 1 := by
     have h48 : (4 : ℕ) ^ (4 * k) = 2 ^ (8 * k) := by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]; ring_nf
     rw [hxk, h48]
-    exact hpow _ (le_trans (by omega) (hmul 8 a (by omega) haA))
+    exact hpow _ (le_trans (by wr_omega) (hmul 8 a (by wr_omega) haA))
   -- the numbers built from `s = s47 + k`, all at most `2^σ` with `σ = (c47 + 1) a² + 3`
   have hT : x.s47 + x.k + (x.s47 + x.k) + 2 ≤ 2 ^ ((c47 + 1) * (a * a) + 3) := by
     have hkT : x.k < 2 ^ (a * a) := by
       rw [hxk]; exact lt_of_lt_of_le (Nat.lt_two_pow_self) (Nat.pow_le_pow_right (by norm_num)
         hkaa)
     have h1 : 2 ^ (c47 * (a * a)) ≤ 2 ^ ((c47 + 1) * (a * a)) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (by omega))
+      Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (by wr_omega))
     have h2 : 2 ^ (a * a) ≤ 2 ^ ((c47 + 1) * (a * a)) :=
-      Nat.pow_le_pow_right (by norm_num) (Nat.le_mul_of_pos_left _ (by omega))
+      Nat.pow_le_pow_right (by norm_num) (Nat.le_mul_of_pos_left _ (by wr_omega))
     have h3 : 2 ^ ((c47 + 1) * (a * a) + 3) = 8 * 2 ^ ((c47 + 1) * (a * a)) := by
       rw [pow_add]; ring
     have h4' := Nat.one_le_two_pow (n := (c47 + 1) * (a * a))
-    omega
+    wr_omega
   have hσ : ∀ n, n ≤ 6 * a → ((c47 + 1) * (a * a) + 3) * n ≤ c * A := fun n hn => by
     calc ((c47 + 1) * (a * a) + 3) * n ≤ ((c47 + 4) * (a * a)) * (6 * a) :=
           Nat.mul_le_mul hσa hn
       _ = (6 * (c47 + 4)) * (a * a * a) := by ring
-      _ ≤ c * A := hmul _ _ (by omega) hA.ge
+      _ ≤ c * A := hmul _ _ (by wr_omega) hA.ge
   have hs : x.s47 + x.k ≤ B ^ 1 :=
-    le_trans (by omega) (le_trans hT (hpow _ (by simpa using hσ 1 (by omega))))
+    le_trans (by wr_omega) (le_trans hT (hpow _ (by simpa using hσ 1 (by wr_omega))))
   have hs6 : (x.s47 + x.k + 1) ^ (6 * x.k + 2) ≤ B ^ 1 :=
-    le_trans (pow_le_two_pow _ (le_trans (by omega) hT)) (hpow _ (hσ _ (by omega)))
+    le_trans (pow_le_two_pow _ (le_trans (by wr_omega) hT)) (hpow _ (hσ _ (by wr_omega)))
   have hs2 : (x.s47 + x.k + (x.s47 + x.k) + 2) ^ (x.k + x.k) ≤ B ^ 1 :=
-    le_trans (pow_le_two_pow _ hT) (hpow _ (hσ _ (by omega)))
+    le_trans (pow_le_two_pow _ hT) (hpow _ (hσ _ (by wr_omega)))
   have hss : (2 * (x.s47 + x.k)) ^ (x.k + 2) ≤ B ^ 1 :=
-    le_trans (pow_le_two_pow _ (le_trans (by omega) hT)) (hpow _ (hσ _ (by omega)))
+    le_trans (pow_le_two_pow _ (le_trans (by wr_omega) hT)) (hpow _ (hσ _ (by wr_omega)))
   have hss2 : (x.s47 + x.k + (x.s47 + x.k)) ^ (x.k + 2) ≤ B ^ 1 :=
-    le_trans (pow_le_two_pow _ (le_trans (by omega) hT)) (hpow _ (hσ _ (by omega)))
+    le_trans (pow_le_two_pow _ (le_trans (by wr_omega) hT)) (hpow _ (hσ _ (by wr_omega)))
   have hbag : ∀ n, n ≤ B ^ 1 → bagPot x.k (Finset.range n) ≤ B ^ 3 := fun n hn => by
     refine le_trans (bagPot_range_le n x.k) ?_
     rw [pow_one] at hn h44
     have hn1 : n + 1 ≤ B * B := by
       have := Nat.mul_le_mul_right B hB
-      omega
+      wr_omega
     calc 4 ^ (4 * x.k) * (n + 1) ≤ B * (B * B) := Nat.mul_le_mul h44 hn1
       _ = B ^ 3 := by ring
   have hQ : x.Q ≤ B ^ 1000 := by

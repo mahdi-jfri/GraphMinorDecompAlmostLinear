@@ -49,7 +49,7 @@ private lemma pairFlat_len_loops (ps : List (ℕ × ℕ)) :
     (ps.flatMap fun e => [e.1, e.2]).length = 2 * ps.length := by
   induction ps with
   | nil => simp
-  | cons _ t ih => simp [ih]; omega
+  | cons _ t ih => simp [ih]; wr_omega
 
 /-! ## Section 1: `findEdgeIdxProg` -/
 
@@ -102,36 +102,36 @@ def findEdgeIdxCost (rM : ℕ) : ℕ := 50 * rM + 40
 private lemma row_encode_edge_getElem (R : ConcreteRow) {k : ℕ} (hk : k < R.graph.m) :
     R.encode[2 + k + k]'(by
       have hlen : R.encode.length = 2 + 2 * R.graph.m + (encLists R.labels).length := by
-        simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; omega
-      omega) = (R.graph.edges.getD k (0, 0)).1 ∧
+        simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; wr_omega
+      wr_omega) = (R.graph.edges.getD k (0, 0)).1 ∧
     R.encode[2 + k + k + 1]'(by
       have hlen : R.encode.length = 2 + 2 * R.graph.m + (encLists R.labels).length := by
-        simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; omega
-      omega) = (R.graph.edges.getD k (0, 0)).2 := by
+        simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; wr_omega
+      wr_omega) = (R.graph.edges.getD k (0, 0)).2 := by
   have henc : R.encode = [R.graph.n, R.graph.m] ++ edgeCells R.graph.edges ++ encLists R.labels := by
     simp [ConcreteRow.encode, Graph.encode, encPairs, edgeCells, Graph.m]
   have hec_len : (edgeCells R.graph.edges).length = R.graph.m + R.graph.m := length_edgeCells R.graph.edges
   have hget := edgeCells_getD (E := R.graph.edges) hk
   constructor
-  · have h1 : R.encode[2 + k + k]'(by simp [henc, hec_len]; omega) = (edgeCells R.graph.edges)[k + k]'(by omega) := by
+  · have h1 : R.encode[2 + k + k]'(by simp [henc, hec_len]; wr_omega) = (edgeCells R.graph.edges)[k + k]'(by wr_omega) := by
       simp only [henc]
-      rw [List.getElem_append_left (by simp [hec_len]; omega), List.getElem_append_right (by simp; omega)]
-      simp only [List.length_cons, List.length_nil]; congr 1; omega
-    rw [h1, ← List.getD_eq_getElem _ 0 (by omega)]; exact hget.1
-  · have h2 : R.encode[2 + k + k + 1]'(by simp [henc, hec_len]; omega) = (edgeCells R.graph.edges)[k + k + 1]'(by omega) := by
+      rw [List.getElem_append_left (by simp [hec_len]; wr_omega), List.getElem_append_right (by simp; wr_omega)]
+      simp only [List.length_cons, List.length_nil]; congr 1; wr_omega
+    rw [h1, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hget.1
+  · have h2 : R.encode[2 + k + k + 1]'(by simp [henc, hec_len]; wr_omega) = (edgeCells R.graph.edges)[k + k + 1]'(by wr_omega) := by
       simp only [henc]
-      rw [List.getElem_append_left (by simp [hec_len]; omega), List.getElem_append_right (by simp; omega)]
-      simp only [List.length_cons, List.length_nil]; congr 1; omega
-    rw [h2, ← List.getD_eq_getElem _ 0 (by omega)]; exact hget.2
+      rw [List.getElem_append_left (by simp [hec_len]; wr_omega), List.getElem_append_right (by simp; wr_omega)]
+      simp only [List.length_cons, List.length_nil]; congr 1; wr_omega
+    rw [h2, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hget.2
 
 theorem findEdgeIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some findEdgeIdxProg) :
     Meets w prog f ((findEdgeIdxSpec w).withCost fun x _ => findEdgeIdxCost x.1.graph.m) := by
   sep_enter ⟨R, p1, p2⟩ with hex hrW hmW hp1W hp2W
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hR_len : R.encode.length = 2 + 2 * R.graph.m + (encLists R.labels).length := by
-    simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; omega
-  have hrM_get : R.encode[1]'(by omega) = R.graph.m := by
+    simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; wr_omega
+  have hrM_get : R.encode[1]'(by wr_omega) = R.graph.m := by
     simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]
   sep_step -- rM := mem[rPtr + 1]
   have hrM_eq : rM = R.graph.m := by rw [‹rM = _›]; exact hrM_get
@@ -149,13 +149,13 @@ theorem findEdgeIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => R.graph.m - st.1)
     from (0, 0, 0)
     with ⟨k, a_, b_⟩
-  · have hk : k < R.graph.m := by omega
+  · have hk : k < R.graph.m := by wr_omega
     obtain ⟨ha_get, hb_get⟩ := row_encode_edge_getElem R hk
     sep_step -- a := mem[rPtr + 2 + k + k]
-    have ha_eq : a = (R.graph.edges.getD k (0, 0)).1 := by rw [‹a = _›]; convert ha_get using 1; congr 1; omega
+    have ha_eq : a = (R.graph.edges.getD k (0, 0)).1 := by rw [‹a = _›]; convert ha_get using 1; congr 1; wr_omega
     subst ha_eq
     sep_step -- b := mem[rPtr + 2 + k + k + 1]
-    have hb_eq : b = (R.graph.edges.getD k (0, 0)).2 := by rw [‹b = _›]; convert hb_get using 1; congr 1; omega
+    have hb_eq : b = (R.graph.edges.getD k (0, 0)).2 := by rw [‹b = _›]; convert hb_get using 1; congr 1; wr_omega
     subst hb_eq
     sep_step -- if a == p1
     · sep_step -- if b == p2
@@ -164,8 +164,8 @@ theorem findEdgeIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
         sep_step -- k := k + 1
         · intro j hj
           by_cases hjk : j = k
-          · subst hjk; rintro (⟨_, h2⟩ | ⟨h1, h2⟩) <;> omega
-          · exact hinv_1 j (by omega)
+          · subst hjk; rintro (⟨_, h2⟩ | ⟨h1, h2⟩) <;> wr_omega
+          · exact hinv_1 j (by wr_omega)
     · sep_step -- if a == p2
       · sep_step -- if b == p1
         · sep_step -- return k
@@ -173,18 +173,18 @@ theorem findEdgeIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- k := k + 1
           · intro j hj
             by_cases hjk : j = k
-            · subst hjk; rintro (⟨h1, _⟩ | ⟨_, h2⟩) <;> omega
-            · exact hinv_1 j (by omega)
+            · subst hjk; rintro (⟨h1, _⟩ | ⟨_, h2⟩) <;> wr_omega
+            · exact hinv_1 j (by wr_omega)
       · sep_step -- skip
         sep_step -- k := k + 1
         · intro j hj
           by_cases hjk : j = k
-          · subst hjk; rintro (⟨h1, _⟩ | ⟨h1, _⟩) <;> omega
-          · exact hinv_1 j (by omega)
+          · subst hjk; rintro (⟨h1, _⟩ | ⟨h1, _⟩) <;> wr_omega
+          · exact hinv_1 j (by wr_omega)
   · exfalso
     obtain ⟨j, hj, hmatch⟩ := hex
-    exact hinv_1 j (by omega) hmatch
-  · unfold findEdgeIdxCost; omega
+    exact hinv_1 j (by wr_omega) hmatch
+  · unfold findEdgeIdxCost; wr_omega
 
 /-! ## Section 2: `applyLocalBranchesProg`, `applyLocalTreesProg`, `applyLocalJoinsProg` -/
 
@@ -208,21 +208,21 @@ theorem applyBranchesFold_preserves {gn : ℕ} {partBr origV : List ℕ} {branch
       (∀ idx < k, ∀ z ∈ branches.getD idx [], origV.getD z 0 ∈ res.2.map Prod.snd) := by
   intro k; induction k with
   | zero =>
-    intro _; exact ⟨hseen, fun _ h => h, fun _ h => Or.inl h, fun _ h => by omega⟩
+    intro _; exact ⟨hseen, fun _ h => h, fun _ h => Or.inl h, fun _ h => by wr_omega⟩
   | succ k ih =>
     intro hk
-    obtain ⟨h1, h2, h3, h4⟩ := ih (by omega)
+    obtain ⟨h1, h2, h3, h4⟩ := ih (by wr_omega)
     obtain ⟨s1, s2, s3, s4⟩ :=
-      applyOneBranchFold_preserves (u := partBr.getD k 0) (hov k (by omega)) h1
+      applyOneBranchFold_preserves (u := partBr.getD k 0) (hov k (by wr_omega)) h1
     refine ⟨s1, fun p hp => s2 p (h2 p hp), fun p hp => ?_, fun idx hidx z hz => ?_⟩
     · rcases s3 p hp with hpre | ⟨z, hz, rfl⟩
       · rcases h3 p hpre with hp0 | ⟨idx, hidx, z, hz, rfl⟩
         · exact Or.inl hp0
-        · exact Or.inr ⟨idx, by omega, z, hz, rfl⟩
-      · exact Or.inr ⟨k, by omega, z, hz, rfl⟩
+        · exact Or.inr ⟨idx, by wr_omega, z, hz, rfl⟩
+      · exact Or.inr ⟨k, by wr_omega, z, hz, rfl⟩
     · by_cases hik : idx = k
       · subst hik; exact s4 z hz
-      · obtain ⟨p, hp, hp2⟩ := List.mem_map.mp (h4 idx (by omega) z hz)
+      · obtain ⟨p, hp, hp2⟩ := List.mem_map.mp (h4 idx (by wr_omega) z hz)
         exact List.mem_map.mpr ⟨p, s2 p hp, hp2⟩
 
 wram_def applyLocalBranchesProg (applyOneBP : ℕ)
@@ -282,11 +282,11 @@ theorem applyLocalBranches_meets {w : ℕ} {prog : Program} {f applyOneBP : ℕ}
       applyLocalBranchesCost x.2.2.2.2.1) := by
   sep_enter ⟨gn, numParts, partBr, origV, branches, seenV0, bPairs0⟩ with
     hnp_pb hnp_br hpbW hov hseen0 hpbPtrW hbAllW hoW hsW hbpW hblW h2gW hbeW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbAll_pos : 1 ≤ (encLists branches).length := by simp [encLists]
   sep_step -- p := bAllPtr + 1
   sep_step -- idx := 0
-  set Kstep := pushVertPairCost + 120
+  wr_set Kstep := pushVertPairCost + 120
   sep_while
     (fun (st : ℕ × ℕ) =>
       let idx := st.1; let u_ := st.2
@@ -304,16 +304,16 @@ theorem applyLocalBranches_meets {w : ℕ} {prog : Program} {f applyOneBP : ℕ}
     (fun st => numParts - st.1)
     from (0, 0)
     with ⟨idx, u_⟩
-  · have hidx_np : idx < numParts := by omega
-    have hidx_br : idx < branches.length := by omega
-    set bv := branches[idx]'hidx_br
+  · have hidx_np : idx < numParts := by wr_omega
+    have hidx_br : idx < branches.length := by wr_omega
+    wr_set bv := branches[idx]'hidx_br
     have hbv_eq : branches.getD idx [] = bv := List.getD_eq_getElem _ _ hidx_br
-    set cur := applyBranchesFold partBr origV branches idx (seenV0, bPairs0)
-    have hcur_seen := (applyBranchesFold_preserves (partBr := partBr) hov hseen0 idx (by omega)).1
+    wr_set cur := applyBranchesFold partBr origV branches idx (seenV0, bPairs0)
+    have hcur_seen := (applyBranchesFold_preserves (partBr := partBr) hov hseen0 idx (by wr_omega)).1
     have hsp := encLists_split_at branches hidx_br
-    set bPre := branches.length :: (branches.take idx).flatMap encList
-    set bSuf := (branches.drop (idx + 1)).flatMap encList
-    have hbPre_len : bPre.length = encListsPrefixLen branches idx := by simp [bPre, encListsPrefixLen]; omega
+    wr_set bPre := branches.length :: (branches.take idx).flatMap encList
+    wr_set bSuf := (branches.drop (idx + 1)).flatMap encList
+    have hbPre_len : bPre.length = encListsPrefixLen branches idx := by simp [bPre, encListsPrefixLen]; wr_omega
     have hb_rejoin : Assn.list bAllPtr bPre *
         Assn.list (bAllPtr + encListsPrefixLen branches idx) (encList bv) *
         Assn.list (bAllPtr + encListsPrefixLen branches idx + (encList bv).length) bSuf =
@@ -322,23 +322,23 @@ theorem applyLocalBranches_meets {w : ℕ} {prog : Program} {f applyOneBP : ℕ}
       simp only [List.length_append, hbPre_len, ← Nat.add_assoc]; rfl
     have hb_len_eq : (encLists branches).length = encListsPrefixLen branches idx + (encList bv).length + bSuf.length := by
       rw [hsp, List.length_append, List.length_append, hbPre_len]
-    have hpb_get : partBr[idx]'(by omega) = partBr.getD idx 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hpb_get : partBr[idx]'(by wr_omega) = partBr.getD idx 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hbv_ov : ∀ z ∈ bv, z < origV.length ∧ origV.getD z 0 < gn := fun z hz =>
       hov idx hidx_br z (hbv_eq.symm ▸ hz)
-    have hbv_W : bv.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at hb_len_eq; omega
+    have hbv_W : bv.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at hb_len_eq; wr_omega
     sep_step -- u := mem[partBrPtr + idx]
     sep_apply hb_rejoin.symm
-    sep_step from (gn, partBr[idx]'(by omega), origV, bv, cur.1, cur.2) -- applyOneBP
+    sep_step from (gn, partBr[idx]'(by wr_omega), origV, bv, cur.1, cur.2) -- applyOneBP
     sep_apply hb_rejoin
     sep_step -- idx := idx + 1
     all_goals
-      try (rw [‹p = _›, encListsPrefixLen_succ branches hidx_br, hbv_eq]; simp [encList]; omega)
+      try (rw [‹p = _›, encListsPrefixLen_succ branches hidx_br, hbv_eq]; simp [encList]; wr_omega)
       try (rw [hpb_get]; simp only [applyBranchesFold, hbv_eq]; rfl)
       try (have hsucc_p : encListsPrefixLen branches (idx + 1) = encListsPrefixLen branches idx + (1 + bv.length) := by
-             rw [encListsPrefixLen_succ branches hidx_br, hbv_eq]; omega
+             rw [encListsPrefixLen_succ branches hidx_br, hbv_eq]; wr_omega
            have hdiffZ : ((encLists branches).length : ℤ) - encListsPrefixLen branches idx =
                (1 + (bv.length : ℤ)) + (((encLists branches).length : ℤ) - encListsPrefixLen branches (idx + 1)) := by
-             simp only [encList, List.length_cons] at hb_len_eq; omega
+             simp only [encList, List.length_cons] at hb_len_eq; wr_omega
            have hmulZ : (Kstep : ℤ) * (((encLists branches).length : ℤ) - encListsPrefixLen branches idx) =
                (Kstep : ℤ) * (1 + bv.length) +
                  (Kstep : ℤ) * (((encLists branches).length : ℤ) - encListsPrefixLen branches (idx + 1)) := by
@@ -347,20 +347,20 @@ theorem applyLocalBranches_meets {w : ℕ} {prog : Program} {f applyOneBP : ℕ}
              unfold applyOneLocalBranchCost
              have h1 : Kstep * (1 + bv.length) = Kstep + bv.length * Kstep := by ring
              have h2 : bv.length * (pushVertPairCost + 45) ≤ bv.length * Kstep :=
-               Nat.mul_le_mul_left _ (by dsimp only [Kstep]; omega)
-             dsimp only [Kstep] at h1 h2 ⊢; omega
+               Nat.mul_le_mul_left _ (by dsimp only [Kstep]; wr_omega)
+             dsimp only [Kstep] at h1 h2 ⊢; wr_omega
            have hle_stepZ : (applyOneLocalBranchCost bv.length : ℤ) + 30 ≤ (Kstep : ℤ) * (1 + bv.length) := by
              exact_mod_cast hle_step
-           have hp_le1 : encListsPrefixLen branches idx ≤ (encLists branches).length := by omega
+           have hp_le1 : encListsPrefixLen branches idx ≤ (encLists branches).length := by wr_omega
            have hp_le2 : encListsPrefixLen branches (idx + 1) ≤ (encLists branches).length := by
-             simp only [encList, List.length_cons] at hb_len_eq; omega
+             simp only [encList, List.length_cons] at hb_len_eq; wr_omega
            have hcast1 : (((encLists branches).length - encListsPrefixLen branches idx : ℕ) : ℤ) =
                ((encLists branches).length : ℤ) - encListsPrefixLen branches idx := Nat.cast_sub hp_le1
            have hcast2 : (((encLists branches).length - encListsPrefixLen branches (idx + 1) : ℕ) : ℤ) =
                ((encLists branches).length : ℤ) - encListsPrefixLen branches (idx + 1) := Nat.cast_sub hp_le2
            rw [hpb_get]; dsimp only [cur]; simp only [applyBranchesFold, hbv_eq]
            sep_entail)
-  · have hieq : idx = numParts := by omega
+  · have hieq : idx = numParts := by wr_omega
     subst idx
     have hle_end : encListsPrefixLen branches numParts ≤ (encLists branches).length := by
       rw [← encListsPrefixLen_full branches]; unfold encListsPrefixLen
@@ -368,14 +368,14 @@ theorem applyLocalBranches_meets {w : ℕ} {prog : Program} {f applyOneBP : ℕ}
           (branches.take numParts).flatMap encList ++ (branches.drop numParts).flatMap encList := by
         conv_lhs => rw [← List.take_append_drop numParts branches]
         exact List.flatMap_append
-      rw [List.take_length, hsp, List.length_append]; omega
+      rw [List.take_length, hsp, List.length_append]; wr_omega
     sep_step -- return p
-    have : (0 : ℤ) ≤ (Kstep : ℤ) * ((encLists branches).length - encListsPrefixLen branches numParts) := by nlinarith
-    omega
+    have : (0 : ℤ) ≤ (Kstep : ℤ) * ((encLists branches).length - encListsPrefixLen branches numParts) := by wr_nlinarith
+    wr_omega
   · unfold applyLocalBranchesCost; dsimp only [Kstep]
     have hpos : 1 ≤ (encLists branches).length := by simp [encLists]
     have hmul : (pushVertPairCost + 120 : ℤ) * (((encLists branches).length : ℤ) - 1) ≤
-        (pushVertPairCost + 120 : ℤ) * ((encLists branches).length : ℤ) := by nlinarith
+        (pushVertPairCost + 120 : ℤ) * ((encLists branches).length : ℤ) := by wr_nlinarith
     simp only [encListsPrefixLen_zero, applyBranchesFold]
     push_cast; sep_entail
 
@@ -400,20 +400,20 @@ theorem applyTreesFold_spec (partBr origE : List ℕ) (trees : List (List ℕ)) 
     · rw [ih.1]
       by_cases hk : k < trees.length
       · rw [List.take_succ_eq_append_getElem hk, List.map_append, List.map_singleton, List.sum_append,
-          List.sum_singleton, List.getD_eq_getElem _ _ hk]; omega
-      · rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega),
-          List.getD_eq_default _ _ (by omega)]; simp
+          List.sum_singleton, List.getD_eq_getElem _ _ hk]; wr_omega
+      · rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega),
+          List.getD_eq_default _ _ (by wr_omega)]; simp
     · intro p; rw [ih.2]
       constructor
       · rintro ((h0 | ⟨idx, hidx, e, he, rfl⟩) | ⟨e, he, rfl⟩)
         · exact Or.inl h0
-        · exact Or.inr ⟨idx, by omega, e, he, rfl⟩
-        · exact Or.inr ⟨k, by omega, e, he, rfl⟩
+        · exact Or.inr ⟨idx, by wr_omega, e, he, rfl⟩
+        · exact Or.inr ⟨k, by wr_omega, e, he, rfl⟩
       · rintro (h0 | ⟨idx, hidx, e, he, rfl⟩)
         · exact Or.inl (Or.inl h0)
         · by_cases hik : idx = k
           · subst hik; exact Or.inr ⟨e, he, rfl⟩
-          · exact Or.inl (Or.inr ⟨idx, by omega, e, he, rfl⟩)
+          · exact Or.inl (Or.inr ⟨idx, by wr_omega, e, he, rfl⟩)
 
 wram_def applyLocalTreesProg (applyOneTP : ℕ)
     (numParts, partBrPtr, tAllPtr, origEPtr, ePairsPtr, eLenCell) {
@@ -470,11 +470,11 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
       applyLocalTreesCost x.2.2.2.2.1) := by
   sep_enter ⟨eCap, numParts, partBr, origE, trees, ePairs0⟩ with
     hnp_pb hnp_tr hpbW hoe heCap hpbPtrW htAllW hoW hepW helW h2eW hteW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have htAll_pos : 1 ≤ (encLists trees).length := by simp [encLists]
   sep_step -- p := tAllPtr + 1
   sep_step -- idx := 0
-  set Kstep := pushPairCost + 120
+  wr_set Kstep := pushPairCost + 120
   sep_while
     (fun (st : ℕ × ℕ) =>
       let idx := st.1; let u_ := st.2
@@ -491,11 +491,11 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
     (fun st => numParts - st.1)
     from (0, 0)
     with ⟨idx, u_⟩
-  · have hidx_np : idx < numParts := by omega
-    have hidx_tr : idx < trees.length := by omega
-    set te := trees[idx]'hidx_tr
+  · have hidx_np : idx < numParts := by wr_omega
+    have hidx_tr : idx < trees.length := by wr_omega
+    wr_set te := trees[idx]'hidx_tr
     have hte_eq : trees.getD idx [] = te := List.getD_eq_getElem _ _ hidx_tr
-    set cur := applyTreesFold partBr origE trees idx ePairs0
+    wr_set cur := applyTreesFold partBr origE trees idx ePairs0
     have hcur_len : cur.length + te.length ≤ eCap := by
       have h1 := (applyTreesFold_spec partBr origE trees ePairs0 idx).1
       have h2 : ((trees.take idx).map List.length).sum + te.length =
@@ -506,15 +506,15 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
           ((trees.take numParts).map List.length).sum := by
         have hsub : trees.take (idx + 1) <+: trees.take numParts := by
           rw [show trees.take (idx + 1) = (trees.take numParts).take (idx + 1) by
-            rw [List.take_take, Nat.min_eq_left (by omega)]]
+            rw [List.take_take, Nat.min_eq_left (by wr_omega)]]
           exact List.take_prefix _ _
         obtain ⟨rest, hrest⟩ := hsub
-        rw [← hrest, List.map_append, List.sum_append]; omega
-      dsimp only [cur] at h1 ⊢; omega
+        rw [← hrest, List.map_append, List.sum_append]; wr_omega
+      dsimp only [cur] at h1 ⊢; wr_omega
     have hsp := encLists_split_at trees hidx_tr
-    set tPre := trees.length :: (trees.take idx).flatMap encList
-    set tSuf := (trees.drop (idx + 1)).flatMap encList
-    have htPre_len : tPre.length = encListsPrefixLen trees idx := by simp [tPre, encListsPrefixLen]; omega
+    wr_set tPre := trees.length :: (trees.take idx).flatMap encList
+    wr_set tSuf := (trees.drop (idx + 1)).flatMap encList
+    have htPre_len : tPre.length = encListsPrefixLen trees idx := by simp [tPre, encListsPrefixLen]; wr_omega
     have ht_rejoin : Assn.list tAllPtr tPre *
         Assn.list (tAllPtr + encListsPrefixLen trees idx) (encList te) *
         Assn.list (tAllPtr + encListsPrefixLen trees idx + (encList te).length) tSuf =
@@ -523,22 +523,22 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
       simp only [List.length_append, htPre_len, ← Nat.add_assoc]; rfl
     have ht_len_eq : (encLists trees).length = encListsPrefixLen trees idx + (encList te).length + tSuf.length := by
       rw [hsp, List.length_append, List.length_append, htPre_len]
-    have hpb_get : partBr[idx]'(by omega) = partBr.getD idx 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hpb_get : partBr[idx]'(by wr_omega) = partBr.getD idx 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hte_oe : ∀ e ∈ te, e < origE.length := fun e he => hoe idx hidx_tr e (hte_eq.symm ▸ he)
-    have hte_W : te.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at ht_len_eq; omega
+    have hte_W : te.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at ht_len_eq; wr_omega
     sep_step -- u := mem[partBrPtr + idx]
     sep_apply ht_rejoin.symm
-    sep_step from (eCap, partBr[idx]'(by omega), origE, te, cur) -- applyOneTP
+    sep_step from (eCap, partBr[idx]'(by wr_omega), origE, te, cur) -- applyOneTP
     sep_apply ht_rejoin
     sep_step -- idx := idx + 1
     all_goals
-      try (rw [‹p = _›, encListsPrefixLen_succ trees hidx_tr, hte_eq]; simp [encList]; omega)
+      try (rw [‹p = _›, encListsPrefixLen_succ trees hidx_tr, hte_eq]; simp [encList]; wr_omega)
       try (rw [hpb_get]; simp only [applyTreesFold, hte_eq]; rfl)
       try (have hsucc_p : encListsPrefixLen trees (idx + 1) = encListsPrefixLen trees idx + (1 + te.length) := by
-             rw [encListsPrefixLen_succ trees hidx_tr, hte_eq]; omega
+             rw [encListsPrefixLen_succ trees hidx_tr, hte_eq]; wr_omega
            have hdiffZ : ((encLists trees).length : ℤ) - encListsPrefixLen trees idx =
                (1 + (te.length : ℤ)) + (((encLists trees).length : ℤ) - encListsPrefixLen trees (idx + 1)) := by
-             simp only [encList, List.length_cons] at ht_len_eq; omega
+             simp only [encList, List.length_cons] at ht_len_eq; wr_omega
            have hmulZ : (Kstep : ℤ) * (((encLists trees).length : ℤ) - encListsPrefixLen trees idx) =
                (Kstep : ℤ) * (1 + te.length) +
                  (Kstep : ℤ) * (((encLists trees).length : ℤ) - encListsPrefixLen trees (idx + 1)) := by
@@ -547,20 +547,20 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
              unfold applyOneLocalTreeCost
              have h1 : Kstep * (1 + te.length) = Kstep + te.length * Kstep := by ring
              have h2 : te.length * (pushPairCost + 45) ≤ te.length * Kstep :=
-               Nat.mul_le_mul_left _ (by dsimp only [Kstep]; omega)
-             dsimp only [Kstep] at h1 h2 ⊢; omega
+               Nat.mul_le_mul_left _ (by dsimp only [Kstep]; wr_omega)
+             dsimp only [Kstep] at h1 h2 ⊢; wr_omega
            have hle_stepZ : (applyOneLocalTreeCost te.length : ℤ) + 30 ≤ (Kstep : ℤ) * (1 + te.length) := by
              exact_mod_cast hle_step
-           have hp_le1 : encListsPrefixLen trees idx ≤ (encLists trees).length := by omega
+           have hp_le1 : encListsPrefixLen trees idx ≤ (encLists trees).length := by wr_omega
            have hp_le2 : encListsPrefixLen trees (idx + 1) ≤ (encLists trees).length := by
-             simp only [encList, List.length_cons] at ht_len_eq; omega
+             simp only [encList, List.length_cons] at ht_len_eq; wr_omega
            have hcast1 : (((encLists trees).length - encListsPrefixLen trees idx : ℕ) : ℤ) =
                ((encLists trees).length : ℤ) - encListsPrefixLen trees idx := Nat.cast_sub hp_le1
            have hcast2 : (((encLists trees).length - encListsPrefixLen trees (idx + 1) : ℕ) : ℤ) =
                ((encLists trees).length : ℤ) - encListsPrefixLen trees (idx + 1) := Nat.cast_sub hp_le2
            rw [hpb_get]; dsimp only [cur]; simp only [applyTreesFold, hte_eq]
            sep_entail)
-  · have hieq : idx = numParts := by omega
+  · have hieq : idx = numParts := by wr_omega
     subst idx
     have hle_end : encListsPrefixLen trees numParts ≤ (encLists trees).length := by
       rw [← encListsPrefixLen_full trees]; unfold encListsPrefixLen
@@ -568,14 +568,14 @@ theorem applyLocalTrees_meets {w : ℕ} {prog : Program} {f applyOneTP : ℕ}
           (trees.take numParts).flatMap encList ++ (trees.drop numParts).flatMap encList := by
         conv_lhs => rw [← List.take_append_drop numParts trees]
         exact List.flatMap_append
-      rw [List.take_length, hsp, List.length_append]; omega
+      rw [List.take_length, hsp, List.length_append]; wr_omega
     sep_step -- return p
-    have : (0 : ℤ) ≤ (Kstep : ℤ) * ((encLists trees).length - encListsPrefixLen trees numParts) := by nlinarith
-    omega
+    have : (0 : ℤ) ≤ (Kstep : ℤ) * ((encLists trees).length - encListsPrefixLen trees numParts) := by wr_nlinarith
+    wr_omega
   · unfold applyLocalTreesCost; dsimp only [Kstep]
     have hpos : 1 ≤ (encLists trees).length := by simp [encLists]
     have hmul : (pushPairCost + 120 : ℤ) * (((encLists trees).length : ℤ) - 1) ≤
-        (pushPairCost + 120 : ℤ) * ((encLists trees).length : ℤ) := by nlinarith
+        (pushPairCost + 120 : ℤ) * ((encLists trees).length : ℤ) := by wr_nlinarith
     simp only [encListsPrefixLen_zero, applyTreesFold]
     push_cast; sep_entail
 
@@ -665,11 +665,11 @@ theorem applyLocalJoins_meets {w : ℕ} {prog : Program} {f findEdgeP : ℕ}
       applyLocalJoinsCost x.2.1.length x.2.2.2.2.1.graph.m) := by
   sep_enter ⟨n_i, jnSlice, jnPairs, partOf, R_i, wIJoin, origE, lJoin0⟩ with
     hjpLen hpoLen hwjLen hwjLt hkProp hjsW hjpW hpoW hrW hwjW hoeW hljW hrmW h2jW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hjpFlat : (jnPairs.flatMap fun e => [e.1, e.2]).length = 2 * jnSlice.length := by
     rw [pairFlat_len_loops, hjpLen]
   sep_step -- k := 0
-  set perStep := findEdgeIdxCost R_i.graph.m + 70
+  wr_set perStep := findEdgeIdxCost R_i.graph.m + 70
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ) =>
       let k := st.1; let j_ := st.2.1; let lu_ := st.2.2.1; let lv_ := st.2.2.2.1
@@ -695,36 +695,36 @@ theorem applyLocalJoins_meets {w : ℕ} {prog : Program} {f findEdgeP : ℕ}
     (fun st => jnSlice.length - st.1)
     from (0, 0, 0, 0, 0, 0, 0, 0, 0, lJoin0)
     with ⟨k, j_, lu_, lv_, p1_, p2_, locJ_, le_, oe_, lJoin⟩
-  · have hk : k < jnSlice.length := by omega
+  · have hk : k < jnSlice.length := by wr_omega
     obtain ⟨hj_lt, hlu_lt, hlv_lt, hp1W, hp2W, hex_k⟩ := hkProp k hk
     have hmulZ : ((jnSlice.length : ℤ) - (k : ℤ)) * (perStep : ℤ) =
         (perStep : ℤ) + ((jnSlice.length : ℤ) - ((k + 1 : ℕ) : ℤ)) * (perStep : ℤ) := by
       push_cast; ring
-    have hec_get := edgeCells_getD (E := jnPairs) (by omega : k < jnPairs.length)
-    have hlu_get : (jnPairs.flatMap fun e => [e.1, e.2])[k + k]'(by omega) = (jnPairs.getD k (0, 0)).1 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hec_get.1
-    have hlv_get : (jnPairs.flatMap fun e => [e.1, e.2])[k + k + 1]'(by omega) = (jnPairs.getD k (0, 0)).2 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hec_get.2
+    have hec_get := edgeCells_getD (E := jnPairs) (by wr_omega : k < jnPairs.length)
+    have hlu_get : (jnPairs.flatMap fun e => [e.1, e.2])[k + k]'(by wr_omega) = (jnPairs.getD k (0, 0)).1 := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hec_get.1
+    have hlv_get : (jnPairs.flatMap fun e => [e.1, e.2])[k + k + 1]'(by wr_omega) = (jnPairs.getD k (0, 0)).2 := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hec_get.2
     have hj_get : jnSlice[k]'hk = jnSlice.getD k 0 := (List.getD_eq_getElem _ _ hk).symm
     sep_step -- j := mem[jnSlicePtr + k]
     sep_step -- lu := mem[jnPairsPtr + k + k]
     sep_step -- lv := mem[jnPairsPtr + k + k + 1]
-    have hp1_get : partOf[(jnPairs.getD k (0, 0)).1]'(by omega) = partOf.getD (jnPairs.getD k (0, 0)).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hp2_get : partOf[(jnPairs.getD k (0, 0)).2]'(by omega) = partOf.getD (jnPairs.getD k (0, 0)).2 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hp1_get : partOf[(jnPairs.getD k (0, 0)).1]'(by wr_omega) = partOf.getD (jnPairs.getD k (0, 0)).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hp2_get : partOf[(jnPairs.getD k (0, 0)).2]'(by wr_omega) = partOf.getD (jnPairs.getD k (0, 0)).2 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- p1 := mem[partOfPtr + lu]
     sep_step -- p2 := mem[partOfPtr + lv]
-    have hp1_eq' : partOf[(jnPairs.flatMap fun e => [e.1, e.2])[k + k]'(by omega)]'(by rw [hlu_get]; omega) =
+    have hp1_eq' : partOf[(jnPairs.flatMap fun e => [e.1, e.2])[k + k]'(by wr_omega)]'(by rw [hlu_get]; wr_omega) =
         partOf.getD (jnPairs.getD k (0, 0)).1 0 := by simp only [hlu_get]; exact hp1_get
-    have hp2_eq' : partOf[(jnPairs.flatMap fun e => [e.1, e.2])[k + k + 1]'(by omega)]'(by rw [hlv_get]; omega) =
+    have hp2_eq' : partOf[(jnPairs.flatMap fun e => [e.1, e.2])[k + k + 1]'(by wr_omega)]'(by rw [hlv_get]; wr_omega) =
         partOf.getD (jnPairs.getD k (0, 0)).2 0 := by simp only [hlv_get]; exact hp2_get
     sep_step from (R_i, partOf.getD (jnPairs.getD k (0, 0)).1 0, partOf.getD (jnPairs.getD k (0, 0)).2 0) -- findEdgeP
     have hlocJ_lt : locJ < R_i.graph.m := ‹locJ < R_i.graph.m›
-    have hwj_enc : (encList wIJoin).length = 1 + R_i.graph.m := by simp [encList, hwjLen]; omega
-    have hle_get : (encList wIJoin)[locJ + 1]'(by omega) = wIJoin.getD locJ 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hle_lt : wIJoin.getD locJ 0 < origE.length := hwjLt _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+    have hwj_enc : (encList wIJoin).length = 1 + R_i.graph.m := by simp [encList, hwjLen]; wr_omega
+    have hle_get : (encList wIJoin)[locJ + 1]'(by wr_omega) = wIJoin.getD locJ 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hle_lt : wIJoin.getD locJ 0 < origE.length := hwjLt _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
     sep_step -- le := mem[wIJoinPtr + 1 + locJ]
     have hoe_get : origE[wIJoin.getD locJ 0]'hle_lt = origE.getD (wIJoin.getD locJ 0) 0 :=
       (List.getD_eq_getElem _ _ hle_lt).symm
@@ -736,34 +736,34 @@ theorem applyLocalJoins_meets {w : ℕ} {prog : Program} {f findEdgeP : ℕ}
         intro hEq; apply hnot
         rw [List.take_succ_eq_append_getElem hk, List.mem_append, List.mem_singleton]
         exact Or.inr (hEq.trans (List.getD_eq_getElem _ _ hk))
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; omega),
-        List.getElem_set_ne (by rw [hj_get]; omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; wr_omega),
+        List.getElem_set_ne (by rw [hj_get]; wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
       exact hinv_2 j' hj' (fun hm => hnot (by rw [List.take_succ_eq_append_getElem hk]; exact List.mem_append_left _ hm))
     · intro t ht hlast
       by_cases htk : t = k
       · subst htk
         refine ⟨locJ, hlocJ_lt, ?_, ‹_›⟩
         have h1 : (lJoin.set jnSlice[t] origE[le]).getD (jnSlice.getD t 0) 0 =
-            (lJoin.set jnSlice[t] origE[le])[jnSlice[t]]'(by rw [List.length_set, hinv_1]; rw [hj_get]; omega) := by
-          rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; omega)]
+            (lJoin.set jnSlice[t] origE[le])[jnSlice[t]]'(by rw [List.length_set, hinv_1]; rw [hj_get]; wr_omega) := by
+          rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; wr_omega)]
           congr 1; exact hj_get.symm
-        rw [h1, List.getElem_set_self (by rw [List.length_set, hinv_1, hj_get]; omega)]
+        rw [h1, List.getElem_set_self (by rw [List.length_set, hinv_1, hj_get]; wr_omega)]
         have hle_eq : le = wIJoin.getD locJ 0 := by rw [‹le = _›, hle_get]
         simp only [hle_eq]; exact hoe_get
-      · have hne : jnSlice.getD k 0 ≠ jnSlice.getD t 0 := hlast k (by omega) (by omega)
-        obtain ⟨lJ, hlJ_lt, hlJ_eq, hlJ_m⟩ := hinv_3 t (by omega) (fun t' ht' hlt => hlast t' (by omega) hlt)
+      · have hne : jnSlice.getD k 0 ≠ jnSlice.getD t 0 := hlast k (by wr_omega) (by wr_omega)
+        obtain ⟨lJ, hlJ_lt, hlJ_eq, hlJ_m⟩ := hinv_3 t (by wr_omega) (fun t' ht' hlt => hlast t' (by wr_omega) hlt)
         refine ⟨lJ, hlJ_lt, ?_, hlJ_m⟩
-        have hjt_lt : jnSlice.getD t 0 < lJoin0.length := (hkProp t (by omega)).1
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; omega),
+        have hjt_lt : jnSlice.getD t 0 < lJoin0.length := (hkProp t (by wr_omega)).1
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hinv_1]; wr_omega),
           List.getElem_set_ne (by rw [hj_get]; exact hne),
-          ← List.getD_eq_getElem _ _ (by omega)]
+          ← List.getD_eq_getElem _ _ (by wr_omega)]
         exact hlJ_eq
-  · have hkeq : k = jnSlice.length := by omega
+  · have hkeq : k = jnSlice.length := by wr_omega
     subst hkeq
     rw [List.take_length] at hinv_2
     sep_step -- return 0
   · unfold applyLocalJoinsCost; dsimp only [perStep]
-    simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; omega
+    simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; wr_omega
 
 end MinorDecomp

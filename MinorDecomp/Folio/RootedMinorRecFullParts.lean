@@ -47,7 +47,7 @@ private lemma free_split4_rf (a n1 n2 n3 n4 : ℕ) :
     Assn.free a (n1 + n2 + n3 + n4) =
       Assn.free a n1 * Assn.free (a + n1) n2 * Assn.free (a + n1 + n2) n3 *
         Assn.free (a + n1 + n2 + n3) n4 := by
-  have h1 : n1 + n2 + n3 + n4 = n1 + (n2 + (n3 + n4)) := by omega
+  have h1 : n1 + n2 + n3 + n4 = n1 + (n2 + (n3 + n4)) := by wr_omega
   rw [h1, free_split_rf, free_split_rf, free_split_rf]
   simp only [mul_assoc, Nat.add_assoc]
 
@@ -116,7 +116,7 @@ theorem compactPhase1Full_meets {w : ℕ} {p : Program} {f incP indP embP compOf
     Meets w p f (compactPhase1FullSpec w) := by
   sep_enter ⟨G, M_1, h1⟩ with hG hM_len hgFit hh1Fit hw2
   have hg2 : g + 1 + 1 < 2 ^ w := by
-    have := graph_encode_length G; linarith only [this, hgFit]
+    have := graph_encode_length G; wr_linarith only [this, hgFit]
   let u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
   let u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
   let u_emb := G.n
@@ -127,12 +127,12 @@ theorem compactPhase1Full_meets {w : ℕ} {p : Program} {f incP indP embP compOf
   apply SE.pull_free_to_tank (a := h1) (n := u_inc)
   sep_apply (show Assn.tank h1 u_inc = Assn.tank h1 (u_inc + 0) by simp)
   sep_step from (G, 0) -- h2 := incP(g, h1)
-  have hh2_eq : h2 = h1 + u_inc := by simp only [u_inc]; linarith only [hh2]
+  have hh2_eq : h2 = h1 + u_inc := by simp only [u_inc]; wr_linarith only [hh2]
   sep_apply (congrArg (fun a => Assn.free a u_ind) hh2_eq.symm)
   apply SE.pull_free_to_tank (a := h2) (n := u_ind)
   sep_apply (show Assn.tank h2 u_ind = Assn.tank h2 (u_ind + 0) by simp)
   sep_step from (G, M_1, 0) -- h3 := indP(g, mPtr, h2)
-  have hh3_eq : h3 = h2 + u_ind := by simp only [u_ind]; linarith only [hh3]
+  have hh3_eq : h3 = h2 + u_ind := by simp only [u_ind]; wr_linarith only [hh3]
   generalize hCR_def : Wram.inducedGraph G M_1 = C_R
   generalize hov_def : Wram.inducedOrigV G M_1 = origV
   generalize hoe_def : Wram.inducedOrigE G M_1 = origE
@@ -146,7 +146,7 @@ theorem compactPhase1Full_meets {w : ℕ} {p : Program} {f incP indP embP compOf
   sep_apply Wram.list_encode_eq h2 C_R
   sep_step -- crN := mem[h2]
   sep_step -- ov := h2 + 2 + m + m
-  have hov_addr : ov = h2 + 1 + 1 + (G.m + G.m) := by linarith only [hov]
+  have hov_addr : ov = h2 + 1 + 1 + (G.m + G.m) := by wr_linarith only [hov]
   sep_apply (show Assn.free (h1 + u_inc + u_ind) u_emb = Assn.list h3 (List.replicate G.n 0) by
     rw [hh3_eq, hh2_eq]; rfl)
   sep_apply (congrArg (fun a => Assn.list a origV) hov_addr.symm)
@@ -154,7 +154,7 @@ theorem compactPhase1Full_meets {w : ℕ} {p : Program} {f incP indP embP compOf
   sep_apply (congrArg (fun a => Assn.list a origV) hov_addr)
   sep_step -- h4 := h3 + n
   have hh4_eq : h4 = h1 + u_inc + u_ind + u_emb := by
-    simp only [u_emb]; linarith only [hh4, hh3_eq, hh2_eq]
+    simp only [u_emb]; wr_linarith only [hh4, hh3_eq, hh2_eq]
   sep_apply Wram.incAssn_eq h1 (h1 + G.n + 1) (h1 + G.n + 1 + (G.m + G.m)) G
   sep_apply (congrArg (fun a => Assn.free a u_off) hh4_eq.symm)
   apply SE.pull_free_to_tank (a := h4) (n := u_off)
@@ -166,9 +166,9 @@ theorem compactPhase1Full_meets {w : ℕ} {p : Program} {f incP indP embP compOf
       (Wram.incBuildCost G.n G.m : ℤ) + (Wram.inducedSubgraphCost G.n G.m : ℤ) +
       ((40 * origV.length + 20 : ℕ) : ℤ) + (Wram.compOffCost G.n G.m : ℤ) + 60 ≤
       (phase1Cost G.n G.m C_R.n : ℤ) := by
-    rw [hov_len]; unfold phase1Cost; dsimp only [u_inc, u_ind, u_off]; push_cast; linarith
-  have hstart_le : start N numC ≤ G.m + G.m := by omega
-  have hh3_full : h3 = h1 + u_inc + u_ind := by linarith only [hh2_eq, hh3_eq]
+    rw [hov_len]; unfold phase1Cost; dsimp only [u_inc, u_ind, u_off]; push_cast; wr_linarith
+  have hstart_le : start N numC ≤ G.m + G.m := by wr_omega
+  have hh3_full : h3 = h1 + u_inc + u_ind := by wr_linarith only [hh2_eq, hh3_eq]
   sep_apply (congrArg (fun a => (a ↦ C_R.n)) hh2_eq)
   sep_apply (congrArg (fun a => (a + 1 ↦ C_R.m)) hh2_eq)
   sep_apply (congrArg (fun a => Assn.list (a + 2) (edgeCells C_R.edges)) hh2_eq)
@@ -233,16 +233,16 @@ theorem rmFullBase_meets {w : ℕ} {f C_gf : ℕ × ℕ → ℕ} {T_eb T_tc tLb 
       rmSolveRowsOrCliqueCost T_roc C_gf x.2.1.length x.2.2.1 x.2.2.2.1 x.2.2.2.2.2.1 x.1.n x.1.size)) :
     Meets w prog fIdx (rmFullBaseSpec w f C_gf T_eb T_tc tLb C_roc) := by
   sep_enter ⟨d, G, r⟩ with hG hgW hxW hhpW
-  set T_full := rmFullRecBudget f C_gf T_eb T_tc tLb C_roc
-  set h0 := max 2 d
+  wr_set T_full := rmFullRecBudget f C_gf T_eb T_tc tLb C_roc
+  wr_set h0 := max 2 d
   have hbase := rmFullRecBudget_base_ge (f := f) (C_gf := C_gf) (T_eb := T_eb)
     (T_tc := T_tc) (tLb := tLb) hroc_al d G.size
-  set locC := rmFullLocalLinConst f C_gf T_eb T_tc tLb (0, d)
-  set tR := T_roc (h0, 0, d) G.size
+  wr_set locC := rmFullLocalLinConst f C_gf T_eb T_tc tLb (0, d)
+  wr_set tR := T_roc (h0, 0, d) G.size
   have hT_ge : locC * (G.size + 1) + 125 * tR ≤ T_full (0, d) G.size := hbase
   have hloc_le_T : locC * (G.size + 1) ≤ T_full (0, d) G.size := le_trans (Nat.le_add_right _ _) hT_ge
   have hloc_ge_self : locC ≤ locC * (G.size + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-  have hlocW : locC < 2 ^ w := by omega
+  have hlocW : locC < 2 ^ w := by wr_omega
   have hloc_ge_parts :
       50000 ≤ locC ∧
       rmFullJScale f 0 d * (rmCliqueSpaceConst C_gf 0 d (rmFullHMax f 0 d) +
@@ -253,13 +253,13 @@ theorem rmFullBase_meets {w : ℕ} {f C_gf : ℕ × ℕ → ℕ} {T_eb T_tc tLb 
       500 * ((0 + d) * (0 + d)) + 500 * (0 + d) + 50000 ≤ locC := by
     dsimp only [locC]; simp only [rmFullLocalLinConst]
     generalize (2 ^ ((0 + d) * (0 + d))) = pow2
-    refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
-  have htRW : tR + 2 < 2 ^ w := by omega
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+  have htRW : tR + 2 < 2 ^ w := by wr_omega
   have hh0_le : h0 ≤ rmFullHMax f 0 d := by
-    simp only [h0, rmFullHMax, Nat.zero_add, mul_zero, max_eq_left (Nat.zero_le 1), mul_one]; omega
-  have hGn_le : G.n ≤ G.size := by unfold Graph.size; omega
-  have hGm_le : G.m ≤ G.size := by unfold Graph.size; omega
-  have hJS_ge : 1 ≤ rmFullJScale f 0 d := by unfold rmFullJScale; omega
+    simp only [h0, rmFullHMax, Nat.zero_add, mul_zero, max_eq_left (Nat.zero_le 1), mul_one]; wr_omega
+  have hGn_le : G.n ≤ G.size := by unfold Graph.size; wr_omega
+  have hGm_le : G.m ≤ G.size := by unfold Graph.size; wr_omega
+  have hJS_ge : 1 ≤ rmFullJScale f 0 d := by unfold rmFullJScale; wr_omega
   have hct_sp : cliqueToTableSpace C_gf 0 d h0 G.n G.size ≤
       rmCliqueSpaceConst C_gf 0 d h0 * (G.size + 1) :=
     cliqueToTableSpace_le_const C_gf 0 d h0 G.n G.size hGn_le
@@ -276,31 +276,31 @@ theorem rmFullBase_meets {w : ℕ} {f C_gf : ℕ × ℕ → ℕ} {T_eb T_tc tLb 
         rmFullJScale f 0 d * (rmCliqueSpaceConst C_gf 0 d (rmFullHMax f 0 d) +
           rmCliqueCostConst C_gf 0 d (rmFullHMax f 0 d) (rmFullHMax f 0 d)) :=
       le_trans (Nat.le_add_right _ _) (Nat.le_mul_of_pos_left _ hJS_ge)
-    linarith only [h2, hloc_ge_parts.2.1]
+    wr_linarith only [h2, hloc_ge_parts.2.1]
   have hcc_add_le_loc : rmCliqueCostConst C_gf 0 d (rmFullHMax f 0 d) (rmFullHMax f 0 d) + 500 ≤ locC := by
     have h2 : rmCliqueCostConst C_gf 0 d (rmFullHMax f 0 d) (rmFullHMax f 0 d) ≤
         rmFullJScale f 0 d * (rmCliqueSpaceConst C_gf 0 d (rmFullHMax f 0 d) +
           rmCliqueCostConst C_gf 0 d (rmFullHMax f 0 d) (rmFullHMax f 0 d)) :=
       le_trans (Nat.le_add_left _ _) (Nat.le_mul_of_pos_left _ hJS_ge)
-    linarith only [h2, hloc_ge_parts.2.1]
+    wr_linarith only [h2, hloc_ge_parts.2.1]
   have hsp_le : rmSolveRowsOrCliqueSpace T_roc C_gf 0 d h0 h0 G.n G.size ≤ T_full (0, d) G.size := by
     unfold rmSolveRowsOrCliqueSpace
     have hmul : (rmCliqueSpaceConst C_gf 0 d h0 + 2) * (G.size + 1) ≤ locC * (G.size + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
-    have h2 : 2 ≤ 2 * (G.size + 1) := by omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    have h2 : 2 ≤ 2 * (G.size + 1) := by wr_omega
     have hdist : (rmCliqueSpaceConst C_gf 0 d h0 + 2) * (G.size + 1) =
         rmCliqueSpaceConst C_gf 0 d h0 * (G.size + 1) + 2 * (G.size + 1) := by ring
     dsimp only [tR] at hT_ge
-    linarith only [hct_sp, hmul, h2, hdist, hT_ge]
+    wr_linarith only [hct_sp, hmul, h2, hdist, hT_ge]
   have hct_le : rmSolveRowsOrCliqueCost T_roc C_gf 0 d h0 h0 G.n G.size + 80 ≤ T_full (0, d) G.size - 20 := by
     unfold rmSolveRowsOrCliqueCost
-    have h200 : 220 ≤ 500 * (G.size + 1) := by omega
+    have h200 : 220 ≤ 500 * (G.size + 1) := by wr_omega
     have hmul : (rmCliqueCostConst C_gf 0 d h0 h0 + 500) * (G.size + 1) ≤ locC * (G.size + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have hdist : (rmCliqueCostConst C_gf 0 d h0 h0 + 500) * (G.size + 1) =
         rmCliqueCostConst C_gf 0 d h0 h0 * (G.size + 1) + 500 * (G.size + 1) := by ring
     dsimp only [tR] at hct_ct hT_ge
-    omega
+    wr_omega
   have hw_bds : h0 * h0 + 4 < 2 ^ w ∧ 2 * G.m + 4 < 2 ^ w ∧ G.n + 2 < 2 ^ w ∧
       2 * (0 + d) * (0 + d) + 4 * (0 + d) + 10 < 2 ^ w ∧
       (allCanonicalRowSpecs 0 d).length + 2 ^ ((0 + d) * (0 + d)) + 2 < 2 ^ w ∧
@@ -310,28 +310,28 @@ theorem rmFullBase_meets {w : ℕ} {f C_gf : ℕ × ℕ → ℕ} {T_eb T_tc tLb 
     have h2 := rowTable_length_le_bound 0 d
     have hh0sq : h0 * h0 ≤ rmFullHMax f 0 d * rmFullHMax f 0 d := Nat.mul_le_mul hh0_le hh0_le
     have hCgf_le : C_gf (0, d) ≤ rmCliqueSpaceConst C_gf 0 d (rmFullHMax f 0 d) := by
-      unfold rmCliqueSpaceConst; dsimp only; omega
-    have hCgf_loc : C_gf (0, d) + 2 ≤ locC := by omega
+      unfold rmCliqueSpaceConst; dsimp only; wr_omega
+    have hCgf_loc : C_gf (0, d) + 2 ≤ locC := by wr_omega
     have hCgf_mul : C_gf (0, d) * (G.size + 1) + 2 ≤ locC * (G.size + 1) := by
       have hm := Nat.mul_le_mul_right (G.size + 1) hCgf_loc
       have hd : (C_gf (0, d) + 2) * (G.size + 1) = C_gf (0, d) * (G.size + 1) + 2 * (G.size + 1) := by ring
-      omega
+      wr_omega
     have hGn_T : 2 * G.size + 4 ≤ locC * (G.size + 1) := by
-      have hm := Nat.mul_le_mul_right (G.size + 1) hloc_ge_parts.1; omega
+      have hm := Nat.mul_le_mul_right (G.size + 1) hloc_ge_parts.1; wr_omega
     have h2d : 2 * (0 + d) * (0 + d) = 2 * ((0 + d) * (0 + d)) := by ring
-    omega
+    wr_omega
   rcases hw_bds with ⟨hh0sqW, h2mW, hGnW, hd2W, hnrW, hrtW, hCgfW, hdW, hw2⟩
   sep_step from (2, d) -- h := max2P(2, d)
-  set slack := T_full (0, d) G.size - rmSolveRowsOrCliqueSpace T_roc C_gf 0 d h0 h0 G.n G.size
+  wr_set slack := T_full (0, d) G.size - rmSolveRowsOrCliqueSpace T_roc C_gf 0 d h0 h0 G.n G.size
   have hsp_rem : T_full (0, d) G.size + r =
       rmSolveRowsOrCliqueSpace T_roc C_gf ([] : List ℕ).length d h0 h0 G.n G.size + (slack + r) := by
-    dsimp only [slack]; simp only [List.length_nil]; omega
+    dsimp only [slack]; simp only [List.length_nil]; wr_omega
   sep_apply (congrArg (Assn.free hp) hsp_rem)
   have hpre_solve : RmSolveRowsOrCliquePre w T_roc C_gf G [] d h0 1 h0 (slack + r) g xPtr hp :=
-    ⟨by dsimp only [h0]; omega, hG, List.nodup_nil, (fun _ h => nomatch h),
-      le_rfl, by omega, by simp only [List.length_nil]; dsimp only [h0]; omega,
+    ⟨by dsimp only [h0]; wr_omega, hG, List.nodup_nil, (fun _ h => nomatch h),
+      le_rfl, by wr_omega, by simp only [List.length_nil]; dsimp only [h0]; wr_omega,
       (fun M hM => isWellLinkedClique_base0 hM),
-      hgW, by simpa using hxW, by dsimp only [slack]; simp only [List.length_nil]; omega,
+      hgW, by simpa using hxW, by dsimp only [slack]; simp only [List.length_nil]; wr_omega,
       htRW, hh0sqW, hh0sqW, h2mW, hGnW,
       by simpa using hd2W, by simpa using hnrW, by simpa using hrtW, by simpa using hCgfW⟩
   sep_step from (G, ([] : List ℕ), d, h0, 1, h0, slack + r)
@@ -339,7 +339,7 @@ theorem rmFullBase_meets {w : ℕ} {f C_gf : ℕ × ℕ → ℕ} {T_eb T_tc tLb 
   sep_apply (show Assn.free v (slack + r) = Assn.free v r * Assn.free (v + r) slack by
     rw [Nat.add_comm slack r, free_split_rf])
   sep_apply (show Assn.free (v + r) slack ≤ Assn.gc from (Assn.noDebt_list _ _).le_gc)
-  have hv_le_T : v ≤ hp + T_full (0, d) G.size := by omega
+  have hv_le_T : v ≤ hp + T_full (0, d) G.size := by wr_omega
   sep_step -- return v
 
 /-! ## Section 3: Writing `RmModArrs` (22 words) and `stPtr[0..5]` (6 words) -/
@@ -484,7 +484,7 @@ theorem rmFullWriteArrs2_meets {w : ℕ} {prog : Program} {f : ℕ}
       (arrs + 15 ↦ 0) * (arrs + 16 ↦ 0) * (arrs + 17 ↦ 0) * (arrs + 18 ↦ 0) *
       (arrs + 19 ↦ 0) * (arrs + 20 ↦ 0) * (arrs + 21 ↦ 0) by
     simp [Assn.free, Assn.list, List.replicate_succ, mul_assoc,
-      show ∀ k, arrs + 11 + k = arrs + (11 + k) by omega])
+      show ∀ k, arrs + 11 + k = arrs + (11 + k) by wr_omega])
   sep_step; sep_step -- vOwner
   sep_step; sep_step -- eSup
   sep_step; sep_step -- eLocU
@@ -503,8 +503,8 @@ theorem rmFullWriteArrs2_meets {w : ℕ} {prog : Program} {f : ℕ}
       p_3 = A.portsData ∧ p_3 + portsCap = A.origVOff ∧
       p_4 = A.origVData ∧ p_4 + origVCap = A.tblOff ∧ p_5 = A.tblData ∧
       p_5 + tblCap = hp0 := by
-    refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   sep_apply (show (arrs + 11 ↦ p) * (arrs + 12 ↦ p + capV) * (arrs + 13 ↦ p_1) *
       (arrs + 14 ↦ p_1 + capE) * (arrs + 15 ↦ p_2) *
       (arrs + 16 ↦ p_2 + numC) * (arrs + 17 ↦ p_3) *
@@ -515,7 +515,7 @@ theorem rmFullWriteArrs2_meets {w : ℕ} {prog : Program} {f : ℕ}
     rw [hvals.2.1, hvals.1, hvals.2.2.2.1, hvals.2.2.1, hvals.2.2.2.2.2.1, hvals.2.2.2.2.1,
       hvals.2.2.2.2.2.2.2.1, hvals.2.2.2.2.2.2.1, hvals.2.2.2.2.2.2.2.2.2.1,
       hvals.2.2.2.2.2.2.2.2.1, hvals.2.2.2.2.2.2.2.2.2.2.1]
-    simp [Assn.list, mul_assoc, show ∀ k, arrs + 11 + k = arrs + (11 + k) by omega])
+    simp [Assn.list, mul_assoc, show ∀ k, arrs + 11 + k = arrs + (11 + k) by wr_omega])
   sep_apply (congrArg (fun v => (A.stPtr + 2 ↦ v)) hvals.2.2.2.2.2.2.2.2.2.2.2)
   sep_step -- return hp0
 
@@ -538,7 +538,7 @@ theorem rmFullPrepSpace_le_max {eB n m a numC portsCap origVCap tblCap : ℕ}
     (hnumC : numC ≤ n) (hports : portsCap ≤ m + m) (horigV : origVCap ≤ m + m + n) :
     rmFullPrepSpace eB n m a numC portsCap origVCap tblCap ≤
       rmFullPrepSpaceMax eB n m a tblCap := by
-  unfold rmFullPrepSpaceMax rmFullPrepSpace bucketSpace; dsimp only; omega
+  unfold rmFullPrepSpaceMax rmFullPrepSpace bucketSpace; dsimp only; wr_omega
 
 /-- Computes the canonical `RmModArrs` pointer table at base `h1` for graph `(G.n, G.m)` and
 parameters `(a, eB, numC, portsCap, origVCap, tblCap)`. -/
@@ -627,8 +627,8 @@ private lemma rmFullH2WithOrigV_le_block {h2 : ℕ} {G : Graph} {origV : List �
             Assn.block (h2 + 2 + (G.m + G.m) + origV.length) (G.n - origV.length + G.m + G.n) := by
           gcongr; exact Assn.list_le_block rfl
     _ = Assn.block h2 (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by
-          rw [block_merge_rf (by omega), block_merge_rf (by omega)]
-          congr 1; omega
+          rw [block_merge_rf (by wr_omega), block_merge_rf (by wr_omega)]
+          congr 1; wr_omega
 
 /-- Opaque bundle of the 4 Phase-1 blocks untouched by `compactBucket`. -/
 private def rmFullP1Keep (h1 : ℕ) (G : Graph) (numC : ℕ) (N : ℕ → List ℕ) : Assn :=
@@ -658,7 +658,7 @@ private lemma rmFullH2Raw_collapse_edges {h2 : ℕ} {G C_R : Graph} {origV origE
     rmFullH2Raw h2 G C_R origV origE ≤ rmFullH2WithOrigV h2 G origV := by
   unfold rmFullH2Raw rmFullH2WithOrigV
   have hcrE : (edgeCells C_R.edges).length = C_R.m + C_R.m := by
-    rw [length_edgeCells]; unfold Graph.m; omega
+    rw [length_edgeCells]; unfold Graph.m; wr_omega
   have hfront : (h2 ↦ C_R.n) * (h2 + 1 ↦ C_R.m) *
       Assn.list (h2 + 2) (edgeCells C_R.edges) *
       Assn.block (h2 + 2 + (C_R.m + C_R.m)) (G.m + G.m - (C_R.m + C_R.m)) ≤
@@ -670,8 +670,8 @@ private lemma rmFullH2Raw_collapse_edges {h2 : ℕ} {G C_R : Graph} {origV origE
             · exact pt_le_block_rf _ _
             · exact Assn.list_le_block hcrE
       _ = Assn.block h2 (2 + (G.m + G.m)) := by
-            rw [block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega)]
-            congr 1; omega
+            rw [block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega)]
+            congr 1; wr_omega
   have hback : Assn.block (h2 + 2 + (G.m + G.m) + origV.length) (G.n - origV.length) *
       Assn.list (h2 + 2 + (G.m + G.m) + G.n) origE *
       Assn.block (h2 + 2 + (G.m + G.m) + G.n + origE.length) (G.m - origE.length) *
@@ -683,8 +683,8 @@ private lemma rmFullH2Raw_collapse_edges {h2 : ℕ} {G C_R : Graph} {origV origE
               Assn.block (h2 + 2 + (G.m + G.m) + G.n + G.m) G.n := by
             gcongr; exact Assn.list_le_block rfl
       _ = Assn.block (h2 + 2 + (G.m + G.m) + origV.length) (G.n - origV.length + G.m + G.n) := by
-            rw [block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega)]
-            congr 1; omega
+            rw [block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega)]
+            congr 1; wr_omega
   have hreord :
       (h2 ↦ C_R.n) * (h2 + 1 ↦ C_R.m) *
       Assn.list (h2 + 2) (edgeCells C_R.edges) *
@@ -785,8 +785,8 @@ theorem rmFullPrep1_meets {w : ℕ} {prog : Program} {f phase1P bucketP : ℕ}
     Meets w prog f (rmFullPrep1Spec w) := by
   sep_enter ⟨G, M_1, h1, r⟩ with hG hM1len hgW hh1W hw2
   have hh_lin : h1 + 22 + 10 * G.n + 10 * G.m + 8 < 2 ^ w := by
-    unfold phase1Space bucketSpace at hh1W; omega
-  have hg2 : g + 2 < 2 ^ w := by have := graph_encode_length G; omega
+    unfold phase1Space bucketSpace at hh1W; wr_omega
+  have hg2 : g + 2 < 2 ^ w := by have := graph_encode_length G; wr_omega
   sep_apply Wram.list_encode_eq g G
   sep_step -- n := mem[g]
   sep_step -- m := mem[g + 1]
@@ -804,17 +804,17 @@ theorem rmFullPrep1_meets {w : ℕ} {prog : Program} {f phase1P bucketP : ℕ}
     simp only [Wram.inducedGraph, Wram.subGraph, Wram.subOrigV]
     exact le_trans (List.length_filter_le _ _) (by rw [List.length_range])
   have hph1_ct : phase1Cost G.n G.m C_R.n ≤ phase1Cost G.n G.m G.n := by
-    unfold phase1Cost; omega
+    unfold phase1Cost; wr_omega
   have hL_len : L.length = G.n := hComp.1
   have hnumC_le : numC ≤ G.n := hComp.2.1
   have hbuck_sp_le : bucketSpace G.n G.m numC ≤ bucketSpace G.n G.m G.n := by
-    unfold bucketSpace; omega
-  set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
-  set h2_0 := h1 + 22 + u_inc
-  set h3_0 := h2_0 + u_ind
-  set h4_0 := h3_0 + G.n
-  set h5_0 := h1 + 22 + phase1Space G.n G.m
+    unfold bucketSpace; wr_omega
+  wr_set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
+  wr_set h2_0 := h1 + 22 + u_inc
+  wr_set h3_0 := h2_0 + u_ind
+  wr_set h4_0 := h3_0 + G.n
+  wr_set h5_0 := h1 + 22 + phase1Space G.n G.m
   have hp1_keep : Assn.block (h1 + 22) u_inc *
       Assn.block (h4_0 + G.n + (numC + 1)) (G.n - numC) *
       Assn.block (h4_0 + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC) *
@@ -836,13 +836,13 @@ theorem rmFullPrep1_meets {w : ℕ} {prog : Program} {f phase1P bucketP : ℕ}
   sep_step -- h3
   sep_step -- h4
   sep_step -- h5
-  have hh2_eq : h2 = h2_0 := by dsimp only [h2_0, u_inc] at *; omega
-  have hh3_eq : h3 = h3_0 := by dsimp only [h3_0, h2_0, u_inc, u_ind] at *; omega
-  have hh4_eq : h4 = h4_0 := by dsimp only [h4_0, h3_0, h2_0, u_inc, u_ind] at *; omega
-  have hh5_eq : h5 = h5_0 := by dsimp only [h5_0, h4_0, h3_0, h2_0, phase1Space, u_inc, u_ind] at *; omega
+  have hh2_eq : h2 = h2_0 := by dsimp only [h2_0, u_inc] at *; wr_omega
+  have hh3_eq : h3 = h3_0 := by dsimp only [h3_0, h2_0, u_inc, u_ind] at *; wr_omega
+  have hh4_eq : h4 = h4_0 := by dsimp only [h4_0, h3_0, h2_0, u_inc, u_ind] at *; wr_omega
+  have hh5_eq : h5 = h5_0 := by dsimp only [h5_0, h4_0, h3_0, h2_0, phase1Space, u_inc, u_ind] at *; wr_omega
   subst hh2_eq; subst hh3_eq; subst hh4_eq; subst hh5_eq
   have hrem_eq : bucketSpace G.n G.m G.n + r =
-      bucketSpace G.n G.m numC + (bucketSpace G.n G.m G.n - bucketSpace G.n G.m numC + r) := by omega
+      bucketSpace G.n G.m numC + (bucketSpace G.n G.m G.n - bucketSpace G.n G.m numC + r) := by wr_omega
   sep_apply (congrArg (Assn.free h5_0) hrem_eq)
   sep_apply free_split_rf h5_0 (bucketSpace G.n G.m numC) _
   have hGenc : G.encode = [G.n, G.m] ++ edgeCells G.edges := by
@@ -855,7 +855,7 @@ theorem rmFullPrep1_meets {w : ℕ} {prog : Program} {f phase1P bucketP : ℕ}
     rw [hGenc, Assn.list_append]; rfl)
   sep_apply (rmFullPrepAdjs_combine h1 G numC L N)
   have hbuck_le : bucketCost G.n G.m numC ≤ bucketCost G.n G.m G.n := by
-    unfold bucketCost adjBuildCost; omega
+    unfold bucketCost adjBuildCost; wr_omega
   sep_step -- return numC
 
 /-- Copies `C_R.edges → outE` and `origE → eOrig` inside `rmFullPrep2Prog`. -/
@@ -983,13 +983,13 @@ private lemma start_append_eq (N V : ℕ → List ℕ) (k : ℕ) :
     start (fun i => N i ++ V i) k = start N k + start V k := by
   induction k with
   | zero => simp [start]
-  | succ k ih => simp only [start_succ, List.length_append, ih]; omega
+  | succ k ih => simp only [start_succ, List.length_append, ih]; wr_omega
 
 private lemma padList_replicate_zero (cap k : ℕ) (h : k ≤ cap) :
     Wram.padList cap (List.replicate k 0) = List.replicate cap 0 := by
   unfold Wram.padList
   rw [List.length_replicate, ← List.replicate_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma padList_nil_zero (cap : ℕ) :
     Wram.padList cap [] = List.replicate cap 0 := by
@@ -1041,7 +1041,7 @@ private lemma rmFullPrep2_bundle_eq (A : RmModArrs) (C_R : Graph) (origE : List 
       Assn.free A.tblData tblCap := by
     have hs : capE0 + capE0 + numC + numC + portsCap0 + (numC + 1) + origVCap0 + (numC + 1) + tblCap =
         capE0 + (capE0 + (numC + (numC + (portsCap0 + ((numC + 1) + (origVCap0 + ((numC + 1) + tblCap))))))) := by
-      omega
+      wr_omega
     rw [hs, free_split2_at heLocU_V, free_split2_at hrepN, free_split2_at hrepPrivOff,
         free_split2_at hportsData, free_split2_at horigVOff, free_split2_at horigVData,
         free_split2_at htblOff, free_split2_at htblData]
@@ -1050,7 +1050,7 @@ private lemma rmFullPrep2_bundle_eq (A : RmModArrs) (C_R : Graph) (origE : List 
   unfold rmFullPrep2InitState rmModLoopStateMem
   simp only [padList_replicate_zero _ _ hcapV_ge, padList_replicate_zero _ _ hcapE_ge,
     padList_nil_zero, List.length_replicate, List.length_nil, Assn.free,
-    show A.stPtr + 6 + 1 = A.stPtr + 7 by omega, mul_assoc]
+    show A.stPtr + 6 + 1 = A.stPtr + 7 by wr_omega, mul_assoc]
   rfl
 
 def rmFullH2Tail (h2 : ℕ) (G C_R : Graph) (origV origE : List ℕ) : Assn :=
@@ -1080,7 +1080,7 @@ private lemma rmFullH2Tail_split_copies (h2 : ℕ) (G C_R : Graph) (origV origE 
       Assn.list (h2 + 2 + G.m + G.m + G.n) origE *
       rmFullH2Rest h2 G C_R origV origE := by
   unfold rmFullH2Tail rmFullH2Rest
-  rw [show h2 + 2 + G.m + G.m + G.n = h2 + 2 + (G.m + G.m) + G.n by omega]
+  rw [show h2 + 2 + G.m + G.m + G.n = h2 + 2 + (G.m + G.m) + G.n by wr_omega]
   ac_rfl
 
 private lemma rmFullH2_rejoin_collapse {h2 : ℕ} {G C_R : Graph} {origV origE : List ℕ}
@@ -1133,11 +1133,11 @@ theorem rmFullPrep2DoCopies_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
   dsimp only at hCRm hcapE hovLen hoeLen hh2W houtEW heOrigW hw2 ⊢
   sep_apply rmFullH2Tail_split_copies h2 G C_R origV origE
   have hcrE_len : (edgeCells C_R.edges).length = C_R.m + C_R.m := by
-    rw [length_edgeCells]; unfold Graph.m; omega
+    rw [length_edgeCells]; unfold Graph.m; wr_omega
   sep_apply (show Assn.free outE (capE + capE) =
       Assn.list outE (List.replicate (C_R.m + C_R.m) 0) *
       Assn.list (outE + (C_R.m + C_R.m)) (List.replicate (capE + capE - (C_R.m + C_R.m)) 0) by
-    rw [show capE + capE = (C_R.m + C_R.m) + (capE + capE - (C_R.m + C_R.m)) by omega, free_split_rf]
+    rw [show capE + capE = (C_R.m + C_R.m) + (capE + capE - (C_R.m + C_R.m)) by wr_omega, free_split_rf]
     simp only [Assn.free, Nat.add_sub_cancel_left])
   sep_step from (edgeCells C_R.edges, List.replicate (C_R.m + C_R.m) 0) -- d1 := copyP(...)
   sep_apply (show Assn.list outE (edgeCells C_R.edges) *
@@ -1147,14 +1147,14 @@ theorem rmFullPrep2DoCopies_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
   sep_apply (show Assn.free eOrig capE =
       Assn.list eOrig (List.replicate C_R.m 0) *
       Assn.list (eOrig + C_R.m) (List.replicate (capE - C_R.m) 0) by
-    rw [show capE = C_R.m + (capE - C_R.m) by omega, free_split_rf]
+    rw [show capE = C_R.m + (capE - C_R.m) by wr_omega, free_split_rf]
     simp only [Assn.free, Nat.add_sub_cancel_left])
   sep_step from (origE, List.replicate C_R.m 0) -- d2 := copyP(...)
   sep_apply (show Assn.list eOrig origE *
       Assn.list (eOrig + C_R.m) (List.replicate (capE - C_R.m) 0) =
       Assn.list eOrig (Wram.padList capE origE) by
     unfold Wram.padList; rw [Assn.list_append, hoeLen])
-  sep_apply rmFullH2_rejoin_collapse hCRm hovLen (by omega)
+  sep_apply rmFullH2_rejoin_collapse hCRm hovLen (by wr_omega)
   sep_step -- return 0
 
 structure RmFullPrep2CoreArgs where
@@ -1241,11 +1241,11 @@ theorem rmFullPrep2A_meets {w : ℕ} {prog : Program} {f write1P write2P : ℕ}
     hAvOwner, hAeSup, hAeLocU, hAeLocV, hArepN, hArepPriv, hAportsData, hAorigVOff, hAorigVData,
     hAtblOff, hAtblData, hAhp0⟩
   dsimp only [rmFullPrep2ASpec] at *
-  set V := adjOf (vertPairs L G.n numC)
-  set portsCap0 := start N numC
-  set origVCap0 := start (fun k => N k ++ V k) numC
-  set capV0 := G.n + G.n * eB
-  set capE0 := G.m + G.n * (eB * eB)
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set portsCap0 := start N numC
+  wr_set origVCap0 := start (fun k => N k ++ V k) numC
+  wr_set capV0 := G.n + G.n * eB
+  wr_set capE0 := G.m + G.n * (eB * eB)
   have hnoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hvoff_len : (offsets (numC + 1) V).length = numC + 2 := length_offsets (numC + 1) V
   sep_apply (adj_eq (h4 + G.n) (h4 + G.n + G.n + 1) numC N).symm
@@ -1327,12 +1327,12 @@ private theorem rmFullPrep2Core_meets {w : ℕ} {prog : Program} {f prep2AP doCo
   sep_enter x with hCRn hCRm hovLen hoeLen hh2W houtE8 hpreA
   rcases x with ⟨g, G, C_R, origV, origE, eB, numC, tblCap, h1, h2, h3, h4, h6, h8, lidPtr, stPtr, outE, L, N, hp0, A, r⟩
   dsimp only [rmFullPrep2CoreSpec] at *
-  set V := adjOf (vertPairs L G.n numC)
-  set portsCap0 := start N numC
-  set origVCap0 := start (fun k => N k ++ V k) numC
-  set capV0 := G.n + G.n * eB
-  set capE0 := G.m + G.n * (eB * eB)
-  set restSz := capE0 + capE0 + numC + numC + portsCap0 + (numC + 1) + origVCap0 + (numC + 1) + tblCap
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set portsCap0 := start N numC
+  wr_set origVCap0 := start (fun k => N k ++ V k) numC
+  wr_set capV0 := G.n + G.n * eB
+  wr_set capE0 := G.m + G.n * (eB * eB)
+  wr_set restSz := capE0 + capE0 + numC + numC + portsCap0 + (numC + 1) + origVCap0 + (numC + 1) + tblCap
   have hpreA_copy := hpreA
   dsimp only [RmFullPrep2APre] at hpreA
   rcases hpreA with ⟨_hnumC, _hg2W, hh1W, hh2_2W, _hh4W, _hh6W, _hh8W, _hstW, hhp0W, heB2W, _hneBW, hneB2W,
@@ -1346,9 +1346,9 @@ private theorem rmFullPrep2Core_meets {w : ℕ} {prog : Program} {f prep2AP doCo
     have hsum : hp0 = stPtr + (6 + 2 + (capE0 + capE0) + capV0 + capE0 + capE0 + capE0 + capE0 +
         numC + numC + portsCap0 + (numC + 1) + origVCap0 + (numC + 1) + tblCap) := by
       dsimp only [capV0, capE0, portsCap0, origVCap0, V]
-      linarith only [houtE8, hA_outE, hAvOwner, hAeSup, hAeLocU, hAeLocV, hArepN, hArepPriv,
+      wr_linarith only [houtE8, hA_outE, hAvOwner, hAeSup, hAeLocU, hAeLocV, hArepN, hArepPriv,
         hAportsData, hAorigVOff, hAorigVData, hAtblOff, hAtblData, hAhp0]
-    omega
+    wr_omega
   have hfree_split :
       Assn.free stPtr (hp0 - stPtr + r) =
       Assn.free stPtr 6 * Assn.free (stPtr + 6) 2 *
@@ -1360,24 +1360,24 @@ private theorem rmFullPrep2Core_meets {w : ℕ} {prog : Program} {f prep2AP doCo
         6 + (2 + ((capE0 + capE0) + ((capV0 + capE0) + (capE0 + (restSz + r))))) := by
       dsimp only [restSz]; ring
     rw [hs]
-    exact free_split7_at rfl (by omega)
-      (by dsimp only [capE0]; linarith only [hA_outE, hAvOwner])
-      (by dsimp only [capV0, capE0]; linarith only [hAeSup])
-      (by dsimp only [capE0]; linarith only [hAeLocU])
-      (by dsimp only [restSz, capE0, portsCap0, origVCap0, V]; linarith only [hAeLocV, hArepN,
+    exact free_split7_at rfl (by wr_omega)
+      (by dsimp only [capE0]; wr_linarith only [hA_outE, hAvOwner])
+      (by dsimp only [capV0, capE0]; wr_linarith only [hAeSup])
+      (by dsimp only [capE0]; wr_linarith only [hAeLocU])
+      (by dsimp only [restSz, capE0, portsCap0, origVCap0, V]; wr_linarith only [hAeLocV, hArepN,
             hArepPriv, hAportsData, hAorigVOff, hAorigVData, hAtblOff, hAtblData, hAhp0])
   have houtE_capE_W : outE + (capE0 + capE0) < 2 ^ w := by
     have : outE + (capE0 + capE0) ≤ hp0 := by
       rw [← hAhp0, hAtblData, hAtblOff, hAorigVData, hAorigVOff, hAportsData, hArepPriv, hArepN,
         hAeLocV, hAeLocU, hAeSup, hAvOwner, hA_outE]
-      dsimp only [capE0]; omega
-    linarith only [this, hhp0W]
+      dsimp only [capE0]; wr_omega
+    wr_linarith only [this, hhp0W]
   have heOrig_lt : A.eSup + capE0 + capE0 < 2 ^ w := by
     have : A.eSup + capE0 + capE0 ≤ hp0 := by
       rw [← hAhp0, hAtblData, hAtblOff, hAorigVData, hAorigVOff, hAportsData, hArepPriv, hArepN,
         hAeLocV, hAeLocU]
-      dsimp only [capE0]; omega
-    linarith only [this, hhp0W]
+      dsimp only [capE0]; wr_omega
+    wr_linarith only [this, hhp0W]
   sep_apply hfree_split
   sep_apply rmFullH2Raw_split_head h2 G C_R origV origE
   sep_step from (⟨g, G, C_R, origV, origE, eB, numC, tblCap, h1, h2, h3, h4, h6, h8,
@@ -1390,8 +1390,8 @@ private theorem rmFullPrep2Core_meets {w : ℕ} {prog : Program} {f prep2AP doCo
   sep_step -- capE := m + n * (eB * eB)
   have hce_eq : capE = capE0 := hcapE
   subst hce_eq
-  have hcapE_ge : C_R.m ≤ capE0 := by dsimp only [capE0]; omega
-  have hcapV_ge : C_R.n ≤ capV0 := by dsimp only [capV0]; omega
+  have hcapE_ge : C_R.m ≤ capE0 := by dsimp only [capE0]; wr_omega
+  have hcapV_ge : C_R.n ≤ capV0 := by dsimp only [capV0]; wr_omega
   sep_step from (⟨G, C_R, origV, origE, capE0, h2, outE, A.eSup + capE0⟩ : RmFullDoCopiesArgs) -- d2 := doCopiesP(...)
   sep_apply free_two_rf (stPtr + 6)
   sep_apply (congrArg (fun p => Assn.list p (Wram.padList (capE0 + capE0) (edgeCells C_R.edges))) hA_outE.symm)
@@ -1429,10 +1429,10 @@ private lemma rmFullPrep2_mkCorePre {w : ℕ} (x : RmFullPrep2Args)
     RmFullPrep2APre w ⟨x.g, G, x.C_R, x.origV, x.origE, eB, numC, x.tblCap,
       h1, h2, h3, h4, h6, h8, lidPtr, stPtr, outE, x.L, x.N, h1 + sp, A, x.r⟩ := by
   dsimp only [RmFullPrep2APre, mkRmFullArrs, rmFullPrepSpace, phase1Space, bucketSpace] at hhpW ⊢
-  refine ⟨by omega, hnumC, hg2W, by omega, by omega, by omega, by omega, by omega, by omega, hhpW,
-    heB2W, by omega, by omega, by omega, by omega, by omega, hw22,
+  refine ⟨by wr_omega, hnumC, hg2W, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hhpW,
+    heB2W, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hw22,
     rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-    rfl, rfl, by omega, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by omega⟩
+    rfl, rfl, by wr_omega, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by wr_omega⟩
 
 theorem rmFullPrep2_meets {w : ℕ} {prog : Program} {f prep2AP doCopiesP : ℕ}
     (hproc : prog.procs[f]? = some (rmFullPrep2Prog prep2AP doCopiesP))
@@ -1462,8 +1462,8 @@ theorem rmFullPrep2_meets {w : ℕ} {prog : Program} {f prep2AP doCopiesP : ℕ}
   let xc : RmFullPrep2CoreArgs := ⟨x.g, G, x.C_R, x.origV, x.origE, eB, numC, x.tblCap,
     h1, h2, h3, h4, h6, h8, lidPtr, stPtr, outE, x.L, x.N, h1 + sp, A, x.r⟩
   have hsub_eq : h1 + sp - stPtr = sp - (stPtr - h1) := by
-    have : h1 ≤ stPtr := by dsimp only [stPtr, lidPtr, h9, h5, b1]; omega
-    omega
+    have : h1 ≤ stPtr := by dsimp only [stPtr, lidPtr, h9, h5, b1]; wr_omega
+    wr_omega
   refine ((hcore.tri hproc xc args).mono_pre ?_).mono_post ?_
   · intro ρ
     apply Assn.mul_le_mul_of_le le_rfl
@@ -1567,19 +1567,19 @@ theorem rmFullPrep_meets {w : ℕ} {prog : Program} {f prep1P buildXP prep2P : �
   sep_enter ⟨G, X, M_1, h1, eB, tblCap, r⟩ with hG hM1len hXlt hgW hxW hh1W haW heB2W hw22
   have hh_lin : h1 + 22 + 14 * G.n + 14 * G.m + X.length + 15 < 2 ^ w := by
     have hh1W' := hh1W
-    simp only [rmFullPrepSpaceMax, rmFullPrepSpace, phase1Space, bucketSpace] at hh1W'; omega
-  have hg2 : g + 2 < 2 ^ w := by have := graph_encode_length G; omega
-  set spMax := rmFullPrepSpaceMax eB G.n G.m X.length tblCap
-  set tailMax := spMax - (22 + phase1Space G.n G.m + bucketSpace G.n G.m G.n)
+    simp only [rmFullPrepSpaceMax, rmFullPrepSpace, phase1Space, bucketSpace] at hh1W'; wr_omega
+  have hg2 : g + 2 < 2 ^ w := by have := graph_encode_length G; wr_omega
+  wr_set spMax := rmFullPrepSpaceMax eB G.n G.m X.length tblCap
+  wr_set tailMax := spMax - (22 + phase1Space G.n G.m + bucketSpace G.n G.m G.n)
   have hspMax_ge : 22 + phase1Space G.n G.m + bucketSpace G.n G.m G.n ≤ spMax := by
-    unfold spMax rmFullPrepSpaceMax rmFullPrepSpace; dsimp only; omega
+    unfold spMax rmFullPrepSpaceMax rmFullPrepSpace; dsimp only; wr_omega
   sep_apply Wram.list_encode_eq g G
   sep_step -- n := mem[g]
   sep_step -- m := mem[g + 1]
   sep_apply (Wram.list_encode_eq g G).symm
   sep_step -- b1 := h1 + 22
   have hsplit1 : spMax + r = 22 + (phase1Space G.n G.m + bucketSpace G.n G.m G.n + (tailMax + r)) := by
-    dsimp only [tailMax]; omega
+    dsimp only [tailMax]; wr_omega
   sep_apply (congrArg (Assn.free h1) hsplit1)
   sep_apply free_split_rf h1 22 _
   sep_step from (G, M_1, h1, tailMax + r) with hComp hstart -- numC := prep1P(g, mPtr, h1)
@@ -1602,28 +1602,28 @@ theorem rmFullPrep_meets {w : ℕ} {prog : Program} {f prep1P buildXP prep2P : �
   have hemb_len : embRList.length = G.n := by rw [← hemb_def]; exact length_embRListStep _ _ _
   have hVsum : start (adjOf (vertPairs L G.n numC)) (numC + 1) = G.n := by
     have h2' := start_adjOf_eq (E := vertPairs L G.n numC) (n := numC + 1)
-      (fun p hp => by obtain ⟨v, _, rfl⟩ := List.mem_map.mp hp; dsimp only; split_ifs <;> omega)
+      (fun p hp => by obtain ⟨v, _, rfl⟩ := List.mem_map.mp hp; dsimp only; split_ifs <;> wr_omega)
     have hlen : (vertPairs L G.n numC).length = G.n := by simp [vertPairs]
-    omega
+    wr_omega
   have hVsum_c : start (adjOf (vertPairs L G.n numC)) numC ≤ G.n := by
-    have h1' := start_mono (adjOf (vertPairs L G.n numC)) (show numC ≤ numC + 1 by omega); omega
-  set V := adjOf (vertPairs L G.n numC)
-  set portsCap := start N numC
-  set origVCap := start (fun k => N k ++ V k) numC
+    have h1' := start_mono (adjOf (vertPairs L G.n numC)) (show numC ≤ numC + 1 by wr_omega); wr_omega
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set portsCap := start N numC
+  wr_set origVCap := start (fun k => N k ++ V k) numC
   have horigVCap_le : origVCap ≤ G.m + G.m + G.n := by
-    dsimp only [origVCap]; rw [start_append_eq]; omega
-  set sp := rmFullPrepSpace eB G.n G.m X.length numC portsCap origVCap tblCap
+    dsimp only [origVCap]; rw [start_append_eq]; wr_omega
+  wr_set sp := rmFullPrepSpace eB G.n G.m X.length numC portsCap origVCap tblCap
   have hsp_le_max : sp ≤ spMax := rmFullPrepSpace_le_max hnumC_le hstart horigVCap_le
-  set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
-  set h2_0 := h1 + 22 + u_inc
-  set h3_0 := h2_0 + u_ind
-  set h4_0 := h3_0 + G.n
-  set h5_0 := h1 + 22 + phase1Space G.n G.m
-  set h6_0 := h5_0 + (G.n + G.n)
-  set h7_0 := h6_0 + (numC + 1 + 1 + G.n)
-  set h8_0 := h7_0 + (G.m + G.m)
-  set h9_0 := h5_0 + bucketSpace G.n G.m numC
+  wr_set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
+  wr_set h2_0 := h1 + 22 + u_inc
+  wr_set h3_0 := h2_0 + u_ind
+  wr_set h4_0 := h3_0 + G.n
+  wr_set h5_0 := h1 + 22 + phase1Space G.n G.m
+  wr_set h6_0 := h5_0 + (G.n + G.n)
+  wr_set h7_0 := h6_0 + (numC + 1 + 1 + G.n)
+  wr_set h8_0 := h7_0 + (G.m + G.m)
+  wr_set h9_0 := h5_0 + bucketSpace G.n G.m numC
   sep_step -- h2
   sep_step -- h3
   sep_step -- h4
@@ -1632,25 +1632,25 @@ theorem rmFullPrep_meets {w : ℕ} {prog : Program} {f prep1P buildXP prep2P : �
   sep_step -- h7
   sep_step -- h8
   sep_step -- h9
-  have hh2_eq : h2 = h2_0 := by dsimp only [h2_0, u_inc] at *; omega
-  have hh3_eq : h3 = h3_0 := by dsimp only [h3_0, h2_0, u_inc, u_ind] at *; omega
-  have hh4_eq : h4 = h4_0 := by dsimp only [h4_0, h3_0, h2_0, u_inc, u_ind] at *; omega
-  have hh5_eq : h5 = h5_0 := by dsimp only [h5_0, h4_0, h3_0, h2_0, phase1Space, u_inc, u_ind] at *; omega
-  have hh6_eq : h6 = h6_0 := by dsimp only [h6_0] at *; omega
-  have hh7_eq : h7 = h7_0 := by dsimp only [h7_0] at *; omega
-  have hh8_eq : h8 = h8_0 := by dsimp only [h8_0] at *; omega
-  have hh9_eq : h9 = h9_0 := by dsimp only [h9_0, h8_0, h7_0, h6_0, bucketSpace] at *; omega
+  have hh2_eq : h2 = h2_0 := by dsimp only [h2_0, u_inc] at *; wr_omega
+  have hh3_eq : h3 = h3_0 := by dsimp only [h3_0, h2_0, u_inc, u_ind] at *; wr_omega
+  have hh4_eq : h4 = h4_0 := by dsimp only [h4_0, h3_0, h2_0, u_inc, u_ind] at *; wr_omega
+  have hh5_eq : h5 = h5_0 := by dsimp only [h5_0, h4_0, h3_0, h2_0, phase1Space, u_inc, u_ind] at *; wr_omega
+  have hh6_eq : h6 = h6_0 := by dsimp only [h6_0] at *; wr_omega
+  have hh7_eq : h7 = h7_0 := by dsimp only [h7_0] at *; wr_omega
+  have hh8_eq : h8 = h8_0 := by dsimp only [h8_0] at *; wr_omega
+  have hh9_eq : h9 = h9_0 := by dsimp only [h9_0, h8_0, h7_0, h6_0, bucketSpace] at *; wr_omega
   subst hh2_eq; subst hh3_eq; subst hh4_eq; subst hh5_eq; subst hh6_eq; subst hh7_eq; subst hh8_eq; subst hh9_eq
-  set stPtr0 := h9_0 + X.length + G.n
+  wr_set stPtr0 := h9_0 + X.length + G.n
   have hfree_h9 : bucketSpace G.n G.m G.n - bucketSpace G.n G.m numC + (tailMax + r) =
       X.length + (G.n + (sp - (stPtr0 - h1) + (spMax - sp + r))) := by
     have hbuck_le : bucketSpace G.n G.m numC ≤ bucketSpace G.n G.m G.n := by
-      unfold bucketSpace; omega
+      unfold bucketSpace; wr_omega
     have hst_off : stPtr0 - h1 = 22 + phase1Space G.n G.m + bucketSpace G.n G.m numC + X.length + G.n := by
-      dsimp only [stPtr0, h9_0, h5_0]; omega
-    have hsp_ge : stPtr0 - h1 ≤ sp := by rw [hst_off]; unfold sp rmFullPrepSpace; dsimp only; omega
+      dsimp only [stPtr0, h9_0, h5_0]; wr_omega
+    have hsp_ge : stPtr0 - h1 ≤ sp := by rw [hst_off]; unfold sp rmFullPrepSpace; dsimp only; wr_omega
     dsimp only [tailMax]
-    omega
+    wr_omega
   sep_apply (congrArg (Assn.free h9_0) hfree_h9)
   sep_apply free_split_rf h9_0 X.length _
   sep_apply free_split_rf (h9_0 + X.length) G.n _
@@ -1663,19 +1663,19 @@ theorem rmFullPrep_meets {w : ℕ} {prog : Program} {f prep1P buildXP prep2P : �
     have h1' : stPtr + 8 ≤ h1 + spMax := by
       dsimp only [spMax, h9_0, h5_0]
       simp only [rmFullPrepSpaceMax, rmFullPrepSpace, phase1Space, bucketSpace] at *
-      omega
-    omega
+      wr_omega
+    wr_omega
   sep_step -- outE := stPtr + 8
-  have hst_eq : stPtr = stPtr0 := by dsimp only [stPtr0]; omega
+  have hst_eq : stPtr = stPtr0 := by dsimp only [stPtr0]; wr_omega
   sep_apply (congrArg (fun p => Assn.free p (sp - (stPtr0 - h1) + (spMax - sp + r))) hst_eq.symm)
-  have hh1_sp_W : h1 + sp + (spMax - sp + r) < 2 ^ w := by omega
+  have hh1_sp_W : h1 + sp + (spMax - sp + r) < 2 ^ w := by wr_omega
   sep_step from (⟨g, G, C_R, origV, origE, eB, X.length, numC, tblCap, h1, L, N, spMax - sp + r⟩ : RmFullPrep2Args)
     -- hp0 := prep2P(...)
   sep_apply (show Assn.free (h9_0 + X.length) G.n =
       Assn.list (mkRmFullArrs g h1 G.n G.m X.length eB numC portsCap origVCap).lid (List.replicate G.n 0) from rfl)
   have hcr_ok : (phase1Cost G.n G.m G.n + bucketCost G.n G.m G.n + 80) +
       buildNamedXCost X.length + (51 * G.m + 560) + 160 ≤ rmFullPrepCost G.n G.m X.length := by
-    unfold rmFullPrepCost; omega
+    unfold rmFullPrepCost; wr_omega
   sep_step -- return hp0
 
 /-! ## Section 5: Collapsing `[h1, hp0)` after `liftFolioTableProg` finishes -/
@@ -1731,14 +1731,14 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
   have hVsum : start V (numC + 1) = G.n := by
     dsimp only [V]
     have h2' := start_adjOf_eq (E := vertPairs L G.n numC) (n := numC + 1)
-      (fun p hp => by obtain ⟨v, _, rfl⟩ := List.mem_map.mp hp; dsimp only; split_ifs <;> omega)
+      (fun p hp => by obtain ⟨v, _, rfl⟩ := List.mem_map.mp hp; dsimp only; split_ifs <;> wr_omega)
     have hlen : (vertPairs L G.n numC).length = G.n := by simp [vertPairs]
-    omega
+    wr_omega
   have hEsum : start (adjOf (edgePairs G L numC)) (numC + 1) = G.m := by
     have h2' := start_adjOf_eq (E := edgePairs G L numC) (n := numC + 1)
-      (fun p hp => by obtain ⟨e, _, rfl⟩ := List.mem_map.mp hp; dsimp only [edgeOwner]; split_ifs <;> omega)
+      (fun p hp => by obtain ⟨e, _, rfl⟩ := List.mem_map.mp hp; dsimp only [edgeOwner]; split_ifs <;> wr_omega)
     have hlen : (edgePairs G L numC).length = G.m := by simp [edgePairs, Graph.m]
-    omega
+    wr_omega
   -- Part A: `[h1, h9)`
   have hpartA :
       Assn.list h1 A.toList * rmFullPrepDeadNoH2 h1 G numC L N * rmFullH2WithOrigV h2 G origV *
@@ -1756,27 +1756,27 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
           Assn.block (h4 + G.n + (numC + 1)) (G.n - numC) ≤ Assn.block (h4 + G.n) (G.n + 1) := by
         calc _ ≤ Assn.block (h4 + G.n) (numC + 1) * Assn.block (h4 + G.n + (numC + 1)) (G.n - numC) := by
                 gcongr; exact Assn.list_le_block (length_offsets numC N)
-          _ = Assn.block (h4 + G.n) (G.n + 1) := by rw [block_merge_rf (by omega)]; congr 1; omega
+          _ = Assn.block (h4 + G.n) (G.n + 1) := by rw [block_merge_rf (by wr_omega)]; congr 1; wr_omega
       have h2' : Assn.list (h4 + G.n + G.n + 1) (targets numC N) *
           Assn.block (h4 + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC) ≤
           Assn.block (h4 + G.n + G.n + 1) (G.m + G.m) := by
         calc _ ≤ Assn.block (h4 + G.n + G.n + 1) (start N numC) *
                   Assn.block (h4 + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC) := by
                 gcongr; exact Assn.list_le_block (length_targets numC N)
-          _ = Assn.block (h4 + G.n + G.n + 1) (G.m + G.m) := by rw [block_merge_rf (by omega)]; congr 1; omega
+          _ = Assn.block (h4 + G.n + G.n + 1) (G.m + G.m) := by rw [block_merge_rf (by wr_omega)]; congr 1; wr_omega
       calc _ = (Assn.list (h4 + G.n) (offsets numC N) * Assn.block (h4 + G.n + (numC + 1)) (G.n - numC)) *
                 (Assn.list (h4 + G.n + G.n + 1) (targets numC N) *
                   Assn.block (h4 + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC)) := by ac_rfl
         _ ≤ Assn.block (h4 + G.n) (G.n + 1) * Assn.block (h4 + G.n + G.n + 1) (G.m + G.m) :=
             Assn.mul_le_mul_of_le h1' h2'
-        _ = Assn.block (h4 + G.n) ((G.n + 1) + (G.m + G.m)) := block_merge_rf (by omega)
+        _ = Assn.block (h4 + G.n) ((G.n + 1) + (G.m + G.m)) := block_merge_rf (by wr_omega)
     have hV_blk : Assn.adj h6 (h6 + numC + 2) (numC + 1) V ≤ Assn.block h6 (numC + 1 + 1 + G.n) := by
       rw [← adj_eq]
       calc _ ≤ Assn.block h6 (numC + 2) * Assn.block (h6 + numC + 2) G.n := by
               gcongr
               · exact Assn.list_le_block (length_offsets _ _)
               · exact Assn.list_le_block (by rw [length_targets, hVsum])
-        _ = Assn.block h6 (numC + 1 + 1 + G.n) := block_merge_rf (by omega)
+        _ = Assn.block h6 (numC + 1 + 1 + G.n) := block_merge_rf (by wr_omega)
     have hE_blk : Assn.adj h8 (h8 + numC + 2) (numC + 1) (adjOf (edgePairs G L numC)) ≤
         Assn.block h8 (numC + 1 + 1 + G.m) := by
       rw [← adj_eq]
@@ -1784,7 +1784,7 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
               gcongr
               · exact Assn.list_le_block (length_offsets _ _)
               · exact Assn.list_le_block (by rw [length_targets, hEsum])
-        _ = Assn.block h8 (numC + 1 + 1 + G.m) := block_merge_rf (by omega)
+        _ = Assn.block h8 (numC + 1 + 1 + G.m) := block_merge_rf (by wr_omega)
     have hreordA :
         Assn.list h1 A.toList * rmFullPrepDeadNoH2 h1 G numC L N * rmFullH2WithOrigV h2 G origV *
         Assn.list h3 embRList *
@@ -1826,16 +1826,16 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
           · exact Assn.list_le_block hL
       _ = Assn.block h1 (22 + phase1Space G.n G.m + bucketSpace G.n G.m numC) := by
           rw [block_merge_rf rfl,
-              block_merge_rf (by dsimp only [h2, b1]; omega),
-              block_merge_rf (by dsimp only [h3, h2, b1]; omega),
-              block_merge_rf (by dsimp only [h4, h3, h2, b1]; omega),
-              block_merge_rf (by dsimp only [h4, h3, h2, b1]; omega),
-              block_merge_rf (by dsimp only [h4, h3, h2, b1]; omega),
-              block_merge_rf (by dsimp only [h5, h4, h3, h2, b1, phase1Space]; omega),
-              block_merge_rf (by dsimp only [h6, h5, b1, phase1Space]; omega),
-              block_merge_rf (by dsimp only [h7, h6, h5, b1, phase1Space]; omega),
-              block_merge_rf (by dsimp only [h8, h7, h6, h5, b1, phase1Space]; omega)]
-          congr 1; unfold phase1Space bucketSpace; omega
+              block_merge_rf (by dsimp only [h2, b1]; wr_omega),
+              block_merge_rf (by dsimp only [h3, h2, b1]; wr_omega),
+              block_merge_rf (by dsimp only [h4, h3, h2, b1]; wr_omega),
+              block_merge_rf (by dsimp only [h4, h3, h2, b1]; wr_omega),
+              block_merge_rf (by dsimp only [h4, h3, h2, b1]; wr_omega),
+              block_merge_rf (by dsimp only [h5, h4, h3, h2, b1, phase1Space]; wr_omega),
+              block_merge_rf (by dsimp only [h6, h5, b1, phase1Space]; wr_omega),
+              block_merge_rf (by dsimp only [h7, h6, h5, b1, phase1Space]; wr_omega),
+              block_merge_rf (by dsimp only [h8, h7, h6, h5, b1, phase1Space]; wr_omega)]
+          congr 1; unfold phase1Space bucketSpace; wr_omega
   -- Part B: `[h9, hp0)`
   have hpartB :
       Assn.list h9 X_J * Assn.list A.lid lid' *
@@ -1852,14 +1852,14 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
                 Assn.block (A.stPtr + 6) 1 * Assn.block (A.stPtr + 7) 1 := by
               gcongr <;> exact pt_le_block_rf _ _
         _ = Assn.block A.stPtr 8 := by
-              repeat rw [block_merge_rf (by omega)]
+              repeat rw [block_merge_rf (by wr_omega)]
     have hcrE_len : (edgeCells J.edges).length ≤ capE + capE := by
-      rw [length_edgeCells]; change J.m + J.m ≤ capE + capE; dsimp only [J]; omega
+      rw [length_edgeCells]; change J.m + J.m ≤ capE + capE; dsimp only [J]; wr_omega
     have hvo_len : (vOwnerPrefix C_R N H_rep numC).length ≤ capV := by
       rw [vOwnerPrefix_length]; exact hJn_le
     have heS_len : (eSupPrefix C_R H_rep numC).length ≤ capE := by
       rw [eSupPrefix_length, ← compactGraph_m C_R numC N (fun x => embRList.getD x 0) H_rep]; exact hJm_le
-    have heO_len : origE.length ≤ capE := by dsimp only [capE]; omega
+    have heO_len : origE.length ≤ capE := by dsimp only [capE]; wr_omega
     have heU_len : (eLocUPrefix C_R H_rep numC).length ≤ capE := by
       rw [eLocUPrefix_length, ← compactGraph_m C_R numC N (fun x => embRList.getD x 0) H_rep]; exact hJm_le
     have heV_len : (eLocVPrefix C_R H_rep numC).length ≤ capE := by
@@ -1934,13 +1934,13 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
               A.tblOff = A.origVData + origVCap ∧
               A.tblData = A.tblOff + (numC + 1) := by
             dsimp only [A, mkRmFullArrs, h9, h5, b1, capV, capE]
-            refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-              by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
-          rw [block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega),
-              block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega),
-              block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega),
-              block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega),
-              block_merge_rf (by omega), block_merge_rf (by omega), block_merge_rf (by omega)]
+            refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+              by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+          rw [block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega),
+              block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega),
+              block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega),
+              block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega),
+              block_merge_rf (by wr_omega), block_merge_rf (by wr_omega), block_merge_rf (by wr_omega)]
   calc _ = (Assn.list h1 A.toList * rmFullPrepDeadNoH2 h1 G numC L N * rmFullH2WithOrigV h2 G origV *
               Assn.list h3 embRList *
               Assn.adj (h4 + G.n) (h4 + G.n + G.n + 1) numC N *
@@ -1956,7 +1956,7 @@ theorem rmFullPrep_collapse_block {g h1 eB a numC tblCap : ℕ} {G C_R : Graph}
             numC + numC + portsCap + (numC + 1) + origVCap + (numC + 1) + tblCap) :=
         Assn.mul_le_mul_of_le hpartA hpartB
     _ = Assn.block h1 (hp0 - h1) := by
-        rw [block_merge_rf (by dsimp only [h9, h5, b1]; omega)]
-        congr 1; dsimp only [hp0, rmFullPrepSpace, capV, capE]; omega
+        rw [block_merge_rf (by dsimp only [h9, h5, b1]; wr_omega)]
+        congr 1; dsimp only [hp0, rmFullPrepSpace, capV, capE]; wr_omega
 
 end MinorDecomp

@@ -77,16 +77,16 @@ theorem rcLoopInv_init {m capOut B0 : ℕ} {G : SimpleGraph ℕ} {VG : Finset �
   have htake : (List.range m).take m = List.range m := List.take_of_length_le (by simp)
   have hset : ((List.range m).take m).toFinset = Finset.range m := by
     rw [htake]; ext x; simp
-  refine ⟨0, m, hm_pos, le_rfl, by simp, by rw [htake]; exact List.nodup_range, by simp, by omega, ?_⟩
+  refine ⟨0, m, hm_pos, le_rfl, by simp, by rw [htake]; exact List.nodup_range, by simp, by wr_omega, ?_⟩
   rw [hset]
   have hOk : RcPassStateOk m capOut B0 st0 := by
     refine ⟨hTree.lenP, hTree.lenL, hTree.lenR, by simp [st0], htop_bl_len, htop_bag_len,
       hout_lens.1, hout_lens.2.1, hout_lens.2.2.1, hout_lens.2.2.2.1, hout_lens.2.2.2.2,
-      by dsimp only [st0]; omega, ?_, ?_⟩
+      by dsimp only [st0]; wr_omega, ?_, ?_⟩
     · intro x hx
       have hget : (List.range m).getD x 0 = x := by
         rw [List.getD_eq_getElem _ _ (by simp [hx]), List.getElem_range]
-      dsimp only [st0]; rw [hget]; omega
+      dsimp only [st0]; rw [hget]; wr_omega
     · intro x hx
       dsimp only [st0]
       rw [(htop_eq ⟨x, hx⟩).1, (htop_eq ⟨x, hx⟩).2]
@@ -152,7 +152,7 @@ theorem rcLoopInv_init {m capOut B0 : ℕ} {G : SimpleGraph ℕ} {VG : Finset �
         have hcr := Option.some.inj ((hfix d).symm.trans hd)
         rw [hcr, Dbin.tree.parent_root] at hpar_self; cases hpar_self
   refine ⟨hm_pos, hcap, htop_bl_len, htop_bag_len, htop_eq, hTree, hOk,
-    by simp [st0]; omega, ⟨Finset.mem_range.mpr Dbin.tree.root.2, hroot_par⟩, ?_⟩
+    by simp [st0]; wr_omega, ⟨Finset.mem_range.mpr Dbin.tree.root.2, hroot_par⟩, ?_⟩
   let bot : ℕ → Fin m := fun c => if h : c < m then ⟨c, h⟩ else ⟨0, hm_pos⟩
   let outNs : ℕ → Finset ℕ := fun c => {c}
   let bt : ℕ → BTree := fun c => BTree.leaf (Dbin.bag (bot c))
@@ -170,14 +170,14 @@ theorem rcLoopInv_init {m capOut B0 : ℕ} {G : SimpleGraph ℕ} {VG : Finset �
     · intro hl; rw [hbot_eq]; exact hDparL c hc_lt hl
     · intro hr; rw [hbot_eq]; exact hDparR c hc_lt hr
     · rw [hget_on]; dsimp only [outNs, bt]; rw [hbot_eq]
-      exact .leaf hc_lt (le_trans (hW ⟨c, hc_lt⟩) (by omega)) hlf.2.2.1 hlf.2.2.2 hlf.1 hlf.2.1
+      exact .leaf hc_lt (le_trans (hW ⟨c, hc_lt⟩) (by wr_omega)) hlf.2.2.1 hlf.2.2.2 hlf.1 hlf.2.1
     · dsimp only [bt]; trivial
     · dsimp only [bt, BTree.allVerts]; rw [hbot_eq, hcov_sing, Finset.singleton_biUnion]
     · dsimp only [bt, BTree.rootBag]; rw [hbot_eq]; simp
-    · dsimp only [bt, BTree.AllBags]; rw [hbot_eq]; exact ⟨le_trans (hW _) (by omega), hD.1 _⟩
+    · dsimp only [bt, BTree.AllBags]; rw [hbot_eq]; exact ⟨le_trans (hW _) (by wr_omega), hD.1 _⟩
     · intro x hx; rw [hcov_sing, Finset.mem_singleton] at hx; subst x
       dsimp only [bt, BTree.ExistsBag]; rw [hbot_eq]
-    · dsimp only [bt, BTree.height]; omega
+    · dsimp only [bt, BTree.height]; wr_omega
   · intro c1 _ c2 _ hne; exact Finset.disjoint_singleton.mpr hne
   · ext y; simp [outNs, st0]
   · simp [bt, btreeHeightSum]
@@ -199,28 +199,28 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
     RcLoopInv G VG Dbin capOut B0 topBL topBag res.2.1 (res.1 ++ active.drop res.2.1) res.2.2 := by
   intro res
   rcases hL with ⟨r, sumLim, hal1, halm, hact_l, hnd, hgeo, hsum_bd, hI⟩
-  set actSet := (active.take alive).toFinset
+  wr_set actSet := (active.take alive).toFinset
   have hact_mem : ∀ j < alive, active.getD j m ∈ actSet := fun j hj => by
     rw [List.mem_toFinset]
-    have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by omega)]; omega
-    have hgt : active[j]'(by omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
-    rw [List.getD_eq_getElem _ _ (by omega), hgt]
+    have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]; wr_omega
+    have hgt : active[j]'(by wr_omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
+    rw [List.getD_eq_getElem _ _ (by wr_omega), hgt]
     exact List.getElem_mem hj_len
   have hact_inj : ∀ j1 < alive, ∀ j2 < alive, active.getD j1 m = active.getD j2 m → j1 = j2 := by
     intro j1 h1 j2 h2 heq
-    have hl1 : j1 < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by omega)]; omega
-    have hl2 : j2 < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by omega)]; omega
+    have hl1 : j1 < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]; wr_omega
+    have hl2 : j2 < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]; wr_omega
     have hg1 : active.getD j1 m = (active.take alive)[j1]'hl1 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take]
     have hg2 : active.getD j2 m = (active.take alive)[j2]'hl2 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take]
     rw [hg1, hg2] at heq
     exact (List.Nodup.getElem_inj_iff hnd).mp heq
-  set r12 := rcRakeStep m st.cPar st.cLeft st.cRight active alive
-  set r22 := rcCompressStep m st.cLeft st.cRight active r12.1 r12.2 alive
+  wr_set r12 := rcRakeStep m st.cPar st.cLeft st.cRight active alive
+  wr_set r22 := rcCompressStep m st.cLeft st.cRight active r12.1 r12.2 alive
   have hrk_inv := rcRakeStep_inv hI.hTree hact_mem alive le_rfl
   have hcp_inv := rcCompressStep_inv hI.hTree hact_mem hrk_inv alive le_rfl
-  have hshrink := rcMark_shrink_and_reset hI.hTree (by omega) (by omega) hnd rfl
+  have hshrink := rcMark_shrink_and_reset hI.hTree (by wr_omega) (by wr_omega) hnd rfl
   rcases hrk_inv with ⟨hr1l, hp1l, hout1, h012_1, h1ok1, h2ok1, hne2_1, hcov1⟩
   rcases hcp_inv with ⟨hr2l, hp2l, hout2, hle4, hpres, h1eq, h2eq, h3ok, h4ok, hmax⟩
   -- **Pass 1: Rake application loop induction over `k ≤ alive`**
@@ -246,10 +246,10 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       exact ⟨hI, rfl, fun _ _ _ => ⟨rfl, rfl⟩⟩
     | succ k ih =>
       intro hk
-      obtain ⟨hIk, hpar_k, hch_k⟩ := ih (by omega)
-      set stk := rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st k
-      set p := active.getD k m
-      have hp_a : p ∈ actSet := hact_mem k (by omega)
+      obtain ⟨hIk, hpar_k, hch_k⟩ := ih (by wr_omega)
+      wr_set stk := rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st k
+      wr_set p := active.getD k m
+      have hp_a : p ∈ actSet := hact_mem k (by wr_omega)
       have hp_lt : p < m := hI.hTree.sub_m p hp_a
       have hstep_eq : rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st (k + 1) =
           if r22.1.getD p 0 = 2 then
@@ -264,46 +264,46 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       · rw [if_pos hp2]
         obtain ⟨hp2_1, hpart_p⟩ := h2eq p hp_lt hp2
         obtain ⟨hu_a, hup_ne, hpar_u, hlu, hru, hu1_1⟩ := h2ok1 p hp_a hp2_1
-        set u := r22.2.getD p m
+        wr_set u := r22.2.getD p m
         have hu_eq : u = r12.2.getD p m := hpart_p
         rw [← hu_eq] at hu_a hup_ne hpar_u hlu hru hu1_1
         have hu_lt : u < m := hI.hTree.sub_m u hu_a
-        have hu1_2 : r22.1.getD u 0 = 1 := by rw [(hpres u hu_lt (by omega)).1, hu1_1]
+        have hu1_2 : r22.1.getD u 0 = 1 := by rw [(hpres u hu_lt (by wr_omega)).1, hu1_1]
         have hp_not_elim : p ∉ rkElim k := by
           intro hmem
           obtain ⟨j, hj, hju⟩ := Finset.mem_image.mp hmem
           obtain ⟨hjk, hj2⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hjk
-          have hja := hact_mem j (by omega)
+          have hja := hact_mem j (by wr_omega)
           obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ hja) hj2
           have h1 := (h2ok1 _ hja hj2_1).2.2.2.2.2
           have h1' : r22.1.getD p 0 = 1 := by
-            rw [← hju, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hja hj2_1).1) (by omega)).1, h1]
-          omega
+            rw [← hju, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hja hj2_1).1) (by wr_omega)).1, h1]
+          wr_omega
         have hu_not_elim : u ∉ rkElim k := by
           intro hmem
           obtain ⟨j, hj, hju⟩ := Finset.mem_image.mp hmem
           obtain ⟨hjk, hj2⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hjk
-          have hja := hact_mem j (by omega)
+          have hja := hact_mem j (by wr_omega)
           obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ hja) hj2
           have hpar_j := (h2ok1 _ hja hj2_1).2.2.1
           rw [← hjp, hju, hpar_u] at hpar_j
-          have hjk_eq : j = k := hact_inj j (by omega) k (by omega) hpar_j.symm
-          omega
+          have hjk_eq : j = k := hact_inj j (by wr_omega) k (by wr_omega) hpar_j.symm
+          wr_omega
         have hp_mem_k : p ∈ actSet \ rkElim k := Finset.mem_sdiff.mpr ⟨hp_a, hp_not_elim⟩
         have hu_mem_k : u ∈ actSet \ rkElim k := Finset.mem_sdiff.mpr ⟨hu_a, hu_not_elim⟩
         have hu_not_proc : ∀ j < k, r22.1.getD (active.getD j m) 0 = 2 → active.getD j m ≠ u := by
-          intro j _ hj2 heq; rw [heq] at hj2; omega
+          intro j _ hj2 heq; rw [heq] at hj2; wr_omega
         have hch_u_k := hch_k u hu_lt hu_not_proc
         have hhh_u : rkHLim k u = r + 1 := by
-          simp only [rkHLim]; rw [if_neg]; rintro ⟨j, _, _, h2⟩; omega
+          simp only [rkHLim]; rw [if_neg]; rintro ⟨j, _, _, h2⟩; wr_omega
         have hhh_p : rkHLim k p = r + 1 := by
           simp only [rkHLim]; rw [if_neg]; rintro ⟨j, hj, hjp, _⟩
-          have := hact_inj j (by omega) k (by omega) hjp; omega
+          have := hact_inj j (by wr_omega) k (by wr_omega) hjp; wr_omega
         have hstep := rcCoreInv_rake_one hD hW hIk hp_mem_k hu_mem_k
           (by rw [hpar_k]; exact hpar_u) ⟨by rw [hch_u_k.1]; exact hlu, by rw [hch_u_k.2]; exact hru⟩
-          (by omega)
+          (by wr_omega)
         have hset_eq : (actSet \ rkElim k).erase u = actSet \ rkElim (k + 1) := by
           ext x
           simp only [Finset.mem_erase, Finset.mem_sdiff, rkElim, rkIdx, Finset.mem_image,
@@ -325,13 +325,13 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
             have hex : ∃ j < k + 1, active.getD j m = p ∧ r22.1.getD p 0 = 2 := ⟨k, Nat.lt_succ_self k, rfl, hp2⟩
             rw [if_pos rfl, if_pos hex]
             have hnot : ¬ ∃ j < k, active.getD j m = p ∧ r22.1.getD p 0 = 2 := by
-              rintro ⟨j, hj, hjp, _⟩; have := hact_inj j (by omega) k (by omega) hjp; omega
+              rintro ⟨j, hj, hjp, _⟩; have := hact_inj j (by wr_omega) k (by wr_omega) hjp; wr_omega
             rw [if_neg hnot]
           · rw [if_neg hxp]
             have hiff : (∃ j < k, active.getD j m = x ∧ r22.1.getD x 0 = 2) ↔
                 (∃ j < k + 1, active.getD j m = x ∧ r22.1.getD x 0 = 2) := by
               constructor
-              · rintro ⟨j, hj, h1, h2⟩; exact ⟨j, by omega, h1, h2⟩
+              · rintro ⟨j, hj, h1, h2⟩; exact ⟨j, by wr_omega, h1, h2⟩
               · rintro ⟨j, hj, h1, h2⟩
                 rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
                 · exact ⟨j, hlt, h1, h2⟩
@@ -357,7 +357,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
         refine ⟨hstep, hpar_k, ?_⟩
         intro x hx hnot
         have hxp : p ≠ x := hnot k (Nat.lt_succ_self k) hp2
-        have hprev := hch_k x hx (fun j hj => hnot j (by omega))
+        have hprev := hch_k x hx (fun j hj => hnot j (by wr_omega))
         dsimp only [rcApplyRakeOneModel]
         constructor
         · split_ifs
@@ -385,7 +385,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           have hiff : (∃ j < k, active.getD j m = x ∧ r22.1.getD x 0 = 2) ↔
               (∃ j < k + 1, active.getD j m = x ∧ r22.1.getD x 0 = 2) := by
             constructor
-            · rintro ⟨j, hj, h1, h2⟩; exact ⟨j, by omega, h1, h2⟩
+            · rintro ⟨j, hj, h1, h2⟩; exact ⟨j, by wr_omega, h1, h2⟩
             · rintro ⟨j, hj, h1, h2⟩
               rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
               · exact ⟨j, hlt, h1, h2⟩
@@ -404,9 +404,9 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           · rintro ⟨j, ⟨hj, hj2⟩, rfl⟩
             exact ⟨j, ⟨Or.inl hj, hj2⟩, rfl⟩
         rw [← hset_eq, ← hlim_eq, hrk_eq]
-        refine ⟨hIk, hpar_k, fun x hx hnot => hch_k x hx (fun j hj => hnot j (by omega))⟩
+        refine ⟨hIk, hpar_k, fun x hx hnot => hch_k x hx (fun j hj => hnot j (by wr_omega))⟩
   -- **Pass 2: Compress application loop induction over `k ≤ alive`**
-  set st1 := rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st alive
+  wr_set st1 := rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st alive
   obtain ⟨hI1, hpar1, hch1⟩ := hrk_loop alive le_rfl
   let cpIdx (k : ℕ) : Finset ℕ := (Finset.range k).filter fun j => r22.1.getD (active.getD j m) 0 = 3
   let cpElim (k : ℕ) : Finset ℕ := (cpIdx k).image fun j => r22.2.getD (active.getD j m) m
@@ -418,7 +418,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
     split_ifs with h1 h2
     · exact le_rfl
     · rcases h1 with ⟨_, _, _, h2x⟩; exact absurd (Or.inl h2x) h2
-    · omega
+    · wr_omega
     · exact le_rfl
   have hI1' : RcCoreInv G VG Dbin capOut B0 topBL topBag (actSet \ rkElim alive) (cpHLim 0)
       (sumLim + (rkElim alive).card * (r + 2)) st1 :=
@@ -439,10 +439,10 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       exact ⟨hI1', fun _ _ _ => ⟨rfl, rfl⟩⟩
     | succ k ih =>
       intro hk
-      obtain ⟨hIk, hch_k⟩ := ih (by omega)
-      set stk := rcCompApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st1 k
-      set u := active.getD k m
-      have hu_a : u ∈ actSet := hact_mem k (by omega)
+      obtain ⟨hIk, hch_k⟩ := ih (by wr_omega)
+      wr_set stk := rcCompApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st1 k
+      wr_set u := active.getD k m
+      have hu_a : u ∈ actSet := hact_mem k (by wr_omega)
       have hu_lt : u < m := hI.hTree.sub_m u hu_a
       have hstep_eq : rcCompApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st1 (k + 1) =
           if r22.1.getD u 0 = 3 then
@@ -457,7 +457,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       by_cases hu3 : r22.1.getD u 0 = 3
       · rw [if_pos hu3]
         obtain ⟨hv_a, hvu_ne, huc_u, hpar_v, hr1u, hr1v, hv4⟩ := h3ok u hu_a hu3
-        set v := r22.2.getD u m
+        wr_set v := r22.2.getD u m
         have hv_lt : v < m := hI.hTree.sub_m v hv_a
         have hnot_rk : ∀ x, r22.1.getD x 0 ≠ 1 → x ∉ rkElim alive := by
           intro x hx1 hmem
@@ -468,7 +468,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ hja) hj2
           have h1 := (h2ok1 _ hja hj2_1).2.2.2.2.2
           have h1' : r22.1.getD x 0 = 1 := by
-            rw [← hjx, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hja hj2_1).1) (by omega)).1, h1]
+            rw [← hjx, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hja hj2_1).1) (by wr_omega)).1, h1]
           exact hx1 h1'
         have hu_not_cp : u ∉ cpElim k := by
           intro hmem
@@ -476,35 +476,35 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           obtain ⟨hjk, hj3⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hjk
           have h4 : r22.1.getD (r22.2.getD (active.getD j m) m) 0 = 4 :=
-            (h3ok _ (hact_mem j (by omega)) hj3).2.2.2.2.2.2
-          rw [hju] at h4; omega
+            (h3ok _ (hact_mem j (by wr_omega)) hj3).2.2.2.2.2.2
+          rw [hju] at h4; wr_omega
         have hv_not_cp : v ∉ cpElim k := by
           intro hmem
           obtain ⟨j, hj, hjv⟩ := Finset.mem_image.mp hmem
           obtain ⟨hjk, hj3⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hjk
-          have hpar_j := (h3ok _ (hact_mem j (by omega)) hj3).2.2.2.1
+          have hpar_j := (h3ok _ (hact_mem j (by wr_omega)) hj3).2.2.2.1
           rw [hjv, hpar_v] at hpar_j
-          have hjk_eq : j = k := hact_inj j (by omega) k (by omega) hpar_j.symm
-          omega
+          have hjk_eq : j = k := hact_inj j (by wr_omega) k (by wr_omega) hpar_j.symm
+          wr_omega
         have hv4' : r22.1.getD v 0 = 4 := hv4
         have hu_mem_k : u ∈ (actSet \ rkElim alive) \ cpElim k :=
-          Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hu_a, hnot_rk u (by omega)⟩, hu_not_cp⟩
+          Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hu_a, hnot_rk u (by wr_omega)⟩, hu_not_cp⟩
         have hv_mem_k : v ∈ (actSet \ rkElim alive) \ cpElim k :=
-          Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hv_a, hnot_rk v (by omega)⟩, hv_not_cp⟩
+          Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hv_a, hnot_rk v (by wr_omega)⟩, hv_not_cp⟩
         have hu_ch1 : st1.cLeft.getD u m = st.cLeft.getD u m ∧ st1.cRight.getD u m = st.cRight.getD u m :=
-          hch1 u hu_lt (fun j _ hj2 heq => by rw [heq] at hj2; omega)
+          hch1 u hu_lt (fun j _ hj2 heq => by rw [heq] at hj2; wr_omega)
         have hu_chk : stk.cLeft.getD u m = st1.cLeft.getD u m ∧ stk.cRight.getD u m = st1.cRight.getD u m :=
-          hch_k u hu_lt (fun j hj _ heq => by have := hact_inj j (by omega) k (by omega) heq; omega)
+          hch_k u hu_lt (fun j hj _ heq => by have := hact_inj j (by wr_omega) k (by wr_omega) heq; wr_omega)
         have huc_k : rcUniqueChildVal (stk.cLeft.getD u m) (stk.cRight.getD u m) m = v := by
           rw [hu_chk.1, hu_chk.2, hu_ch1.1, hu_ch1.2]; exact huc_u
         have hhh_v : cpHLim k v = r + 1 := by
-          simp only [cpHLim]; rw [if_neg]; rintro (h2 | ⟨j, _, _, h3⟩) <;> (change r22.1.getD v 0 = 4 at hv4; omega)
+          simp only [cpHLim]; rw [if_neg]; rintro (h2 | ⟨j, _, _, h3⟩) <;> (change r22.1.getD v 0 = 4 at hv4; wr_omega)
         have hhh_u : cpHLim k u = r + 1 := by
           simp only [cpHLim]; rw [if_neg]; rintro (h2 | ⟨j, hj, hju, _⟩)
-          · omega
-          · have := hact_inj j (by omega) k (by omega) hju; omega
-        have hstep := rcCoreInv_comp_one hD hW hIk hu_mem_k hv_mem_k huc_k (by omega)
+          · wr_omega
+          · have := hact_inj j (by wr_omega) k (by wr_omega) hju; wr_omega
+        have hstep := rcCoreInv_comp_one hD hW hIk hu_mem_k hv_mem_k huc_k (by wr_omega)
         have hset_eq : ((actSet \ rkElim alive) \ cpElim k).erase v = (actSet \ rkElim alive) \ cpElim (k + 1) := by
           ext x
           simp only [Finset.mem_erase, Finset.mem_sdiff, cpElim, cpIdx, Finset.mem_image,
@@ -528,8 +528,8 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
             rw [if_pos rfl, if_pos hex]
             have hnot : ¬ (r22.1.getD u 0 = 2 ∨ ∃ j < k, active.getD j m = u ∧ r22.1.getD u 0 = 3) := by
               rintro (h2 | ⟨j, hj, hju, _⟩)
-              · omega
-              · have := hact_inj j (by omega) k (by omega) hju; omega
+              · wr_omega
+              · have := hact_inj j (by wr_omega) k (by wr_omega) hju; wr_omega
             rw [if_neg hnot]
           · rw [if_neg hxu]
             have hiff : (r22.1.getD x 0 = 2 ∨ ∃ j < k, active.getD j m = x ∧ r22.1.getD x 0 = 3) ↔
@@ -537,7 +537,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
               constructor
               · rintro (h2 | ⟨j, hj, h1, h3⟩)
                 · exact Or.inl h2
-                · exact Or.inr ⟨j, by omega, h1, h3⟩
+                · exact Or.inr ⟨j, by wr_omega, h1, h3⟩
               · rintro (h2 | ⟨j, hj, h1, h3⟩)
                 · exact Or.inl h2
                 · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
@@ -564,7 +564,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
         refine ⟨hstep, ?_⟩
         intro x hx hnot
         have hxu : u ≠ x := hnot k (Nat.lt_succ_self k) hu3
-        have hprev := hch_k x hx (fun j hj => hnot j (by omega))
+        have hprev := hch_k x hx (fun j hj => hnot j (by wr_omega))
         dsimp only [rcApplyCompOneModel]
         exact ⟨by rw [List.getD_eq_getElem _ _ (by simp [hIk.hOk.2.1, hx]), List.getElem_set_ne hxu,
             ← List.getD_eq_getElem _ _ (by rw [hIk.hOk.2.1]; exact hx), hprev.1],
@@ -589,7 +589,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
             constructor
             · rintro (h2 | ⟨j, hj, h1, h3⟩)
               · exact Or.inl h2
-              · exact Or.inr ⟨j, by omega, h1, h3⟩
+              · exact Or.inr ⟨j, by wr_omega, h1, h3⟩
             · rintro (h2 | ⟨j, hj, h1, h3⟩)
               · exact Or.inl h2
               · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
@@ -609,16 +609,16 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           · rintro ⟨j, ⟨hj, hj3⟩, rfl⟩
             exact ⟨j, ⟨Or.inl hj, hj3⟩, rfl⟩
         rw [← hset_eq, ← hlim_eq, hcp_eq]
-        exact ⟨hIk, fun x hx hnot => hch_k x hx (fun j hj => hnot j (by omega))⟩
+        exact ⟨hIk, fun x hx hnot => hch_k x hx (fun j hj => hnot j (by wr_omega))⟩
   -- Assemble `RcRoundPre`, shrinkage, and `RcLoopInv` for the next round!
   obtain ⟨hI2, _⟩ := hcp_loop alive le_rfl
-  set comp := rcCompactStep m active r22.1 r22.2 alive
-  have hcomp_sp := rcCompactStep_spec (by omega) hnd (fun j hj => hI.hTree.sub_m _ (hact_mem j hj))
+  wr_set comp := rcCompactStep m active r22.1 r22.2 alive
+  have hcomp_sp := rcCompactStep_spec (by wr_omega) hnd (fun j hj => hI.hTree.sub_m _ (hact_mem j hj))
     hr2l hp2l (fun x _ hnot => hout2 x (fun hxm => by
       rw [List.mem_toFinset] at hxm
       obtain ⟨j, hj, hget⟩ := List.getElem_of_mem hxm
-      rw [List.length_take, Nat.min_eq_left (by omega)] at hj
-      exact hnot j hj (by rw [List.getD_eq_getElem _ _ (by omega)]; simpa [List.getElem_take] using hget)))
+      rw [List.length_take, Nat.min_eq_left (by wr_omega)] at hj
+      exact hnot j hj (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; simpa [List.getElem_take] using hget)))
     alive le_rfl
   -- Identify `(actSet \ rkElim alive) \ cpElim alive = comp.1.toFinset`!
   have hfinal_set : (actSet \ rkElim alive) \ cpElim alive = comp.1.toFinset := by
@@ -630,8 +630,8 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       rw [List.mem_toFinset]
       constructor
       · intro hy; obtain ⟨j, hj, hg⟩ := List.getElem_of_mem hy
-        rw [List.length_take, Nat.min_eq_left (by omega)] at hj
-        exact ⟨j, hj, by rw [List.getD_eq_getElem _ _ (by omega)]; simpa [List.getElem_take] using hg⟩
+        rw [List.length_take, Nat.min_eq_left (by wr_omega)] at hj
+        exact ⟨j, hj, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; simpa [List.getElem_take] using hg⟩
       · rintro ⟨j, hj, rfl⟩; exact List.mem_toFinset.mp (hact_mem j hj)
     have hrk_iff : x ∈ rkElim alive ↔ x ∈ actSet ∧ r22.1.getD x 0 = 1 := by
       simp only [rkElim, rkIdx, Finset.mem_image, Finset.mem_filter, Finset.mem_range]
@@ -641,16 +641,16 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
         obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ hja) hj2
         obtain ⟨hua, _, _, _, _, hu1⟩ := h2ok1 _ hja hj2_1
         rw [← hjp, hjx] at hua hu1
-        exact ⟨hua, by rw [(hpres x (hI.hTree.sub_m x hua) (by omega)).1, hu1]⟩
+        exact ⟨hua, by rw [(hpres x (hI.hTree.sub_m x hua) (by wr_omega)).1, hu1]⟩
       · rintro ⟨hxa, hx1⟩
         have hx1_1 := h1eq x (hI.hTree.sub_m x hxa) hx1
         obtain ⟨_, _, hpx_lt, hp2_1, hpp⟩ := h1ok1 x hxa hx1_1
         have hpa := hI.hTree.par_mem x hxa hpx_lt
         obtain ⟨j, hj, hjp⟩ := (hmem_iff _).mp hpa
         have hp2_2 : r22.1.getD (active.getD j m) 0 = 2 := by
-          rw [hjp, (hpres _ hpx_lt (by omega)).1, hp2_1]
+          rw [hjp, (hpres _ hpx_lt (by wr_omega)).1, hp2_1]
         refine ⟨j, ⟨hj, hp2_2⟩, ?_⟩
-        rw [hjp, (hpres _ hpx_lt (by omega)).2, hpp]
+        rw [hjp, (hpres _ hpx_lt (by wr_omega)).2, hpp]
     have hcp_iff : x ∈ cpElim alive ↔ x ∈ actSet ∧ r22.1.getD x 0 = 4 := by
       simp only [cpElim, cpIdx, Finset.mem_image, Finset.mem_filter, Finset.mem_range]
       constructor
@@ -669,18 +669,18 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       have hle : r22.1.getD x 0 ≤ 4 := hle4 x (hI.hTree.sub_m x hxa)
       have h1 : r22.1.getD x 0 ≠ 1 := fun h => hne1 ⟨hxa, h⟩
       have h4 : r22.1.getD x 0 ≠ 4 := fun h => hne4 ⟨hxa, h⟩
-      exact ⟨j, hj, hjx, by omega⟩
+      exact ⟨j, hj, hjx, by wr_omega⟩
     · rintro ⟨j, hj, hjx, h023⟩
       have hxa : x ∈ actSet := (hmem_iff x).mpr ⟨j, hj, hjx⟩
-      exact ⟨⟨hxa, fun h => by omega⟩, fun h => by omega⟩
+      exact ⟨⟨hxa, fun h => by wr_omega⟩, fun h => by wr_omega⟩
   have hcomp_len : comp.1.length ≤ alive := (rcCompactStep_lengths m active r22.1 r22.2 hr2l hp2l alive).1
   have hact'_len : (comp.1 ++ active.drop comp.1.length).length = m := by
-    rw [List.length_append, List.length_drop, hact_l]; omega
+    rw [List.length_append, List.length_drop, hact_l]; wr_omega
   have hact'_take : (comp.1 ++ active.drop comp.1.length).take comp.1.length = comp.1 := by
     rw [List.take_left]
   -- Prove `RcRoundPre`!
   have hRPre : RcRoundPre ws m alive capOut B0 capTmp active topBL topBag st := by
-    refine ⟨by omega, hact_l, hI.htop_bl_len, hI.htop_bag_len,
+    refine ⟨by wr_omega, hact_l, hI.htop_bl_len, hI.htop_bag_len,
       fun x hx => by rw [(hI.htop_eq ⟨x, hx⟩).1, (hI.htop_eq ⟨x, hx⟩).2]; exact ⟨hW _, encodeBagRow_pairwise_lt (hW _)⟩,
       hI.hOk, hI.hTree.bounds, fun i hi => hI.hTree.sub_m _ (hact_mem i hi),
       ?_, ?_, hshrink.2.2.2.1, hshrink.2.2.2.2, hcapTmp, hws⟩
@@ -689,7 +689,7 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       have hi_lt := hI.hTree.sub_m _ hia
       obtain ⟨hi2_1, hpart_i⟩ := h2eq _ hi_lt hi2
       obtain ⟨hua, hup_ne, _, _, _, _⟩ := h2ok1 _ hia hi2_1
-      have hIi := (hrk_loop i (by omega)).1
+      have hIi := (hrk_loop i (by wr_omega)).1
       -- `active[i]` and `partner[active[i]]` are both still in `actSet \ rkElim i`, so `card ≥ 2`, hence `nextOut < capOut`!
       have h2card : 2 ≤ (actSet \ rkElim i).card := by
         have hp_in : active.getD i m ∈ actSet \ rkElim i := by
@@ -698,32 +698,32 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
           obtain ⟨j, hj, hju⟩ := Finset.mem_image.mp hmem
           obtain ⟨hji, hj2⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hji
-          obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ (hact_mem j (by omega))) hj2
-          have h1 := (h2ok1 _ (hact_mem j (by omega)) hj2_1).2.2.2.2.2
+          obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ (hact_mem j (by wr_omega))) hj2
+          have h1 := (h2ok1 _ (hact_mem j (by wr_omega)) hj2_1).2.2.2.2.2
           have h1' : r22.1.getD (active.getD i m) 0 = 1 := by
-            rw [← hju, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ (hact_mem j (by omega)) hj2_1).1) (by omega)).1, h1]
+            rw [← hju, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ (hact_mem j (by wr_omega)) hj2_1).1) (by wr_omega)).1, h1]
           have hi2' : r22.1.getD (active.getD i m) 0 = 2 := hi2
-          omega
+          wr_omega
         have hu_in : r22.2.getD (active.getD i m) m ∈ actSet \ rkElim i := by
           refine Finset.mem_sdiff.mpr ⟨hpart_i ▸ hua, ?_⟩
           intro hmem
           obtain ⟨j, hj, hju⟩ := Finset.mem_image.mp hmem
           obtain ⟨hji, hj2⟩ := Finset.mem_filter.mp hj
           rw [Finset.mem_range] at hji
-          obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ (hact_mem j (by omega))) hj2
-          have hpar_j := (h2ok1 _ (hact_mem j (by omega)) hj2_1).2.2.1
+          obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ (hact_mem j (by wr_omega))) hj2
+          have hpar_j := (h2ok1 _ (hact_mem j (by wr_omega)) hj2_1).2.2.1
           have hpar_i := (h2ok1 _ hia hi2_1).2.2.1
           rw [← hjp, hju, hpart_i, hpar_i] at hpar_j
-          have := hact_inj j (by omega) i hi hpar_j.symm; omega
+          have := hact_inj j (by wr_omega) i hi hpar_j.symm; wr_omega
         exact Finset.one_lt_card.mpr ⟨_, hp_in, _, hu_in, by rw [hpart_i]; exact hup_ne.symm⟩
       refine ⟨hI.hTree.sub_m _ (hpart_i ▸ hua), by rw [hpart_i]; exact hup_ne.symm, ?_⟩
       change (rcRakeApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st i).nextOut < capOut
-      have hnx := hIi.hnext; have hcp := hI.hcap; omega
+      have hnx := hIi.hnext; have hcp := hI.hcap; wr_omega
     · intro i hi hi3
       have hia := hact_mem i hi
       have hi3' : r22.1.getD (active.getD i m) 0 = 3 := hi3
       obtain ⟨hva, hvu_ne, _, hpar_v, _, _, hv4⟩ := h3ok _ hia hi3
-      have hIi := (hcp_loop i (by omega)).1
+      have hIi := (hcp_loop i (by wr_omega)).1
       have hnot_rk : ∀ x, r22.1.getD x 0 ≠ 1 → x ∉ rkElim alive := by
         intro x hx1 hmem
         obtain ⟨j, hj, hjx⟩ := Finset.mem_image.mp hmem
@@ -732,46 +732,46 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
         obtain ⟨hj2_1, hjp⟩ := h2eq _ (hI.hTree.sub_m _ (hact_mem j hja_lt)) hj2
         have h1 := (h2ok1 _ (hact_mem j hja_lt) hj2_1).2.2.2.2.2
         have h1' : r22.1.getD x 0 = 1 := by
-          rw [← hjx, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ (hact_mem j hja_lt) hj2_1).1) (by omega)).1, h1]
+          rw [← hjx, hjp, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ (hact_mem j hja_lt) hj2_1).1) (by wr_omega)).1, h1]
         exact hx1 h1'
       have hu_in : active.getD i m ∈ (actSet \ rkElim alive) \ cpElim i := by
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hia, hnot_rk _ (by omega)⟩, ?_⟩
+        refine Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hia, hnot_rk _ (by wr_omega)⟩, ?_⟩
         intro hmem; obtain ⟨j, hj, hju⟩ := Finset.mem_image.mp hmem
         obtain ⟨hji, hj3⟩ := Finset.mem_filter.mp hj
         rw [Finset.mem_range] at hji
         have h4 : r22.1.getD (r22.2.getD (active.getD j m) m) 0 = 4 :=
-          (h3ok _ (hact_mem j (by omega)) hj3).2.2.2.2.2.2
-        rw [hju] at h4; omega
+          (h3ok _ (hact_mem j (by wr_omega)) hj3).2.2.2.2.2.2
+        rw [hju] at h4; wr_omega
       have hv_in : r22.2.getD (active.getD i m) m ∈ (actSet \ rkElim alive) \ cpElim i := by
         have hv4' : r22.1.getD (r22.2.getD (active.getD i m) m) 0 = 4 := hv4
-        refine Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hva, hnot_rk _ (by omega)⟩, ?_⟩
+        refine Finset.mem_sdiff.mpr ⟨Finset.mem_sdiff.mpr ⟨hva, hnot_rk _ (by wr_omega)⟩, ?_⟩
         intro hmem; obtain ⟨j, hj, hjv⟩ := Finset.mem_image.mp hmem
         obtain ⟨hji, hj3⟩ := Finset.mem_filter.mp hj
         rw [Finset.mem_range] at hji
-        have hpar_j := (h3ok _ (hact_mem j (by omega)) hj3).2.2.2.1
+        have hpar_j := (h3ok _ (hact_mem j (by wr_omega)) hj3).2.2.2.1
         rw [hjv, hpar_v] at hpar_j
-        have := hact_inj j (by omega) i hi hpar_j.symm; omega
+        have := hact_inj j (by wr_omega) i hi hpar_j.symm; wr_omega
       have h2card : 2 ≤ ((actSet \ rkElim alive) \ cpElim i).card :=
         Finset.one_lt_card.mpr ⟨_, hu_in, _, hv_in, hvu_ne.symm⟩
       refine ⟨hI.hTree.sub_m _ hva, hvu_ne.symm, ?_⟩
       change (rcCompApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st1 i).nextOut < capOut
-      have hnx := hIi.hnext; have hcp := hI.hcap; omega
+      have hnx := hIi.hnext; have hcp := hI.hcap; wr_omega
   -- Next `RcLoopInv` at round `r + 1`!
-  set sumLim' := sumLim + (rkElim alive).card * (r + 2) + (cpElim alive).card * (r + 2)
+  wr_set sumLim' := sumLim + (rkElim alive).card * (r + 2) + (cpElim alive).card * (r + 2)
   have hI2_final : RcCoreInv G VG Dbin capOut B0 topBL topBag
       ((comp.1 ++ active.drop comp.1.length).take comp.1.length).toFinset (fun _ => (r + 1) + 1) sumLim'
       (rcCompApplyLoopModel m capOut B0 active r22.1 r22.2 topBL topBag st1 alive) := by
     rw [hact'_take, ← hfinal_set]
-    exact rcCoreInv_mono_hLim hI2 fun x _ => by simp only [cpHLim]; split_ifs <;> omega
+    exact rcCoreInv_mono_hLim hI2 fun x _ => by simp only [cpHLim]; split_ifs <;> wr_omega
   have hsh1 : comp.1.length + ((actSet.filter fun p => r22.1.getD p 0 = 2).card +
       (actSet.filter fun u => r22.1.getD u 0 = 3).card) = alive := hshrink.1
   have hsh2 : 6 * ((actSet.filter fun p => r22.1.getD p 0 = 2).card +
       (actSet.filter fun u => r22.1.getD u 0 = 3).card) ≥ alive + 1 := hshrink.2.1
   have hgeo' : 6 ^ (r + 1) * comp.1.length ≤ 5 ^ (r + 1) * m :=
-    rc_geo_step hgeo (by omega)
+    rc_geo_step hgeo (by wr_omega)
   have hcard_elim : comp.1.length + (rkElim alive).card + (cpElim alive).card = alive := by
     have hact_card : actSet.card = alive := by
-      rw [List.toFinset_card_of_nodup hnd, List.length_take, Nat.min_eq_left (by omega)]
+      rw [List.toFinset_card_of_nodup hnd, List.length_take, Nat.min_eq_left (by wr_omega)]
     have hcomp_card : comp.1.toFinset.card = comp.1.length := List.toFinset_card_of_nodup hcomp_sp.1
     have hrk_sub : rkElim alive ⊆ actSet := by
       intro x hx
@@ -797,22 +797,22 @@ theorem rcLoopInv_round {ws m capOut B0 capTmp alive : ℕ} {G : SimpleGraph ℕ
       have h1 := (h2ok1 _ hj'a hj'2_1).2.2.2.2.2
       have hv4' : r22.1.getD (r22.2.getD (active.getD j m) m) 0 = 4 := hv4
       have h1' : r22.1.getD (r22.2.getD (active.getD j m) m) 0 = 1 := by
-        rw [← hj'x, hj'p, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hj'a hj'2_1).1) (by omega)).1, h1]
-      omega
+        rw [← hj'x, hj'p, (hpres _ (hI.hTree.sub_m _ (h2ok1 _ hj'a hj'2_1).1) (by wr_omega)).1, h1]
+      wr_omega
     have h1 := Finset.card_sdiff_add_card_eq_card hrk_sub
     have h2 := Finset.card_sdiff_add_card_eq_card hcp_sub
     rw [hfinal_set, hcomp_card] at h2
-    omega
+    wr_omega
   have hsum_bd' : sumLim' + (r + 1 + 8) * comp.1.length ≤ 9 * m := by
-    have h76 : 7 * comp.1.length ≤ 6 * alive := by omega
+    have h76 : 7 * comp.1.length ≤ 6 * alive := by wr_omega
     have hdist : sumLim' + (r + 1 + 8) * comp.1.length =
         sumLim + (comp.1.length + (rkElim alive).card + (cpElim alive).card) * (r + 2) + 7 * comp.1.length := by
       dsimp only [sumLim']; ring
     have hr8 : (r + 8) * alive = alive * (r + 2) + 6 * alive := by ring
-    rw [hdist, hcard_elim]; omega
+    rw [hdist, hcard_elim]; wr_omega
   dsimp only [res, rcRoundModel]
-  exact ⟨hRPre, hcomp_len, by omega,
-    ⟨r + 1, sumLim', hshrink.2.2.1, by omega, hact'_len, by rw [hact'_take]; exact hcomp_sp.1, hgeo', hsum_bd', hI2_final⟩⟩
+  exact ⟨hRPre, hcomp_len, by wr_omega,
+    ⟨r + 1, sumLim', hshrink.2.2.1, by wr_omega, hact'_len, by rw [hact'_take]; exact hcomp_sp.1, hgeo', hsum_bd', hI2_final⟩⟩
 
 end InitAndRound
 

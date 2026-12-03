@@ -28,12 +28,12 @@ theorem flatEscapePath_inner_avoids {G : Graph} {S T B X : Set â„•} {vs : List â
   have hlen := w.length_support
   have hi0 : 0 < i := by
     by_contra hn
-    have hiEq : i = 0 := by omega
+    have hiEq : i = 0 := by wr_omega
     rw [hiEq, w.getVert_zero] at hval
     exact hvFirst hval.symm
   have hiLast : i + 1 < w.support.length := by
     by_contra hn
-    have hiEq : i = w.length := by omega
+    have hiEq : i = w.length := by wr_omega
     rw [hiEq, w.getVert_length] at hval
     exact hvLast hval.symm
   have hget : vs.getD i 0 = v := by

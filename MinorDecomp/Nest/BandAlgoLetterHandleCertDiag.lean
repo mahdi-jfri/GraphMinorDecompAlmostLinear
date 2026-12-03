@@ -264,18 +264,18 @@ changing the diagonal chords changes none of the parts of the sphere that the gi
 read. -/
 theorem lhGivenW_exists :
     ∃ G : LetterHandleGiven H.hn idx.T idx.hR idx.arcChoice H.hs idx.hN idx.P
-        ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
+        ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
         (fun _ => idx.gap) (lhSetup hrun),
       G.sph = lhSphW pc ∧
       G.H.host = (letterHandleHostDet (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx)
         (lhRfR idx st) (lhSpD idx st)).H ∧ G.H.hole.1 = 0 := by
   obtain ⟨G, hG, hH, h0⟩ := lhGiven_exists pc
   have key : ∀ (G : LetterHandleGiven H.hn idx.T idx.hR idx.arcChoice H.hs idx.hN idx.P
-      ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
+      ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
       (fun _ => idx.gap) (lhSetup hrun)) (B : BandSphere idx.S.graph idx.n) (hG : G.sph = B)
       (diag : Fin B.cells.length → ℕ → Fin B.M.F),
       ∃ G' : LetterHandleGiven H.hn idx.T idx.hR idx.arcChoice H.hs idx.hN idx.P
-        ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
+        ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
         (fun _ => idx.gap) (lhSetup hrun),
         G'.sph = B.withDiagChords diag ∧ G'.H.host = G.H.host ∧ G'.H.hole.1 = G.H.hole.1 := by
     intro G B hG diag

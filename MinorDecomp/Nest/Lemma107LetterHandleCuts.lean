@@ -51,8 +51,8 @@ theorem ν_mid {Pre Q G P Post : List ℕ} (hΩ : Ω = Pre ++ Q ++ G ++ P ++ Pos
   have hL : Ω.length = Pre.length + Q.length + G.length + P.length + Post.length := by
     rw [hΩ]; simp only [List.length_append]
   have hst : ch.steps = Q.length + G.length + t - e := by
-    rw [steps, h₁, h₂, letterSteps_of_lt (by omega) (by omega)]
-    omega
+    rw [steps, h₁, h₂, letterSteps_of_lt (by wr_omega) (by wr_omega)]
+    wr_omega
   rw [ch.ν_eq, hst, hs, h₂]
   congr 1
   have h := letterArc_mid' (Pre := Pre) (A := Q) (B := G) (C := P) (D := Post) (le_of_lt he)
@@ -71,7 +71,7 @@ theorem ν_wrap {P Mid Q G : List ℕ} (hΩ : Ω = P ++ Mid ++ Q ++ G) {e t s : 
   have hL : Ω.length = P.length + Mid.length + Q.length + G.length := by
     rw [hΩ]; simp only [List.length_append]
   have hst : ch.steps = t + Ω.length - (P.length + Mid.length + e) := by
-    rw [steps, h₁, h₂, letterSteps_of_gt (by omega) (by omega)]
+    rw [steps, h₁, h₂, letterSteps_of_gt (by wr_omega) (by wr_omega)]
   rw [ch.ν_eq, hst, hs, h₂]
   congr 1
   have h := letterArc_wrap (A := P) (B := Mid) (C := Q) (D := G) (le_of_lt ht) (le_of_lt he)
@@ -105,10 +105,10 @@ theorem P_split :
   have := D.hbp1
   have := D.hbpt
   have := D.ht
-  rw [← D.hp0, ← letterSlice_single (show bp < P.length by omega),
-    ← letterSlice_single (show t < P.length by omega), ← letterSlice_zero,
-    letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-    letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega)]
+  rw [← D.hp0, ← letterSlice_single (show bp < P.length by wr_omega),
+    ← letterSlice_single (show t < P.length by wr_omega), ← letterSlice_zero,
+    letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+    letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega)]
 
 include D in
 /-- `Q` from the end, cut at the outer corner `Q[bq]`, without its last corner. -/
@@ -117,9 +117,9 @@ theorem Q_split :
       [qL] := by
   have := D.hebq
   have := D.hbq
-  rw [← D.hqL, ← letterSlice_single (show bq < Q.length by omega),
-    letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-    letterSlice_append (by omega) (by omega), letterSlice_end (le_refl _)]
+  rw [← D.hqL, ← letterSlice_single (show bq < Q.length by wr_omega),
+    letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+    letterSlice_append (by wr_omega) (by wr_omega), letterSlice_end (le_refl _)]
 
 include D in
 /-- **A cut read forwards.** The quadrilateral reads the last corner of `Q`, the gap `G`, the
@@ -157,7 +157,7 @@ theorem letterCut_rev (mid G : List ℕ) :
   have := D.hbpt
   have := D.ht
   have hPt : P.take t = [p0] ++ letterSlice P 1 t := by
-    rw [← D.hp0, letterSlice_append (by omega) (by omega), letterSlice_zero]
+    rw [← D.hp0, letterSlice_append (by wr_omega) (by wr_omega), letterSlice_zero]
   refine ⟨_, LetterCrossSetup.Chords.letter_rev_of_rotate (r := ([P.getD t 0] ++ mid ++
     Q.drop e ++ G ++ [p0]).length) (by simp) ?_⟩
   rw [hPt, show [P.getD t 0] ++ mid ++ (Q.drop e ++ G ++ ([p0] ++ letterSlice P 1 t)) =
@@ -166,10 +166,10 @@ theorem letterCut_rev (mid G : List ℕ) :
     List.rotate_append_length_eq, D.Q_split]
   have hP : letterSlice P 1 t ++ [P.getD t 0] = letterSlice P 1 bp ++ [P.getD bp 0] ++
       letterSlice P (bp + 1) (t + 1) := by
-    rw [← letterSlice_single (show bp < P.length by omega),
-      ← letterSlice_single (show t < P.length by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega)]
+    rw [← letterSlice_single (show bp < P.length by wr_omega),
+      ← letterSlice_single (show t < P.length by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega)]
   simp only [List.reverse_append, List.reverse_reverse, List.reverse_singleton]
   have h := congrArg (· ++ (mid ++ (letterSlice Q e bq ++ ([Q.getD bq 0] ++
     (letterSlice Q (bq + 1) (Q.length - 1) ++ ([qL] ++ (G ++ [p0]))))))) hP

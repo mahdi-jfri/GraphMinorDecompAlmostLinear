@@ -77,7 +77,7 @@ private theorem rankRejected_succ {Accept : List ℕ → Prop} {base n : ℕ} {w
     (hprior : rankRejected Accept base n (digitRank base ws)) (hrej : ¬ Accept ws) :
     rankRejected Accept base n (digitRank base ws + 1) := by
   intro ys hlen' hys hlt hh
-  rcases Nat.lt_or_eq_of_le (show digitRank base ys ≤ digitRank base ws by omega) with hl | he
+  rcases Nat.lt_or_eq_of_le (show digitRank base ys ≤ digitRank base ws by wr_omega) with hl | he
   · exact hprior ys hlen' hys hl hh
   · have heq := eq_of_digitRank_eq hb (hlen'.trans hlen.symm) hys hws he
     exact hrej (heq ▸ hh)
@@ -116,12 +116,12 @@ theorem scanFirstCandidate_meets {α : Type} {w : ℕ} {p : Program} {f test inc
       sep_run
       · have hm : 1 ≤ depthRankLeft base n (live, ws, oldOk) := by
           simp [depthRankLeft, hcond]
-          omega
+          wr_omega
         have hm' : (1 : ℤ) ≤ depthRankLeft base n (live, ws, oldOk) := by exact_mod_cast hm
         have hh := mul_le_mul_of_nonneg_left hm'
           (show (0 : ℤ) ≤ Cost x n + 70 * n + 140 by positivity)
         simp only [hinv_1]
-        nlinarith only [hh, show (0 : ℤ) ≤ n by positivity]
+        wr_nlinarith only [hh, show (0 : ℤ) ≤ n by positivity]
       exact ⟨fun _ => ⟨ws, hinv_1, hinv_2, hcorrect.mp hcond_1⟩, fun _ => rfl⟩
     · have hreject : ¬ Accept x ws := fun hh => hcond_1 (hcorrect.mpr hh)
       have hthrough := rankRejected_succ hb hinv_1 hinv_2 hprior hreject
@@ -135,7 +135,7 @@ theorem scanFirstCandidate_meets {α : Type} {w : ℕ} {p : Program} {f test inc
         rw [hcond]
         rcases hnextRank with ⟨hbit, hnextRank⟩ | ⟨hbit, hlast, _⟩
         · simp [hbit, hnextRank]
-          omega
+          wr_omega
         · simp [hbit, ← hinv_1, ← hlast]
       have hnew :
           rankRejected (Accept x) base n
@@ -144,7 +144,7 @@ theorem scanFirstCandidate_meets {α : Type} {w : ℕ} {p : Program} {f test inc
         rcases hnextRank with ⟨hbit, hnextRank⟩ | ⟨hbit, hlast, _⟩
         · simpa [hbit, hnextRank] using hthrough
         · simpa [hbit, ← hinv_1, ← hlast] using hthrough
-      have hnewBit : (advanceDigits base ws).1 ≤ 1 := by rcases hnextRank with h | h <;> omega
+      have hnewBit : (advanceDigits base ws).1 ≤ 1 := by rcases hnextRank with h | h <;> wr_omega
       have hprog : (depthRankLeft base n ((advanceDigits base ws).1,
           (advanceDigits base ws).2, ok) : ℤ) + 1 = depthRankLeft base n (live, ws, oldOk) := by
         exact_mod_cast hprogress
@@ -153,14 +153,14 @@ theorem scanFirstCandidate_meets {α : Type} {w : ℕ} {p : Program} {f test inc
         have hnext : live_1 = (advanceDigits base ws).1 := by assumption
         first
           | (rw [hnext]; done)
-          | (simp only [hnext, hinv_1]; push_cast; nlinarith only [hprog])
-  · have hlive : live = 0 := by omega
+          | (simp only [hnext, hinv_1]; push_cast; wr_nlinarith only [hprog])
+  · have hlive : live = 0 := by wr_omega
     have hreject : rankRejected (Accept x) base n (base ^ n) := by simpa [hlive] using hinv_3
     sep_run
-    refine ⟨fun he => by omega, fun ⟨ys, hy, hys, hyA⟩ => False.elim ?_⟩
+    refine ⟨fun he => by wr_omega, fun ⟨ys, hy, hys, hyA⟩ => False.elim ?_⟩
     exact hreject ys hy hys (hy ▸ digitRank_lt_pow ys hys) hyA
   all_goals simp [depthRankLeft, digitRank_replicate_zero, rankRejected]
-  all_goals first | exact fun _ => hb | nlinarith only [show (0 : ℤ) ≤ (base : ℤ) ^ n by positivity]
+  all_goals first | exact fun _ => hb | wr_nlinarith only [show (0 : ℤ) ≤ (base : ℤ) ^ n by positivity]
 
 /-- The depth check needs only the existence bit from the verified scan. -/
 theorem scanDepthCandidates_meets {α : Type} {w : ℕ} {p : Program} {f test increment : ℕ}
@@ -216,10 +216,10 @@ def scanDepthLengthsSpec {α : Type} (w : ℕ) (Frame : α → ℕ → Assn)
 
 theorem depthRoundCost_le {cost lim base len : ℕ} (hl : len ≤ lim) (hb : 0 < base) :
     (cost + 70 * len + 160) * base ^ len + (14 * len + 200) ≤ scanDepthRoundCost cost lim base := by
-  have hm := Nat.mul_le_mul (show cost + 70 * len + 160 ≤ cost + 70 * lim + 160 by omega)
+  have hm := Nat.mul_le_mul (show cost + 70 * len + 160 ≤ cost + 70 * lim + 160 by wr_omega)
     (Nat.pow_le_pow_right hb hl)
   unfold scanDepthRoundCost
-  omega
+  wr_omega
 
 /-- The outer search has an explicit cost bound and needs only one candidate buffer. -/
 theorem scanDepthLengths_meets {α : Type} {w : ℕ} {p : Program} {f fill scan : ℕ}
@@ -237,7 +237,7 @@ theorem scanDepthLengths_meets {α : Type} {w : ℕ} {p : Program} {f fill scan 
       len ≤ lim + 1 ∧ (∀ ws : List ℕ, ws.length < len → (∀ v ∈ ws, v < base) → ¬ Accept x ws),
       round * (lim + 1 - len) + 5,
       [Assn.block a lim, Frame x info]⟩) with ⟨oldFilled, oldFound⟩
-  · have hl : len ≤ lim := by omega
+  · have hl : len ≤ lim := by wr_omega
     have hsplit : Assn.block a lim = Assn.block a len * Assn.block (a + len) (lim - len) := by
       conv_lhs => rw [← Nat.add_sub_of_le hl]
       exact Assn.block_add _ _ _
@@ -253,26 +253,26 @@ theorem scanDepthLengths_meets {α : Type} {w : ℕ} {p : Program} {f fill scan 
     sep_apply hsplit.symm
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ lim + 1 - len := by omega
+      · have hd : (1 : ℤ) ≤ lim + 1 - len := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd hround
         simp only [hys]
         push_cast
-        nlinarith only [hc, hm]
+        wr_nlinarith only [hc, hm]
       refine ⟨fun _ => ?_, fun _ => rfl⟩
       obtain ⟨ws, hlen, hw, ha⟩ := hgood.mp hcond
       exact ⟨ws, hlen ▸ hl, hw, ha⟩
     · sep_run
       · simp only [hys]
         push_cast
-        nlinarith only [hc]
+        wr_nlinarith only [hc]
       intro ws hlen hws ha
-      rcases Nat.lt_or_eq_of_le (show ws.length ≤ len by omega) with hlt | he
+      rcases Nat.lt_or_eq_of_le (show ws.length ≤ len by wr_omega) with hlt | he
       · exact hinv_1 ws hlt hws ha
       · exact hcond (hgood.mpr ⟨ws, he, hws, ha⟩)
   · sep_run
-    exact ⟨fun he => by omega, fun ⟨ws, hlen, hw, ha⟩ => False.elim
-      (hinv_1 ws (by omega) hw ha)⟩
+    exact ⟨fun he => by wr_omega, fun ⟨ws, hlen, hw, ha⟩ => False.elim
+      (hinv_1 ws (by wr_omega) hw ha)⟩
   all_goals
-    first | omega | (push_cast; dsimp only [round]; nlinarith)
+    first | wr_omega | (push_cast; dsimp only [round]; wr_nlinarith)
 
 end MinorDecomp

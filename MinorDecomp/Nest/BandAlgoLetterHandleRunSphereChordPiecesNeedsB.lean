@@ -59,7 +59,7 @@ private lemma markListMask_mem_of_getD_ne_zero {N : ℕ} {ls : List ℕ} {v : �
     split_ifs at h with hm
     · exact hm
     · exact absurd rfl h
-  · rw [List.getD_eq_default _ _ (by simp [markListMask]; omega)] at h
+  · rw [List.getD_eq_default _ _ (by simp [markListMask]; wr_omega)] at h
     exact absurd rfl h
 
 private lemma lcNodeList_length_le (M : NodeMap) : (lcNodeList M).length ≤ M.F := by
@@ -96,7 +96,7 @@ private lemma tracePathDet_fst_length_le_F (x : LhRunChordOneIn) (hnd : x.P.vert
       _ ≤ (lcNodeList x.M).toFinset.card := Finset.card_le_card hsub
       _ ≤ (lcNodeList x.M).length := List.toFinset_card_le _
   have hF := lcNodeList_length_le x.M
-  omega
+  wr_omega
 
 private lemma chordOne_cycLen_le (x : LhRunChordOneIn) (hnd : x.P.verts.Nodup)
     (hΩpos : 0 < x.Ω.length) (hΩF : x.Ω.length ≤ x.M.F) :
@@ -104,7 +104,7 @@ private lemma chordOne_cycLen_le (x : LhRunChordOneIn) (hnd : x.P.verts.Nodup)
   unfold LhRunChordOneIn.cycLen
   have htr := tracePathDet_fst_length_le_F x hnd
   have hmod : (x.i1 + x.Ω.length - x.i2) % x.Ω.length < x.Ω.length := Nat.mod_lt _ hΩpos
-  omega
+  wr_omega
 
 private lemma chordOne_space_le (x : LhRunChordOneIn) {N : ℕ}
     (hV : x.P.verts.length ≤ N) (hnd : x.P.verts.Nodup)
@@ -112,7 +112,7 @@ private lemma chordOne_space_le (x : LhRunChordOneIn) {N : ℕ}
     lhRunChordOneSpace x ≤ 15 + 3 * N + 17 * x.M.F := by
   have hcyc := chordOne_cycLen_le x hnd hΩpos hΩF
   unfold lhRunChordOneSpace lhRunSphTraceChordSpace lhRunSphPeelEmitChordSpace
-  omega
+  wr_omega
 
 private lemma chordOne_cost_le (x : LhRunChordOneIn) {N : ℕ}
     (hV : x.P.verts.length ≤ N) (hnd : x.P.verts.Nodup)
@@ -124,7 +124,7 @@ private lemma chordOne_cost_le (x : LhRunChordOneIn) {N : ℕ}
     lcPeelCycleCost peelMapSideCost peelMapScanCost peelMapBuildCost
     markCycleFlagsCost traceSideScanCost alignCycleBySideCost
     collectKeptFlagsCost copyPeeledTablesCost rewirePeelT1Cost lhGlueFlagProcCost
-  omega
+  wr_omega
 
 private lemma nest_cycles_s_le_gn (idx : Lemma107Idx) : idx.s ≤ idx.S.graph.n := by
   have h1 : ∀ i : Fin idx.s, 0 < (idx.C i).verts.length ∧
@@ -213,8 +213,8 @@ private lemma lhNeedsPathsD_eq {idx : Lemma107Idx} {H : LetterHandlePre idx}
     letterHandle_levelArcs hrun su.cyc (letterEx idx.n)
   have haS : 2 + (3 * idx.n + 2) = su.aS.1 := rfl
   have hbS : 8 * idx.n - 3 - (3 * idx.n + 2) = su.bS.1 := rfl
-  have haS' : 3 * idx.n + 4 = su.aS.1 := by show 3 * idx.n + 4 = 2 + (3 * idx.n + 2); omega
-  have hbS' : 5 * idx.n - 5 = su.bS.1 := by show 5 * idx.n - 5 = 8 * idx.n - 3 - (3 * idx.n + 2); omega
+  have haS' : 3 * idx.n + 4 = su.aS.1 := by show 3 * idx.n + 4 = 2 + (3 * idx.n + 2); wr_omega
+  have hbS' : 5 * idx.n - 5 = su.bS.1 := by show 5 * idx.n - 5 = 8 * idx.n - 3 - (3 * idx.n + 2); wr_omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [lhRunChordPathsD, lhRunChordPathWDet]
     rw [haS, hbS, hlegX 1 su.aS, hlegX 0 su.bS, harcs]; rfl
@@ -240,18 +240,18 @@ private theorem lhNeedsSizeBounds_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .hand
   have H := letterHandlePre_of idx hℓ hpre
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have h8n_le : 8 * idx.n ≤ idx.S.graph.n := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
     have h2 : 8 * idx.n ≤ wallBandStepD idx.p * idx.n := by
       have ha := wall_lemma106A_pos idx.p
-      calc 8 * idx.n = 8 * 1 * idx.n := by omega
+      calc 8 * idx.n = 8 * 1 * idx.n := by wr_omega
         _ ≤ 8 * Wall.lemma106A idx.p * idx.n :=
             Nat.mul_le_mul_right idx.n (Nat.mul_le_mul_left 8 ha)
         _ ≤ wallBandStepD idx.p * idx.n := Nat.mul_le_mul_right idx.n h1
     have h3 := H.hc_room
     have h4 := nest_cycles_s_le_gn idx
-    omega
+    wr_omega
   have hΩ_le_N : (letterHandleCropDet idx).ring.Ω_g.length ≤ idx.S.graph.n := by
     rw [lhCr_Ω_g hrun]
     exact list_nodup_lt_length_le su.ext.rc.hΩ_nd
@@ -270,14 +270,14 @@ private theorem lhNeedsSizeBounds_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .hand
     rw [lhSpD_Ωc hrun, su.Ωc_eq]
     have hXb : 0 < (su.Xb 0).length := by simp [LetterHandleSetup.Xb]
     simp only [List.length_append]
-    omega
+    wr_omega
   have hΛ_pos : ∀ φ : Fin 2, 0 < ((lhSpD idx st).Λ φ).length := fun φ => by
     change 0 < (([(lhRcD idx st φ).x1] ++ (lhRcD idx st φ).inX ++ [(lhRcD idx st φ).xR]) ++
       (lhRcD idx st φ).inR ++
       ([(lhRcD idx st φ).yR] ++ (lhRcD idx st φ).inY ++ [(lhRcD idx st φ).y1]) ++
       (lhRcD idx st φ).inL).length
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
   have hΛ_le_FR : ∀ φ : Fin 2, ((lhSpD idx st).Λ φ).length ≤ (lhRfR idx st φ).M.F := fun φ => by
     have hfl : (su.msR φ).M'.toMap.faceLength (su.fr φ) = (su.Λ φ).length := by
       have h := congrArg List.length (su.cap_labs φ)
@@ -307,8 +307,8 @@ private theorem lhNeedsSizeBounds_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .hand
       ((lhRcD idx st φ).rails_S.getD (5 * idx.n - 5) ⟨[], []⟩).edges.length + 1 =
         ((lhRcD idx st φ).rails_S.getD (5 * idx.n - 5) ⟨[], []⟩).verts.length := fun φ => by
     have hn := hF.hn10
-    exact ⟨(hF.hRail_path φ (3 * idx.n + 4) (by omega)).1,
-      (hF.hRail_path φ (5 * idx.n - 5) (by omega)).1⟩
+    exact ⟨(hF.hRail_path φ (3 * idx.n + 4) (by wr_omega)).1,
+      (hF.hRail_path φ (5 * idx.n - 5) (by wr_omega)).1⟩
   exact ⟨h8n_le, hF.hn10, hΩ_le_N, hΩ_pos, hΩ_le_FA, hΛ_pos, hΛ_le_FR, hP_le_N, hRails_e⟩
 
 /-! ## 3. Per-Component Space and Cost Bounds -/
@@ -326,7 +326,7 @@ private lemma lhNeeds_banks_space_le {idx : Lemma107Idx} {st : LetterHandleStrip
       ([(lhRcD idx st 0).yR] ++ (lhRcD idx st 0).inY ++ [(lhRcD idx st 0).y1]) ++
       (lhRcD idx st 0).inL).length = _
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
   have hL1 : ((lhSpD idx st).Λ 1).length =
       (lhRcD idx st 1).inX.length + 2 + (lhRcD idx st 1).inR.length +
         ((lhRcD idx st 1).inY.length + 2) + (lhRcD idx st 1).inL.length := by
@@ -335,13 +335,13 @@ private lemma lhNeeds_banks_space_le {idx : Lemma107Idx} {st : LetterHandleStrip
       ([(lhRcD idx st 1).yR] ++ (lhRcD idx st 1).inY ++ [(lhRcD idx st 1).y1]) ++
       (lhRcD idx st 1).inL).length = _
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
   have hF0 := B.hΛ_le_FR 0
   have hF1 := B.hΛ_le_FR 1
   have hΩ := B.hΩ_le_N
   unfold lhRunSphChordBanksSpace lhRunSphChordBanksOneSpace lhRunSphChordOmegaSpace
   dsimp only
-  omega
+  wr_omega
 
 private lemma lhNeeds_banks_cost_le {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (B : LhNeedsSizeBounds idx st) :
@@ -356,7 +356,7 @@ private lemma lhNeeds_banks_cost_le {idx : Lemma107Idx} {st : LetterHandleStripO
       ([(lhRcD idx st 0).yR] ++ (lhRcD idx st 0).inY ++ [(lhRcD idx st 0).y1]) ++
       (lhRcD idx st 0).inL).length = _
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
   have hL1 : ((lhSpD idx st).Λ 1).length =
       (lhRcD idx st 1).inX.length + 2 + (lhRcD idx st 1).inR.length +
         ((lhRcD idx st 1).inY.length + 2) + (lhRcD idx st 1).inL.length := by
@@ -365,42 +365,42 @@ private lemma lhNeeds_banks_cost_le {idx : Lemma107Idx} {st : LetterHandleStripO
       ([(lhRcD idx st 1).yR] ++ (lhRcD idx st 1).inY ++ [(lhRcD idx st 1).y1]) ++
       (lhRcD idx st 1).inL).length = _
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
   have hF0 := B.hΛ_le_FR 0
   have hF1 := B.hΛ_le_FR 1
   have hΩ := B.hΩ_le_N
   unfold lhRunSphChordBanksCost lhRunSphChordBanksOneCost lhBuildBankLambdaCost
     lhRunSphChordOmegaCost lhBuildOmegaGapsCost
-  omega
+  wr_omega
 
 private lemma lhNeeds_rails_space_le {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (B : LhNeedsSizeBounds idx st) :
     lhRunSphChordRailsUsed (lhRunChordRails0 idx st) ≤ 8 * idx.S.graph.n := by
-  have hv4 := (B.hP_le_N 4 (by omega)).1
-  have hv5 := (B.hP_le_N 5 (by omega)).1
-  have hv6 := (B.hP_le_N 6 (by omega)).1
-  have hv7 := (B.hP_le_N 7 (by omega)).1
+  have hv4 := (B.hP_le_N 4 (by wr_omega)).1
+  have hv5 := (B.hP_le_N 5 (by wr_omega)).1
+  have hv6 := (B.hP_le_N 6 (by wr_omega)).1
+  have hv7 := (B.hP_le_N 7 (by wr_omega)).1
   have he0 := B.hRails_e 0
   have he1 := B.hRails_e 1
   simp only [lhRunChordPathsD] at hv4 hv5 hv6 hv7
   unfold lhRunSphChordRailsUsed lhRunSphChordRails4 lhRunChordRails0
   simp only [Path.reverse, List.length_reverse] at hv5 hv7 ⊢
-  omega
+  wr_omega
 
 private lemma lhNeeds_rails_cost_le {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (B : LhNeedsSizeBounds idx st) :
     lhRunSphChordCopyRailsCost (lhRunChordRailsD idx st) ≤ 680 * idx.S.graph.n + 1200 := by
-  have hv4 := (B.hP_le_N 4 (by omega)).1
-  have hv5 := (B.hP_le_N 5 (by omega)).1
-  have hv6 := (B.hP_le_N 6 (by omega)).1
-  have hv7 := (B.hP_le_N 7 (by omega)).1
+  have hv4 := (B.hP_le_N 4 (by wr_omega)).1
+  have hv5 := (B.hP_le_N 5 (by wr_omega)).1
+  have hv6 := (B.hP_le_N 6 (by wr_omega)).1
+  have hv7 := (B.hP_le_N 7 (by wr_omega)).1
   have h8n := B.h8n_le
   have hn10 := B.hn10
   simp only [lhRunChordPathsD] at hv4 hv5 hv6 hv7
   unfold lhRunSphChordCopyRailsCost lhRunSphChordCopyRail1Cost lcTxPathOffCost
     lhRunSphChordRails4 lhRunChordRailsD
   simp only [Path.reverse, List.length_reverse] at hv5 hv7 ⊢
-  omega
+  wr_omega
 
 private lemma lhNeeds_eight_space_le {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (B : LhNeedsSizeBounds idx st) :
@@ -420,10 +420,10 @@ private lemma lhNeeds_eight_space_le {idx : Lemma107Idx} {st : LetterHandleStrip
     · exact chordOne_space_le _ hp.1 hp.2 (B.hΛ_pos 0) (B.hΛ_le_FR 0)
     · exact chordOne_space_le _ hp.1 hp.2 (B.hΛ_pos 1) (B.hΛ_le_FR 1)
     · exact chordOne_space_le _ hp.1 hp.2 (B.hΛ_pos 1) (B.hΛ_le_FR 1)
-  have h0 := hS 0 (by omega); have h1 := hS 1 (by omega)
-  have h2 := hS 2 (by omega); have h3 := hS 3 (by omega)
-  have h4 := hS 4 (by omega); have h5 := hS 5 (by omega)
-  have h6 := hS 6 (by omega); have h7 := hS 7 (by omega)
+  have h0 := hS 0 (by wr_omega); have h1 := hS 1 (by wr_omega)
+  have h2 := hS 2 (by wr_omega); have h3 := hS 3 (by wr_omega)
+  have h4 := hS 4 (by wr_omega); have h5 := hS 5 (by wr_omega)
+  have h6 := hS 6 (by wr_omega); have h7 := hS 7 (by wr_omega)
   unfold LhRunChordEightData.space LhRunChordEightData.S
   have hm0 : ((lhRunChordEightD idx st).chord 0).M.F = (lhRfA idx).M.F := rfl
   have hm1 : ((lhRunChordEightD idx st).chord 1).M.F = (lhRfA idx).M.F := rfl
@@ -433,7 +433,7 @@ private lemma lhNeeds_eight_space_le {idx : Lemma107Idx} {st : LetterHandleStrip
   have hm5 : ((lhRunChordEightD idx st).chord 5).M.F = (lhRfR idx st 0).M.F := rfl
   have hm6 : ((lhRunChordEightD idx st).chord 6).M.F = (lhRfR idx st 1).M.F := rfl
   have hm7 : ((lhRunChordEightD idx st).chord 7).M.F = (lhRfR idx st 1).M.F := rfl
-  omega
+  wr_omega
 
 private lemma lhNeeds_eight_cost_le {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (B : LhNeedsSizeBounds idx st) :
@@ -453,10 +453,10 @@ private lemma lhNeeds_eight_cost_le {idx : Lemma107Idx} {st : LetterHandleStripO
     · exact chordOne_cost_le _ hp.1 hp.2 (B.hΛ_pos 0) (B.hΛ_le_FR 0)
     · exact chordOne_cost_le _ hp.1 hp.2 (B.hΛ_pos 1) (B.hΛ_le_FR 1)
     · exact chordOne_cost_le _ hp.1 hp.2 (B.hΛ_pos 1) (B.hΛ_le_FR 1)
-  have h0 := hC 0 (by omega); have h1 := hC 1 (by omega)
-  have h2 := hC 2 (by omega); have h3 := hC 3 (by omega)
-  have h4 := hC 4 (by omega); have h5 := hC 5 (by omega)
-  have h6 := hC 6 (by omega); have h7 := hC 7 (by omega)
+  have h0 := hC 0 (by wr_omega); have h1 := hC 1 (by wr_omega)
+  have h2 := hC 2 (by wr_omega); have h3 := hC 3 (by wr_omega)
+  have h4 := hC 4 (by wr_omega); have h5 := hC 5 (by wr_omega)
+  have h6 := hC 6 (by wr_omega); have h7 := hC 7 (by wr_omega)
   unfold LhRunChordEightData.cost LhRunChordEightData.C
   have hm0 : ((lhRunChordEightD idx st).chord 0).M.F = (lhRfA idx).M.F := rfl
   have hm1 : ((lhRunChordEightD idx st).chord 1).M.F = (lhRfA idx).M.F := rfl
@@ -466,7 +466,7 @@ private lemma lhNeeds_eight_cost_le {idx : Lemma107Idx} {st : LetterHandleStripO
   have hm5 : ((lhRunChordEightD idx st).chord 5).M.F = (lhRfR idx st 0).M.F := rfl
   have hm6 : ((lhRunChordEightD idx st).chord 6).M.F = (lhRfR idx st 1).M.F := rfl
   have hm7 : ((lhRunChordEightD idx st).chord 7).M.F = (lhRfR idx st 1).M.F := rfl
-  omega
+  wr_omega
 
 /-! ## 4. Public Budget Field Theorems -/
 
@@ -491,10 +491,10 @@ public theorem lhRunChordPiecesNeeds_space
   have h1 := lhNeeds_banks_space_le B
   have h2 := lhNeeds_rails_space_le B
   have h3 := lhNeeds_eight_space_le B
-  have hGn : 80 ≤ idx.S.graph.n := by have := B.h8n_le; have := B.hn10; omega
+  have hGn : 80 ≤ idx.S.graph.n := by have := B.h8n_le; have := B.hn10; wr_omega
   unfold lhRunSphChordPathsWSpace lhRunSphChordSkelSpace lhRunBuildChordPiecesSpace
   dsimp only
-  omega
+  wr_omega
 
 /-- Field `cost` of `LhRunChordPiecesNeeds`: the five sub-call costs plus 600 steps fit inside
 `lhRunBuildChordPiecesCost idx st`. -/
@@ -517,9 +517,9 @@ public theorem lhRunChordPiecesNeeds_cost
   have h1 := lhNeeds_banks_cost_le B
   have h2 := lhNeeds_rails_cost_le B
   have h3 := lhNeeds_eight_cost_le B
-  have hGn : 80 ≤ idx.S.graph.n := by have := B.h8n_le; have := B.hn10; omega
+  have hGn : 80 ≤ idx.S.graph.n := by have := B.h8n_le; have := B.hn10; wr_omega
   unfold lhRunSphChordPathsWCost lhRunSphChordSkelCost lhRunBuildChordPiecesCost
   dsimp only
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -49,7 +49,7 @@ theorem rfDepth_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   have h1 := x.t₁.2
   have h2 := x.t₂.2
   sep_step
-  · have hl : i * x.D.k + x.t₂ < x.D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
+  · have hl : i * x.D.k + x.t₂ < x.D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
     have e := x.D.getElem_slDM hcond h2 hl
     have b := x.D.tdist_lt hT i x.t₂ hK
     sep_step
@@ -57,14 +57,14 @@ theorem rfDepth_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     sep_run
     unfold RfData.depth
     simp only [hcond, ↓reduceIte]
-    omega
+    wr_omega
   · sep_step
     sep_step
     · have hl : (i - x.D.k) * x.D.k + x.t₁ < x.D.slDM.length := by
         rw [TreeDecomp.length_slDM]
-        have : i - x.D.k < x.D.k := by omega
-        nlinarith
-      have e := x.D.getElem_slDM (show i - x.D.k < x.D.k by omega) h1 hl
+        have : i - x.D.k < x.D.k := by wr_omega
+        wr_nlinarith
+      have e := x.D.getElem_slDM (show i - x.D.k < x.D.k by wr_omega) h1 hl
       have b := x.D.tdist_lt hT (i - x.D.k) x.t₁ hK
       sep_step
       sep_step
@@ -72,12 +72,12 @@ theorem rfDepth_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       sep_step
       sep_run
       unfold RfData.depth
-      simp only [show ¬ i < x.D.k by omega, show i < x.D.k + x.D.k by omega, ↓reduceIte]
+      simp only [show ¬ i < x.D.k by wr_omega, show i < x.D.k + x.D.k by wr_omega, ↓reduceIte]
       subst hj
       rw [hd, e]
     · sep_run
       unfold RfData.depth
-      simp only [show ¬ i < x.D.k by omega, show ¬ i < x.D.k + x.D.k by omega, ↓reduceIte]
+      simp only [show ¬ i < x.D.k by wr_omega, show ¬ i < x.D.k + x.D.k by wr_omega, ↓reduceIte]
 
 /-- `rfOnPath` tests `dist(a, ρ) = dist(a, b) + dist(b, ρ)`, that is, `b` lies on the path from
 `a` to `ρ`. -/
@@ -100,11 +100,11 @@ def rfOnPathSpec (w : ℕ) : Spec (TreeDecomp × ℕ × ℕ × ℕ) where
 theorem rfOnPath_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some rfOnPath) :
     Meets w p f ((rfOnPathSpec w).withCost fun _ _ => 40) := by
   sep_enter ⟨D, a, b, ρ⟩ with ha hb hρ hT hKK
-  have b2 := D.tdist_lt hT a b (by omega)
-  have b3 := D.tdist_lt hT b ρ (by omega)
-  have hl1 : a * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
-  have hl2 : a * D.k + b < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
-  have hl3 : b * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
+  have b2 := D.tdist_lt hT a b (by wr_omega)
+  have b3 := D.tdist_lt hT b ρ (by wr_omega)
+  have hl1 : a * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
+  have hl2 : a * D.k + b < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
+  have hl3 : b * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
   have e1 := D.getElem_slDM ha hρ hl1
   have e2 := D.getElem_slDM ha hb hl2
   have e3 := D.getElem_slDM hb hρ hl3
@@ -161,19 +161,19 @@ theorem rfAnc_meets {w : ℕ} {p : Program} {f op : ℕ} (hp : p.procs[f]? = som
   have h1 := x.t₁.2
   have h2 := x.t₂.2
   have hT : x.D.tree.IsTree := x.hD.2.2.1
-  have hKK : x.D.k + x.D.k < 2 ^ w := by omega
+  have hKK : x.D.k + x.D.k < 2 ^ w := by wr_omega
   sep_step
   · sep_step
     sep_step
     · sep_run
       unfold RfData.Anc
-      first | omega | simp [hcond_1, hcond]
+      first | wr_omega | simp [hcond_1, hcond]
     · sep_step
       sep_step
       sep_step
       · sep_run
         refine zero_eq_ite_of_not ?_
-        unfold RfData.Anc; omega
+        unfold RfData.Anc; wr_omega
       · sep_step
         sep_step
         sep_step
@@ -183,19 +183,19 @@ theorem rfAnc_meets {w : ℕ} {p : Program} {f op : ℕ} (hp : p.procs[f]? = som
             sep_step from ((x.D, i, j, (x.t₂ : ℕ)) : TreeDecomp × ℕ × ℕ × ℕ)
             sep_run
             have e : x.Anc j i ↔ x.D.tdist i x.t₂ = x.D.tdist i j + x.D.tdist j x.t₂ := by
-              unfold RfData.Anc; omega
+              unfold RfData.Anc; wr_omega
             rw [hr]
             exact if_congr e.symm rfl rfl
           · sep_step
             sep_run
             refine zero_eq_ite_of_not ?_
-            unfold RfData.Anc; omega
+            unfold RfData.Anc; wr_omega
         · sep_step
           sep_step
           sep_step
           · sep_run
             refine zero_eq_ite_of_not ?_
-            unfold RfData.Anc; omega
+            unfold RfData.Anc; wr_omega
           · sep_step
             sep_step
             · sep_step
@@ -207,17 +207,17 @@ theorem rfAnc_meets {w : ℕ} {p : Program} {f op : ℕ} (hp : p.procs[f]? = som
               sep_run
               have e : x.Anc j i ↔ x.D.tdist (i - x.D.k) x.t₁ =
                   x.D.tdist (i - x.D.k) (j - x.D.k) + x.D.tdist (j - x.D.k) x.t₁ := by
-                unfold RfData.Anc; omega
+                unfold RfData.Anc; wr_omega
               rw [hr]
               exact if_congr e.symm rfl rfl
             · sep_step
               sep_run
               refine zero_eq_ite_of_not ?_
-              unfold RfData.Anc; omega
+              unfold RfData.Anc; wr_omega
   · sep_step
     sep_run
     refine zero_eq_ite_of_not ?_
-    unfold RfData.Anc; omega
+    unfold RfData.Anc; wr_omega
 
 namespace RfData
 
@@ -247,7 +247,7 @@ lemma parUpTo_lt (i j : ℕ) : x.parUpTo i j < x.D.k + x.D.k + 1 := by
   classical
   rcases (foldl_argmax x.depth (List.range j) (x.D.k + x.D.k)
     (P := fun j => x.Anc j i ∧ x.Kept j)).1 with h | h
-  · unfold parUpTo; rw [h]; omega
+  · unfold parUpTo; rw [h]; wr_omega
   · exact x.anc_lt h.1
 
 end RfData
@@ -292,11 +292,13 @@ theorem rfParOf_meets {w : ℕ} {p : Program} {f an dp : ℕ} (hp : p.procs[f]? 
   sep_enter ⟨x, i⟩ with hwd
   have hfit := hwd.2
   sep_step
+  -- initial best node matches `parUpTo i 0`
+  have hb0 : b = x.parUpTo i 0 := by simpa [RfData.parUpTo] using hb
   sep_for fun j => ⟨[dm, x.D.k, x.t₁, x.t₂, kp, i, x.parUpTo i j, j, 0, 0, 0],
     j ≤ x.D.k + x.D.k + 1, 300 * (x.D.k + x.D.k + 1 - j) + 10,
     [Assn.list dm x.D.slDM, Assn.list kp x.keptL]⟩
   · have h1 : 300 * (x.D.k + x.D.k + 1 - j) = 300 * (x.D.k + x.D.k + 1 - (j + 1)) + 300 := by
-      omega
+      wr_omega
     have hb := x.parUpTo_lt i j
     have hb' := x.parUpTo_lt i (j + 1)
     have hl : j < x.keptL.length := by rw [RfData.length_keptL]; exact hhi

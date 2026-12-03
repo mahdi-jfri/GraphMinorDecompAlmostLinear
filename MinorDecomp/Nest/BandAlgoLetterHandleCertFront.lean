@@ -231,8 +231,8 @@ private theorem rotate_mod_of_head {L : List ℕ} (hL : L.Nodup) {k x : ℕ} {re
   have hpos : 0 < L.length := by
     have := congrArg List.length h
     simp only [List.length_rotate, List.length_cons] at this
-    omega
-  have h1 : (L.rotate k)[0]'(by simp only [List.length_rotate]; omega) = x := by
+    wr_omega
+  have h1 : (L.rotate k)[0]'(by simp only [List.length_rotate]; wr_omega) = x := by
     rw [List.getElem_of_eq h]
     rfl
   rw [List.getElem_rotate] at h1
@@ -362,7 +362,7 @@ the hole flag of the restriction along the hole by the place of `x1`, and the pi
 `shift`. The two agree, since the hole has as many flags as `Ω_g` has labels
 (`letterAnnulus_props`). -/
 theorem lhSpD_fa : (lhSpD idx st).fa = (lhSetup hrun).fa.1 := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hM_A : (lhRfA idx).M = su.msA.M'.toNodeMap := (lhRfA_meta hrun).1
   have hhole := lhCr_hole_out hrun
   have hhole_lt : (letterHandleCropDet idx).ring.hole_out < (lhRfA idx).M.F := by
@@ -401,7 +401,7 @@ do (`LetterHandleSetup.fX`): the radial path is orthogonal to the nest, so it me
 theorem lhSpD_fX (φ : Fin 2) (k : Fin (8 * idx.n)) :
     bandCutDet (lhRadXDet idx (lhRcD idx st) φ k.1) (letterHandleCropDet idx).ring.omMask =
       (lhSetup hrun).fX φ k := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   rw [lhRadXDet_eq hrun, lhCr_omMask hrun]
   obtain ⟨hf, hfΩ, hpre, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hX_orth φ (su.ext.sel φ k))
@@ -415,7 +415,7 @@ theorem lhSpD_fX (φ : Fin 2) (k : Fin (8 * idx.n)) :
 theorem lhSpD_fY (φ : Fin 2) (k : Fin (8 * idx.n)) :
     bandCutDet (lhRadYDet idx (lhRcD idx st) φ k.1) (letterHandleCropDet idx).ring.omMask =
       (lhSetup hrun).fY φ k := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   rw [lhRadYDet_eq hrun, lhCr_omMask hrun]
   obtain ⟨hf, hfΩ, hpre, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hY_orth φ (su.ext.sel φ k))

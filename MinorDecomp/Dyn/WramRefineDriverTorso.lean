@@ -172,7 +172,7 @@ lemma refTorso_pre {ws : ℕ} {tc : ZetaTraceCtx V} {ordV : List V}
   rw [List.length_map] at hi
   obtain ⟨hu, hv⟩ := refTorso_order hord hi
   rw [hu]
-  set v := ordV[i]'hi
+  wr_set v := ordV[i]'hi
   obtain ⟨hG, hAdh, hR, hQs⟩ := refNode_at_nid (lamIdx := lamIdx) hinj v
   rw [hG, hAdh, hR, hQs]
   refine ⟨hnid v, fun x hx => ?_, fun hA1 => ?_, fun hA1 => ?_⟩

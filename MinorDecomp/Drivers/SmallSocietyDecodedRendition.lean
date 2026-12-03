@@ -75,8 +75,8 @@ private theorem block_head_le (a n x : ℕ) :
 
 private theorem two_bits_correct {u v : ℕ} (hu : u ≤ 1) (hv : v ≤ 1) :
     u * v = 1 ↔ u = 1 ∧ v = 1 := by
-  have hu' : u = 0 ∨ u = 1 := by omega
-  have hv' : v = 0 ∨ v = 1 := by omega
+  have hu' : u = 0 ∨ u = 1 := by wr_omega
+  have hv' : v = 0 ∨ v = 1 := by wr_omega
   rcases hu' with rfl | rfl <;> rcases hv' with rfl | rfl <;> decide
 
 /-- The composed Boolean answer agrees with all three rendition predicates. -/
@@ -99,12 +99,12 @@ theorem checkedDecodedRendition_meets {w : ℕ} {p : Program} {f checkOuter chec
   have hOutBit : outerGood ≤ 1 := by assumption
   sep_step
   · have hbad : (0 : ℕ) = 1 ↔ R.IsRendition S ∧ R.IsCylindrical ∧ R.DepthAtMost S d := by
-      refine ⟨fun h => by omega, fun h => ?_⟩
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       have := hOut.mpr (hEq.mpr h).1
-      omega
+      wr_omega
     simp only [Nat.cast_add]
     sep_run
-  · obtain ⟨ho, hoOrder⟩ := hOut.mp (by omega)
+  · obtain ⟨ho, hoOrder⟩ := hOut.mp (by wr_omega)
     sep_step
     sep_apply (show Assn.block faces (1 + R.cells.length) =
       ⨆ x, (faces ↦ x) * Assn.block (faces + 1) R.cells.length by
@@ -115,13 +115,13 @@ theorem checkedDecodedRendition_meets {w : ℕ} {p : Program} {f checkOuter chec
     sep_apply block_head_le faces R.cells.length R.outer
     sep_step
     · have hbad : (0 : ℕ) = 1 ↔ R.IsRendition S ∧ R.IsCylindrical ∧ R.DepthAtMost S d := by
-        refine ⟨fun h => by omega, fun h => ?_⟩
+        refine ⟨fun h => by wr_omega, fun h => ?_⟩
         have hh := hEq.mpr h
         have := hCell.mpr ⟨hh.2.1, hh.2.2.1⟩
-        omega
+        wr_omega
       simp only [Nat.cast_add]
       sep_run
-    · have hCF := hCell.mp (by omega)
+    · have hCF := hCell.mp (by wr_omega)
       sep_step
       sep_step from (R.map, R.cells, S.graph.n, (0 : ℕ))
       sep_step from (R.map, R.cells, S.graph.m, (1 : ℕ))

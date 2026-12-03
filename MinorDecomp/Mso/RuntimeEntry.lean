@@ -57,14 +57,14 @@ private theorem split_for_buildTree (hp endArena compileMem btMem budget r : ℕ
   have hmerge : Assn.free endArena (hp + 1 + compileMem - endArena) *
       Assn.free (hp + 1 + compileMem) (budget - 1 - compileMem + r) =
       Assn.free endArena (hp + budget - endArena + r) := by
-    have ha : endArena + (hp + 1 + compileMem - endArena) = hp + 1 + compileMem := by omega
+    have ha : endArena + (hp + 1 + compileMem - endArena) = hp + 1 + compileMem := by wr_omega
     have hsum : (hp + 1 + compileMem - endArena) + (budget - 1 - compileMem + r) =
-        hp + budget - endArena + r := by omega
+        hp + budget - endArena + r := by wr_omega
     have hfa := (Assn.free_add' endArena (hp + 1 + compileMem - endArena) (budget - 1 - compileMem + r)).symm
     rw [ha, hsum] at hfa
     exact hfa
   rw [hmerge]
-  have hsp : hp + budget - endArena + r = btMem + (hp + budget - (endArena + btMem) + r) := by omega
+  have hsp : hp + budget - endArena + r = btMem + (hp + budget - (endArena + btMem) + r) := by wr_omega
   rw [hsp, Assn.free_add']
   exact Assn.le_mul_gc _
 
@@ -76,8 +76,8 @@ private theorem split_for_execAuto (hp base dpLen nT budget r : ℕ)
       Assn.free (base + dpLen + nT) nT *
       Assn.free (base + dpLen + nT + nT) r *
       Assn.gc := by
-  set endPtr := base + dpLen + nT + nT
-  have hsp : hp + budget - base + r = dpLen + (nT + (nT + (r + (hp + budget - endPtr)))) := by omega
+  wr_set endPtr := base + dpLen + nT + nT
+  have hsp : hp + budget - base + r = dpLen + (nT + (nT + (r + (hp + budget - endPtr)))) := by wr_omega
   rw [hsp, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
   have hgc : Assn.free (endPtr + r) (hp + budget - endPtr) ≤ Assn.gc :=
     le_trans (Assn.free_le_block _ _) (Assn.noDebt_block _ _)
@@ -126,41 +126,41 @@ theorem bagQueryRuntime_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV n
     have h2 : runtimeMaxQ k φ ≤ bagQueryTheta (k, φ.encode) := by
       unfold runtimeMaxQ bagQueryTheta
       dsimp only
-      exact tower2_mono_left (by have := runtimeQueryH_add_le_bagQueryHeight φ; omega)
+      exact tower2_mono_left (by have := runtimeQueryH_add_le_bagQueryHeight φ; wr_omega)
     exact le_trans h1 h2
   have hwb_le : witnessBound nV nE L.graph.n L.graph.m < (nV + nE + 10) * bagQueryInputSize L D :=
     witnessBound_lt_space φ k L D
   have hnvne_le : nV + nE + 10 ≤ (nV + nE + 10) * bagQueryInputSize L D :=
     Nat.le_mul_of_pos_right _ hS_pos
-  set thS := bagQueryTheta (k, φ.encode) * bagQueryInputSize L D
-  set budget := 1 + thS
+  wr_set thS := bagQueryTheta (k, φ.encode) * bagQueryInputSize L D
+  wr_set budget := 1 + thS
   have hbud_def : budget = 1 + thS := rfl
   clear_value thS budget
-  have hbud_1m : 1000000 < budget := by omega
-  have hw100 : 100 < 2 ^ w := by omega
-  have hfit0 := hfit_all 0 (by omega)
-  have hcm_le : 1 + runtimeCompileMem k φ ≤ budget := by omega
-  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; omega
-  have hget0 : φ.encode[0]'(by omega) = lv := by simp [Formula.encode]
-  have hget1 : φ.encode[1]'(by omega) = le := by simp [Formula.encode]
-  have hget4 : φ.encode[4]'(by omega) = nV := by simp [Formula.encode]
-  have hget5 : φ.encode[5]'(by omega) = nE := by simp [Formula.encode]
-  have hsig_w : treeAlphabetSize k lv le < 2 ^ w := by omega
-  have h3_w : 3 ^ (k + 1) < 2 ^ w := by unfold treeAlphabetSize at hsig_w; omega
-  have hwb_w : witnessBound nV nE L.graph.n L.graph.m < 2 ^ w := by omega
+  have hbud_1m : 1000000 < budget := by wr_omega
+  have hw100 : 100 < 2 ^ w := by wr_omega
+  have hfit0 := hfit_all 0 (by wr_omega)
+  have hcm_le : 1 + runtimeCompileMem k φ ≤ budget := by wr_omega
+  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; wr_omega
+  have hget0 : φ.encode[0]'(by wr_omega) = lv := by simp [Formula.encode]
+  have hget1 : φ.encode[1]'(by wr_omega) = le := by simp [Formula.encode]
+  have hget4 : φ.encode[4]'(by wr_omega) = nV := by simp [Formula.encode]
+  have hget5 : φ.encode[5]'(by wr_omega) = nE := by simp [Formula.encode]
+  have hsig_w : treeAlphabetSize k lv le < 2 ^ w := by wr_omega
+  have h3_w : 3 ^ (k + 1) < 2 ^ w := by unfold treeAlphabetSize at hsig_w; wr_omega
+  have hwb_w : witnessBound nV nE L.graph.n L.graph.m < 2 ^ w := by wr_omega
   have hbt_sum : 43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10 =
       buildTreeMem k L.graph.n L.graph.m D.k := rfl
-  have hnvne_w : nV + nE < 2 ^ w := by omega
+  have hnvne_w : nV + nE < 2 ^ w := by wr_omega
   clear hS_pos hth_1m hth_le_thS hsig_le hwb_le hnvne_le
   sep_words
   sep_apply split_runtime_init_free hp (runtimeCompileMem k φ) budget r hcm_le
   sep_step from ⟨k, lv, le, nV, nE, φ⟩ -- resAddr := compP(...)
   clear hcomp
   try subst resAddr
-  set cm0 := runtimeCompileMem k φ
-  set hdr0 := runtimeCompileHdr k lv le nV nE φ.encodeBody.length
-  set ac0 := runtimeArenaCap k φ
-  set compC0 := runtimeCompileCost k φ
+  wr_set cm0 := runtimeCompileMem k φ
+  wr_set hdr0 := runtimeCompileHdr k lv le nV nE φ.encodeBody.length
+  wr_set ac0 := runtimeArenaCap k φ
+  wr_set compC0 := runtimeCompileCost k φ
   have hcm_def : cm0 = hdr0 + 6 + ac0 := rfl
   clear_value cm0 hdr0 ac0 compC0
   have htbl_ge : hp + 1 + hdr0 + 6 ≤ tblPtr := by assumption
@@ -168,12 +168,12 @@ theorem bagQueryRuntime_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV n
       (queryDTA k φ).numStates) + deadAfter =
       hp + 1 + hdr0 + 6 + bump := by assumption
   have hbump_le : bump ≤ ac0 := by assumption
-  set endArena0 := hp + 1 + hdr0 + 6 + bump
+  wr_set endArena0 := hp + 1 + hdr0 + 6 + bump
   have hend_def : endArena0 = hp + 1 + hdr0 + 6 + bump := rfl
   clear_value endArena0
-  have hend_lo : hp + 1 ≤ endArena0 := by omega
-  have hend_hi : endArena0 ≤ hp + 1 + cm0 := by omega
-  have hfree_eq : ac0 - bump = hp + 1 + cm0 - endArena0 := by omega
+  have hend_lo : hp + 1 ≤ endArena0 := by wr_omega
+  have hend_hi : endArena0 ≤ hp + 1 + cm0 := by wr_omega
+  have hfree_eq : ac0 - bump = hp + 1 + cm0 - endArena0 := by wr_omega
   rw [hfree_eq]
   sep_step; rw [hget0] at hlv_1; subst lv_1
   sep_step; rw [hget1] at hle_1; subst le_1
@@ -191,7 +191,7 @@ theorem bagQueryRuntime_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV n
   have hgl : glueCode = 3 ^ (k + 1) := by assumption
   subst glueCode
   sep_apply split_for_buildTree hp endArena0 cm0
-    (buildTreeMem k L.graph.n L.graph.m D.k) budget r hend_lo hend_hi hcm_le (by omega)
+    (buildTreeMem k L.graph.n L.graph.m D.k) budget r hend_lo hend_hi hcm_le (by wr_omega)
   have hbuild_k := hbuild k
   sep_step from (L, D) -- nT := buildP(...)
   clear hbuild hbuild_k hfit0
@@ -211,10 +211,10 @@ theorem bagQueryRuntime_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV n
   have hfit_nT := hfit_all nT hnT_lt
   have htime_nT := htime_all nT hnT_lt
   clear hfit_all htime_all
-  set btC0 := buildTreeCost k L D
+  wr_set btC0 := buildTreeCost k L D
   clear_value btC0
   have hend_fit : endArena0 + buildTreeMem k L.graph.n L.graph.m D.k + (nT + 1) * Q + nT + nT ≤ hp + budget := by
-    rw [hQ]; omega
+    rw [hQ]; wr_omega
   sep_step; subst btMem; rw [hbt_sum]
   sep_step; subst endPtr
   subst Q; subst initQ; subst total; subst deltaLen
@@ -223,8 +223,8 @@ theorem bagQueryRuntime_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV n
   have hexecComp_k := hexecComp k
   sep_step from (⟨L, D, nT, vertNode, edgeNode, tLabel, tLeft, tRight, tOrder, B, AT⟩ : BagQueryAutoInput φ k) -- hit := execCompP(...)
   clear hexecComp hexecComp_k hvn_len hen_len htop hvert_pos hedge_pos hbt_sum hgl
-  set bt0 := buildTreeMem k L.graph.n L.graph.m D.k
-  set execC0 := bagQueryExecAutoCost φ k nT L.graph.n L.graph.m
+  wr_set bt0 := buildTreeMem k L.graph.n L.graph.m D.k
+  wr_set execC0 := bagQueryExecAutoCost φ k nT L.graph.n L.graph.m
   clear_value bt0 execC0
   sep_step -- mem[hp] := hit
   sep_apply (show

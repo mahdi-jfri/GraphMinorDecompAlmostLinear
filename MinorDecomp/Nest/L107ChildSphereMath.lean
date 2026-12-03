@@ -50,7 +50,7 @@ noncomputable def l107ChildInnerMask {G : Graph} {n : ℕ} (B : BandSphere G n)
   eList.map fun e =>
     if e ∈ E_ctr ∨
         ∃ k ∈ B.l107PeelSurvKs m,
-          B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen ∧
+          B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen ∧
             e ∈ B.cells[k].edges
     then 1 else 0
 
@@ -84,48 +84,48 @@ structure L107SphereChildData (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr :
     (rev : Bool) (vList eList : List ℕ) (M_tr : NodeMap) where
   ch : B.SphereChild m q hmq V_ctr E_ctr rev
   hS_eq : ch.S_c = l107ChildSociety G vList eList (if rev then B.topList.reverse else B.topList)
-  hR_eq : ch.R_c = l107ChildRend vList eList (B.l107PeelMap m (by omega))
-    (B.l107PeelOuterF m (by omega)).1
-    ⟨B.l107PeelCtrPorts m (by omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by omega)).1⟩
-    (B.l107PeelOrdCells m (by omega))
+  hR_eq : ch.R_c = l107ChildRend vList eList (B.l107PeelMap m (by wr_omega))
+    (B.l107PeelOuterF m (by wr_omega)).1
+    ⟨B.l107PeelCtrPorts m (by wr_omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by wr_omega)).1⟩
+    (B.l107PeelOrdCells m (by wr_omega))
   hT_map : ch.T_c.map = M_tr
   harc : ch.arcChoice_c = fun _ => false
   hvInv : ch.vInv = l107ChildVInv vList
   heInv : ch.eInv = l107ChildEInv eList
   hvEmb : ch.emb.vEmb = fun u => vList.getD u 0
   heEmb : ch.emb.eEmb = fun i => eList.getD i 0
-  houter : ch.T_c.outerFlag.1 = (B.l107PeelOuterF m (by omega)).1
-  hcenter : ch.T_c.centerFlag.1 = (B.l107PeelCenterF m (by omega)).1
+  houter : ch.T_c.outerFlag.1 = (B.l107PeelOuterF m (by wr_omega)).1
+  hcenter : ch.T_c.centerFlag.1 = (B.l107PeelCenterF m (by wr_omega)).1
   hRc_len : ch.R_c.cells.length = 1 + (B.l107PeelSurvKs m).length
   hshrunk_zero : ∀ b (h0 : 0 < ch.R_c.cells.length),
-    (ch.T_c.shrunkFace (fun _ => b) ⟨0, h0⟩).1 = (B.l107PeelCenterF m (by omega)).1
-  hshrunk_int : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length),
-    B.l107PeelIsInt m (by omega) j = true →
+    (ch.T_c.shrunkFace (fun _ => b) ⟨0, h0⟩).1 = (B.l107PeelCenterF m (by wr_omega)).1
+  hshrunk_int : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length),
+    B.l107PeelIsInt m (by wr_omega) j = true →
     let k := (B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
-    (ch.T_c.shrunkFace (fun _ => false) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩).1 =
-      (B.l107PeelOtn m (by omega) (B.refs k).faceA).1 ∧
-    (ch.T_c.shrunkFace (fun _ => true) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩).1 =
-      (B.l107PeelOtn m (by omega) (B.refs k).faceB).1
-  hshrunk_bdry : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length),
-    B.l107PeelIsInt m (by omega) j = false →
-    (ch.T_c.shrunkFace (fun _ => false) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩).1 =
-      (B.l107PeelMap m (by omega)).F +
-        4 * (l107ChildBdryKs (B.l107PeelOrdCells m (by omega)).length (B.l107PeelIsInt m (by omega))).idxOf j ∧
-    (ch.T_c.shrunkFace (fun _ => true) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩).1 =
-      (B.l107PeelMap m (by omega)).F +
-        4 * (l107ChildBdryKs (B.l107PeelOrdCells m (by omega)).length (B.l107PeelIsInt m (by omega))).idxOf j + 2
+    (ch.T_c.shrunkFace (fun _ => false) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩).1 =
+      (B.l107PeelOtn m (by wr_omega) (B.refs k).faceA).1 ∧
+    (ch.T_c.shrunkFace (fun _ => true) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩).1 =
+      (B.l107PeelOtn m (by wr_omega) (B.refs k).faceB).1
+  hshrunk_bdry : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length),
+    B.l107PeelIsInt m (by wr_omega) j = false →
+    (ch.T_c.shrunkFace (fun _ => false) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩).1 =
+      (B.l107PeelMap m (by wr_omega)).F +
+        4 * (l107ChildBdryKs (B.l107PeelOrdCells m (by wr_omega)).length (B.l107PeelIsInt m (by wr_omega))).idxOf j ∧
+    (ch.T_c.shrunkFace (fun _ => true) ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩).1 =
+      (B.l107PeelMap m (by wr_omega)).F +
+        4 * (l107ChildBdryKs (B.l107PeelOrdCells m (by wr_omega)).length (B.l107PeelIsInt m (by wr_omega))).idxOf j + 2
   hchord_zero : ∀ (h0 : 0 < ch.R_c.cells.length),
     ch.T_c.chordWords ⟨0, h0⟩ = []
-  hchord_int : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length),
-    B.l107PeelIsInt m (by omega) j = true →
+  hchord_int : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length),
+    B.l107PeelIsInt m (by wr_omega) j = true →
     let k := (B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
-    ch.T_c.chordWords ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩ =
-      l107ChildIntChordWords B m (by omega) k
-  hchord_bdry : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length),
-    B.l107PeelIsInt m (by omega) j = false →
-    ch.T_c.chordWords ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by omega)]; omega⟩ =
-      l107ChildBdryChordWords (B.l107PeelMap m (by omega)).F
-        ((l107ChildBdryKs (B.l107PeelOrdCells m (by omega)).length (B.l107PeelIsInt m (by omega))).idxOf j)
+    ch.T_c.chordWords ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩ =
+      l107ChildIntChordWords B m (by wr_omega) k
+  hchord_bdry : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length),
+    B.l107PeelIsInt m (by wr_omega) j = false →
+    ch.T_c.chordWords ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m (by wr_omega)]; wr_omega⟩ =
+      l107ChildBdryChordWords (B.l107PeelMap m (by wr_omega)).F
+        ((l107ChildBdryKs (B.l107PeelOrdCells m (by wr_omega)).length (B.l107PeelIsInt m (by wr_omega))).idxOf j)
   hinnerMask : ∀ i : Fin q,
     ch.T_c.innerMask ch.arcChoice_c
         (ch.T_c.fullTrace ch.hR_c (ch.hN_c.grounded i) (ch.hN_c.avoids_center i)) =
@@ -163,12 +163,12 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
       e ∈ E_ctr ∨
       ∃ k : Fin B.cells.length, B.outM m (B.refs k).faceA ∧ B.inTop (B.refs k).faceA ∧ e ∈ B.cells[k].edges) :
     Nonempty (B.L107SphereChildData m q hmq V_ctr E_ctr rev vList eList
-      (l107ChildTracedMap vList eList (B.l107PeelMap m (by omega)) (B.l107PeelOuterF m (by omega)).1
-        ⟨B.l107PeelCtrPorts m (by omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by omega)).1⟩
-        (B.l107PeelOrdCells m (by omega)) (B.l107PeelIsInt m (by omega))
-        (B.l107PeelOrdCells_face_lt m (by omega)))) := by
+      (l107ChildTracedMap vList eList (B.l107PeelMap m (by wr_omega)) (B.l107PeelOuterF m (by wr_omega)).1
+        ⟨B.l107PeelCtrPorts m (by wr_omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by wr_omega)).1⟩
+        (B.l107PeelOrdCells m (by wr_omega)) (B.l107PeelIsInt m (by wr_omega))
+        (B.l107PeelOrdCells_face_lt m (by wr_omega)))) := by
   classical
-  have hm_le : m ≤ 3 * n := by omega
+  have hm_le : m ≤ 3 * n := by wr_omega
   obtain ⟨ph⟩ := B.l107PeelHost hmq V_ctr E_ctr rev c1 c2 c3 c4 c5 c6
   let c_ctr : Cell := ⟨B.l107PeelCtrPorts m hm_le, V_ctr, E_ctr, (B.l107PeelCenterF m hm_le).1⟩
   let ordCells := B.l107PeelOrdCells m hm_le
@@ -191,7 +191,7 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
     outerF centerF c_ctr ordCells rfl ph.hR_host ph.hord_le3 isInt ph.hbdry_two ph.intRef
     hint_faceA ph.hint_ne_outer ph.hint_ne_center ph.hint_ne_bdry ph.hint_faces_disj
     ph.hint_chords_disj hord_f_lt
-    (fun i : Fin q => B.D ⟨m + i.1, by omega⟩)
+    (fun i : Fin q => B.D ⟨m + i.1, by wr_omega⟩)
     (fun i : Fin q => B.l107PeelRingTrace m q hmq i)
     ph.hD_cyc ph.hD_disj ph.hD_avoids_ctr ph.hD_two_cells ph.hD_int_cells
     ph.hΓ_cyc ph.hΓ_lab_some ph.hΓ_nodes ph.hΓ_sep ph.hΓ_nested ph.hΓ_match
@@ -284,10 +284,10 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
     rw [dite_eq_left cyl.tr.hRc_center.symm]
   · intro j hj
     let k := (B.l107PeelSurvKs m)[j.1]'(B.l107PeelOrdCells_length m hm_le ▸ j.2)
-    have hne0 : j.1 + 1 ≠ ch.R_c.center := by rw [cyl.tr.hRc_center]; omega
+    have hne0 : j.1 + 1 ≠ ch.R_c.center := by rw [cyl.tr.hRc_center]; wr_omega
     unfold TracedMap.chordWords l107ChildIntChordWords
     rw [dite_eq_right hne0]
-    have hcell : ch.R_c.cells[j.1 + 1]'(by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; omega) =
+    have hcell : ch.R_c.cells[j.1 + 1]'(by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; wr_omega) =
         ⟨ordCells[j].ports.map cyl.tr.vInv, ordCells[j].verts.map cyl.tr.vInv,
          ordCells[j].edges.map cyl.tr.eInv, ordCells[j].face⟩ := cyl.tr.hRc_cell_succ j
     have hports_eq : (ordCells[j.1]'j.2).ports = B.cells[k].ports := by
@@ -305,7 +305,7 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
     have hbV : b ∈ ph.H_c.verts :=
       (ph.hR_host.2.2.2.2.1 ordCells[j] (List.mem_cons_of_mem _ (List.getElem_mem j.2))).2.2.1 b
         ((ph.hR_host.2.2.2.2.1 ordCells[j] (List.mem_cons_of_mem _ (List.getElem_mem j.2))).2.1 b (hports_eq.symm ▸ hb))
-    have hch := cyl.tr.hchord_int ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; omega⟩ hne0 hj
+    have hch := cyl.tr.hchord_int ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; wr_omega⟩ hne0 hj
       (cyl.tr.vInv a) (cyl.tr.vInv b)
     simp only [Function.comp_apply]
     rw [congrArg Fin.val hch]
@@ -319,10 +319,10 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
       rw [(cyl.tr.hv_right a haV).1, (cyl.tr.hv_right b hbV).1]
       exact congrArg Fin.val (ph.hint_chord_eq j hj a ha b hb hab)
   · intro j hj
-    have hne0 : j.1 + 1 ≠ ch.R_c.center := by rw [cyl.tr.hRc_center]; omega
+    have hne0 : j.1 + 1 ≠ ch.R_c.center := by rw [cyl.tr.hRc_center]; wr_omega
     unfold TracedMap.chordWords l107ChildBdryChordWords
     rw [dite_eq_right hne0]
-    let jIdx : Fin ch.R_c.cells.length := ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; omega⟩
+    let jIdx : Fin ch.R_c.cells.length := ⟨j.1 + 1, by rw [hRc_len, ← B.l107PeelOrdCells_length m hm_le]; wr_omega⟩
     have hcp := cyl.tr.hR_c.cell_props (List.getElem_mem jIdx.2)
     have hlen2 : (ch.R_c.cells[jIdx.1]'jIdx.2).ports.length = 2 := by
       show (cyl.tr.R_c.cells[j.1 + 1]'jIdx.2).ports.length = 2
@@ -368,7 +368,7 @@ theorem l107SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List 
           (ch.T_c.fullTrace ch.hR_c (ch.hN_c.grounded i) (ch.hN_c.avoids_center i))).edges ↔
         eList[idx]'hidx_e ∈ E_ctr ∨
           ∃ k ∈ B.l107PeelSurvKs m,
-            B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen ∧
+            B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen ∧
               eList[idx]'hidx_e ∈ B.cells[k].edges := by
       rw [ch.hIE_M i idx hidx_m, hemb]
       constructor
@@ -408,13 +408,13 @@ theorem l107ChildOf {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     let E_ctr := setList S.graph.m (d.ctrE m Z₂ side o)
     let vList := l107ChildSetList S.graph.n (d.holeV m Z₂ side o)
     let eList := l107ChildSetList S.graph.m (d.holeE m Z₂ side o)
-    Nonempty (B.L107SphereChildData m q (by omega) V_ctr E_ctr (d.rev o) vList eList
-      (l107ChildTracedMap vList eList (B.l107PeelMap m (by omega)) (B.l107PeelOuterF m (by omega)).1
-        ⟨B.l107PeelCtrPorts m (by omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by omega)).1⟩
-        (B.l107PeelOrdCells m (by omega)) (B.l107PeelIsInt m (by omega))
-        (B.l107PeelOrdCells_face_lt m (by omega)))) := by
+    Nonempty (B.L107SphereChildData m q (by wr_omega) V_ctr E_ctr (d.rev o) vList eList
+      (l107ChildTracedMap vList eList (B.l107PeelMap m (by wr_omega)) (B.l107PeelOuterF m (by wr_omega)).1
+        ⟨B.l107PeelCtrPorts m (by wr_omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by wr_omega)).1⟩
+        (B.l107PeelOrdCells m (by wr_omega)) (B.l107PeelIsInt m (by wr_omega))
+        (B.l107PeelOrdCells_face_lt m (by wr_omega)))) := by
   intro B V_ctr E_ctr vList eList
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   obtain ⟨c1', c3', c5'⟩ := d.ctr_conds hm hA o
   have hV_iff : ∀ v, v ∈ V_ctr ↔ v ∈ d.ctrV m Z₂ side o := fun v => mem_setList d.ctrV_lt
   have hE_iff : ∀ e, e ∈ E_ctr ↔ e ∈ d.ctrE m Z₂ side o := fun e => mem_setList d.ctrE_lt
@@ -426,7 +426,7 @@ theorem l107ChildOf {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     rcases he with ⟨hcore, _⟩ | ⟨hreg, _⟩
     · exact (B.insideE_ends (B.coreE_sub_insideE hcore)).1
     · exact (d.regE_ends hreg).1
-  exact B.l107SphereChild m q (by omega) V_ctr E_ctr (d.rev o)
+  exact B.l107SphereChild m q (by wr_omega) V_ctr E_ctr (d.rev o)
     (fun v hv => (hV_iff v).mpr (c1' v hv))
     (fun v hv => d.ctrV_lt v ((hV_iff v).mp hv))
     (fun e he => by
@@ -454,7 +454,7 @@ theorem l107Children_parts (hCyl : R.IsCylindrical) {hs : 0 < s}
     (hout_holes : ∀ o, (out.holes o).1 = (d.hole o).1)
     {M_tr : Fin κ.openings → NodeMap}
     (chData : ∀ o : Fin κ.openings,
-      (d.sph o).L107SphereChildData m q (by omega)
+      (d.sph o).L107SphereChildData m q (by wr_omega)
         (setList S.graph.n (d.ctrV m Z₂ side o))
         (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)
         (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
@@ -468,7 +468,7 @@ theorem l107Children_parts (hCyl : R.IsCylindrical) {hs : 0 < s}
       List.ofFn (fun o =>
         encodeCylinder (chData o).ch.T_c (chData o).ch.hR_c (fun _ => false)
           (chData o).ch.hN_c (d.childRay hP hmq (chData o).ch)) ++
-      List.ofFn (fun o => List.ofFn fun k => d.rayEnd (m := m) hP (by omega) o k) := by
+      List.ofFn (fun o => List.ofFn fun k => d.rayEnd (m := m) hP (by wr_omega) o k) := by
   intro bc
   unfold BandChildren.childrenParts
   congr 1

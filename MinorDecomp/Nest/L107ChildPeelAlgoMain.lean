@@ -102,14 +102,14 @@ private lemma l107_free_split_two (p F topLen mLen : ℕ) :
       Assn.free (p + F + F + F + F + F + F + F + topLen + F + F + mLen) (8 * F + topLen) := by
   have h1 : l107PeelTwoScratch F topLen mLen =
       (F + F) + (F + (F + (F + (F + (F + (topLen + ((2 * F + mLen) + (8 * F + topLen)))))))) := by
-    unfold l107PeelTwoScratch; omega
+    unfold l107PeelTwoScratch; wr_omega
   rw [h1, l107_free_split p (F + F), l107_free_split (p + (F + F)) F,
       l107_free_split (p + (F + F) + F) F, l107_free_split (p + (F + F) + F + F) F,
       l107_free_split (p + (F + F) + F + F + F) F, l107_free_split (p + (F + F) + F + F + F + F) F,
       l107_free_split (p + (F + F) + F + F + F + F + F) topLen,
       l107_free_split (p + (F + F) + F + F + F + F + F + topLen) (2 * F + mLen)]
   have h2 : p + F + F + F + F + F + F + F + topLen + 2 * F + mLen =
-      p + F + F + F + F + F + F + F + topLen + F + F + mLen := by omega
+      p + F + F + F + F + F + F + F + topLen + F + F + mLen := by wr_omega
   simp only [← Nat.add_assoc, mul_assoc]
   rw [h2]
 
@@ -117,7 +117,7 @@ private lemma l107_two_blk_F {F F1 : ℕ} (hF1 : F1 ≤ F) (a : ℕ) (L : List �
     Assn.list a L * Assn.free (a + F1) (F - F1) ≤ Assn.block a F := by
   calc _ ≤ Assn.block a F1 * Assn.block (a + F1) (F - F1) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hL) (Assn.free_le_block _ _)
-    _ = Assn.block a F := by rw [l107_block_merge, show F1 + (F - F1) = F by omega]
+    _ = Assn.block a F := by rw [l107_block_merge, show F1 + (F - F1) = F by wr_omega]
 
 private lemma l107_two_blk_merge_10 (pScr F topLen mLen : ℕ) :
     Assn.block pScr F * Assn.block (pScr + F) F * Assn.block (pScr + F + F) F *
@@ -128,17 +128,17 @@ private lemma l107_two_blk_merge_10 (pScr F topLen mLen : ℕ) :
     Assn.block (pScr + F + F + F + F + F + F + F + topLen + F + F + mLen) (8 * F + topLen) =
     Assn.block pScr (l107PeelTwoScratch F topLen mLen) := by
   rw [l107_block_merge,
-      show pScr + F + F = pScr + (F + F) by omega, l107_block_merge,
-      show pScr + (F + F) + F = pScr + (F + F + F) by omega, l107_block_merge,
-      show pScr + (F + F + F) + F = pScr + (F + F + F + F) by omega, l107_block_merge,
-      show pScr + (F + F + F + F) + F = pScr + (F + F + F + F + F) by omega, l107_block_merge,
-      show pScr + (F + F + F + F + F) + F = pScr + (F + F + F + F + F + F) by omega, l107_block_merge,
-      show pScr + (F + F + F + F + F + F) + F = pScr + (F + F + F + F + F + F + F) by omega, l107_block_merge,
+      show pScr + F + F = pScr + (F + F) by wr_omega, l107_block_merge,
+      show pScr + (F + F) + F = pScr + (F + F + F) by wr_omega, l107_block_merge,
+      show pScr + (F + F + F) + F = pScr + (F + F + F + F) by wr_omega, l107_block_merge,
+      show pScr + (F + F + F + F) + F = pScr + (F + F + F + F + F) by wr_omega, l107_block_merge,
+      show pScr + (F + F + F + F + F) + F = pScr + (F + F + F + F + F + F) by wr_omega, l107_block_merge,
+      show pScr + (F + F + F + F + F + F) + F = pScr + (F + F + F + F + F + F + F) by wr_omega, l107_block_merge,
       show pScr + (F + F + F + F + F + F + F) + topLen =
-        pScr + (F + F + F + F + F + F + F + topLen) by omega, l107_block_merge,
+        pScr + (F + F + F + F + F + F + F + topLen) by wr_omega, l107_block_merge,
       show pScr + (F + F + F + F + F + F + F + topLen) + F + F + mLen =
-        pScr + (F + F + F + F + F + F + F + topLen + (2 * F + mLen)) by omega, l107_block_merge]
-  congr 1; unfold l107PeelTwoScratch; omega
+        pScr + (F + F + F + F + F + F + F + topLen + (2 * F + mLen)) by wr_omega, l107_block_merge]
+  congr 1; unfold l107PeelTwoScratch; wr_omega
 
 public theorem l107PeelTwoCut_meets {w : ℕ} {p : Program} {f p1P p2P : ℕ}
     (hp : p.procs[f]? = some (l107PeelTwoCut p1P p2P))
@@ -265,19 +265,19 @@ public theorem l107ChildPeel1Or2_meets {w : ℕ} {p : Program} {f oneP twoP : �
   sep_enter s with hw2 hpT0 hpT1 hpT2 hpLab hpTop hpMCyc hpOutM hpInTop hpOTN hpNT0 hpNT1 hpNT2 hpNLab hpRes hpScr
   have hle_scr : l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length ≤
       l107PeelTwoScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length s.mCycWords.length := by
-    unfold l107PeelOneScratch l107PeelTwoScratch; omega
+    unfold l107PeelOneScratch l107PeelTwoScratch; wr_omega
   have hle_cost : l107PeelOneCutCost s.B.M.F (s.B.Γ (BandSphere.top s.n)).length + 30 ≤
       l107ChildPeel1Or2Cost s.B.M.F (s.B.Γ (BandSphere.top s.n)).length s.mCycWords.length := by
     unfold l107ChildPeel1Or2Cost l107PeelTwoCutCost l107PeelTwoP1Cost l107PeelTwoP2Cost
       l107PeelOneCutCost l107FillAndCopyCost l107CopyComposeCost
-    omega
+    wr_omega
   sep_step
   · have hsp : Assn.free pScr (l107PeelTwoScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length s.mCycWords.length) =
         Assn.free pScr (l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length) *
         Assn.free (pScr + l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length)
           (l107PeelTwoScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length s.mCycWords.length -
             l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length) := by
-      rw [← l107_free_split]; congr 1; omega
+      rw [← l107_free_split]; congr 1; wr_omega
     sep_apply hsp
     sep_step from s
     have hmg : Assn.block pScr (l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length) *
@@ -290,7 +290,7 @@ public theorem l107ChildPeel1Or2_meets {w : ℕ} {p : Program} {f oneP twoP : �
               (l107PeelTwoScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length s.mCycWords.length -
                 l107PeelOneScratch s.B.M.F (s.B.Γ (BandSphere.top s.n)).length) :=
             Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
-        _ = _ := by rw [l107_block_merge]; congr 1; omega
+        _ = _ := by rw [l107_block_merge]; congr 1; wr_omega
     sep_apply hmg
     sep_run
   · dsimp only [l107ChildPeel1Or2Cost]

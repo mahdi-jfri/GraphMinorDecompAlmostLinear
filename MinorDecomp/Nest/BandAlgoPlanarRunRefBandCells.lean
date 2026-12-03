@@ -74,12 +74,12 @@ end
 
 private lemma csrListOffs_getD_le (B : List (List ℕ)) (i : ℕ) (hi : i < B.length + 1) :
     (csrListOffs B).getD i 0 ≤ B.flatten.length := by
-  rw [List.getD_eq_getElem _ _ (by simp [csrListOffs]; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp [csrListOffs]; wr_omega)]
   simp only [csrListOffs, List.getElem_ofFn]
   have hsub := List.take_append_drop i B
   have hlen : (B.take i).flatten.length + (B.drop i).flatten.length = B.flatten.length := by
     rw [← List.length_append, ← List.flatten_append, hsub]
-  omega
+  wr_omega
 
 private lemma cells_copy_pair (L1 L2 : List ℕ) :
     ((List.replicate (L1.length + L2.length) 0).take 0 ++ (L1.drop 0).take L1.length ++
@@ -101,8 +101,8 @@ public theorem lpRunRefBandConcatCsr_meets {w : ℕ} {p : Program} {fn copyOffP 
     Meets w p fn ((lpRunRefBandConcatCsrSpec w).withCost fun x _ => lpRunRefBandConcatCsrCost x.1 x.2) := by
   sep_enter ⟨A, B⟩ with hpAF hpAO hpRF hpRO hqF hqO har hw
   dsimp only [lpRunRefBandConcatCsrCost] at *
-  set nA := A.length; set nR := B.length
-  set aLen := A.flatten.length; set rLen := B.flatten.length
+  wr_set nA := A.length; wr_set nR := B.length
+  wr_set aLen := A.flatten.length; wr_set rLen := B.flatten.length
   have hAOL : (csrListOffs A).length = nA + 1 := by simp [csrListOffs, nA]
   have hBOL : (csrListOffs B).length = nR + 1 := by simp [csrListOffs, nR]
   sep_apply (show Assn.free qF (aLen + rLen) = Assn.list qF (List.replicate (aLen + rLen) 0) from rfl)
@@ -117,13 +117,13 @@ public theorem lpRunRefBandConcatCsr_meets {w : ℕ} {p : Program} {fn copyOffP 
       (List.replicate (nA + nR + 1) 0).drop (0 + nA) =
       (csrListOffs A).take nA ++ List.replicate (nR + 1) 0 := by
     simp only [List.take_zero, List.nil_append, List.drop_zero, Nat.zero_add, List.drop_replicate]
-    congr 2; omega
+    congr 2; wr_omega
   rw [hmidO]
-  have htkL : ((csrListOffs A).take nA).length = nA := by rw [List.length_take, hAOL]; omega
+  have htkL : ((csrListOffs A).take nA).length = nA := by rw [List.length_take, hAOL]; wr_omega
   have haddBd : ∀ i < nR + 1, aLen + (csrListOffs B).getD (0 + i) 0 < 2 ^ w := by
     intro i hi
     have hle := csrListOffs_getD_le B i hi
-    rw [Nat.zero_add]; omega
+    rw [Nat.zero_add]; wr_omega
   sep_step from (⟨csrListOffs B, 0, nR + 1, aLen,
     (csrListOffs A).take nA ++ List.replicate (nR + 1) 0, nA⟩ : LpRunRefBandAddOffInput)
   have hfinO : ((csrListOffs A).take nA ++ List.replicate (nR + 1) 0).take nA ++
@@ -133,7 +133,7 @@ public theorem lpRunRefBandConcatCsr_meets {w : ℕ} {p : Program} {fn copyOffP 
     rw [lpRunRefBand_csrListOffs_append A B]
     have h1 : ((csrListOffs A).take nA ++ List.replicate (nR + 1) 0).take nA =
         (csrListOffs A).take nA := by
-      rw [List.take_append_of_le_length (by omega), List.take_take, Nat.min_self]
+      rw [List.take_append_of_le_length (by wr_omega), List.take_take, Nat.min_self]
     have h2 : ((csrListOffs B).drop 0).take (nR + 1) = csrListOffs B := by
       rw [List.drop_zero, ← hBOL, List.take_length]
     have h3 : ((csrListOffs A).take nA ++ List.replicate (nR + 1) 0).drop (nA + (nR + 1)) = [] := by
@@ -264,9 +264,9 @@ public theorem lpRunRefBandSurfMeta_meets {w : ℕ} {p : Program}
     hpFAA hpFBA hpChA hpMapA hpFAR hpFBR hpChR hpMapR hpONp hpRNp hpSF hpSNp hpSFA hpSFB hpSCh h10w hw
   rcases x with ⟨fAA, fBA, chA, mapA, fAR, fBR, chR, mapR, npA, npR⟩
   dsimp only [lpRunRefBandSurfMetaCost] at *
-  set nA := fAA.length; set nR := fAR.length
-  set sFA := fAA.map (mapA.getD · 0) ++ fAR.map (mapR.getD · 0)
-  set sFB := fBA.map (mapA.getD · 0) ++ fBR.map (mapR.getD · 0)
+  wr_set nA := fAA.length; wr_set nR := fAR.length
+  wr_set sFA := fAA.map (mapA.getD · 0) ++ fAR.map (mapR.getD · 0)
+  wr_set sFB := fBA.map (mapA.getD · 0) ++ fBR.map (mapR.getD · 0)
   have hsFAL : sFA.length = nA + nR := by simp [sFA, nA, nR]
   have hbdAA' : ∀ v ∈ (fAA.drop 0).take nA, v < mapA.length := by
     rw [List.drop_zero, List.take_length]; exact hbdAA
@@ -320,7 +320,7 @@ public theorem lpRunRefBandSurfMeta_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free pSurfCh (10 * (nA + nR)) =
       Assn.list pSurfCh ([] ++ List.replicate (10 * (nA + nR)) 0) by simp [Assn.free])
   sep_step from (⟨chA, nA, mapA, [], 0, 10 * (nA + nR)⟩ : LpRunRefBandRemapChordsInput)
-  rw [show 10 * (nA + nR) - 10 * nA = 10 * nR by omega]
+  rw [show 10 * (nA + nR) - 10 * nA = 10 * nR by wr_omega]
   have hchAL' : (lpRunRefBandRemapTab mapA chA nA).length = 10 * nA :=
     lpRunRefBandRemapTab_length hchA
   sep_step from (⟨chR, nR, mapR, lpRunRefBandRemapTab mapA chA nA, nA, 10 * nR⟩ :
@@ -442,10 +442,10 @@ public theorem lpRunRefBandWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lpRunRefBandWriteDescSpec w).withCost fun _ _ => lpRunRefBandWriteDescCost) := by
   sep_enter ⟨sM, pM, nS, pLen, vLen, eLen, hpCells⟩ with hsL hpL hpD hpS hpP hhp hw28
   dsimp only [lpRunRefBandWriteDescCost] at *
-  have hsG : ∀ i (hi : i < 8), sM[i]'(by omega) = sM.getD i 0 :=
-    fun i hi => (List.getD_eq_getElem sM 0 (by omega)).symm
-  have hpG : ∀ i (hi : i < 10), pM[i]'(by omega) = pM.getD i 0 :=
-    fun i hi => (List.getD_eq_getElem pM 0 (by omega)).symm
+  have hsG : ∀ i (hi : i < 8), sM[i]'(by wr_omega) = sM.getD i 0 :=
+    fun i hi => (List.getD_eq_getElem sM 0 (by wr_omega)).symm
+  have hpG : ∀ i (hi : i < 10), pM[i]'(by wr_omega) = pM.getD i 0 :=
+    fun i hi => (List.getD_eq_getElem pM 0 (by wr_omega)).symm
   sep_apply (writeDesc_split28 pDesc)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -458,9 +458,9 @@ public theorem lpRunRefBandWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   simp only [List.set_cons_zero, List.set_cons_succ]
   sep_apply (writeDesc_join28 pDesc _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
-  simp only [hpG 0 (by omega), hpG 1 (by omega), hpG 2 (by omega), hpG 3 (by omega),
-    hpG 4 (by omega), hpG 5 (by omega), hpG 6 (by omega), hpG 7 (by omega),
-    hsG 0 (by omega), hsG 1 (by omega), hsG 2 (by omega), hsG 4 (by omega), hsG 5 (by omega),
+  simp only [hpG 0 (by wr_omega), hpG 1 (by wr_omega), hpG 2 (by wr_omega), hpG 3 (by wr_omega),
+    hpG 4 (by wr_omega), hpG 5 (by wr_omega), hpG 6 (by wr_omega), hpG 7 (by wr_omega),
+    hsG 0 (by wr_omega), hsG 1 (by wr_omega), hsG 2 (by wr_omega), hsG 4 (by wr_omega), hsG 5 (by wr_omega),
     hc10, hc8, hc6, hc4, hc2]
   sep_run
 

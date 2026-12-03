@@ -57,7 +57,7 @@ lemma ml44Wd_ok {w k s E sc : ℕ} (hfit : ml44Fits w k s E sc) :
     try simp only [ml44Wd_nrS, ml44Wd_niS, ml44Wd_nvS, ml44Wd_noS, ml44Wd_AM,
       ml44Wd_L, ml44Wd_T, ml44Wd_s1, ml44L_mul_T]
     try simp only [ml44Wd]
-    omega
+    wr_omega
 
 /-! ## The scratch area cut into parts -/
 
@@ -114,8 +114,8 @@ wram_def ml44Wrap (layP upP : ℕ) (descP, k, s, capN, sc, R) {
 lemma ml44_upBound_le (k : ℕ) : upBound (dwBound k) k ≤ ml44S 300 k := by
   have h := upBound_add_two_le (c := 6) (by norm_num) (dwBound_add_two_le k)
   have h2 : 2 ^ ((6 + 3) * (k + 1)) ≤ 2 ^ (300 * (k + 1)) :=
-    Nat.pow_le_pow_right (by norm_num) (by omega)
-  unfold ml44S; omega
+    Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+  unfold ml44S; wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- **Main Lemma 4.4 as a stage**: `ml44Wrap` meets the stage spec `ml44Spec` with the input of
@@ -128,7 +128,7 @@ theorem ml44Wrap_meets {w : ℕ} {p : Program} {f layP upP : ℕ}
     Meets w p f ((ml44Spec w dwBound 300).withCost fun x _ => ml44Bound 300 x) := by
   sep_enter ⟨G, L, k, s, S, M, R⟩ with hk h3 hs hpre hAd hU hcap hBM hBR hsc
   subst hs
-  have hw : 1 < 2 ^ w := by have := hcap.wN; omega
+  have hw : 1 < 2 ^ w := by have := hcap.wN; wr_omega
   have hupM := hup hw
   clear hup
   have hUE : S.hg.capE = S.capN := hU.2.2.2.1
@@ -142,15 +142,15 @@ theorem ml44Wrap_meets {w : ℕ} {p : Program} {f layP upP : ℕ}
   have hEs : G.edges.card ≤ G.size := Nat.le_add_right _ _
   obtain ⟨W, hW⟩ : ∃ W, W = 2 ^ (288 * (k + 1) ^ 2) * (G.edges.card + 1) := ⟨_, rfl⟩
   have hYW : 2 ^ (288 * (k + 1) ^ 2) ≤ W := by
-    rw [hW]; exact Nat.le_mul_of_pos_right _ (by omega)
+    rw [hW]; exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hBW : 4096 * W ≤ ml44Bound 300 ⟨G, L, k, dwBound k, S, M, R⟩ := by
     rw [hW]
     calc 4096 * (2 ^ (288 * (k + 1) ^ 2) * (G.edges.card + 1))
         = (4096 * 2 ^ (288 * (k + 1) ^ 2)) * (G.edges.card + 1) := (Nat.mul_assoc _ _ _).symm
-      _ ≤ 2 ^ (300 * (k + 1) ^ 2) * (G.size + 1) := Nat.mul_le_mul hsplit (by omega)
+      _ ≤ 2 ^ (300 * (k + 1) ^ 2) * (G.size + 1) := Nat.mul_le_mul hsplit (by wr_omega)
   generalize hBe : ml44Bound 300 ⟨G, L, k, dwBound k, S, M, R⟩ = B at hBW hBM hBR ⊢
   have hfit : ml44Fits w k (dwBound k) S.capN sc := by
-    refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> wr_omega
   have hOk : (ml44Wd k (dwBound k) S.capN sc).Ok w k (dwBound k) sc S.hg.capE := by
     rw [hUE]; exact ml44Wd_ok hfit
   have e288 : 32 * (6 + 3) * (k + 1) ^ 2 = 288 * (k + 1) ^ 2 := by ring
@@ -160,7 +160,7 @@ theorem ml44Wrap_meets {w : ℕ} {p : Program} {f layP upP : ℕ}
   rw [e288, ← hW] at hcost hroom htank
   have hsa : saBound k G ≤ W := by
     unfold saBound; rw [hW]
-    exact Nat.mul_le_mul (b6.trans hY) (by omega)
+    exact Nat.mul_le_mul (b6.trans hY) (by wr_omega)
   have hpre' : UpPre G k (dwBound k) S := hpre
   have hAr : Assn.free (sc + 44) (ml44AS k (dwBound k) S.capN) ≤
       (ml44Wd k (dwBound k) S.capN sc).areas S.hg.capE := by
@@ -169,7 +169,7 @@ theorem ml44Wrap_meets {w : ℕ} {p : Program} {f layP upP : ℕ}
       (sc + R - (sc + 44 + ml44AS k (dwBound k) S.capN + S.capN + S.capN + 2)) / 2 +
       ((sc + R - (sc + 44 + ml44AS k (dwBound k) S.capN + S.capN + S.capN + 2)) -
         (sc + R - (sc + 44 + ml44AS k (dwBound k) S.capN + S.capN + S.capN + 2)) / 2) = R := by
-    omega
+    wr_omega
   sep_apply (ml44_tank_split sc _ _ _ _ R hRsum)
   sep_apply hAr
   sep_step from ((k, dwBound k, S.capN, sc) : ℕ × ℕ × ℕ × ℕ)
@@ -191,7 +191,7 @@ theorem ml44Wrap_meets {w : ℕ} {p : Program} {f layP upP : ℕ}
   have hmix : MixedOut G k (ml44S 300 k) S' := by
     obtain ⟨hVA, hO⟩ := h_1; exact hO.mixedOut (ml44_upBound_le k)
   have hres : DwRes L w S (ml44Bound 300 ⟨G, L, k, dwBound k, S, M, R⟩) S' :=
-    h_2.mono (by omega)
+    h_2.mono (by wr_omega)
   sep_run
 
 end MinorDecomp

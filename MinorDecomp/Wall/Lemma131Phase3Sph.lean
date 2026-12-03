@@ -201,14 +201,14 @@ public theorem l131Phase3SphPost_meets {w : ℕ} {p : Program} {f postPeelP : �
     Meets w p f ((l131Phase3SphPostSpec w).withCost fun (s, _, _) _ =>
       spherePostPeelCost s.ge.length s.gw.length s.shrunk.length + 220) := by
   sep_enter ⟨s, pA1, pPtrs⟩ with hge hgw hsh hpA1 hpP hpB hpL hpGe hpGw hpO hpS hpSh
-  set nC := s.shrunk.length
-  set pOut4 := s.pBuf; set pOmE := pOut4 + 4; set pGws := pOmE + s.ge.length
-  set pKept := pGws + s.gw.length; set pCF1 := pKept + nC; set pEOw := pCF1 + nC
-  set pB3 := pEOw + s.mG; set pBOff := pB3 + 3; set pBCur := pBOff + (nC + 1)
-  set pBDat := pBCur + nC; set pCeE := pBDat + s.mG; set pNext := pCeE + s.mG
+  wr_set nC := s.shrunk.length
+  wr_set pOut4 := s.pBuf; wr_set pOmE := pOut4 + 4; wr_set pGws := pOmE + s.ge.length
+  wr_set pKept := pGws + s.gw.length; wr_set pCF1 := pKept + nC; wr_set pEOw := pCF1 + nC
+  wr_set pB3 := pEOw + s.mG; wr_set pBOff := pB3 + 3; wr_set pBCur := pBOff + (nC + 1)
+  wr_set pBDat := pBCur + nC; wr_set pCeE := pBDat + s.mG; wr_set pNext := pCeE + s.mG
   have hsp_eq : pNext = s.pBuf + l131Phase3SphPESpace s.ge.length s.gw.length nC s.mG := by
     dsimp only [pNext, pCeE, pBDat, pBCur, pBOff, pB3, pEOw, pCF1, pKept, pGws, pOmE, pOut4,
-      l131Phase3SphPESpace]; omega
+      l131Phase3SphPESpace]; wr_omega
   have hAW : s.argWords =
       [s.pLab, s.pGe, s.ge.length, s.pGw, s.gw.length, s.pOTN, s.pSide, s.pSh, nC] := rfl
   have hPW : l131Phase3SphPEPtrs s.ge.length s.gw.length nC s.mG s.pBuf =
@@ -228,7 +228,7 @@ public theorem l131Phase3SphPost_meets {w : ℕ} {p : Program} {f postPeelP : �
   sep_apply (congrArg (Assn.list pA1) hAW.symm)
   sep_apply (congrArg (Assn.list pPtrs) hPW.symm)
   sep_step
-  · dsimp only [nC]; omega
+  · dsimp only [nC]; wr_omega
 
 public theorem l131Phase3SphEdges_meets {w : ℕ} {p : Program} {f edgesP : ℕ}
     (hp : p.procs[f]? = some (l131Phase3SphEdges edgesP))
@@ -236,13 +236,13 @@ public theorem l131Phase3SphEdges_meets {w : ℕ} {p : Program} {f edgesP : ℕ}
     Meets w p f ((l131Phase3SphEdgesSpec w).withCost fun (s, _, _) _ =>
       l131Phase3SphEdgesCost s.kept.length s.G.m (s.kept.map fun i => (s.fE i).length).sum) := by
   sep_enter ⟨s, pA2, pPtrs⟩ with hG hzL hzLe hkLe hkLt h1k hfE hpA2 hpP hpB hpG hpZ hpEO hpED hpCTG
-  set pOut4 := s.pBuf; set pOmE := pOut4 + 4; set pGws := pOmE + s.lenE
-  set pKept := pGws + s.lenW; set pCF1 := pKept + s.nC; set pEOw := pCF1 + s.nC
-  set pB3 := pEOw + s.G.m; set pBOff := pB3 + 3; set pBCur := pBOff + (s.nC + 1)
-  set pBDat := pBCur + s.nC; set pCeE := pBDat + s.G.m; set pNext := pCeE + s.G.m
+  wr_set pOut4 := s.pBuf; wr_set pOmE := pOut4 + 4; wr_set pGws := pOmE + s.lenE
+  wr_set pKept := pGws + s.lenW; wr_set pCF1 := pKept + s.nC; wr_set pEOw := pCF1 + s.nC
+  wr_set pB3 := pEOw + s.G.m; wr_set pBOff := pB3 + 3; wr_set pBCur := pBOff + (s.nC + 1)
+  wr_set pBDat := pBCur + s.nC; wr_set pCeE := pBDat + s.G.m; wr_set pNext := pCeE + s.G.m
   have hsp_eq : pNext = s.pBuf + l131Phase3SphPESpace s.lenE s.lenW s.nC s.G.m := by
     dsimp only [pNext, pCeE, pBDat, pBCur, pBOff, pB3, pEOw, pCF1, pKept, pGws, pOmE, pOut4,
-      l131Phase3SphPESpace]; omega
+      l131Phase3SphPESpace]; wr_omega
   have hAW : s.argWords = [s.pG, s.G.m, s.pInZ, s.pEO, s.pED, s.pCTG] := rfl
   have hPW : l131Phase3SphPEPtrs s.lenE s.lenW s.nC s.G.m s.pBuf =
       [pOut4, pOmE, pGws, pKept, pCF1, pEOw, pB3, pBOff, pBCur, pBDat, pCeE, pNext] := rfl
@@ -251,7 +251,7 @@ public theorem l131Phase3SphEdges_meets {w : ℕ} {p : Program} {f edgesP : ℕ}
   sep_apply (show Assn.free pB3 3 = Assn.list pB3 (List.replicate 3 0) from rfl)
   sep_apply (show Assn.free pBOff (s.nC + 1) =
       Assn.free pBOff (s.kept.length + 1) * Assn.free (pBOff + (s.kept.length + 1)) (s.nC - s.kept.length) by
-    rw [← free_split_p3s, show s.kept.length + 1 + (s.nC - s.kept.length) = s.nC + 1 by omega])
+    rw [← free_split_p3s, show s.kept.length + 1 + (s.nC - s.kept.length) = s.nC + 1 by wr_omega])
   sep_apply (show Assn.free pBCur s.nC =
       Assn.free pBCur s.kept.length * Assn.free (pBCur + s.kept.length) (s.nC - s.kept.length) by
     rw [← free_split_p3s, Nat.add_sub_of_le hkLe])
@@ -414,10 +414,10 @@ public theorem l131Phase3SphVerts_meets {w : ℕ} {p : Program} {f markVertsP co
       l131Phase3SphVertsCost s.omE.length s.sLab.length s.kept.length
         (s.kept.map fun i => (s.fV i).length).sum s.inZ.length) := by
   sep_enter ⟨s, pV, pBuf, pOut⟩ with hw1 homL hslL hkept hpV hpBuf hpOut hpZ hpOm hpSL hpKept hpVO hpVD
-  set nG := s.inZ.length
-  set pOmM := pBuf; set pVM := pOmM + nG; set pCeV := pVM + nG
+  wr_set nG := s.inZ.length
+  wr_set pOmM := pBuf; wr_set pVM := pOmM + nG; wr_set pCeV := pVM + nG
   have hsp : Assn.free pBuf (3 * nG) = Assn.free pOmM nG * Assn.free pVM nG * Assn.free pCeV nG := by
-    rw [show 3 * nG = nG + (nG + nG) by omega, free_split_p3s, free_split_p3s, ← mul_assoc]
+    rw [show 3 * nG = nG + (nG + nG) by wr_omega, free_split_p3s, free_split_p3s, ← mul_assoc]
   sep_apply hsp
   have hAW : s.argWords =
       [nG, s.pInZ, s.pOmE, s.omE.length, s.pSLab, s.sLab.length, s.pKept, s.kept.length, s.pVO, s.pVD] := rfl
@@ -434,11 +434,11 @@ public theorem l131Phase3SphVerts_meets {w : ℕ} {p : Program} {f markVertsP co
   sep_step from (s.inZ, sphereOmMark mv, sphereVMark mv)
   (try subst ceVLen)
   sep_step; sep_step; sep_step; sep_step
-  rw [show pBuf + nG + nG + nG = pBuf + 3 * nG by omega]
+  rw [show pBuf + nG + nG + nG = pBuf + 3 * nG by wr_omega]
   sep_apply (Assn.list_le_block (a := pVM) (n := nG) hvmML)
   sep_apply (congrArg (Assn.list pV) hAW.symm)
   sep_step
-  · dsimp only [l131Phase3SphVertsCost, sphereMarkVertsCost, markCellsValCost, mv, nG]; omega
+  · dsimp only [l131Phase3SphVertsCost, sphereMarkVertsCost, markCellsValCost, mv, nG]; wr_omega
 
 public theorem l131Phase3SphEmit_meets {w : ℕ} {p : Program} {f emitHeadP emitOrdP : ℕ}
     (hp : p.procs[f]? = some (l131Phase3SphEmit emitHeadP emitOrdP))
@@ -462,12 +462,12 @@ public theorem l131Phase3SphEmit_meets {w : ℕ} {p : Program} {f emitHeadP emit
   let pref := s.M_sph.encode ++ (s.idxs.length + 1) :: s.c_e.encode
   let encOrd := (EmitSphOrdInput.mk s.idxs s.nC s.fP s.fV s.fE s.cellFace pref (s.capR - pref.length)).encoded s.idxs.length
   have hprefL : pref.length = 1 + 4 * s.M_sph.F + 1 + s.c_e.encode.length := by
-    simp [pref, nodeMap_encode_length]; omega
+    simp [pref, nodeMap_encode_length]; wr_omega
   have hfullL : (pref ++ encOrd).length ≤ s.capR := hcapR
   have hhead_le : 1 + 4 * s.M_sph.F + 1 + s.c_e.encode.length ≤ s.capR := by
-    rw [List.length_append] at hfullL; omega
+    rw [List.length_append] at hfullL; wr_omega
   have henc_le : encOrd.length ≤ s.capR - pref.length := by
-    rw [List.length_append] at hfullL; omega
+    rw [List.length_append] at hfullL; wr_omega
   sep_step from (⟨s.M_sph, s.c_e, s.idxs.length, s.pST0, s.pST1, s.pST2, s.pSLab, s.pOm, s.pCV, s.pCE, s.capR⟩ : SphereEmitHeadInput)
   (try subst pos)
   sep_step from (⟨s.idxs, s.nC, s.fP, s.fV, s.fE, s.cellFace, pref, s.capR - pref.length⟩ : EmitSphOrdInput)

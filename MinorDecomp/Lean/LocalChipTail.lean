@@ -152,10 +152,10 @@ theorem lcTail_meetsOn {w : ℕ} {p : Program} {g secondP recP N : ℕ} (R : Set
   have hvcap : v < S.capV :=
     edgeVerts_lt_capV hV hIs (S.toHGraph.bd_subset_edgeVerts hIs hvb)
   have hinS : lcInner S.toHGraph I ≤ s := le_trans (lcInner_le _ _) hVs
-  have hrT : r * (T + 1) ≤ r * (I.length + irest.length) := Nat.mul_le_mul_left _ (by omega)
+  have hrT : r * (T + 1) ≤ r * (I.length + irest.length) := Nat.mul_le_mul_left _ (by wr_omega)
   have hsOk : (LcSecondIn.mk L S v I irest vOut bdOut cb mb qb s r p T).Ok w :=
-    ⟨hV, hvcap, hIE, hrk, hT, hIT, by dsimp only; omega, by dsimp only; omega,
-      by dsimp only; omega, hcb, hmb, hqb, hwI, hws, hwT, hA⟩
+    ⟨hV, hvcap, hIE, hrk, hT, hIT, by dsimp only; wr_omega, by dsimp only; wr_omega,
+      by dsimp only; wr_omega, hcb, hmb, hqb, hwI, hws, hwT, hA⟩
   have hvR : ∀ e ∈ S.toHGraph.incEdges v, e ∈ R := by
     intro e he
     obtain ⟨⟨f, hfI, hfG, hvf⟩, -⟩ := mem_bd.mp hvb
@@ -174,18 +174,18 @@ theorem lcTail_meetsOn {w : ℕ} {p : Program} {g secondP recP N : ℕ} (R : Set
         by simp [lcEnc]⟩
     · subst hia
       sep_run
-    · omega
+    · wr_omega
   · rcases hso with ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, hl2, hia⟩
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
     subst hia hc
     sep_step
     sep_step
-    obtain rfl : len = (I ++ lcNew S v I).length := by omega
+    obtain rfl : len = (I ++ lcNew S v I).length := by wr_omega
     obtain ⟨N₂, hN₂⟩ : ∃ N₂, N₂ = lcNew S v I := ⟨_, rfl⟩
     rw [← hN₂] at hl2 ⊢
     have htot : (I ++ N₂).length + (irest.drop N₂.length).length = I.length + irest.length := by
-      simp only [List.length_append, List.length_drop] at hl2 ⊢; omega
+      simp only [List.length_append, List.length_drop] at hl2 ⊢; wr_omega
     have hlt : lcInner S.toHGraph I < lcInner S.toHGraph (I ++ N₂) := by
       unfold lcInner; rw [hN₂, toFinset_lcNew hV hvcap I]; exact card_inner_lt hIs hvb
     have hIE2 : ∀ e ∈ I ++ N₂, e ∈ S.toHGraph.edges := by
@@ -202,16 +202,16 @@ theorem lcTail_meetsOn {w : ℕ} {p : Program} {g secondP recP N : ℕ} (R : Set
         exact hvR e (hV.vEdges_mem hvcap he.1)
     have hB2 : lcBound S.toHGraph s kB (I ++ N₂) X ≤
         chipTreeMaxNodes (s - lcInner S.toHGraph I) (kB + 1 - X.length) :=
-      chipTreeMaxNodes_mono (by omega) le_rfl
+      chipTreeMaxNodes_mono (by wr_omega) le_rfl
     have hc2Ok : (LcRecIn.mk L S (I ++ N₂) (irest.drop N₂.length) X xrest vOut' bdOut' cb' mb'
         qb' W orest s kB r p T).Ok w := by
       refine ⟨hV, hN₂ ▸ nodup_lcNew hV hvcap hI, hIE2, hX, hrk, hT, ?_, hxn, ?_, ?_, ?_, ?_, ?_,
         (Nat.mul_le_mul_right _ hB2).trans hout, ?_, hwk, hws, hwT, hwO, hA⟩ <;> dsimp only <;>
-        (try rw [htot]) <;> omega
+        (try rw [htot]) <;> wr_omega
     sep_step from (LcRecIn.mk L S (I ++ N₂) (irest.drop N₂.length) X xrest vOut' bdOut' cb' mb'
         qb' W orest s kB r p T)
     rotate_left
-    · unfold lcMeasure; dsimp only; omega
+    · unfold lcMeasure; dsimp only; wr_omega
     have h14 : LcRecOut S.toHGraph s kB T p (I ++ N₂) X W orest c3 mb'_1 out' pos' := by
       assumption
     have h14R : c3 = 1 → ∀ e ∈ mb'_1, e ∈ R := by assumption

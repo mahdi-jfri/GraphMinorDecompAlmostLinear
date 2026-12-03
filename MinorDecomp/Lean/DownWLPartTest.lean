@@ -166,7 +166,7 @@ private lemma pw_end_le {G : HGraph ℕ ℕ} {A C : List ℕ} {D P : List (List 
     {kk : ℕ} (hI : PwInv G kk A D (C :: P)) : D.flatten.length + C.length ≤ A.length := by
   rw [← hI.perm.length_eq]
   simp only [List.flatten_append, List.flatten_cons, List.length_append]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
@@ -183,16 +183,16 @@ theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
   simp only [List.length_append, List.length_cons] at hlen
   have hend := pw_end_le hI
   obtain ⟨hndC, hsubC, hlenC, hsiC, hsqC⟩ := hI.part_facts hC.nodup
-  have htop := pw_stack_top hst (by omega)
+  have htop := pw_stack_top hst (by wr_omega)
   have hlsI := hsiC.trans hC.sumInc
   have hlsQ := hsqC.trans hC.sumSq
   have hbb : b + (23 * sI + 6 * sQ + 10) < 2 ^ w := by
     have : pwBlk sI sQ ≤ m * pwBlk sI sQ := Nat.le_mul_of_pos_left _ hm
-    unfold pwBlk at this hb; omega
+    unfold pwBlk at this hb; wr_omega
   sep_apply (pw_arr_split aP D P C)
-  sep_apply (list_split fP (xs := F) (h := C.length) (by omega))
+  sep_apply (list_split fP (xs := F) (h := C.length) (by wr_omega))
   sep_apply (pw_carve (b := b) (tk := lsSumInc S.toHGraph C + 1 + 4 * lsSumSq S.toHGraph C +
-    (20 * lsSumInc S.toHGraph C + 5 + 0)) hm (by omega))
+    (20 * lsSumInc S.toHGraph C + 5 + 0)) hm (by wr_omega))
   sep_step
   sep_step
   sep_step
@@ -204,7 +204,7 @@ theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
   subst htopv hd
   have hV := hC.valid
   have hsubE : ∀ e ∈ C, e ∈ S.toHGraph.edges := fun e he => hC.sub e (hsubC e he)
-  have hFt : (F.take C.length).length = C.length := by simp; omega
+  have hFt : (F.take C.length).length = C.length := by simp; wr_omega
   have hw1 := hC.w1
   have hw2 := hC.w2
   have hw3 := hC.wDesc
@@ -242,8 +242,8 @@ theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
     have hBlen : (pwFlag C F' ++ pwUnflag C F').length = C.length := hperm.length_eq
     have hB2 : (pwFlag C F').length + (pwUnflag C F').length = C.length := by
       rw [← hBlen, List.length_append]
-    have hpush := pw_stack_push hst hB2 (by omega)
-    sep_apply (list_split tP (xs := T) (h := C.length) (by omega))
+    have hpush := pw_stack_push hst hB2 (by wr_omega)
+    sep_apply (list_split tP (xs := T) (h := C.length) (by wr_omega))
     sep_step from (C, F', T.take C.length)
     sep_step
     sep_step
@@ -254,15 +254,18 @@ theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
     sep_apply (list_join tP (xs := pwFlag C F' ++ pwUnflag C F') (ys := T.drop C.length) hBlen)
     sep_step
     have h1 : lsWlCost S.toHGraph C kk + 100 * C.length + 250 ≤
-        pwTestCost (S.toHGraph.lam A.toFinset) rk A.length := by unfold pwTestCost; omega
-    omega
+        pwTestCost (S.toHGraph.lam A.toFinset) rk A.length := by unfold pwTestCost; wr_omega
+    wr_omega
   · obtain ⟨hr0, hkwl⟩ := h_3 hcond
     have hI' := hI.done hkwl
     have hmeas := hI.measure_done
     have hpop := pw_stack_pop hst
-    have hopush := pw_out_push (C := C) hout (by omega)
+    have hopush := pw_out_push (C := C) hout (by wr_omega)
     have hDl : (D ++ [C]).flatten.length = D.flatten.length + C.length := by simp
     have hDn : (D ++ [C]).length = D.length + 1 := by simp
+    -- rewrite output-end prefix length to match `(D ++ [C]).length`
+    have hopush' : List.take (D ++ [C]).length (o.set D.length (D.flatten.length + C.length)) =
+        pwEnds 0 (D ++ [C]) := by rw [hDn]; exact hopush
     sep_step
     sep_step
     sep_step
@@ -272,8 +275,8 @@ theorem pwTest_meets {w : ℕ} {p : Program} {f lsWlP splitP : ℕ}
     sep_apply (list_join fP (xs := F') (ys := F.drop C.length) h)
     sep_step
     have h1 : lsWlCost S.toHGraph C kk + 133 ≤
-        pwTestCost (S.toHGraph.lam A.toFinset) rk A.length := by unfold pwTestCost; omega
-    omega
+        pwTestCost (S.toHGraph.lam A.toFinset) rk A.length := by unfold pwTestCost; wr_omega
+    wr_omega
 
 end DownWL
 

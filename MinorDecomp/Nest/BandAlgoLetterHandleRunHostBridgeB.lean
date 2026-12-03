@@ -209,7 +209,7 @@ theorem LhRunHostCtx.doPeels_peelN (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx
     (c.doPeelsIn hf).doN.peel.peel = lhRunHostNear c.idx c.st := by
   have hfOut : c.sp.fOut < c.sp.A_sph.F := c.hfOut hf
   have hΓlen : c.sp.lv.Γ.length = 3 * c.idx.n + 2 := hf.hNear.2.2.2.1
-  have htop : c.sp.lv.Γ.length - 1 = 3 * c.idx.n + 1 := by omega
+  have htop : c.sp.lv.Γ.length - 1 = 3 * c.idx.n + 1 := by wr_omega
   unfold doPeelsIn LhRunHostPeelNearIn.peel lhRunHostNear
   dsimp only
   split_ifs with h
@@ -321,20 +321,20 @@ theorem LhRunHostCtx.allTabs_split_doPeels (c : LhRunHostCtx) (hf : LhRunHostFac
 /-! ## 3. `Ok` Proof for Call 3 (`lhRunHostDoPeels`) -/
 
 private lemma add4_le {a b c d S : ℕ} (h : a + b + c + d ≤ S) :
-    a ≤ S ∧ b ≤ S ∧ c ≤ S ∧ d ≤ S := by omega
+    a ≤ S ∧ b ≤ S ∧ c ≤ S ∧ d ≤ S := by wr_omega
 
 private lemma add7_le {a b c d e f g S : ℕ} (h : a + b + c + d + e + f + g ≤ S) :
-    c ≤ S ∧ f ≤ S ∧ g ≤ S := by omega
+    c ≤ S ∧ f ≤ S ∧ g ≤ S := by wr_omega
 
 private lemma add8_phi_le {a b c d e f g h S : ℕ}
     (hs : a + b + c + d + e + f + g + h ≤ S) :
-    a + b + c + d ≤ S ∧ f + e ≤ S ∧ h + g ≤ S := by omega
+    a + b + c + d ≤ S ∧ f + e ≤ S ∧ h + g ≤ S := by wr_omega
 
 private lemma farCycle_le_8S {k len phi S tc : ℕ}
     (hk : k ≤ 4) (hlen : len ≤ S) (hphi : phi ≤ S) (h : tc ≤ k * len + phi) :
     tc ≤ 8 * S := by
   have : k * len ≤ 4 * S := Nat.mul_le_mul hk hlen
-  omega
+  wr_omega
 
 private lemma doPeels_far_arith (hp S w off F len phiSum pBdry pFOut : ℕ)
     (hS : 12 ≤ S) (hF : F ≤ S) (hlen : len ≤ S) (hphi : phiSum ≤ S)
@@ -368,7 +368,7 @@ private lemma doPeels_far_arith (hp S w off F len phiSum pBdry pFOut : ℕ)
     pSl + 60 * S < 2 ^ w := by
   dsimp only
   have h1 : off * S ≤ 680 * S := Nat.mul_le_mul_right S hoff
-  omega
+  wr_omega
 
 private lemma doPeels_near_arith (hp S w F gam : ℕ)
     (hS : 12 ≤ S) (hF : F ≤ S) (hgam : gam ≤ S) (hh : hp + (16 + 3203 * S) < 2 ^ w) :
@@ -386,7 +386,7 @@ private lemma doPeels_near_arith (hp S w F gam : ℕ)
     2 < 2 ^ w ∧
     hp + 16 + 770 * S < 2 ^ w := by
   dsimp only
-  omega
+  wr_omega
 
 theorem LhRunHostCtx.doPeels_ok (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     (c.doPeelsIn hP.hFacts).Ok w := by

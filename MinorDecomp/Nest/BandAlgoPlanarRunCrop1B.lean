@@ -142,8 +142,8 @@ private lemma lpCS_splitB1_free (cur E nc : ℕ) :
       Assn.free pEF E * Assn.free pEO (nc + 1) *
       Assn.free pC0 nc * Assn.free pC1 nc * Assn.free pC2 nc := by
   dsimp only
-  symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; dsimp [lpCropSetupB1Space]; omega
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; dsimp [lpCropSetupB1Space]; wr_omega
 
 private lemma lpCS_rearrB1 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 : Assn) :
     a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a0 =
@@ -161,18 +161,18 @@ public theorem lpCropSetupB1_meets {w : ℕ} {prog : Program} {fn readCellsP por
   dsimp only [lpCropSetupB1Cost, lcReadCellsCost, lcPortCodesCost]
   have hcurFit' : cur + (3 * I.enc.length + 8 * I.R.cells.length + 3) < 2 ^ w := hcurFit
   have hb : PlanarInputBounds I := planarInputBounds I
-  set E := I.enc.length with hE_def
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set nc := I.R.cells.length
+  wr_set E := I.enc.length with hE_def
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set nc := I.R.cells.length
   have hCpL : cylPs.length = 9 + 3 * I.s + 2 * I.K + nc := lpCS_cyl_len I
   have hCpEncL := encParts_length cylPs
-  have hcyl4 : 4 < (encParts cylPs).length := by omega
+  have hcyl4 : 4 < (encParts cylPs).length := by wr_omega
   have hC3 : cylPs.getD 3 [] = I.R.encode := by simp [cylPs, cylParts]
-  have hC3L : 1 ≤ (cylPs.getD 3 []).length := by rw [hC3]; simp [Rendition.encode]; omega
-  have hR_pos : 1 ≤ I.R.encode.length := by simp [Rendition.encode]; omega
+  have hC3L : 1 ≤ (cylPs.getD 3 []).length := by rw [hC3]; simp [Rendition.encode]; wr_omega
+  have hR_pos : 1 ≤ I.R.encode.length := by simp [Rendition.encode]; wr_omega
   have hle3 : partStart cylPs 3 + I.R.encode.length ≤ (encParts cylPs).length := by
-    rw [← hC3]; exact partStart_add_le cylPs (i := 3) (by omega)
-  have hle3_0 : partStart cylPs 3 < (encParts cylPs).length := by omega
+    rw [← hC3]; exact partStart_add_le cylPs (i := 3) (by wr_omega)
+  have hle3_0 : partStart cylPs 3 < (encParts cylPs).length := by wr_omega
   have hps_le : (I.R.cells.map Cell.ports).flatten.length ≤ E := hb.hports_flat
   have hvs_le : (I.R.cells.map Cell.verts).flatten.length ≤ E := hb.hverts_flat
   have hes_le : (I.R.cells.map Cell.edges).flatten.length ≤ E := hb.hedges_flat
@@ -180,23 +180,23 @@ public theorem lpCropSetupB1_meets {w : ℕ} {prog : Program} {fn readCellsP por
   have hR_enc_le : I.R.encode.length ≤ E := hb.hR_enc
   have hnc_le : nc ≤ E := hb.hnc
   have hcSt_le : 3 + 4 * I.R.map.F ≤ I.R.encode.length := by
-    have := glueNodeMap_encode_length I.R.map; simp [Rendition.encode]; omega
-  have h34F_lt : 3 + 4 * I.R.map.F + I.R.encode.length < 2 ^ w := by omega
+    have := glueNodeMap_encode_length I.R.map; simp [Rendition.encode]; wr_omega
+  have h34F_lt : 3 + 4 * I.R.map.F + I.R.encode.length < 2 ^ w := by wr_omega
   have hcells_pre := lpCS_rend_cells_prefix I.R
   have hports_fit : ∀ a ∈ (I.R.cells.map Cell.ports).flatten, a + 1 < 2 ^ w := fun a ha => by
-    have := lpCS_ports_lt I a ha; have := hb.hn; dsimp [lpCropSetupB1Space] at hcurFit; omega
+    have := lpCS_ports_lt I a ha; have := hb.hn; dsimp [lpCropSetupB1Space] at hcurFit; wr_omega
   clear_value cylPs
   sep_apply (show Assn.free (hp_1 + 5) 6 = Assn.list (hp_1 + 5) [0, 0, 0, 0, 0, 0] from rfl)
-  set pNp := cur + nc with hpNp_d
-  set pPF := cur + 2 * nc with hpPF_d
-  set pPO := pPF + E with hpPO_d
-  set pVF := pPO + nc + 1 with hpVF_d
-  set pVO := pVF + E with hpVO_d
-  set pEF := pVO + nc + 1 with hpEF_d
-  set pEO := pEF + E with hpEO_d
-  set pC0 := pEO + nc + 1 with hpC0_d
-  set pC1 := pC0 + nc with hpC1_d
-  set pC2 := pC1 + nc with hpC2_d
+  wr_set pNp := cur + nc with hpNp_d
+  wr_set pPF := cur + 2 * nc with hpPF_d
+  wr_set pPO := pPF + E with hpPO_d
+  wr_set pVF := pPO + nc + 1 with hpVF_d
+  wr_set pVO := pVF + E with hpVO_d
+  wr_set pEF := pVO + nc + 1 with hpEF_d
+  wr_set pEO := pEF + E with hpEO_d
+  wr_set pC0 := pEO + nc + 1 with hpC0_d
+  wr_set pC1 := pC0 + nc with hpC1_d
+  wr_set pC2 := pC1 + nc with hpC2_d
   clear_value pNp pPF pPO pVF pVO pEF pEO pC0 pC1 pC2
   sep_apply (show Assn.free cur (lpCropSetupB1Space E nc) =
       Assn.free cur nc * Assn.free pNp nc *
@@ -207,32 +207,32 @@ public theorem lpCropSetupB1_meets {w : ℕ} {prog : Program} {fn readCellsP por
       lpCS_splitB1_free cur E nc)
   -- Read `nc`, `pR`, `cSt`
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hnc_1; subst hnc_1
-  sep_step; have ha' : a = partStart cylPs 3 := ha.trans (lpCS_ps_get cylPs (by omega) _); subst ha'; clear ha
+  sep_step; have ha' : a = partStart cylPs 3 := ha.trans (lpCS_ps_get cylPs (by wr_omega) _); subst ha'; clear ha
   sep_step; subst hpR
-  sep_step; have hrF' : rF = I.R.map.F := hrF.trans ((lpCS_rd_cyl0 cylPs (by omega) (by omega) _).trans (by simp only [hC3, lpCS_rend_F_get I.R])); subst hrF'; clear hrF
+  sep_step; have hrF' : rF = I.R.map.F := hrF.trans ((lpCS_rd_cyl0 cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC3, lpCS_rend_F_get I.R])); subst hrF'; clear hrF
   sep_step
   -- Allocations + Call 1: `lcReadCells`
   sep_step; sep_step
-  sep_step; sep_step; have : pPF = cur_1 := by omega
+  sep_step; sep_step; have : pPF = cur_1 := by wr_omega
   subst this; clear hcur_1
   sep_step; sep_step
-  sep_step; sep_step; have : pVF = cur_1 := by omega
+  sep_step; sep_step; have : pVF = cur_1 := by wr_omega
   subst this; clear hcur_1
   sep_step; sep_step
-  sep_step; sep_step; have : pEF = cur_1 := by omega
+  sep_step; sep_step; have : pEF = cur_1 := by wr_omega
   subst this; clear hcur_1
   sep_step; sep_step
-  sep_step; sep_step; have : pC0 = cur_1 := by omega
+  sep_step; sep_step; have : pC0 = cur_1 := by wr_omega
   subst this; clear hcur_1
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
-  sep_apply (lp_encParts_focus pCyl cylPs (i := 3) (by omega))
+  sep_apply (lp_encParts_focus pCyl cylPs (i := 3) (by wr_omega))
   rw [hC3]
   sep_step from ⟨I.R.encode, 3 + 4 * I.R.map.F, I.R.cells, E⟩
-  rw [← hC3]; sep_apply (lp_encParts_focus pCyl cylPs (i := 3) (by omega)).symm
+  rw [← hC3]; sep_apply (lp_encParts_focus pCyl cylPs (i := 3) (by wr_omega)).symm
   -- Call 2: `lcPortCodes`
   sep_step; sep_step
-  sep_step; sep_step; have : pC2 = cur_1 := by omega
+  sep_step; sep_step; have : pC2 = cur_1 := by wr_omega
   subst this; clear hcur_1
   sep_step; sep_step
   sep_step from (I.R.cells, E)
@@ -244,9 +244,9 @@ public theorem lpCropSetupB1_meets {w : ℕ} {prog : Program} {fn readCellsP por
   refine SE.ret (v := pC2 + nc) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropSetupB1Spec]
   let QB1 : Assn := Assn.list cur (I.R.cells.map Cell.face)
-  set ps := I.R.cells.map Cell.ports
-  set vs := I.R.cells.map Cell.verts
-  set es := I.R.cells.map Cell.edges
+  wr_set ps := I.R.cells.map Cell.ports
+  wr_set vs := I.R.cells.map Cell.verts
+  wr_set es := I.R.cells.map Cell.edges
   have hQB1_blk :
       Assn.list pNp (I.R.cells.map fun c => c.ports.length) *
       Assn.list pPF (ps.flatten ++ List.replicate (E - ps.flatten.length) 0) *
@@ -262,27 +262,27 @@ public theorem lpCropSetupB1_meets {w : ℕ} {prog : Program} {fn readCellsP por
     have h0 : Assn.list cur (I.R.cells.map Cell.face) ≤ Assn.block cur nc := Assn.list_le_block (by simp [nc])
     have h1 : Assn.list pNp (I.R.cells.map fun c => c.ports.length) ≤ Assn.block pNp nc := Assn.list_le_block (by simp [nc])
     have h2 : Assn.list pPF (ps.flatten ++ List.replicate (E - ps.flatten.length) 0) ≤ Assn.block pPF E :=
-      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; omega)
+      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; wr_omega)
     have h3 : Assn.list pPO (csrListOffs ps) ≤ Assn.block pPO (nc + 1) := Assn.list_le_block (by simp [csrListOffs, ps, nc])
     have h4 : Assn.list pVF (vs.flatten ++ List.replicate (E - vs.flatten.length) 0) ≤ Assn.block pVF E :=
-      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; omega)
+      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; wr_omega)
     have h5 : Assn.list pVO (csrListOffs vs) ≤ Assn.block pVO (nc + 1) := Assn.list_le_block (by simp [csrListOffs, vs, nc])
     have h6 : Assn.list pEF (es.flatten ++ List.replicate (E - es.flatten.length) 0) ≤ Assn.block pEF E :=
-      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; omega)
+      Assn.list_le_block (by rw [List.length_append, List.length_replicate]; wr_omega)
     have h7 : Assn.list pEO (csrListOffs es) ≤ Assn.block pEO (nc + 1) := Assn.list_le_block (by simp [csrListOffs, es, nc])
     have h8 : Assn.list pC0 (I.R.cells.map fun c => cellPortCode c 0) ≤ Assn.block pC0 nc := Assn.list_le_block (by simp [nc])
     have h9 : Assn.list pC1 (I.R.cells.map fun c => cellPortCode c 1) ≤ Assn.block pC1 nc := Assn.list_le_block (by simp [nc])
     have h10 : Assn.list pC2 (I.R.cells.map fun c => cellPortCode c 2) ≤ Assn.block pC2 nc := Assn.list_le_block (by simp [nc])
     rw [lpCS_rearrB1, show lpCropSetupB1Space E nc = nc + nc + E + (nc + 1) + E + (nc + 1) +
-      E + (nc + 1) + nc + nc + nc by dsimp [lpCropSetupB1Space]; omega]
+      E + (nc + 1) + nc + nc + nc by dsimp [lpCropSetupB1Space]; wr_omega]
     exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
-      (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega))
-      h3 (by omega)) h4 (by omega)) h5 (by omega)) h6 (by omega)) h7 (by omega))
-      h8 (by omega)) h9 (by omega)) h10 (by omega)
-  have hret1 : pC2 + nc = cur + lpCropSetupB1Space E nc := by dsimp [lpCropSetupB1Space]; omega
+      (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega))
+      h3 (by wr_omega)) h4 (by wr_omega)) h5 (by wr_omega)) h6 (by wr_omega)) h7 (by wr_omega))
+      h8 (by wr_omega)) h9 (by wr_omega)) h10 (by wr_omega)
+  have hret1 : pC2 + nc = cur + lpCropSetupB1Space E nc := by dsimp [lpCropSetupB1Space]; wr_omega
   simp only [hpNp_d, hpPF_d, hpPO_d, hpVF_d, hpVO_d, hpEF_d, hpEO_d, hpC0_d, hpC1_d, hpC2_d] at hQB1_blk hret1 ⊢
   sep_exists pCyl, hp_1, cur, QB1
-  unfold lcReadCellsCost lcPortCodesCost; omega
+  unfold lcReadCellsCost lcPortCodesCost; wr_omega
 
 /-! ## 2. Sub-Procedure B2: Edge-Cell Table, Chord Table, and Shrunk Faces (`lpCropSetupB2`) -/
 
@@ -385,9 +385,9 @@ public theorem lpCropSetupB2_meets {w : ℕ} {prog : Program} {fn edgeCellP chor
   dsimp only [lpCropSetupB2Cost, lcEdgeCellTabCost, lcCylChordTabCost, lcSelectShrunkCost]
   have hcurFit' : cur + (11 * I.R.cells.length + I.S.graph.m) < 2 ^ w := hcurFit
   have hb : PlanarInputBounds I := planarInputBounds I
-  set E := I.enc.length with hE_def
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set s := I.s; set K := I.K; set nc := I.R.cells.length; set mG := I.S.graph.m
+  wr_set E := I.enc.length with hE_def
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set s := I.s; wr_set K := I.K; wr_set nc := I.R.cells.length; wr_set mG := I.S.graph.m
   have hCpL : cylPs.length = 9 + 3 * s + 2 * K + nc := lpCS_cyl_len I
   have hCpEncL := encParts_length cylPs
   have hC6L : (cylPs.getD 6 []).length = nc := by simp [cylPs, cylParts, nc]
@@ -417,8 +417,8 @@ public theorem lpCropSetupB2_meets {w : ℕ} {prog : Program} {fn edgeCellP chor
   sep_apply (show Assn.free (hp_1 + 25) 2 = Assn.list (hp_1 + 25) [0, 0] from rfl)
   sep_apply (show Assn.free cur (lpCropSetupB2Space nc mG) =
       Assn.free cur mG * Assn.free (cur + mG) (10 * nc) * Assn.free (cur + mG + 10 * nc) nc by
-    symm; repeat rw [lpCS_fstep (by omega)]
-    congr 1; dsimp [lpCropSetupB2Space]; omega)
+    symm; repeat rw [lpCS_fstep (by wr_omega)]
+    congr 1; dsimp [lpCropSetupB2Space]; wr_omega)
   -- Read scalars and pointers
   sep_step; simp only [List.getElem_cons_zero] at hs_1; subst hs_1
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hK_1; subst hK_1
@@ -447,10 +447,10 @@ public theorem lpCropSetupB2_meets {w : ℕ} {prog : Program} {fn edgeCellP chor
   sep_step from (cylPs, nc)
   rw [hshrEq]
   -- Return
-  have hcur1_eq : cur_1 = cur + mG + 10 * nc := by omega
+  have hcur1_eq : cur_1 = cur + mG + 10 * nc := by wr_omega
   subst hcur1_eq
   have hret2 : cur + mG + 10 * nc + nc = cur + lpCropSetupB2Space nc mG := by
-    dsimp [lpCropSetupB2Space]; omega
+    dsimp [lpCropSetupB2Space]; wr_omega
   refine SE.ret (v := cur + mG + 10 * nc + nc) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropSetupB2Spec]
   have hB2_blk :
@@ -465,12 +465,12 @@ public theorem lpCropSetupB2_meets {w : ℕ} {prog : Program} {fn edgeCellP chor
     have h2 : Assn.list (cur + mG + 10 * nc)
         (List.ofFn fun i : Fin nc => (I.T.shrunkFace I.arcChoice i).1) ≤
         Assn.block (cur + mG + 10 * nc) nc := Assn.list_le_block (by simp [nc])
-    rw [show lpCropSetupB2Space nc mG = mG + 10 * nc + nc by dsimp [lpCropSetupB2Space]; omega]
-    exact lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)
+    rw [show lpCropSetupB2Space nc mG = mG + 10 * nc + nc by dsimp [lpCropSetupB2Space]; wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)
   rw [hcyl_def] at hB2_blk
   sep_exists pCyl, hp_1, cur
   · rw [hcyl_def]
-  · unfold lcEdgeCellTabCost lcCylChordTabCost lcSelectShrunkCost; omega
+  · unfold lcEdgeCellTabCost lcCylChordTabCost lcSelectShrunkCost; wr_omega
 
 /-! ## 3. Combined Cell Setup (`lpCropSetupB`) -/
 
@@ -557,41 +557,41 @@ public theorem lpCropSetupB_meets {w : ℕ} {prog : Program} {fn b1P b2P : ℕ}
     Meets w prog fn ((lpCropSetupBSpec w).withCost fun I _ => lpCropSetupBCost I.enc.length) := by
   sep_enter I with hpre hpCylFit hhpFit hcurFit hw10
   dsimp only [lpCropSetupBCost, lpCropSetupB1Cost, lpCropSetupB2Cost]
-  set E := I.enc.length
-  set nc := I.R.cells.length
-  set mG := I.S.graph.m
-  set cur1 := cur + lpCropSetupB1Space E nc
+  wr_set E := I.enc.length
+  wr_set nc := I.R.cells.length
+  wr_set mG := I.S.graph.m
+  wr_set cur1 := cur + lpCropSetupB1Space E nc
   have hcurFit1 : cur + lpCropSetupB1Space E nc < 2 ^ w := by
-    dsimp [lpCropSetupBSpace, lpCropSetupB1Space] at hcurFit ⊢; omega
+    dsimp [lpCropSetupBSpace, lpCropSetupB1Space] at hcurFit ⊢; wr_omega
   have hcurFit2 : cur1 + lpCropSetupB2Space nc mG < 2 ^ w := by
-    dsimp [cur1, lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space] at hcurFit ⊢; omega
+    dsimp [cur1, lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space] at hcurFit ⊢; wr_omega
   have hcurFit_raw : cur + (3 * E + 19 * nc + 3 + mG) < 2 ^ w := hcurFit
-  have h3nc_B : 3 * nc ≤ cur1 := by dsimp [cur1, lpCropSetupB1Space]; omega
+  have h3nc_B : 3 * nc ≤ cur1 := by dsimp [cur1, lpCropSetupB1Space]; wr_omega
   have hcyl_le_E : (encParts (cylParts I.T I.hR I.arcChoice I.hN I.P)).length ≤ E := by
-    have h1 := partStart_add_le I.parts (i := 0) (by rw [lpCS_I_parts_len]; omega)
+    have h1 := partStart_add_le I.parts (i := 0) (by rw [lpCS_I_parts_len]; wr_omega)
     rw [lpCS_cyl_part_eq I] at h1
     change _ ≤ (encParts I.parts).length
-    omega
+    wr_omega
   sep_apply (show Assn.free (hp_1 + 5) 7 = Assn.free (hp_1 + 5) 6 * Assn.free (hp_1 + 11) 1 by
-    rw [lpCS_fstep (by omega)])
+    rw [lpCS_fstep (by wr_omega)])
   sep_apply (show Assn.free cur (lpCropSetupBSpace E nc mG) =
       Assn.free cur (lpCropSetupB1Space E nc) * Assn.free cur1 (lpCropSetupB2Space nc mG) by
     rw [lpCS_fstep (by rfl)]; congr 1
-    dsimp [lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; omega)
+    dsimp [lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; wr_omega)
   -- Call B1
   sep_step from I
   have hc1_def : c1 = cur1 := hc1
   subst hc1_def
   -- Rewrite `pNp, pC0, pC1, pC2` addresses to `pPF - nc`, `cur1 - 3 * nc`, `cur1 - 2 * nc`, `cur1 - nc`
-  have hnp_eq : cur + nc = cur + 2 * nc - nc := by omega
+  have hnp_eq : cur + nc = cur + 2 * nc - nc := by wr_omega
   have hc0_eq : cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + nc + 1 = cur1 - 3 * nc := by
-    dsimp [cur1, lpCropSetupB1Space]; omega
+    dsimp [cur1, lpCropSetupB1Space]; wr_omega
   have hc1_eq : cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + nc + 1 + nc = cur1 - 2 * nc := by
-    dsimp [cur1, lpCropSetupB1Space]; omega
+    dsimp [cur1, lpCropSetupB1Space]; wr_omega
   have hc2_eq : cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + nc + 1 + nc + nc = cur1 - nc := by
-    dsimp [cur1, lpCropSetupB1Space]; omega
+    dsimp [cur1, lpCropSetupB1Space]; wr_omega
   have hcur1_edge : cur1 = cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + 4 * nc + 1 := by
-    dsimp [cur1, lpCropSetupB1Space]; omega
+    dsimp [cur1, lpCropSetupB1Space]; wr_omega
   sep_apply (show Assn.list (cur + nc) _ = Assn.list (cur + 2 * nc - nc) _ by rw [hnp_eq])
   sep_apply (show Assn.list (cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + nc + 1) _ =
       Assn.list (cur1 - 3 * nc) _ by rw [hc0_eq])
@@ -605,7 +605,7 @@ public theorem lpCropSetupB_meets {w : ℕ} {prog : Program} {fn b1P b2P : ℕ}
     cur + 2 * nc + E + nc + 1 + E + nc + 1 + E)
   subst hc2
   -- Join `[pPF..pEO]` and `[pShr]` and normalize `cur1` inside descriptors
-  set pEdgeB := cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + 4 * nc + 1
+  wr_set pEdgeB := cur + 2 * nc + E + nc + 1 + E + nc + 1 + E + 4 * nc + 1
   sep_apply (show Assn.list (hp_1 + 5) [cur + 2 * nc, cur + 2 * nc + E, cur + 2 * nc + E + nc + 1,
       cur + 2 * nc + E + nc + 1 + E, cur + 2 * nc + E + nc + 1 + E + nc + 1,
       cur + 2 * nc + E + nc + 1 + E + nc + 1 + E] *
@@ -620,7 +620,7 @@ public theorem lpCropSetupB_meets {w : ℕ} {prog : Program} {fn b1P b2P : ℕ}
   sep_apply (show Assn.list (hp_1 + 25) [cur1, cur1 + mG] =
       Assn.list (hp_1 + 25) [pEdgeB, pEdgeB + mG] by rw [hcur1_edge])
   have hc2_ret : cur1 + lpCropSetupB2Space nc mG = cur + lpCropSetupBSpace E nc mG := by
-    dsimp [cur1, lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; omega
+    dsimp [cur1, lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; wr_omega
   refine SE.ret (v := cur1 + lpCropSetupB2Space nc mG) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropSetupBSpec]
   let QB : Assn :=
@@ -628,9 +628,9 @@ public theorem lpCropSetupB_meets {w : ℕ} {prog : Program} {fn b1P b2P : ℕ}
     Assn.list (cur1 - 3 * nc) (I.R.cells.map fun c => cellPortCode c 0) *
     Assn.list (cur1 - 2 * nc) (I.R.cells.map fun c => cellPortCode c 1) *
     Assn.list (cur1 - nc) (I.R.cells.map fun c => cellPortCode c 2) * QB1
-  set ps := I.R.cells.map Cell.ports
-  set vs := I.R.cells.map Cell.verts
-  set es := I.R.cells.map Cell.edges
+  wr_set ps := I.R.cells.map Cell.ports
+  wr_set vs := I.R.cells.map Cell.verts
+  wr_set es := I.R.cells.map Cell.edges
   have hQB_blk :
       Assn.list (cur + 2 * nc) (ps.flatten ++ List.replicate (E - ps.flatten.length) 0) *
       Assn.list (cur + 2 * nc + E) (csrListOffs ps) *
@@ -645,11 +645,11 @@ public theorem lpCropSetupB_meets {w : ℕ} {prog : Program} {fn b1P b2P : ℕ}
         Assn.block cur (lpCropSetupBSpace E nc mG) := by
     dsimp only [QB]
     rw [lpCS_rearrB_comb, show lpCropSetupBSpace E nc mG = lpCropSetupB1Space E nc + lpCropSetupB2Space nc mG by
-      dsimp [lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; omega]
+      dsimp [lpCropSetupBSpace, lpCropSetupB1Space, lpCropSetupB2Space]; wr_omega]
     rw [← hnp_eq, ← hc0_eq, ← hc1_eq, ← hc2_eq, ← hcur1_edge]
     exact lpCS_bstep' (by assumption) (by assumption) (by rfl)
   sep_exists pCyl, hp_1, cur, QB
   dsimp only [QB]; sep_entail
-  dsimp only [lpCropSetupB1Cost, lpCropSetupB2Cost]; omega
+  dsimp only [lpCropSetupB1Cost, lpCropSetupB2Cost]; wr_omega
 
 end MinorDecomp

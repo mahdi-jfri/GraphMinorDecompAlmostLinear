@@ -108,33 +108,33 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     List.pairwise_iff_getElem.mp hpw_idx a.1 b.1 a.2 b.2 hab
   have hlt_idx : ∀ a : Fin nodeIdxs.length, nodeIdxs[a] < Q.verts.length := fun a =>
     ((hmem_idx nodeIdxs[a]).mp (List.getElem_mem a.2)).1
-  have h0_mem : 0 ∈ nodeIdxs := (hmem_idx 0).mpr ⟨by omega, by
-    rwa [← letterPath_first_eq (by omega)]⟩
-  have hlast_mem : Q.verts.length - 1 ∈ nodeIdxs := (hmem_idx _).mpr ⟨by omega, by
-    rwa [← letterPath_last_eq (by omega)]⟩
+  have h0_mem : 0 ∈ nodeIdxs := (hmem_idx 0).mpr ⟨by wr_omega, by
+    rwa [← letterPath_first_eq (by wr_omega)]⟩
+  have hlast_mem : Q.verts.length - 1 ∈ nodeIdxs := (hmem_idx _).mpr ⟨by wr_omega, by
+    rwa [← letterPath_last_eq (by wr_omega)]⟩
   have hlen_ge2 : 2 ≤ nodeIdxs.length := by
     obtain ⟨i0, hi0, h0⟩ := List.mem_iff_getElem.mp h0_mem
     obtain ⟨il, hil, hl⟩ := List.mem_iff_getElem.mp hlast_mem
-    have hne : i0 ≠ il := fun h => by subst h; omega
-    omega
-  have hhead_idx : nodeIdxs[0]'(by omega) = 0 := by
+    have hne : i0 ≠ il := fun h => by subst h; wr_omega
+    wr_omega
+  have hhead_idx : nodeIdxs[0]'(by wr_omega) = 0 := by
     obtain ⟨j, hj, h0⟩ := List.mem_iff_getElem.mp h0_mem
     rcases Nat.eq_zero_or_pos j with rfl | hpos
     · exact h0
-    · have hlt := hsorted ⟨0, by omega⟩ ⟨j, hj⟩ (Fin.mk_lt_mk.mpr hpos)
-      simp only [Fin.getElem_fin] at hlt; omega
-  have hlast_idx : nodeIdxs[nodeIdxs.length - 1]'(by omega) = Q.verts.length - 1 := by
+    · have hlt := hsorted ⟨0, by wr_omega⟩ ⟨j, hj⟩ (Fin.mk_lt_mk.mpr hpos)
+      simp only [Fin.getElem_fin] at hlt; wr_omega
+  have hlast_idx : nodeIdxs[nodeIdxs.length - 1]'(by wr_omega) = Q.verts.length - 1 := by
     obtain ⟨j, hj, hl⟩ := List.mem_iff_getElem.mp hlast_mem
-    have hle : j ≤ nodeIdxs.length - 1 := by omega
+    have hle : j ≤ nodeIdxs.length - 1 := by wr_omega
     rcases Nat.eq_or_lt_of_le hle with rfl | hlt
     · exact hl
-    · have h1 := hsorted ⟨j, hj⟩ ⟨nodeIdxs.length - 1, by omega⟩ (Fin.mk_lt_mk.mpr hlt)
-      have h2 := hlt_idx ⟨nodeIdxs.length - 1, by omega⟩
-      simp only [Fin.getElem_fin] at h1 h2; omega
+    · have h1 := hsorted ⟨j, hj⟩ ⟨nodeIdxs.length - 1, by wr_omega⟩ (Fin.mk_lt_mk.mpr hlt)
+      have h2 := hlt_idx ⟨nodeIdxs.length - 1, by wr_omega⟩
+      simp only [Fin.getElem_fin] at h1 h2; wr_omega
   have hΦ_len : tr.1.length = nodeIdxs.length - 1 := by simp [tr, tracePathDet, nodeIdxs, isNode]
   have hnds_len : tr.2.length = nodeIdxs.length := by simp [tr, tracePathDet, nodeIdxs, isNode]
   have hnds_get : ∀ (k : ℕ) (hk : k < nodeIdxs.length),
-      tr.2[k]'(by omega) = Q.verts[nodeIdxs[k]'hk]'(hlt_idx ⟨k, hk⟩) := by
+      tr.2[k]'(by wr_omega) = Q.verts[nodeIdxs[k]'hk]'(hlt_idx ⟨k, hk⟩) := by
     intro k hk
     simp only [tr, tracePathDet, nodeIdxs, isNode, List.getElem_map]
     exact List.getD_eq_getElem _ _ (hlt_idx ⟨k, hk⟩)
@@ -142,7 +142,7 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     rw [List.nodup_iff_injective_getElem]
     intro a b hab
     dsimp only at hab
-    rw [hnds_get a.1 (by omega), hnds_get b.1 (by omega)] at hab
+    rw [hnds_get a.1 (by wr_omega), hnds_get b.1 (by wr_omega)] at hab
     have hidx := (List.Nodup.getElem_inj_iff hQ.2.1).mp hab
     exact Fin.ext ((List.Nodup.getElem_inj_iff hnd_idx).mp hidx)
   have hnds_sub : tr.2.Sublist Q.verts := by
@@ -154,8 +154,8 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     constructor
     · intro hv
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
-      rw [hnds_get k (by omega)]
-      exact ⟨List.getElem_mem _, ((hmem_idx _).mp (List.getElem_mem (by omega))).2⟩
+      rw [hnds_get k (by wr_omega)]
+      exact ⟨List.getElem_mem _, ((hmem_idx _).mp (List.getElem_mem (by wr_omega))).2⟩
     · rintro ⟨hvP, hvN⟩
       obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hvP
       have hm : idx ∈ nodeIdxs := (hmem_idx idx).mpr ⟨hidx, hvN⟩
@@ -164,39 +164,39 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
       simp only [hk_eq] at hget
       rw [← hget]
       exact List.getElem_mem _
-  have h0 : tr.2[0]'(by omega) = Q.first := by
-    rw [hnds_get 0 (by omega)]
+  have h0 : tr.2[0]'(by wr_omega) = Q.first := by
+    rw [hnds_get 0 (by wr_omega)]
     simp only [hhead_idx]
-    exact (letterPath_first_eq (by omega)).symm
-  have hL : tr.2[tr.1.length]'(by omega) = Q.last := by
-    rw [hnds_get tr.1.length (by omega)]
-    have heq : nodeIdxs[tr.1.length]'(by omega) = Q.verts.length - 1 := by
-      have : nodeIdxs[tr.1.length]'(by omega) = nodeIdxs[nodeIdxs.length - 1]'(by omega) := by
+    exact (letterPath_first_eq (by wr_omega)).symm
+  have hL : tr.2[tr.1.length]'(by wr_omega) = Q.last := by
+    rw [hnds_get tr.1.length (by wr_omega)]
+    have heq : nodeIdxs[tr.1.length]'(by wr_omega) = Q.verts.length - 1 := by
+      have : nodeIdxs[tr.1.length]'(by wr_omega) = nodeIdxs[nodeIdxs.length - 1]'(by wr_omega) := by
         congr 1
       exact this.trans hlast_idx
     simp only [heq]
-    exact (letterPath_last_eq (by omega)).symm
+    exact (letterPath_last_eq (by wr_omega)).symm
   have hfl : Q.first ≠ Q.last := by
-    rw [letterPath_first_eq (by omega), letterPath_last_eq (by omega)]
+    rw [letterPath_first_eq (by wr_omega), letterPath_last_eq (by wr_omega)]
     intro h
     have := (List.Nodup.getElem_inj_iff hQ.2.1).mp h
-    omega
+    wr_omega
   have hne : i₁ ≠ i₂ := by rintro rfl; exact hfl (hfirst.trans hlast.symm)
   -- Each consecutive pair `(tr.2[k], tr.2[k+1])` lies in a single cell `cs[i]`, with `tr.1[k]` its chord.
   have hstep : ∀ k : Fin tr.1.length,
       ∃ (hΦk : tr.1[k] < M.F) (i : Fin cs.length),
-        tr.2[k.1]'(by omega) ∈ cs[i].ports ∧
-        tr.2[k.1 + 1]'(by omega) ∈ cs[i].ports ∧
-        tr.2[k.1]'(by omega) ≠ tr.2[k.1 + 1]'(by omega) ∧
+        tr.2[k.1]'(by wr_omega) ∈ cs[i].ports ∧
+        tr.2[k.1 + 1]'(by wr_omega) ∈ cs[i].ports ∧
+        tr.2[k.1]'(by wr_omega) ≠ tr.2[k.1 + 1]'(by wr_omega) ∧
         (⟨tr.1[k], hΦk⟩ : Fin M.F) =
-          (refs i).chord (tr.2[k.1]'(by omega)) (tr.2[k.1 + 1]'(by omega)) := by
+          (refs i).chord (tr.2[k.1]'(by wr_omega)) (tr.2[k.1 + 1]'(by wr_omega)) := by
     intro k
-    let a := nodeIdxs[k.1]'(by omega)
-    let b := nodeIdxs[k.1 + 1]'(by omega)
-    have hab_lt : a < b := hsorted ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩ (Fin.mk_lt_mk.mpr (Nat.lt_succ_self _))
-    have ha_lt : a < Q.verts.length := hlt_idx ⟨k.1, by omega⟩
-    have hb_lt : b < Q.verts.length := hlt_idx ⟨k.1 + 1, by omega⟩
-    have hea_lt : a < Q.edges.length := by have := hQ.2.2.1; omega
+    let a := nodeIdxs[k.1]'(by wr_omega)
+    let b := nodeIdxs[k.1 + 1]'(by wr_omega)
+    have hab_lt : a < b := hsorted ⟨k.1, by wr_omega⟩ ⟨k.1 + 1, by wr_omega⟩ (Fin.mk_lt_mk.mpr (Nat.lt_succ_self _))
+    have ha_lt : a < Q.verts.length := hlt_idx ⟨k.1, by wr_omega⟩
+    have hb_lt : b < Q.verts.length := hlt_idx ⟨k.1 + 1, by wr_omega⟩
+    have hea_lt : a < Q.edges.length := by have := hQ.2.2.1; wr_omega
     obtain ⟨_, _, hJa⟩ := hQ.2.2.2.2 ⟨a, hea_lt⟩
     obtain ⟨hi_lt, hi_mem⟩ := hedgeCell (Q.edges[a]'hea_lt) (List.getElem_mem hea_lt)
     let i : Fin cs.length := ⟨edgeCell (Q.edges[a]'hea_lt), hi_lt⟩
@@ -204,34 +204,34 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
       intro t ht hta htb
       induction t with
       | zero =>
-        have ha0 : a = 0 := by omega
+        have ha0 : a = 0 := by wr_omega
         have hpe : Q.edges[0]'ht = Q.edges[a]'hea_lt := by congr 1; exact ha0.symm
         rw [hpe]; exact hi_mem
       | succ t ih =>
         rcases Nat.eq_or_lt_of_le hta with heq | hgt
         · have hpe : Q.edges[t + 1]'ht = Q.edges[a]'hea_lt := by congr 1; exact heq.symm
           rw [hpe]; exact hi_mem
-        · have hprev := ih (by omega) (by omega) (by omega)
-          have ht1_lt : t + 1 < Q.verts.length := by omega
+        · have hprev := ih (by wr_omega) (by wr_omega) (by wr_omega)
+          have ht1_lt : t + 1 < Q.verts.length := by wr_omega
           have hnot_node : ¬ M.IsNode (Q.verts[t + 1]'ht1_lt) := by
             intro hn
             have hm : t + 1 ∈ nodeIdxs := (hmem_idx (t + 1)).mpr ⟨ht1_lt, hn⟩
             obtain ⟨c, hc, hgc⟩ := List.mem_iff_getElem.mp hm
             rcases lt_trichotomy c (k.1 + 1) with hlt | rfl | hgt'
             · rcases lt_trichotomy c k.1 with hlt2 | rfl | hgt2
-              · have hs := hsorted ⟨c, hc⟩ ⟨k.1, by omega⟩ hlt2
-                simp only [Fin.getElem_fin] at hs; dsimp only [a] at hgt; omega
-              · dsimp only [a] at hgt; omega
-              · omega
-            · dsimp only [b] at htb; omega
-            · have hs := hsorted ⟨k.1 + 1, by omega⟩ ⟨c, hc⟩ hgt'
-              simp only [Fin.getElem_fin] at hs; dsimp only [b] at htb; omega
+              · have hs := hsorted ⟨c, hc⟩ ⟨k.1, by wr_omega⟩ hlt2
+                simp only [Fin.getElem_fin] at hs; dsimp only [a] at hgt; wr_omega
+              · dsimp only [a] at hgt; wr_omega
+              · wr_omega
+            · dsimp only [b] at htb; wr_omega
+            · have hs := hsorted ⟨k.1 + 1, by wr_omega⟩ ⟨c, hc⟩ hgt'
+              simp only [Fin.getElem_fin] at hs; dsimp only [b] at htb; wr_omega
           obtain ⟨_, _, hJ_t1⟩ := hQ.2.2.2.2 ⟨t + 1, ht⟩
-          obtain ⟨_, _, hJ_t⟩ := hQ.2.2.2.2 ⟨t, by omega⟩
-          rw [List.getD_eq_getElem _ _ (by omega : t < Q.verts.length),
+          obtain ⟨_, _, hJ_t⟩ := hQ.2.2.2.2 ⟨t, by wr_omega⟩
+          rw [List.getD_eq_getElem _ _ (by wr_omega : t < Q.verts.length),
               List.getD_eq_getElem _ _ ht1_lt] at hJ_t
           rw [List.getD_eq_getElem _ _ ht1_lt,
-              List.getD_eq_getElem _ _ (by omega : t + 1 + 1 < Q.verts.length)] at hJ_t1
+              List.getD_eq_getElem _ _ (by wr_omega : t + 1 + 1 < Q.verts.length)] at hJ_t1
           have hv_in_i : Q.verts[t + 1]'ht1_lt ∈ cs[i].verts := by
             obtain ⟨_, hv1, hv2⟩ := hcells_edges cs[i] (List.getElem_mem i.2) _ hprev
             rcases hJ_t with ⟨_, h2⟩ | ⟨h1, _⟩
@@ -253,18 +253,18 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     have hva_in : Q.verts[a]'ha_lt ∈ cs[i].verts := by
       obtain ⟨_, hv1, hv2⟩ := hcells_edges cs[i] (List.getElem_mem i.2) _ hi_mem
       rw [List.getD_eq_getElem _ _ ha_lt,
-          List.getD_eq_getElem _ _ (by omega : a + 1 < Q.verts.length)] at hJa
+          List.getD_eq_getElem _ _ (by wr_omega : a + 1 < Q.verts.length)] at hJa
       rcases hJa with ⟨h1, _⟩ | ⟨_, h2⟩
       · exact h1.symm ▸ hv1
       · exact h2.symm ▸ hv2
     have hvb_in : Q.verts[b]'hb_lt ∈ cs[i].verts := by
-      have heb_lt : b - 1 < Q.edges.length := by have := hQ.2.2.1; omega
-      have hbm := hall_i (b - 1) heb_lt (by omega) (by omega)
+      have heb_lt : b - 1 < Q.edges.length := by have := hQ.2.2.1; wr_omega
+      have hbm := hall_i (b - 1) heb_lt (by wr_omega) (by wr_omega)
       obtain ⟨_, hv1, hv2⟩ := hcells_edges cs[i] (List.getElem_mem i.2) _ hbm
       obtain ⟨_, _, hJb⟩ := hQ.2.2.2.2 ⟨b - 1, heb_lt⟩
-      rw [List.getD_eq_getElem _ _ (by omega : b - 1 < Q.verts.length),
-          List.getD_eq_getElem _ _ (by omega : b - 1 + 1 < Q.verts.length)] at hJb
-      have hidx : Q.verts[b - 1 + 1]'(by omega) = Q.verts[b]'hb_lt := by congr 1; omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega : b - 1 < Q.verts.length),
+          List.getD_eq_getElem _ _ (by wr_omega : b - 1 + 1 < Q.verts.length)] at hJb
+      have hidx : Q.verts[b - 1 + 1]'(by wr_omega) = Q.verts[b]'hb_lt := by congr 1; wr_omega
       rw [hidx] at hJb
       rcases hJb with ⟨_, h2⟩ | ⟨h1, _⟩
       · exact h2.symm ▸ hv2
@@ -274,20 +274,20 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     have hvb_port : Q.verts[b]'hb_lt ∈ cs[i].ports :=
       hcells_node_port cs[i] (List.getElem_mem i.2) _ hvb_in ((hmem_idx b).mp (List.getElem_mem _)).2
     have hne_ab : Q.verts[a]'ha_lt ≠ Q.verts[b]'hb_lt := fun heq => by
-      have := (List.Nodup.getElem_inj_iff hQ.2.1).mp heq; omega
+      have := (List.Nodup.getElem_inj_iff hQ.2.1).mp heq; wr_omega
     have hΦk_eq : tr.1[k] = ((refs i).chord (Q.verts[a]'ha_lt) (Q.verts[b]'hb_lt)).1 := by
       have hstep1 : tr.1[k.1]'k.2 = chordOf (edgeCell (Q.edges.getD (nodeIdxs.getD k.1 0) 0))
           (Q.verts.getD (nodeIdxs.getD k.1 0) 0) (Q.verts.getD (nodeIdxs.getD (k.1 + 1) 0) 0) := by
         simp only [tr, tracePathDet, nodeIdxs, isNode, edgeCell, List.getElem_map, List.getElem_range]
       change tr.1[k.1]'k.2 = _
-      rw [hstep1, List.getD_eq_getElem _ _ (by omega : k.1 < nodeIdxs.length),
-          List.getD_eq_getElem _ _ (by omega : k.1 + 1 < nodeIdxs.length)]
+      rw [hstep1, List.getD_eq_getElem _ _ (by wr_omega : k.1 < nodeIdxs.length),
+          List.getD_eq_getElem _ _ (by wr_omega : k.1 + 1 < nodeIdxs.length)]
       change chordOf (edgeCell (Q.edges.getD a 0)) (Q.verts.getD a 0) (Q.verts.getD b 0) = _
       rw [List.getD_eq_getElem _ _ hea_lt, List.getD_eq_getElem _ _ ha_lt, List.getD_eq_getElem _ _ hb_lt]
       exact hchordOf i _ hva_port _ hvb_port hne_ab
     have hΦk_lt : tr.1[k] < M.F := hΦk_eq ▸ ((refs i).chord _ _).2
-    have hnd_k : tr.2[k.1]'(by omega) = Q.verts[a]'ha_lt := hnds_get k.1 (by omega)
-    have hnd_k1 : tr.2[k.1 + 1]'(by omega) = Q.verts[b]'hb_lt := hnds_get (k.1 + 1) (by omega)
+    have hnd_k : tr.2[k.1]'(by wr_omega) = Q.verts[a]'ha_lt := hnds_get k.1 (by wr_omega)
+    have hnd_k1 : tr.2[k.1 + 1]'(by wr_omega) = Q.verts[b]'hb_lt := hnds_get (k.1 + 1) (by wr_omega)
     refine ⟨hΦk_lt, i, hnd_k ▸ hva_port, hnd_k1 ▸ hvb_port, hnd_k ▸ hnd_k1 ▸ hne_ab, ?_⟩
     rw [hnd_k, hnd_k1]
     exact Fin.ext hΦk_eq
@@ -297,34 +297,34 @@ theorem letterChord_of_tracePathDet {G : Graph} {M : NodeMap} (hM : M.IsValid)
     apply List.ext_getElem (by simp [Φ_fin])
     intro k h1 h2
     simp [Φ_fin]
-  have hin : ∀ k (_ : 0 < k) (hk : k < Φ_fin.length), tr.2[k]'(by omega) ∉ Ω := by
+  have hin : ∀ k (_ : 0 < k) (hk : k < Φ_fin.length), tr.2[k]'(by wr_omega) ∉ Ω := by
     intro k hk0 hk hkΩ
-    have hmem : tr.2[k]'(by omega) ∈ Q.verts := ((hnds_iff _).mp (List.getElem_mem _)).1
+    have hmem : tr.2[k]'(by wr_omega) ∈ Q.verts := ((hnds_iff _).mp (List.getElem_mem _)).1
     rcases hinner _ hmem hkΩ with h | h
     · rw [← h0] at h
       have := (List.Nodup.getElem_inj_iff hnds_nd).mp h
-      omega
+      wr_omega
     · rw [← hL] at h
       have := (List.Nodup.getElem_inj_iff hnds_nd).mp h
-      omega
+      wr_omega
   have hΦ_get : ∀ k : Fin Φ_fin.length,
       Φ_fin[k] = ⟨tr.1[k.1]'(hΦ_fin_len ▸ k.2), (hstep ⟨k.1, hΦ_fin_len ▸ k.2⟩).choose⟩ := by
     intro k; simp [Φ_fin]
   have hlab : ∀ k : Fin Φ_fin.length,
-      M.lab Φ_fin[k] = some (tr.2[k.1]'(by omega)) ∧
-      M.lab (M.t0 Φ_fin[k]) = some (tr.2[k.1 + 1]'(by omega)) := by
+      M.lab Φ_fin[k] = some (tr.2[k.1]'(by wr_omega)) ∧
+      M.lab (M.t0 Φ_fin[k]) = some (tr.2[k.1 + 1]'(by wr_omega)) := by
     intro k
     obtain ⟨i, ha, hb, hab, hch⟩ := (hstep ⟨k.1, hΦ_fin_len ▸ k.2⟩).choose_spec
     rw [hΦ_get k]
     have hch' : (⟨tr.1[k.1]'(hΦ_fin_len ▸ k.2), (hstep ⟨k.1, hΦ_fin_len ▸ k.2⟩).choose⟩ : Fin M.F) =
-        (refs i).chord (tr.2[k.1]'(by omega)) (tr.2[k.1 + 1]'(by omega)) := hch
+        (refs i).chord (tr.2[k.1]'(by wr_omega)) (tr.2[k.1 + 1]'(by wr_omega)) := hch
     rw [hch']
     exact (refs i).chord_lab _ ha _ hb hab
-  have hlast_eq : tr.2[Φ_fin.length]'(by omega) = Ω[i₂] := by
-    have : tr.2[Φ_fin.length]'(by omega) = tr.2[tr.1.length]'(by omega) := by congr 1
+  have hlast_eq : tr.2[Φ_fin.length]'(by wr_omega) = Ω[i₂] := by
+    have : tr.2[Φ_fin.length]'(by wr_omega) = tr.2[tr.1.length]'(by wr_omega) := by congr 1
     exact this.trans (hL.trans hlast)
-  refine ⟨⟨hM, hχ, hΩ, hΩnd, Φ_fin, tr.2, i₁, i₂, by omega, by omega, hnds_nd, hlab, hi₁, hi₂,
-    hne, h0.trans hfirst, hlast_eq, hin, by omega⟩, hΦ_map, rfl, rfl, rfl, hnds_iff, hnds_sub,
+  refine ⟨⟨hM, hχ, hΩ, hΩnd, Φ_fin, tr.2, i₁, i₂, by wr_omega, by wr_omega, hnds_nd, hlab, hi₁, hi₂,
+    hne, h0.trans hfirst, hlast_eq, hin, by wr_omega⟩, hΦ_map, rfl, rfl, rfl, hnds_iff, hnds_sub,
     fun k => ?_⟩
   obtain ⟨i, ha, hb, hab, hch⟩ := (hstep ⟨k.1, hΦ_fin_len ▸ k.2⟩).choose_spec
   exact ⟨i, _, ha, _, hb, hab, (hΦ_get k).trans hch⟩
@@ -359,12 +359,12 @@ theorem lcBuildChordPiece_spec {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch :
       (ψ.e (M.toMap.splitBdryFlag ch.hM.1 ch.hχ ch.C ch.isCycle ch.side)).1 = pc.bdry := by
   intro pc
   have hi1 : Ω.idxOf (ch.nds.getD 0 0) = ch.i₁ := by
-    rw [List.getD_eq_getElem _ _ (by have := ch.hlen; omega), ch.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := ch.hlen; wr_omega), ch.hfirst]
     exact List.Nodup.idxOf_getElem ch.hΩnd ch.i₁ ch.hi₁
   have hi2 : Ω.idxOf (ch.nds.getLastD 0) = ch.i₂ := by
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, ch.hlen,
-      show ch.Φ.length + 1 - 1 = ch.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [ch.hlen]; omega), Option.getD_some, ch.hlast]
+      show ch.Φ.length + 1 - 1 = ch.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [ch.hlen]; wr_omega), Option.getD_some, ch.hlast]
     exact List.Nodup.idxOf_getElem ch.hΩnd ch.i₂ ch.hi₂
   have hpc : pc =
       let pl := lcPeelDet M ch.C ch.side
@@ -478,8 +478,8 @@ theorem letterCrossChords_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
   have hW1p := su.pathW1_props
   have hmY := su.mem_Yb_of_inY (su.wY_inY ha)
   have hmX := su.mem_Xb_of_inX (su.wX_inX hb)
-  have hi₁ : su.Ωc.idxOf (su.wY su.aS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY]; omega
-  have hi₂ : su.Ωc.idxOf (su.wX su.bS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX]; omega
+  have hi₁ : su.Ωc.idxOf (su.wY su.aS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY]; wr_omega
+  have hi₂ : su.Ωc.idxOf (su.wX su.bS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX]; wr_omega
   obtain ⟨W1, hW1Φ, hW1nds, h1, h2, h3, h4, h5⟩ :=
     letterChord_of_tracePathDet hA.1 hA.2.1 su.hole_labs su.Ωc_nodup su.msA.refs
       hCA.1 hCA.2.1 hCA.2.2.1 hCA.2.2.2.1 rfc.hchordA
@@ -487,14 +487,14 @@ theorem letterCrossChords_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       (by rw [List.getElem_idxOf]; exact hW1p.2.2.1)
       (by rw [List.getElem_idxOf]; exact hW1p.2.2.2.1)
       (fun v hv hvΩ => hW1p.2.2.2.2.2.2 v hv (su.mem_Ωc.mp hvΩ))
-      (by rw [letterSteps_of_lt (by rw [su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; omega) hi₁,
-        su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; omega)
+      (by rw [letterSteps_of_lt (by rw [su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; wr_omega) hi₁,
+        su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; wr_omega)
   -- 2. `W2`.
   have hW2p := su.pathW2_props
   have hmX' := su.mem_Xb_of_inX (su.wX_inX ha)
   have hmY' := su.mem_Yb_of_inY (su.wY_inY hb)
-  have hj₁ : su.Ωc.idxOf (su.wX su.aS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX']; omega
-  have hj₂ : su.Ωc.idxOf (su.wY su.bS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY']; omega
+  have hj₁ : su.Ωc.idxOf (su.wX su.aS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX']; wr_omega
+  have hj₂ : su.Ωc.idxOf (su.wY su.bS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY']; wr_omega
   obtain ⟨W2, hW2Φ, hW2nds, k1, k2, k3, k4, k5⟩ :=
     letterChord_of_tracePathDet hA.1 hA.2.1 su.hole_labs su.Ωc_nodup su.msA.refs
       hCA.1 hCA.2.1 hCA.2.2.1 hCA.2.2.2.1 rfc.hchordA
@@ -502,14 +502,14 @@ theorem letterCrossChords_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       (by rw [List.getElem_idxOf]; exact hW2p.2.2.1)
       (by rw [List.getElem_idxOf]; exact hW2p.2.2.2.1)
       (fun v hv hvΩ => hW2p.2.2.2.2.2.2 v hv (su.mem_Ωc.mp hvΩ))
-      (by rw [letterSteps_of_gt (by rw [su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; omega) hj₂,
-        su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; omega)
+      (by rw [letterSteps_of_gt (by rw [su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; wr_omega) hj₂,
+        su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; wr_omega)
   -- 3. `S1`.
   have hS1p := su.rail_props su.aS ha.1 ha.2
   have hcX := su.mem_Xb_of_inX (su.cX_inX ha)
   have hcY := su.mem_Yb_of_inY (su.cY_inY ha)
-  have hl₁ : su.Λ.idxOf (su.cX su.aS) < su.Λ.length := by rw [su.Λ_idx_X hcX]; omega
-  have hl₂ : su.Λ.idxOf (su.cY su.aS) < su.Λ.length := by rw [su.Λ_idx_Y hcY]; omega
+  have hl₁ : su.Λ.idxOf (su.cX su.aS) < su.Λ.length := by rw [su.Λ_idx_X hcX]; wr_omega
+  have hl₂ : su.Λ.idxOf (su.cY su.aS) < su.Λ.length := by rw [su.Λ_idx_Y hcY]; wr_omega
   obtain ⟨S1, hS1Φ, hS1nds, l1, l2, l3, l4, l5⟩ :=
     letterChord_of_tracePathDet hR.1 hR.2.1 su.cap_labs su.Λ_nodup su.msR.refs
       hCR.1 hCR.2.1 hCR.2.2.1 hCR.2.2.2.1 rfc.hchordR
@@ -517,15 +517,15 @@ theorem letterCrossChords_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       (by rw [List.getElem_idxOf]; exact hS1p.2.2.1)
       (by rw [List.getElem_idxOf]; exact hS1p.2.2.2.1)
       hS1p.2.2.2.2.2
-      (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega) hl₂,
-        su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega)
+      (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega) hl₂,
+        su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega)
   -- 4. `S2`.
   have hS2p := su.rail_props su.bS hb.1 hb.2
   have hne : (su.ext.rc.emb.pushPath (su.ext.st.rails su.bS)).verts ≠ [] := hS2p.1.1
   have hcX' := su.mem_Xb_of_inX (su.cX_inX hb)
   have hcY' := su.mem_Yb_of_inY (su.cY_inY hb)
-  have hm₁ : su.Λ.idxOf (su.cY su.bS) < su.Λ.length := by rw [su.Λ_idx_Y hcY']; omega
-  have hm₂ : su.Λ.idxOf (su.cX su.bS) < su.Λ.length := by rw [su.Λ_idx_X hcX']; omega
+  have hm₁ : su.Λ.idxOf (su.cY su.bS) < su.Λ.length := by rw [su.Λ_idx_Y hcY']; wr_omega
+  have hm₂ : su.Λ.idxOf (su.cX su.bS) < su.Λ.length := by rw [su.Λ_idx_X hcX']; wr_omega
   obtain ⟨S2, hS2Φ, hS2nds, m1, m2, m3, m4, m5⟩ :=
     letterChord_of_tracePathDet (Q := su.pathS2) hR.1 hR.2.1 su.cap_labs su.Λ_nodup su.msR.refs
       hCR.1 hCR.2.1 hCR.2.2.1 hCR.2.2.2.1 rfc.hchordR
@@ -537,8 +537,8 @@ theorem letterCrossChords_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       (fun v hv hvΛ => by
         rw [LetterCrossSetup.pathS2, Path.reverse_first hne, Path.reverse_last hne]
         exact (hS2p.2.2.2.2.2 v (by simpa [LetterCrossSetup.pathS2, Path.reverse] using hv) hvΛ).symm)
-      (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega) hm₁,
-        su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega)
+      (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega) hm₁,
+        su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega)
   -- 5. Align each `sp.W1/S1/W2/S2` with `lcBuildChordPiece` on `W1/S1/W2/S2`.
   have hW1_eq : (letterCrossStage4 idx st).W1 =
       lcBuildChordPiece su.msA.M'.toNodeMap su.fa.1 su.Ωc (W1.Φ.map Fin.val) W1.nds :=

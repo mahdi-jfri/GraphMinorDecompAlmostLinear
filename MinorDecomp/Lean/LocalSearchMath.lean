@@ -415,7 +415,7 @@ theorem isKWellLinked_iff_no_nonKWLWitness (G : HGraph V E) (k : ℕ) (A : Finse
     G.IsKWellLinked k A ↔ ¬ ∃ B₁ B₂ : Finset E, G.IsNonKWLWitness k A B₁ B₂ := by
   constructor
   · rintro hkwl ⟨B₁, B₂, hu, hd, h1, h2⟩
-    rcases hkwl B₁ B₂ hu hd with ha | hb | ⟨hc1, _⟩ <;> omega
+    rcases hkwl B₁ B₂ hu hd with ha | hb | ⟨hc1, _⟩ <;> wr_omega
   · intro hno B₁ B₂ hu hd
     by_contra hnot
     push Not at hnot
@@ -514,22 +514,22 @@ theorem choose_add_le_pow (s k : ℕ) : Nat.choose (s + k) k ≤ (s + 1) ^ k := 
     | succ s ihs =>
       have h1 : Nat.choose (s + 1 + (k + 1)) (k + 1) =
           Nat.choose (s + (k + 1)) (k + 1) + Nat.choose (s + 1 + k) k := by
-        have heq : s + 1 + (k + 1) = (s + 1 + k) + 1 := by omega
+        have heq : s + 1 + (k + 1) = (s + 1 + k) + 1 := by wr_omega
         rw [heq, Nat.choose_succ_succ]
-        have h2 : s + 1 + k = s + (k + 1) := by omega
+        have h2 : s + 1 + k = s + (k + 1) := by wr_omega
         rw [h2, Nat.succ_eq_add_one, Nat.add_comm]
       rw [h1]
       have ha : Nat.choose (s + (k + 1)) (k + 1) ≤ (s + 1) ^ (k + 1) := ihs
       have hb : Nat.choose (s + 1 + k) k ≤ (s + 2) ^ k := ih (s + 1)
       have hc : (s + 1) ^ (k + 1) + (s + 2) ^ k ≤ (s + 2) ^ (k + 1) := by
-        have hpow : (s + 1) ^ k ≤ (s + 2) ^ k := Nat.pow_le_pow_left (by omega) k
+        have hpow : (s + 1) ^ k ≤ (s + 2) ^ k := Nat.pow_le_pow_left (by wr_omega) k
         calc (s + 1) ^ (k + 1) + (s + 2) ^ k
             = (s + 1) * (s + 1) ^ k + (s + 2) ^ k := by ring
           _ ≤ (s + 1) * (s + 2) ^ k + (s + 2) ^ k := Nat.add_le_add_right (Nat.mul_le_mul_left _ hpow) _
           _ = (s + 2) ^ (k + 1) := by ring
-      have hsucc : s + 1 + 1 = s + 2 := by omega
+      have hsucc : s + 1 + 1 = s + 2 := by wr_omega
       rw [hsucc]
-      omega
+      wr_omega
 
 /-- Exact node-count recurrence for Korhonen's Lemma 7.3 branching tree:
 when remaining internal-vertex budget is `a` (initially `s`) and remaining boundary-vertex budget
@@ -543,24 +543,24 @@ theorem chipTreeMaxNodes_step (a b : ℕ) :
       chipTreeMaxNodes (a + 1) (b + 1) := by
   unfold chipTreeMaxNodes
   have hpos1 : 1 ≤ Nat.choose (a + (b + 1) + 1) (b + 1 + 1) :=
-    Nat.choose_pos (by omega)
+    Nat.choose_pos (by wr_omega)
   have hpos2 : 1 ≤ Nat.choose (a + 1 + b + 1) (b + 1) :=
-    Nat.choose_pos (by omega)
+    Nat.choose_pos (by wr_omega)
   have hpas : Nat.choose (a + 1 + (b + 1) + 1) (b + 1 + 1) =
       Nat.choose (a + (b + 1) + 1) (b + 1 + 1) + Nat.choose (a + 1 + b + 1) (b + 1) := by
-    have h1 : a + 1 + (b + 1) + 1 = (a + b + 2) + 1 := by omega
-    have h2 : a + (b + 1) + 1 = a + b + 2 := by omega
-    have h3 : a + 1 + b + 1 = a + b + 2 := by omega
+    have h1 : a + 1 + (b + 1) + 1 = (a + b + 2) + 1 := by wr_omega
+    have h2 : a + (b + 1) + 1 = a + b + 2 := by wr_omega
+    have h3 : a + 1 + b + 1 = a + b + 2 := by wr_omega
     rw [h1, h2, h3, Nat.choose_succ_succ, Nat.add_comm]
-  omega
+  wr_omega
 
 theorem chipTreeMaxNodes_le_pow (s k : ℕ) :
     chipTreeMaxNodes s k ≤ 2 * (s + 1) ^ (k + 1) := by
   unfold chipTreeMaxNodes
   have h := choose_add_le_pow s (k + 1)
-  have heq : s + (k + 1) = s + k + 1 := by omega
+  have heq : s + (k + 1) = s + k + 1 := by wr_omega
   rw [heq] at h
-  omega
+  wr_omega
 
 /-- Soundness of the branching step in Korhonen's Lemma 7.3 (generalized with pre-seeded
 `X₀ ⊆ bd(B)` and forbidden vertex set `F` disjoint from `V(B)`):
@@ -691,13 +691,13 @@ theorem exists_lexMin_symNonKWLWitness {G : HGraph V E} {k : ℕ} {A : Finset E}
     have hC₁_sub : C₁ ⊆ G.compl A := hC.1 ▸ Finset.subset_union_left
     have h1 := hlt_M1 B₁ hB₁W.1; have h2 := hlt_M2 B₁ hB₁W.1
     have h3 := hlt_M1 C₁ hC₁_sub; have h4 := hlt_M2 C₁ hC₁_sub
-    have hlt_low : (G.edgeVerts C₁).card * M2 + C₁.card < M1 * M2 := by nlinarith
-    have hlt_lowB : (G.edgeVerts B₁).card * M2 + B₁.card < M1 * M2 := by nlinarith
+    have hlt_low : (G.edgeVerts C₁).card * M2 + C₁.card < M1 * M2 := by wr_nlinarith
+    have hlt_lowB : (G.edgeVerts B₁).card * M2 + B₁.card < M1 * M2 := by wr_nlinarith
     simp only [key] at hk; rw [hC₂]
     by_contra hgt; push Not at hgt
     have : (G.lam C₁ + G.lam (G.compl A \ C₁) + 1) * (M1 * M2) ≤
         (G.lam B₁ + G.lam (G.compl A \ B₁)) * (M1 * M2) := Nat.mul_le_mul_right _ hgt
-    nlinarith
+    wr_nlinarith
   · obtain ⟨hk, hC₂⟩ := hkey_le C₁ C₂ hC
     have hC₁_sub : C₁ ⊆ G.compl A := hC.1 ▸ Finset.subset_union_left
     have h2 := hlt_M2 B₁ hB₁W.1; have h4 := hlt_M2 C₁ hC₁_sub
@@ -706,8 +706,8 @@ theorem exists_lexMin_symNonKWLWitness {G : HGraph V E} {k : ℕ} {A : Finset E}
     · exact Or.inl hlt
     · right
       have hge : (G.edgeVerts C₁).card ≤ (G.edgeVerts B₁).card := Nat.le_of_not_lt hlt
-      have heq : (G.edgeVerts B₁).card = (G.edgeVerts C₁).card := by nlinarith
-      exact ⟨heq, by nlinarith⟩
+      have heq : (G.edgeVerts B₁).card = (G.edgeVerts C₁).card := by wr_nlinarith
+      exact ⟨heq, by wr_nlinarith⟩
 
 /-- For a bipartition `(D₁, D₂)` of `Ā` with `A` in a closed set `R`, moving the part of `D₁`
 outside `R` to the other side does not raise the order of the other side: all hyperedges outside
@@ -716,7 +716,7 @@ lemma lam_compl_sdiff_inter_le {G : HGraph V E} {R : Set E} (hR : G.IsClosedSet 
     {A D₁ D₂ : Finset E} (hAR : A ⊆ G.edgesIn R) (hu : D₁ ∪ D₂ = G.compl A)
     (hd : Disjoint D₁ D₂) :
     G.lam (G.compl A \ (D₁ ∩ G.edgesIn R)) ≤ G.lam D₂ := by
-  set X := G.compl A \ (D₁ ∩ G.edgesIn R)
+  wr_set X := G.compl A \ (D₁ ∩ G.edgesIn R)
   have h1 : X ∩ G.edgesIn R = D₂ ∩ G.edgesIn R := by
     ext e
     simp only [X, Finset.mem_inter, Finset.mem_sdiff, ← hu, Finset.mem_union]
@@ -778,7 +778,7 @@ theorem kwlub_witness_structure_on {G : HGraph V E} {s k : ℕ} {A : Finset E} {
   have hB₁_G : B₁ ⊆ G.edges := hB₁_sub.trans (G.compl_subset A)
   have hB₂_G : B₂ ⊆ G.edges := hB₂_sub.trans (G.compl_subset A)
   -- (1) `|V(B₁)| < s`: by unbreakability on `R` and minimization of `|V(B₁)|`.
-  set ER := G.edgesIn R with hER
+  wr_set ER := G.edgesIn R with hER
   -- A witness that keeps the sum: the part of one side in `R` against the rest of `Ā`.
   have hmove : ∀ D₁ D₂ : Finset E, D₁ ∪ D₂ = G.compl A → Disjoint D₁ D₂ →
       G.lam D₁ < G.lam (G.compl A) → G.lam D₂ < G.lam (G.compl A) →
@@ -790,28 +790,28 @@ theorem kwlub_witness_structure_on {G : HGraph V E} {s k : ℕ} {A : Finset E} {
     have e1 := hR.lam_inter_le D₁
     have e2 := lam_compl_sdiff_inter_le hR hAR hDu hDd
     rw [← hER] at e1 e2
-    exact ⟨⟨Finset.union_sdiff_of_subset hD₁, Finset.disjoint_sdiff, by omega, by omega,
-      hk.imp (fun h => by omega) (fun h => by omega)⟩, e1, e2⟩
+    exact ⟨⟨Finset.union_sdiff_of_subset hD₁, Finset.disjoint_sdiff, by wr_omega, by wr_omega,
+      hk.imp (fun h => by wr_omega) (fun h => by wr_omega)⟩, e1, e2⟩
   -- `B₁` lies in `R`: otherwise its part in `R` gives a witness with the same sum and fewer
   -- hyperedges.
   have hB₁R : B₁ ⊆ ER := by
     by_contra hnot
     obtain ⟨hw', e1, e2⟩ := hmove B₁ B₂ hu hd hl1' hl2' hkor
     have hsum := hminSum _ _ hw'
-    have hlex := hminLex _ _ hw' (by omega)
+    have hlex := hminLex _ _ hw' (by wr_omega)
     have hV : (G.edgeVerts (B₁ ∩ ER)).card ≤ (G.edgeVerts B₁).card :=
       Finset.card_le_card (G.edgeVerts_mono Finset.inter_subset_left)
     have hc : (B₁ ∩ ER).card < B₁.card :=
       Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.inter_subset_left,
         fun h => hnot (h ▸ Finset.inter_subset_right)⟩)
-    rcases hlex with h | ⟨-, h⟩ <;> omega
+    rcases hlex with h | ⟨-, h⟩ <;> wr_omega
   -- `|V(B₁)| ≤ |V(B₂ ∩ R)|`: the part of `B₂` in `R` against the rest is a witness with the same
   -- sum.
   have hV1_le : (G.edgeVerts B₁).card ≤ (G.edgeVerts (B₂ ∩ ER)).card := by
     obtain ⟨hw', e1, e2⟩ := hmove B₂ B₁ (by rw [Finset.union_comm, hu]) hd.symm hl2' hl1'
       hkor.symm
     have hsum := hminSum _ _ hw'
-    rcases hminLex _ _ hw' (by omega) with h | ⟨h, -⟩ <;> omega
+    rcases hminLex _ _ hw' (by wr_omega) with h | ⟨h, -⟩ <;> wr_omega
   have hB₂ER : B₂ ∩ ER ⊆ ER := Finset.inter_subset_right
   have hVB1_lt : (G.edgeVerts B₁).card < s := by
     rcases hkor with hk1 | hk2
@@ -822,16 +822,16 @@ theorem kwlub_witness_structure_on {G : HGraph V E} {s k : ℕ} {A : Finset E} {
           Finset.mem_sdiff.mpr ⟨(Finset.mem_inter.mp he).2,
             fun h1 => Finset.disjoint_left.mp hd h1 (Finset.mem_inter.mp he).1⟩
         have := Finset.card_le_card (G.edgeVerts_mono hsub)
-        omega
+        wr_omega
     · have hk2' : G.lam (B₂ ∩ ER) < k := lt_of_le_of_lt (hR.lam_inter_le B₂) hk2
       rcases hunbr (B₂ ∩ ER) hB₂ER hk2' with ha | hb
-      · omega
+      · wr_omega
       · rw [← hER] at hb
         have hsub : B₁ ⊆ ER \ (B₂ ∩ ER) := fun e he =>
           Finset.mem_sdiff.mpr ⟨hB₁R he,
             fun h2 => Finset.disjoint_left.mp hd he (Finset.mem_inter.mp h2).1⟩
         have := Finset.card_le_card (G.edgeVerts_mono hsub)
-        omega
+        wr_omega
   -- (2) Linkedness of `B̄₁` and `B̄₂` into `A` (by Lemma 6.13).
   have hlink : G.IsLinkedInto (G.compl B₁) A ∧ G.IsLinkedInto (G.compl B₂) A := by
     rcases isSymNonKWLWitness_iff.mp ⟨hu, hd, hl1', hl2', hkor⟩ with hw1 | hw2
@@ -841,7 +841,7 @@ theorem kwlub_witness_structure_on {G : HGraph V E} {s k : ℕ} {A : Finset E} {
     · have hmin2 : G.IsMinNonKWLWitness k (G.compl A) B₂ B₁ :=
         ⟨hw2, fun C₁ C₂ hC => by
           have := hminSum C₁ C₂ (isSymNonKWLWitness_iff.mpr (Or.inl hC))
-          omega⟩
+          wr_omega⟩
       have hres := hmin2.compl_isLinkedInto (G.compl_subset A)
       rw [G.compl_compl hA] at hres
       exact ⟨hres.2, hres.1⟩
@@ -962,12 +962,12 @@ theorem kwlub_witness_structure_on {G : HGraph V E} {s k : ℕ} {A : Finset E} {
         ⟨hu', hd', lt_of_le_of_lt hl1_le hl1', lt_of_le_of_lt hl2_le hl2',
           hkor.imp (lt_of_le_of_lt hl1_le) (lt_of_le_of_lt hl2_le)⟩
       have hsum_le := hminSum B₁' B₂' hw'
-      have hsum_eq : G.lam B₁ + G.lam B₂ = G.lam B₁' + G.lam B₂' := by omega
+      have hsum_eq : G.lam B₁ + G.lam B₂ = G.lam B₁' + G.lam B₂' := by wr_omega
       have hV_le : (G.edgeVerts B₁').card ≤ (G.edgeVerts B₁).card :=
         Finset.card_le_card (G.edgeVerts_mono Finset.sdiff_subset)
       have hcard_lt : B₁'.card < B₁.card :=
         Finset.card_lt_card (Finset.sdiff_ssubset hC.1 hC.2.1.1)
-      rcases hminLex B₁' B₂' hw' hsum_eq with hlt | ⟨_, hle⟩ <;> omega
+      rcases hminLex B₁' B₂' hw' hsum_eq with hlt | ⟨_, hle⟩ <;> wr_omega
     obtain ⟨v, hv⟩ := hbdC_X
     rw [Finset.mem_inter] at hv
     obtain ⟨⟨e, heC, heG, hve⟩, _⟩ := mem_bd.mp hv.1
@@ -991,7 +991,7 @@ theorem symNonKWLWitness_minSum_linked {G : HGraph V E} {k : ℕ} {A C₁ C₂ :
   · have hmin2 : G.IsMinNonKWLWitness k (G.compl A) C₂ C₁ :=
       ⟨hw2, fun D₁ D₂ hD => by
         have := hmin D₁ D₂ (isSymNonKWLWitness_iff.mpr (Or.inl hD))
-        omega⟩
+        wr_omega⟩
     have hres := hmin2.compl_isLinkedInto (G.compl_subset A)
     rw [G.compl_compl hA] at hres
     exact ⟨hres.2, hres.1⟩

@@ -170,11 +170,11 @@ private lemma lhRun_s3a2_fits {hp2 FT gLen n m W : ℕ}
     q1 + 3 * n + 4 * m + 4 + 4 * gLen < W ∧ q1 + 3 * n + 4 * m + 8 + 4 * gLen < W ∧
     q1 + 3 * n + 4 * m + 8 + 4 * gLen + 2 < W ∧
     2 * FT < W ∧ 2 * m < W ∧ 2 * gLen < W := by
-  dsimp only; omega
+  dsimp only; wr_omega
 
 private lemma lhRun_s3a2_cost_le {FT cylLen : ℕ} (hFT : 1 + 4 * FT ≤ cylLen) :
     lhRunCropPeelFinishCost FT ≤ 200 * cylLen + 200 := by
-  dsimp only [lhRunCropPeelFinishCost, cropMapIdxSliceCost]; omega
+  dsimp only [lhRunCropPeelFinishCost, cropMapIdxSliceCost]; wr_omega
 
 set_option maxHeartbeats 600000 in
 public theorem lhRunCropStage3A2_meets {w : ℕ} {p : Program}
@@ -200,13 +200,13 @@ public theorem lhRunCropStage3A2_meets {w : ℕ} {p : Program}
   generalize hHdrList_def : lhRunCropHdrList idx hf pCyl = hdrList at *
   generalize hS1List_def : s1.toList = s1List at *
   generalize hS2List_def : s2.toList idx = s2List at *
-  have hH3 : hdrList[3]'(by omega) = idx.S.graph.n := by subst hdrList; rfl
-  have hH4 : hdrList[4]'(by omega) = idx.S.graph.m := by subst hdrList; rfl
-  have hH10 : hdrList[10]'(by omega) = idx.T.map.F := by subst hdrList; rfl
-  have hH11 : hdrList[11]'(by omega) = idx.T.outerFlag.1 := by subst hdrList; rfl
-  have hL0 : s1List[0]'(by omega) = s1.pLbt := by subst s1List; rfl
-  have hL3 : s1List[3]'(by omega) = s1.pT2 := by subst s1List; rfl
-  have hB0 : s2List[0]'(by omega) = rc.Ω_g.length := by
+  have hH3 : hdrList[3]'(by wr_omega) = idx.S.graph.n := by subst hdrList; rfl
+  have hH4 : hdrList[4]'(by wr_omega) = idx.S.graph.m := by subst hdrList; rfl
+  have hH10 : hdrList[10]'(by wr_omega) = idx.T.map.F := by subst hdrList; rfl
+  have hH11 : hdrList[11]'(by wr_omega) = idx.T.outerFlag.1 := by subst hdrList; rfl
+  have hL0 : s1List[0]'(by wr_omega) = s1.pLbt := by subst s1List; rfl
+  have hL3 : s1List[3]'(by wr_omega) = s1.pT2 := by subst s1List; rfl
+  have hB0 : s2List[0]'(by wr_omega) = rc.Ω_g.length := by
     subst s2List; exact (lhRun_s2_get0 s2 idx _).trans (by rw [hcr_def, hrc_def])
   let FT := idx.T.map.F
   let n := idx.S.graph.n
@@ -232,26 +232,26 @@ public theorem lhRunCropStage3A2_meets {w : ℕ} {p : Program}
   -- Pointer arithmetic (depth 0!)
   sep_step -- q0 := hp2 + 18
   sep_step; subst pSideOut
-  sep_step; rw [show hp2 + 18 + FT + 2 * FT = q0 + 3 * FT by dsimp only [q0, FT]; omega] at hpCycA3; subst pCycA3
+  sep_step; rw [show hp2 + 18 + FT + 2 * FT = q0 + 3 * FT by dsimp only [q0, FT]; wr_omega] at hpCycA3; subst pCycA3
   sep_step; subst pKeptF
-  sep_step; rw [show q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen by dsimp only [FT]; omega] at hpOTN; subst pOTN
-  sep_step; rw [show q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen by dsimp only [FT]; omega] at hpOutT0; subst pOutT0
-  sep_step; rw [show q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen by dsimp only [FT]; omega] at hpOutT1; subst pOutT1
-  sep_step; rw [show q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen by dsimp only [FT]; omega] at hpOutT2; subst pOutT2
-  sep_step; rw [show q0 + 7 * FT + gLen + 2 * FT = q0 + 9 * FT + gLen by dsimp only [FT]; omega] at hpOutLb; subst pOutLb
-  sep_step; rw [show q0 + 9 * FT + gLen + FT = q1 by dsimp only [q1, FT]; omega] at hpKeptV; subst pKeptV
+  sep_step; rw [show q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen by dsimp only [FT]; wr_omega] at hpOTN; subst pOTN
+  sep_step; rw [show q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT0; subst pOutT0
+  sep_step; rw [show q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT1; subst pOutT1
+  sep_step; rw [show q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT2; subst pOutT2
+  sep_step; rw [show q0 + 7 * FT + gLen + 2 * FT = q0 + 9 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutLb; subst pOutLb
+  sep_step; rw [show q0 + 9 * FT + gLen + FT = q1 by dsimp only [q1, FT]; wr_omega] at hpKeptV; subst pKeptV
   sep_step; subst pVInv
-  sep_step; rw [show q1 + n + n = q1 + 2 * n by dsimp only [n]; omega] at hpKeptE; subst pKeptE
+  sep_step; rw [show q1 + n + n = q1 + 2 * n by dsimp only [n]; wr_omega] at hpKeptE; subst pKeptE
   sep_step; subst pEInv
-  sep_step; rw [show q1 + 2 * n + m + m = q1 + 2 * n + 2 * m by dsimp only [m]; omega] at hpSgG; subst pSgG
-  sep_step; rw [show q1 + 2 * n + 2 * m + 2 + 2 * m = q1 + 2 * n + 4 * m + 2 by dsimp only [m]; omega] at hpSgSites; subst pSgSites
+  sep_step; rw [show q1 + 2 * n + m + m = q1 + 2 * n + 2 * m by dsimp only [m]; wr_omega] at hpSgG; subst pSgG
+  sep_step; rw [show q1 + 2 * n + 2 * m + 2 + 2 * m = q1 + 2 * n + 4 * m + 2 by dsimp only [m]; wr_omega] at hpSgSites; subst pSgSites
   sep_step; subst pXSubA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen by dsimp only [gLen]; omega] at hpYSubA; subst pYSubA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen by dsimp only [gLen]; omega] at hpLensA; subst pLensA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen by omega] at hpMCI0; subst pMCI0
-  sep_step; rw [show q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen by dsimp only [n]; omega] at hpMeta; subst pMeta
-  sep_step; rw [show q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen by omega] at hpOutHdr; subst pOutHdr
-  sep_step; rw [show q1 + 3 * n + 4 * m + 8 + 4 * gLen + 2 = hp2 + 18 + used by dsimp only [used, q1, q0]; omega] at hhp3a; subst hp3a
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen by dsimp only [gLen]; wr_omega] at hpYSubA; subst pYSubA
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen by dsimp only [gLen]; wr_omega] at hpLensA; subst pLensA
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen by wr_omega] at hpMCI0; subst pMCI0
+  sep_step; rw [show q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen by dsimp only [n]; wr_omega] at hpMeta; subst pMeta
+  sep_step; rw [show q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen by wr_omega] at hpOutHdr; subst pOutHdr
+  sep_step; rw [show q1 + 3 * n + 4 * m + 8 + 4 * gLen + 2 = hp2 + 18 + used by dsimp only [used, q1, q0]; wr_omega] at hhp3a; subst hp3a
   -- Call lhRunCropPeelFinish
   have hFout_le := hPure.1
   have hside_iff := hPure.2.2.1

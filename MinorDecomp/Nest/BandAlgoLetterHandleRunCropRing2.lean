@@ -156,7 +156,7 @@ public theorem lhRunCropTraceG1_meets {w : ℕ} {p : Program}
   have hM_val := hf.hM_val
   have hM_chi := hf.hM_chi
   generalize hrc_def : (letterHandleCropDet idx).ring = rc at *
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   let g_fin : Fin idx.s := ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩
   let Cg := idx.C g_fin
   let lenCg := Cg.verts.length
@@ -176,8 +176,8 @@ public theorem lhRunCropTraceG1_meets {w : ℕ} {p : Program}
   have hFg_le : F_g.length ≤ lenCg := by
     have h1 := congrArg List.length hFg_eq
     simp only [traceCycleDet, List.length_map, List.length_range] at h1
-    omega
-  have hw2 : 2 < 2 ^ w := by omega
+    wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   -- Call 1: layerTraceCycle on Cg
   have hIN_len : (lcNodeMaskDet idx.T.map n).length = n := lhRun_nodeMask_length idx.T.map n
   have hEC_len : (lcEdgeCellTabDet idx.R.cells m).length = m := lhRun_edgeCellTab_length idx.R.cells m
@@ -187,17 +187,17 @@ public theorem lhRunCropTraceG1_meets {w : ℕ} {p : Program}
   have hCg_elt : ∀ e ∈ Cg.edges, e < (lcEdgeCellTabDet idx.R.cells m).length ∧
       10 * (lcEdgeCellTabDet idx.R.cells m).getD e 0 + 10 ≤ cTab.length := fun e he => by
     rw [hEC_len, hCh_len]
-    exact ⟨hf.hCg_edges_lt e he, by have := lhRun_edgeCellTab_lt idx.R.cells m e hf.hR_pos; omega⟩
+    exact ⟨hf.hCg_edges_lt e he, by have := lhRun_edgeCellTab_lt idx.R.cells m e hf.hR_pos; wr_omega⟩
   have hCg_EL : Cg.edges.length = lenCg := hf.hCg_edges
   have hpCgE' : pCgE + Cg.edges.length < 2 ^ w := by rw [hCg_EL]; exact hpCgE
-  have hIN_fit : pIsNode + (lcNodeMaskDet idx.T.map n).length < 2 ^ w := by omega
-  have hEC_fit : pEdgeCell + (lcEdgeCellTabDet idx.R.cells m).length < 2 ^ w := by omega
-  have hCh_fit : pChordTab + cTab.length < 2 ^ w := by omega
+  have hIN_fit : pIsNode + (lcNodeMaskDet idx.T.map n).length < 2 ^ w := by wr_omega
+  have hEC_fit : pEdgeCell + (lcEdgeCellTabDet idx.R.cells m).length < 2 ^ w := by wr_omega
+  have hCh_fit : pChordTab + cTab.length < 2 ^ w := by wr_omega
   sep_step from (⟨Cg, lcNodeMaskDet idx.T.map n, lcEdgeCellTabDet idx.R.cells m, cTab⟩ : TraceCycleInput)
   have hgLen_eq : gLen = F_g.length := by
     have h1 := congrArg List.length hFg_eq
     simp only [traceCycleDet, List.length_map, List.length_range] at h1
-    omega
+    wr_omega
   rw [hgLen_eq] at *
   rw [hFg_eq]
   have hspGam : Assn.list pGamRaw (F_g.map Fin.val ++ List.replicate (lenCg - (F_g.map Fin.val).length) 0) =
@@ -212,9 +212,9 @@ public theorem lhRunCropTraceG1_meets {w : ℕ} {p : Program}
       Assn.tank pTank1 (FT + FT + 0) * $ (-((FT + FT : ℕ) : ℤ)) := by
     simp only [Nat.add_zero, Assn.tank, mul_assoc, Assn.credits_mul_credits_neg, mul_one]
   have hFg_le' : F_g.length ≤ (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length := hFg_le
-  have hGamRaw_fit : pGamRaw + F_g.length < 2 ^ w := by omega
-  have hCycA1_fit : pCycA1 + F_g.length < 2 ^ w := by omega
-  have hOmRaw_fit : pOmRaw + F_g.length < 2 ^ w := by omega
+  have hGamRaw_fit : pGamRaw + F_g.length < 2 ^ w := by wr_omega
+  have hCycA1_fit : pCycA1 + F_g.length < 2 ^ w := by wr_omega
+  have hOmRaw_fit : pOmRaw + F_g.length < 2 ^ w := by wr_omega
   sep_apply hTankFree
   sep_step from (⟨idx.T.map, F_g, idx.T.centerFlag, 0⟩ : PeelMapInput)
   have hsideIn_eq : side = rc.sideIn_g := by
@@ -239,10 +239,10 @@ public theorem lhRunCropTraceG1_meets {w : ℕ} {p : Program}
   have hFT_eq : FT = idx.T.map.F := rfl
   have hCostPS : peelMapScanCost idx.T.map.F F_g.length ≤
       peelMapScanCost idx.T.map.F (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length := by
-    dsimp only [peelMapScanCost, markCycleFlagsCost, alignCycleBySideCost]; omega
+    dsimp only [peelMapScanCost, markCycleFlagsCost, alignCycleBySideCost]; wr_omega
   have hCostFL : lcFlagLabelsCost F_g.length ≤
       lcFlagLabelsCost (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length := by
-    dsimp only [lcFlagLabelsCost]; omega
+    dsimp only [lcFlagLabelsCost]; wr_omega
   rw [← hrc_def]
   sep_step
 
@@ -357,7 +357,7 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
   have hrc_b0 := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hB0_lt := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   generalize hrc_def : (letterHandleCropDet idx).ring = rc at *
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   have hlsLen : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hcyl_eq : idx.cylEnc = encParts ls := rfl
@@ -375,15 +375,15 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
     have h2 : (traceCycleNodeIdxs (idx.C g_fin)
         (fun v => decide ((lcNodeMaskDet idx.T.map idx.S.graph.n).getD v 0 ≠ 0))).length ≤ lenCg := by
       unfold traceCycleNodeIdxs; exact le_trans (List.length_filter_le _ _) (by simp [lenCg])
-    omega
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+    wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- Call 1: lcSetSlice for omMask
   have hOmRawL : Ω_raw.length = F_g.length := List.length_map ..
   have hOmRawL' : (idx.T.fullTrace idx.hR (idx.hN.grounded g_fin) (idx.hN.avoids_center g_fin)).length =
       Ω_raw.length := hOmRawL.symm
   have hpOmRaw' : pOmRaw + Ω_raw.length < 2 ^ w := by rw [hOmRawL]; exact hpOmRaw
-  have h0len : 0 + Ω_raw.length ≤ Ω_raw.length := by omega
+  have h0len : 0 + Ω_raw.length ≤ Ω_raw.length := by wr_omega
   sep_apply (show Assn.free pOmMask n = Assn.list pOmMask (List.replicate n 0) from rfl)
   have hrepLen : (List.replicate n 0).length = n := List.length_replicate
   sep_step from ((Ω_raw, 0, Ω_raw.length, List.replicate n 0, 1) : List ℕ × ℕ × ℕ × List ℕ × ℕ)
@@ -392,7 +392,7 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
     simp only [List.drop_zero, List.take_length]; rw [lcSetFold_markListMask, ← hrc_om]
   rw [homMask_eq]
   -- Call 2: lhRunCropScanRays for 4 * idx.r radial paths
-  have hBaseLe : 9 + 2 * idx.s + 4 * idx.r ≤ ls.length := by have := hf.h4r_le_K; omega
+  have hBaseLe : 9 + 2 * idx.s + 4 * idx.r ≤ ls.length := by have := hf.h4r_le_K; wr_omega
   have hRayPart : ∀ k (hk : k < 4 * idx.r),
       ls.getD (9 + 2 * idx.s + k) [] = (idx.P ⟨k, lt_of_lt_of_le hk hf.h4r_le_K⟩).verts := fun k hk =>
     cylParts_getD_rayVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨k, lt_of_lt_of_le hk hf.h4r_le_K⟩
@@ -412,7 +412,7 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
       simp [lhRay, lt_of_lt_of_le hk hf.h4r_le_K]
     rwa [hget] at hb
   have hCylFit : pCyl + (encParts ls).length < 2 ^ w := hpCyl
-  have hMaskFit : pOmMask + rc.omMask.length < 2 ^ w := by omega
+  have hMaskFit : pOmMask + rc.omMask.length < 2 ^ w := by wr_omega
   sep_step from (⟨ls, 9 + 2 * idx.s, 4 * idx.r, rc.omMask⟩ : LhRunScanRaysIn)
   let pts := (List.range (4 * idx.r)).map fun k => (lhRay idx k).verts.getD (rc.b0.getD k 0) 0
   have hb0_eq : ((List.range (4 * idx.r)).map fun k =>
@@ -433,10 +433,10 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
   sep_step
   sep_step; try subst ptA
   sep_step; try subst ptB
-  have hpt0_eq : pts[0]'(by omega) = (lhRay idx 0).verts.getD (rc.b0.getD 0 0) 0 := by simp [pts]
-  have hptA_eq : pts[idx.r - 1]'(by omega) = (lhRay idx (idx.r - 1)).verts.getD (rc.b0.getD (idx.r - 1) 0) 0 := by
+  have hpt0_eq : pts[0]'(by wr_omega) = (lhRay idx 0).verts.getD (rc.b0.getD 0 0) 0 := by simp [pts]
+  have hptA_eq : pts[idx.r - 1]'(by wr_omega) = (lhRay idx (idx.r - 1)).verts.getD (rc.b0.getD (idx.r - 1) 0) 0 := by
     simp [pts]
-  have hptB_eq : pts[idx.r]'(by omega) = (lhRay idx idx.r).verts.getD (rc.b0.getD idx.r 0) 0 := by
+  have hptB_eq : pts[idx.r]'(by wr_omega) = (lhRay idx idx.r).verts.getD (rc.b0.getD idx.r 0) 0 := by
     simp [pts]
   rw [hpt0_eq, hptA_eq, hptB_eq]
   -- Call 3: lcOrientAlign
@@ -489,19 +489,19 @@ public theorem lhRunCropTraceG2_meets {w : ℕ} {p : Program}
     have happ := List.take_append_drop (4 * idx.r)
       ((List.range idx.K).map fun k => if h : k < idx.K then (idx.P ⟨k, h⟩).verts.length else 0)
     have hsum := congrArg List.sum happ
-    rw [List.sum_append] at hsum; omega
+    rw [List.sum_append] at hsum; wr_omega
   have h4r_le_cyl : 4 * idx.r ≤ idx.cylEnc.length := by
     have hK := hf.h4r_le_K
-    have hl : ls.length ≤ idx.cylEnc.length := by rw [hcyl_eq, encParts_length]; omega
-    omega
+    have hl : ls.length ≤ idx.cylEnc.length := by rw [hcyl_eq, encParts_length]; wr_omega
+    wr_omega
   have hFg_le' : F_g.length ≤ (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length := hFg_le
   have hCostOA : lcOrientAlignCost Ω_raw.length F_g.length ≤
       lcOrientAlignCost (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length
         (idx.C ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩).verts.length := by
-    dsimp only [lcOrientAlignCost]; omega
+    dsimp only [lcOrientAlignCost]; wr_omega
   have hCostSR : lhRunCropScanRaysCost ⟨ls, 9 + 2 * idx.s, 4 * idx.r, (letterHandleCropDet idx).ring.omMask⟩ ≤
       260 * idx.cylEnc.length + 120 * idx.cylEnc.length + 60 := by
-    dsimp only [lhRunCropScanRaysCost]; omega
+    dsimp only [lhRunCropScanRaysCost]; wr_omega
   have hpts_def : pts = (List.range (4 * idx.r)).map fun k =>
       (lhRay idx k).verts.getD ((letterHandleCropDet idx).ring.b0.getD k 0) 0 := by
     dsimp only [pts]; rw [hrc_def]

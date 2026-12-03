@@ -67,9 +67,9 @@ theorem l108_arm_merge {h n m k u : ℕ} {G' : Graph} (hm : G'.m ≤ m) (hu : u 
     Assn.block h (l108ArmRoom n m k) := by
   have hel : G'.encode.length = 2 + (G'.m + G'.m) := by
     simp only [Wram.encode_eq_cons, List.length_cons, length_edgeCells, Graph.m]
-    omega
-  have hF : l108FanRoom n m = 6 * n + 8 * m + 3 := by unfold l108FanRoom; omega
-  have hmr : l108MinRoom n G'.m k ≤ l108MinRoom n m k := by unfold l108MinRoom; omega
+    wr_omega
+  have hF : l108FanRoom n m = 6 * n + 8 * m + 3 := by unfold l108FanRoom; wr_omega
+  have hmr : l108MinRoom n G'.m k ≤ l108MinRoom n m k := by unfold l108MinRoom; wr_omega
   calc
     _ ≤ Assn.block h MT.length * Assn.block (h + n) VW.length *
         Assn.block (h + n + n) G'.encode.length *
@@ -86,16 +86,16 @@ theorem l108_arm_merge {h n m k u : ℕ} {G' : Graph} (hm : G'.m ≤ m) (hu : u 
     _ = _ := by
       rw [hMT, hVW]
       rw [l108_join _ _ rfl,
-        l108_join (a := h) (b := h + n + n) _ _ (by omega),
-        l108_join (a := h) (b := h + n + n + G'.encode.length) _ _ (by omega),
-        l108_join (a := h) (b := h + n + n + 2 + m + m) _ _ (by omega),
-        l108_join (a := h) (b := h + n + n + 2 + m + m + u) _ _ (by omega),
-        l108_join (a := h) (b := h + n + n + 2 + m + m + 6 * n + 8 * m + 3) _ _ (by omega),
+        l108_join (a := h) (b := h + n + n) _ _ (by wr_omega),
+        l108_join (a := h) (b := h + n + n + G'.encode.length) _ _ (by wr_omega),
+        l108_join (a := h) (b := h + n + n + 2 + m + m) _ _ (by wr_omega),
+        l108_join (a := h) (b := h + n + n + 2 + m + m + u) _ _ (by wr_omega),
+        l108_join (a := h) (b := h + n + n + 2 + m + m + 6 * n + 8 * m + 3) _ _ (by wr_omega),
         l108_join (a := h) (b := h + n + n + 2 + m + m + 6 * n + 8 * m + 3 + l108MinRoom n G'.m k)
-          _ _ (by omega)]
+          _ _ (by wr_omega)]
       congr 1
       unfold l108ArmRoom
-      omega
+      wr_omega
 
 /-- The spec of `l108SideArm`. Pre: `z` is the vertex of an arm of side `c`. Post: the mask of
 `A` at `dA` and the list of `S` at `so` for a cut `sc` of side `c`. -/
@@ -161,17 +161,17 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
   have hpl := SplitInput.Drawn.parts_len dr d
   obtain ⟨hl2, -, -, hl3, -, -, hlF, hlG⟩ := SplitInput.Drawn.part_lens dr d
   have hlH : (d.parts.getD (16 + 8 * x) []).length = mG :=
-    SplitInput.Drawn.insideE_len dr d SplitInput.opL (i := 2 * x - 1) (by omega)
-      (by show _ = _ + (0 * _ + _); omega)
+    SplitInput.Drawn.insideE_len dr d SplitInput.opL (i := 2 * x - 1) (by wr_omega)
+      (by show _ = _ + (0 * _ + _); wr_omega)
   have hlI : (d.parts.getD (18 + 11 * x) []).length = mG :=
-    SplitInput.Drawn.insideE_len dr d SplitInput.opR (i := 2 * x - 1) (by omega)
-      (by show _ = _ + (1 * _ + _); omega)
+    SplitInput.Drawn.insideE_len dr d SplitInput.opR (i := 2 * x - 1) (by wr_omega)
+      (by show _ = _ + (1 * _ + _); wr_omega)
   have hJl := Lemma107PlanarInput.parts_length' (J := dr.pc.in107)
   have hleg : L108NetLegs d.parts dr.pc.in107.parts nG mG I.t I.t c.1 :=
     SplitInput.Drawn.netLegs dr d hP (SplitInput.Drawn.toOp c)
   have hib := SplitInput.Drawn.in107_bound dr
   have hsx := SplitInput.Drawn.shift_add_x_le (dr := dr)
-  have hlo : l108RedLo I.t x dr.pc.shift c.1 ≤ I.t := by unfold l108RedLo; split_ifs <;> omega
+  have hlo : l108RedLo I.t x dr.pc.shift c.1 ≤ I.t := by unfold l108RedLo; split_ifs <;> wr_omega
   have hzH := SplitInput.Drawn.HV_of_reachX sp ad.hz
   have hzn : ad.z < nG := SplitInput.Drawn.HV_lt sp hzH
   have hZv : ∀ v ∈ Zl, v < nG := fun v hv =>
@@ -179,11 +179,11 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
   have hSWl : (sideWords nG (SplitInput.Drawn.preSide sp)).length = nG := by simp [sideWords]
   have hGv : I.S.graph.IsValid := I.hS.1
   have hc2 := c.2
-  have hF : l108FanRoom nG mG = 6 * nG + 8 * mG + 3 := by unfold l108FanRoom; omega
+  have hF : l108FanRoom nG mG = 6 * nG + 8 * mG + 3 := by unfold l108FanRoom; wr_omega
   -- the tank: the target mask, the mask of `VH`, the words of `GH`, the room of the fan network
   sep_apply (show Assn.tank h T = Assn.tank h (nG + (nG + ((2 + (mG + mG)) +
       (l108FanRoom nG mG + (T - (nG + nG + (2 + (mG + mG)) + l108FanRoom nG mG)))))) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (Assn.tank_take h nG _)
   sep_apply (Assn.tank_take (h + nG) nG _)
   sep_apply (Assn.tank_take (h + nG + nG) (2 + (mG + mG)) _)
@@ -193,7 +193,7 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
   sep_apply (show Assn.list (h + nG + nG) (List.replicate (2 + (mG + mG)) 0) =
     Assn.free (h + nG + nG) (2 + (mG + mG)) from rfl)
   sep_apply (show Assn.tank (h + nG + nG + (2 + (mG + mG))) (l108FanRoom nG mG) =
-    Assn.tank (h + nG + nG + 2 + mG + mG) (l108FanRoom nG mG) by congr 1; omega)
+    Assn.tank (h + nG + nG + 2 + mG + mG) (l108FanRoom nG mG) by congr 1; wr_omega)
   sep_step
   sep_step
   sep_step from (⟨I.S.graph, d.parts, dr.pc.in107.parts, Zl,
@@ -212,15 +212,15 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
     rw [hfa']; unfold L108FanArg.MT; rw [l108Put_length]; exact List.length_replicate
   have hVHl := l108VHW_length nG fa.NH Lab ad.z
   have hmr : l108MinRoom nG fa.GH.m (2 * B - 1) ≤ l108MinRoom nG mG (2 * B - 1) := by
-    unfold l108MinRoom; omega
+    unfold l108MinRoom; wr_omega
   sep_apply (show Assn.tank (h + nG + nG + (2 + (mG + mG)) + l108FanRoom nG mG)
       (T - (nG + nG + (2 + (mG + mG)) + l108FanRoom nG mG)) =
     Assn.tank (hf + 6 * nG + 8 * mG + 3) (l108MinRoom fa.GH.n fa.GH.m (2 * B - 1) +
       (l108MinRoom nG mG (2 * B - 1) - l108MinRoom nG fa.GH.m (2 * B - 1) +
         (T - (nG + nG + (2 + (mG + mG)) + l108FanRoom nG mG + l108MinRoom nG mG (2 * B - 1))))) by
-    rw [hGHn]; congr 1 <;> omega)
+    rw [hGHn]; congr 1 <;> wr_omega)
   have hfin : hf + 6 * nG + 8 * mG + 3 + l108MinRoom fa.GH.n fa.GH.m (2 * B - 1) < 2 ^ w := by
-    rw [hGHn]; omega
+    rw [hGHn]; wr_omega
   have hMP : L108MinPre fa.GH (l108VHW nG fa.NH Lab ad.z) fa.MT ad.z (2 * B - 1) := by
     rw [hfa'] at hLab ⊢
     exact SplitInput.Drawn.fanPre d hP sp Zl _ ad.z _ hpic hZ ad.hz hBx hLab
@@ -252,7 +252,7 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
       (l108MinRoom nG mG (2 * B - 1) - l108MinRoom nG fa.GH.m (2 * B - 1)))
       (T - (nG + nG + (2 + (mG + mG)) + l108FanRoom nG mG + l108MinRoom nG mG (2 * B - 1))) =
     Assn.tank (h + l108ArmRoom nG mG (2 * B - 1)) (T - l108ArmRoom nG mG (2 * B - 1)) by
-    unfold l108ArmRoom; congr 1; omega)
+    unfold l108ArmRoom; congr 1; wr_omega)
   have e1 : ∀ l, l108FanNetCost fa l = l108FanNetCost (SplitInput.Drawn.fanArg dr d sp Zl
       (SplitInput.Drawn.toOp c) ad.z (l108FanRoom nG mG)) [] := fun l => by rw [hfa']; rfl
   have e2 : ∀ (MV MT' D' SL : List ℕ) (z' r' : ℕ) (l : List ℕ),
@@ -263,7 +263,7 @@ theorem l108SideArm_meets {w : ℕ} {p : Program} {f fanP minP : ℕ}
     rfl
   sep_run
   · rw [e1, e2]
-    omega
+    wr_omega
   · exact ⟨sc, hscA, hscS⟩
 
 end

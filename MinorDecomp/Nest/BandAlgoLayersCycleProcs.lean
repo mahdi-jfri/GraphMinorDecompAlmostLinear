@@ -53,7 +53,7 @@ private lemma mod_succ_step {x L : ℕ} (hx : x < L) :
     (if x + 1 = L then 0 else x + 1) = (x + 1) % L := by
   split_ifs with h
   · rw [h, Nat.mod_self]
-  · exact (Nat.mod_eq_of_lt (by omega)).symm
+  · exact (Nat.mod_eq_of_lt (by wr_omega)).symm
 
 /-! ## 2. Cyclic Path Gluing (`layerCopyOff`, `layerGlueCycle`) -/
 
@@ -141,32 +141,32 @@ public theorem layerCopyOff_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (st : ℕ) =>
     ⟨[src, srcOff, dst, dstOff, len, i, st], i ≤ len, 35 * (len - i) + 4,
      [Assn.list src S, Assn.list dst (buf i)]⟩) with v0
-  · have hi : i < len := by omega
-    have hbuflen : (buf i).length = D.length := by simp [buf]; omega
-    have hset : (buf i).set (dstOff + i) (S[srcOff + i]'(by omega)) = buf (i + 1) := by
-      apply List.ext_getElem (by simp [buf]; omega)
+  · have hi : i < len := by wr_omega
+    have hbuflen : (buf i).length = D.length := by simp [buf]; wr_omega
+    have hset : (buf i).set (dstOff + i) (S[srcOff + i]'(by wr_omega)) = buf (i + 1) := by
+      apply List.ext_getElem (by simp [buf]; wr_omega)
       intro k h1 h2
       by_cases hkeq : k = dstOff + i
       · subst hkeq
         rw [List.getElem_set_self]
         dsimp only [buf]
-        rw [List.getElem_append_left (by simp; omega),
+        rw [List.getElem_append_left (by simp; wr_omega),
           List.getElem_append_right (by simp)]
-        simp [show dstOff + i - min dstOff D.length = i by omega]
+        simp [show dstOff + i - min dstOff D.length = i by wr_omega]
       · rw [List.getElem_set_ne (Ne.symm hkeq)]
         dsimp only [buf]
         by_cases hk1 : k < dstOff
-        · simp only [List.getElem_append_left (by simp; omega : k < (D.take dstOff ++ (S.drop srcOff).take i).length),
-            List.getElem_append_left (by simp; omega : k < (D.take dstOff ++ (S.drop srcOff).take (i + 1)).length),
-            List.getElem_append_left (by simp; omega : k < (D.take dstOff).length),
+        · simp only [List.getElem_append_left (by simp; wr_omega : k < (D.take dstOff ++ (S.drop srcOff).take i).length),
+            List.getElem_append_left (by simp; wr_omega : k < (D.take dstOff ++ (S.drop srcOff).take (i + 1)).length),
+            List.getElem_append_left (by simp; wr_omega : k < (D.take dstOff).length),
             List.getElem_take]
         · by_cases hk2 : k < dstOff + i
-          · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega),
-              List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+          · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega),
+              List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
             simp
-          · rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
+          · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
             simp [show dstOff + i + (k - (min dstOff D.length + min i (S.length - srcOff))) =
-              dstOff + (i + 1) + (k - (min dstOff D.length + min (i + 1) (S.length - srcOff))) by omega]
+              dstOff + (i + 1) + (k - (min dstOff D.length + min (i + 1) (S.length - srcOff))) by wr_omega]
     sep_step
     sep_run
   · sep_run
@@ -204,7 +204,7 @@ public theorem layerGlueCycle_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
       rw [← List.flatMap_append, List.take_append_drop]
     have := congrArg List.length hsplit
     simp only [List.length_append] at this
-    change (ePref s).length ≤ eFlat.length; omega
+    change (ePref s).length ≤ eFlat.length; wr_omega
   sep_step
   sep_apply (show Assn.free outV tot = Assn.list outV (vPref 0 ++ List.replicate (tot - (ePref 0).length) 0) by
     simp [Assn.free, vPref, ePref])
@@ -220,7 +220,7 @@ public theorem layerGlueCycle_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
       Assn.list outV (vPref s ++ List.replicate (tot - (ePref s).length) 0),
       Assn.list outE (ePref s ++ List.replicate (tot - (ePref s).length) 0)]⟩)
     with ⟨vs0, ve0, es0, len0, r0⟩
-  · have hs : s < segs.length := by omega
+  · have hs : s < segs.length := by wr_omega
     let Ps := segs[s]'hs
     have hPs := hseg Ps (List.getElem_mem hs)
     have hvoLen : (glueSegVOffs segs).length = segs.length + 1 := by simp [glueSegVOffs]
@@ -232,26 +232,26 @@ public theorem layerGlueCycle_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
       dsimp only [veN, vsN]
       rw [List.take_succ_eq_append_getElem hs, List.flatMap_append, List.flatMap_cons,
         List.flatMap_nil, List.append_nil, List.length_append]
-    have hlen_eq : veN - vsN - 1 = Ps.edges.length := by omega
+    have hlen_eq : veN - vsN - 1 = Ps.edges.length := by wr_omega
     have hpos_next : (ePref (s + 1)).length = (ePref s).length + Ps.edges.length := by
       dsimp only [ePref]
       rw [List.take_succ_eq_append_getElem hs, List.flatMap_append, List.flatMap_cons,
         List.flatMap_nil, List.append_nil, List.length_append]
-    have hpos_le : (ePref (s + 1)).length ≤ tot := heLeTot (s + 1) (by omega)
+    have hpos_le : (ePref (s + 1)).length ≤ tot := heLeTot (s + 1) (by wr_omega)
     have hvs_le : vsN + Ps.edges.length ≤ vFlat.length := by
       have hsp : vFlat = (segs.take (s + 1)).flatMap Path.verts ++ (segs.drop (s + 1)).flatMap Path.verts := by
         rw [← List.flatMap_append, List.take_append_drop]
       have := congrArg List.length hsp; simp only [List.length_append] at this
-      have : veN ≤ vFlat.length := by dsimp only [veN]; omega
-      omega
+      have : veN ≤ vFlat.length := by dsimp only [veN]; wr_omega
+      wr_omega
     have hes_le : esN + Ps.edges.length ≤ eFlat.length := by
-      change (ePref s).length + Ps.edges.length ≤ tot; omega
+      change (ePref s).length + Ps.edges.length ≤ tot; wr_omega
     have hvSlice : (vFlat.drop vsN).take Ps.edges.length = Ps.verts.dropLast := by
       have hsp : vFlat = (segs.take s).flatMap Path.verts ++ (Ps.verts ++ (segs.drop (s + 1)).flatMap Path.verts) := by
         rw [← List.flatMap_cons, ← List.drop_eq_getElem_cons hs, ← List.flatMap_append, List.take_append_drop]
       rw [hsp]
       dsimp only [vsN]
-      rw [List.drop_left, List.take_append_of_le_length (by omega), List.dropLast_eq_take, hPs.2]
+      rw [List.drop_left, List.take_append_of_le_length (by wr_omega), List.dropLast_eq_take, hPs.2]
     have heSlice : (eFlat.drop esN).take Ps.edges.length = Ps.edges := by
       have hsp : eFlat = (segs.take s).flatMap Path.edges ++ (Ps.edges ++ (segs.drop (s + 1)).flatMap Path.edges) := by
         rw [← List.flatMap_cons, ← List.drop_eq_getElem_cons hs, ← List.flatMap_append, List.take_append_drop]
@@ -271,35 +271,35 @@ public theorem layerGlueCycle_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
         (vPref s ++ List.replicate (tot - (ePref s).length) 0).drop ((ePref s).length + Ps.edges.length) =
         vPref (s + 1) ++ List.replicate (tot - (ePref (s + 1)).length) 0 := by
       have hvl := hveLen s
-      rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega),
-        hvSlice, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
-        show (ePref s).length + Ps.edges.length - (vPref s).length = Ps.edges.length by omega,
+      rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega),
+        hvSlice, List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
+        show (ePref s).length + Ps.edges.length - (vPref s).length = Ps.edges.length by wr_omega,
         List.drop_replicate,
-        show tot - (ePref s).length - Ps.edges.length = tot - (ePref (s + 1)).length by omega,
+        show tot - (ePref s).length - Ps.edges.length = tot - (ePref (s + 1)).length by wr_omega,
         hvPref_succ]
     have heOut_next : (ePref s ++ List.replicate (tot - (ePref s).length) 0).take (ePref s).length ++
         (eFlat.drop esN).take Ps.edges.length ++
         (ePref s ++ List.replicate (tot - (ePref s).length) 0).drop ((ePref s).length + Ps.edges.length) =
         ePref (s + 1) ++ List.replicate (tot - (ePref (s + 1)).length) 0 := by
-      rw [List.take_left, heSlice, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
-        show (ePref s).length + Ps.edges.length - (ePref s).length = Ps.edges.length by omega,
+      rw [List.take_left, heSlice, List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
+        show (ePref s).length + Ps.edges.length - (ePref s).length = Ps.edges.length by wr_omega,
         List.drop_replicate,
-        show tot - (ePref s).length - Ps.edges.length = tot - (ePref (s + 1)).length by omega,
+        show tot - (ePref s).length - Ps.edges.length = tot - (ePref (s + 1)).length by wr_omega,
         hePref_succ]
-    have hvs_g : (glueSegVOffs segs)[s]'(by rw [hvoLen]; omega) = vsN := by
+    have hvs_g : (glueSegVOffs segs)[s]'(by rw [hvoLen]; wr_omega) = vsN := by
       simp only [glueSegVOffs, List.getElem_ofFn]; rfl
-    have hve_g : (glueSegVOffs segs)[s + 1]'(by rw [hvoLen]; omega) = veN := by
+    have hve_g : (glueSegVOffs segs)[s + 1]'(by rw [hvoLen]; wr_omega) = veN := by
       simp only [glueSegVOffs, List.getElem_ofFn]; rfl
-    have hes_g : (glueSegEOffs segs)[s]'(by rw [heoLen]; omega) = esN := by
+    have hes_g : (glueSegEOffs segs)[s]'(by rw [heoLen]; wr_omega) = esN := by
       simp only [glueSegEOffs, List.getElem_ofFn]; rfl
     sep_step; obtain rfl : vs = vsN := hvs.trans hvs_g
     sep_step; obtain rfl : ve = veN := hve.trans hve_g
     sep_step; obtain rfl : es = esN := hes.trans hes_g
     sep_step; rw [hlen_eq] at *
     have hvOutL : (vPref s ++ List.replicate (tot - (ePref s).length) 0).length = tot := by
-      have := heLeTot s (by omega); simp [hveLen]; omega
+      have := heLeTot s (by wr_omega); simp [hveLen]; wr_omega
     have heOutL : (ePref s ++ List.replicate (tot - (ePref s).length) 0).length = tot := by
-      have := heLeTot s (by omega); simp; omega
+      have := heLeTot s (by wr_omega); simp; wr_omega
     sep_step from (vFlat, vsN, Ps.edges.length, vPref s ++ List.replicate (tot - (ePref s).length) 0, (ePref s).length)
     sep_step from (eFlat, esN, Ps.edges.length, ePref s ++ List.replicate (tot - (ePref s).length) 0, (ePref s).length)
     rw [hvOut_next, heOut_next]
@@ -420,7 +420,7 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
       Assn.list chordPtr x.chordTab,
       Assn.list tmpIdxs (idxsPref idx ++ List.replicate (L - (idxsPref idx).length) 0),
       Assn.free outGamma L]⟩) with ⟨v0, fl0, nop0⟩
-  · have hidx : idx < L := by omega
+  · have hidx : idx < L := by wr_omega
     have hv_mem : x.D.verts[idx]'hidx ∈ x.D.verts := List.getElem_mem hidx
     have hv_lt : x.D.verts[idx]'hidx < x.isNodeTab.length := hvlt _ hv_mem
     have hfl_get : x.isNodeTab[x.D.verts[idx]'hidx]'hv_lt =
@@ -434,7 +434,7 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
       · rw [ite_eq_right h0, decide_eq_true h0]; simp
     have hple : (idxsPref idx).length ≤ idx := hpref_le idx
     have htmpBufL : (idxsPref idx ++ List.replicate (L - (idxsPref idx).length) 0).length = L := by
-      simp; omega
+      simp; wr_omega
     sep_step; obtain rfl : v = x.D.verts[idx]'hidx := hv
     sep_step; obtain rfl : fl = x.isNodeTab.getD (x.D.verts.getD idx 0) 0 := hfl.trans hfl_get
     by_cases hfl0 : x.isNodeTab.getD (x.D.verts.getD idx 0) 0 = 0
@@ -442,8 +442,8 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
     · rw [hstep_pref, ite_eq_right hfl0]
       have hset : (idxsPref idx ++ List.replicate (L - (idxsPref idx).length) 0).set (idxsPref idx).length idx =
           (idxsPref idx ++ [idx]) ++ List.replicate (L - (idxsPref idx ++ [idx]).length) 0 := by
-        have h := surf_set_acc (idxsPref idx) (show 0 < L - (idxsPref idx).length by omega) idx
-        simpa [show L - (idxsPref idx).length - 1 = L - ((idxsPref idx).length + 1) by omega] using h
+        have h := surf_set_acc (idxsPref idx) (show 0 < L - (idxsPref idx).length by wr_omega) idx
+        simpa [show L - (idxsPref idx).length - 1 = L - ((idxsPref idx).length + 1) by wr_omega] using h
       sep_run
   · rw [hidxs_eq]
     let gamPref (t : ℕ) : List ℕ :=
@@ -469,13 +469,13 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
         Assn.list tmpIdxs (idxs ++ List.replicate (L - K) 0),
         Assn.list outGamma (gamPref t ++ List.replicate (L - t) 0)]⟩)
       with ⟨L0, v0, fl0, nop0, ii0, nt0, jj0, u0, e0, c0, ch0⟩
-    · have ht : t < K := by omega
-      have htmpLen : (idxs ++ List.replicate (L - K) 0).length = L := by simp [K]; omega
-      have houtLen : (gamPref t ++ List.replicate (L - t) 0).length = L := by simp [hgamLen]; omega
+    · have ht : t < K := by wr_omega
+      have htmpLen : (idxs ++ List.replicate (L - K) 0).length = L := by simp [K]; wr_omega
+      have houtLen : (gamPref t ++ List.replicate (L - t) 0).length = L := by simp [hgamLen]; wr_omega
       let iN := idxs.getD t 0
       let ntN := (t + 1) % K
       let jN := idxs.getD ntN 0
-      have hntL : ntN < K := Nat.mod_lt _ (by omega)
+      have hntL : ntN < K := Nat.mod_lt _ (by wr_omega)
       have hiN_lt : iN < L := by
         have hm : idxs[t]'ht ∈ idxs := List.getElem_mem ht
         rw [show iN = idxs[t]'ht from List.getD_eq_getElem idxs 0 ht]
@@ -484,15 +484,15 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
         have hm : idxs[ntN]'hntL ∈ idxs := List.getElem_mem hntL
         rw [show jN = idxs[ntN]'hntL from List.getD_eq_getElem idxs 0 hntL]
         exact List.mem_range.mp (List.mem_filter.mp hm).1
-      have hi_get : (idxs ++ List.replicate (L - K) 0)[t]'(by omega) = iN := by
+      have hi_get : (idxs ++ List.replicate (L - K) 0)[t]'(by wr_omega) = iN := by
         rw [List.getElem_append_left ht, ← List.getD_eq_getElem idxs 0 ht]
-      have hj_get : (idxs ++ List.replicate (L - K) 0)[ntN]'(by omega) = jN := by
+      have hj_get : (idxs ++ List.replicate (L - K) 0)[ntN]'(by wr_omega) = jN := by
         rw [List.getElem_append_left hntL, ← List.getD_eq_getElem idxs 0 hntL]
       have hu_get : x.D.verts[iN]'hiN_lt = x.D.verts.getD iN 0 := (List.getD_eq_getElem _ _ hiN_lt).symm
       have hv_get : x.D.verts[jN]'hjN_lt = x.D.verts.getD jN 0 := (List.getD_eq_getElem _ _ hjN_lt).symm
-      have he_get : x.D.edges[iN]'(by omega) = x.D.edges.getD iN 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
-      obtain ⟨he_lt, hc_lt⟩ := helt _ (List.getElem_mem (show iN < x.D.edges.length by omega))
+      have he_get : x.D.edges[iN]'(by wr_omega) = x.D.edges.getD iN 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      obtain ⟨he_lt, hc_lt⟩ := helt _ (List.getElem_mem (show iN < x.D.edges.length by wr_omega))
       rw [he_get] at he_lt hc_lt
       have hc_get : x.edgeCellTab[x.D.edges.getD iN 0]'he_lt =
           x.edgeCellTab.getD (x.D.edges.getD iN 0) 0 :=
@@ -502,16 +502,16 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
         (x.D.verts.getD iN 0) (x.D.verts.getD jN 0)
       have hset : (gamPref t ++ List.replicate (L - t) 0).set t chN =
           gamPref (t + 1) ++ List.replicate (L - (t + 1)) 0 := by
-        have h := surf_set_acc (gamPref t) (show 0 < L - t by omega) chN
+        have h := surf_set_acc (gamPref t) (show 0 < L - t by wr_omega) chN
         rw [hgamLen t] at h
-        rw [h, show L - t - 1 = L - (t + 1) by omega]
+        rw [h, show L - t - 1 = L - (t + 1) by wr_omega]
         simp [gamPref, List.range_succ, chN, iN, jN, ntN]
       sep_step; obtain rfl : ii = iN := hii.trans hi_get
       sep_step
       have hnt_step : (if t + 1 = K then 0 else t + 1) = ntN := mod_succ_step ht
       by_cases hntEq : t + 1 = K
       · have hnt0 : 0 = ntN := by rw [← hnt_step, ite_eq_left hntEq]
-        have hj_get0 : (idxs ++ List.replicate (L - K) 0)[0]'(by omega) = jN := by
+        have hj_get0 : (idxs ++ List.replicate (L - K) 0)[0]'(by wr_omega) = jN := by
           simpa [hnt0] using hj_get
         sep_step; sep_step
         sep_step; obtain rfl : jj = jN := hjj.trans hj_get0
@@ -523,7 +523,7 @@ public theorem layerTraceCycle_meets {w : ℕ} {p : Program} {fn lookupChord : �
           x.D.verts.getD iN 0, x.D.verts.getD jN 0)
         sep_run
       · have hnt1 : t + 1 = ntN := by rw [← hnt_step, ite_eq_right hntEq]
-        have hj_get1 : (idxs ++ List.replicate (L - K) 0)[t + 1]'(by omega) = jN := by
+        have hj_get1 : (idxs ++ List.replicate (L - K) 0)[t + 1]'(by wr_omega) = jN := by
           simpa [hnt1] using hj_get
         sep_step; sep_step
         sep_step; obtain rfl : jj = jN := hjj.trans hj_get1

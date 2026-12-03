@@ -78,8 +78,8 @@ private lemma lpCO_fits_helper {hp E F nG lG lR K r nGp W : ℕ}
     cur2 + K < W ∧ cur2 + K + r < W ∧ cur2 + K + r + r < W ∧
     cur2 + K + r + r + nGp < W ∧ cur2 + K + r + r + nGp + nGp < W := by
   dsimp only
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma lpCO_rearrAll (d17 d1 onCg sg onCr0 sr0 or0 omRaw qp omM br bx by0 ba bb gam omG qa : Assn) :
     (d17 * onCg * sg * onCr0 * sr0 * or0 * gam * omG * br * bx * by0 * ba * bb) *
@@ -137,19 +137,19 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
     lpCropAlignBCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length
-  set F := I.T.map.F
-  set nG := I.S.graph.n
-  set K := I.K
-  set r := I.r
-  set nGp := I.Gd.length
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set E := I.enc.length
+  wr_set F := I.T.map.F
+  wr_set nG := I.S.graph.n
+  wr_set K := I.K
+  wr_set r := I.r
+  wr_set nGp := I.Gd.length
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
-  set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
+  wr_set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
     (I.hN.avoids_center ⟨I.c + 1, hr0⟩)
-  set lG := Fg.length
-  set lR := Fr0.length
-  set cr := planarCropDet I
+  wr_set lG := Fg.length
+  wr_set lR := Fr0.length
+  wr_set cr := planarCropDet I
   have hF_le : F ≤ E := hb.hF
   have hn_le : nG ≤ E := hb.hn
   have hlG_le : lG ≤ F := rf.hrawG_len
@@ -157,49 +157,49 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
   have hK_le : K ≤ E := hb.hK
   have hr_le : 2 * r ≤ E := hb.hr
   have hgp_le : 2 * nGp ≤ E := by dsimp only [nGp]; rw [← rf.hgpairs_len]; exact hb.hgpairs
-  have hW : hp_1 + (20 * E + 40) < 2 ^ w := by dsimp [lpCropOrientSpace] at hhpFit; omega
-  have h10w : 10 < 2 ^ w := by omega
-  have h2lG : 2 * lG < 2 ^ w := by omega
+  have hW : hp_1 + (20 * E + 40) < 2 ^ w := by dsimp [lpCropOrientSpace] at hhpFit; wr_omega
+  have h10w : 10 < 2 ^ w := by wr_omega
+  have h2lG : 2 * lG < 2 ^ w := by wr_omega
   have hF_fits : ptS.pSD + 24 < 2 ^ w ∧ ptS.pT0 + F < 2 ^ w ∧ ptS.pT2 + F < 2 ^ w ∧
       ptS.pLbN + F < 2 ^ w ∧ ptS.pRawG + lG < 2 ^ w := by
     rcases hfitsS with ⟨h0, h1, _, h3, _, h5, _, _, _, _, _, _, _, h13, _⟩
     exact ⟨h0, h1, h3, h5, h13⟩
   let psIn : LpCropPeelSideInput := ⟨I, hg, hr0, ptS⟩
-  set sz1 := lpCropPeelSideSpace psIn
-  set sz3 := lpCropRayWrapSpace I
-  set cur0 := hp_1 + 18
-  set cur1 := cur0 + sz1
-  set cur2 := cur1 + nG
-  set cur3 := cur2 + sz3
-  set pOnCg := cur0
-  set pSideG := cur0 + F
-  set pOnCr0 := cur0 + 3 * F + lG
-  set pSideR0 := cur0 + 4 * F + lG
-  set pOmRaw := cur0 + 6 * F + lG + lR
-  set pOmR0 := cur0 + 6 * F + 2 * lG + lR
-  set pBRay := cur2
-  set pBX0 := cur2 + K
-  set pBY0 := pBX0 + r
-  set pBGdA := pBY0 + r
-  set pBGdB := pBGdA + nGp
+  wr_set sz1 := lpCropPeelSideSpace psIn
+  wr_set sz3 := lpCropRayWrapSpace I
+  wr_set cur0 := hp_1 + 18
+  wr_set cur1 := cur0 + sz1
+  wr_set cur2 := cur1 + nG
+  wr_set cur3 := cur2 + sz3
+  wr_set pOnCg := cur0
+  wr_set pSideG := cur0 + F
+  wr_set pOnCr0 := cur0 + 3 * F + lG
+  wr_set pSideR0 := cur0 + 4 * F + lG
+  wr_set pOmRaw := cur0 + 6 * F + lG + lR
+  wr_set pOmR0 := cur0 + 6 * F + 2 * lG + lR
+  wr_set pBRay := cur2
+  wr_set pBX0 := cur2 + K
+  wr_set pBY0 := pBX0 + r
+  wr_set pBGdA := pBY0 + r
+  wr_set pBGdB := pBGdA + nGp
   let alIn : LpCropAlignBInput :=
     ⟨I, hg, hr0, ptS, pOnCg, pSideG, pOnCr0, pSideR0, pOmR0, pBRay, pBX0, pBY0, pBGdA, pBGdB, pOmRaw⟩
-  set sz4 := lpCropAlignBSpace alIn
-  set cur4 := cur3 + sz4
+  wr_set sz4 := lpCropAlignBSpace alIn
+  wr_set cur4 := cur3 + sz4
   have hsz1 : sz1 = 6 * F + 2 * lG + 2 * lR := rfl
   have hsz3 : sz3 = K + 2 * r + 2 * nGp := rfl
   have hsz4 : sz4 = 4 * lG := rfl
   have htot : 18 + sz1 + nG + sz3 + sz4 ≤ lpCropOrientSpace E := by
-    dsimp only [lpCropOrientSpace]; omega
+    dsimp only [lpCropOrientSpace]; wr_omega
   have hpOR_fit : pOmRaw + (I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
       (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)).length < 2 ^ w := by
-    change pOmRaw + lG < 2 ^ w; omega
+    change pOmRaw + lG < 2 ^ w; wr_omega
   have hal_pSD : alIn.ptS.pSD + 24 < 2 ^ w := hF_fits.1
   have hal_pT0 : alIn.ptS.pT0 + alIn.I.T.map.F < 2 ^ w := hF_fits.2.1
   have hal_pT2 : alIn.ptS.pT2 + alIn.I.T.map.F < 2 ^ w := hF_fits.2.2.1
   have hal_pLbN : alIn.ptS.pLbN + alIn.I.T.map.F < 2 ^ w := hF_fits.2.2.2.1
   have hal_pSG : alIn.pSideG + alIn.I.T.map.F < 2 ^ w := by
-    dsimp only [alIn, pSideG, cur0]; omega
+    dsimp only [alIn, pSideG, cur0]; wr_omega
   have hal_pOR : alIn.pOmRaw + (alIn.I.T.fullTrace alIn.I.hR
       (alIn.I.hN.grounded ⟨alIn.I.c + Wall.lemma106L alIn.I.p + 1, alIn.hg⟩)
       (alIn.I.hN.avoids_center ⟨alIn.I.c + Wall.lemma106L alIn.I.p + 1, alIn.hg⟩)).length < 2 ^ w :=
@@ -213,21 +213,21 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
       (alIn.I.hN.avoids_center ⟨alIn.I.c + Wall.lemma106L alIn.I.p + 1, alIn.hg⟩)).length < 2 ^ w :=
     h2lG
   have hal_cur : cur3 + lpCropAlignBSpace alIn < 2 ^ w := by
-    change cur3 + sz4 < 2 ^ w; dsimp only [cur3, cur2, cur1, cur0]; omega
+    change cur3 + sz4 < 2 ^ w; dsimp only [cur3, cur2, cur1, cur0]; wr_omega
   have hcur4_le : cur4 ≤ hp_1 + lpCropOrientSpace I.enc.length := by
-    dsimp only [cur4, cur3, cur2, cur1, cur0, lpCropOrientSpace]; omega
+    dsimp only [cur4, cur3, cur2, cur1, cur0, lpCropOrientSpace]; wr_omega
   -- Split `Assn.free hp_1` into descriptor slices + 4 call arenas + trailing free
   sep_apply (show Assn.free hp_1 (lpCropOrientSpace E + rem) =
       Assn.free hp_1 5 * Assn.free (hp_1 + 5) 2 * Assn.free (hp_1 + 7) 10 * Assn.free (hp_1 + 17) 1 *
       Assn.free cur0 sz1 * Assn.free cur1 nG * Assn.free cur2 sz3 * Assn.free cur3 sz4 *
       Assn.free cur4 (hp_1 + lpCropOrientSpace E - cur4 + rem) by
-    symm; repeat rw [lpCS_fstep (by omega)]
-    congr 1; omega)
+    symm; repeat rw [lpCS_fstep (by wr_omega)]
+    congr 1; wr_omega)
   -- Step 0: `cur := hp + 18`
   sep_step
   -- Call 1: `lpCropPeelSide`
   sep_step from psIn
-  have hc1 : cur = cur1 := by omega
+  have hc1 : cur = cur1 := by wr_omega
   subst hc1
   have h1_blk : Assn.list pOnCg (cycleMarkArray I.T.map.toMap Fg) *
       Assn.list pSideG cr.sideIn_g *
@@ -241,11 +241,11 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
   -- Call 2: `pOmMask := cur; cur := omMaskP(...)`
   sep_step
   sep_step from (⟨I, hg, hr0, ptS, pOmRaw⟩ : LpCropOmMaskInput)
-  have hc2 : cur = cur2 := by omega
+  have hc2 : cur = cur2 := by wr_omega
   subst hc2
   -- Call 3: `cur := rayWrapP(...)`
   sep_step from (⟨I, hg, hr0, ptS, cur1⟩ : LpCropRayWrapInput)
-  have hc3 : cur = cur3 := by omega
+  have hc3 : cur = cur3 := by wr_omega
   subst hc3
   have h3_blk : Assn.list pBRay cr.bRay * Assn.list pBX0 cr.bX0 * Assn.list pBY0 cr.bY0 *
       Assn.list pBGdA ((List.range nGp).map fun j => cr.bRay.getD (I.gpairs.getD j (0, 0)).1 0) *
@@ -253,13 +253,13 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
       Assn.block cur2 sz3 := by assumption
   -- Call 4: `cur := alignBP(...)`
   sep_step from alIn
-  have hc4 : cur = cur4 := by omega
+  have hc4 : cur = cur4 := by wr_omega
   subst hc4
   have h4_blk : Assn.list (cur3 + 2 * lG) cr.Γ_gFlags * Assn.list (cur3 + 3 * lG) cr.Ω_g * QA ≤
       Assn.block cur3 sz4 := by assumption
   -- Assemble `LpCropOrientPtrs`, `Fits`, and block witness
-  set pGamG := cur3 + 2 * lG
-  set pOmG := cur3 + 3 * lG
+  wr_set pGamG := cur3 + 2 * lG
+  wr_set pOmG := cur3 + 3 * lG
   let pt : LpCropOrientPtrs :=
     ⟨hp_1, pOnCg, pSideG, pOnCr0, pSideR0, pOmR0, pGamG, pOmG, pBRay, pBX0, pBY0, pBGdA, pBGdB⟩
   have hfitsO : pt.Fits I hg hr0 w := by
@@ -267,8 +267,8 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
       pBRay, pBX0, pBY0, pBGdA, pBGdB, cur3, cur2, cur1, cur0]
     rw [hsz1, hsz3]
     exact lpCO_fits_helper hW hF_le hn_le hlG_le hlR_le hK_le hr_le hgp_le
-  set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1
-  set Q : Assn := Assn.list (hp_1 + 17) [pOmRaw] * Assn.list pOmRaw Ωraw * QP *
+  wr_set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1
+  wr_set Q : Assn := Assn.list (hp_1 + 17) [pOmRaw] * Assn.list pOmRaw Ωraw * QP *
     Assn.list cur1 cr.omMask * QA
   have hQ_blk : lpCropOrientTabs I pt hg hr0 * Q ≤ Assn.block hp_1 (cur4 - hp_1) := by
     have hd17 : Assn.list hp_1 (lpCropOrientDesc I pt) ≤ Assn.block hp_1 17 :=
@@ -276,13 +276,13 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
     have hd1 : Assn.list (hp_1 + 17) [pOmRaw] ≤ Assn.block (hp_1 + 17) 1 :=
       Assn.list_le_block (by simp)
     have hdesc : Assn.list hp_1 (lpCropOrientDesc I pt) * Assn.list (hp_1 + 17) [pOmRaw] ≤
-        Assn.block hp_1 18 := lpCS_bstep' hd17 hd1 (by omega)
+        Assn.block hp_1 18 := lpCS_bstep' hd17 hd1 (by wr_omega)
     have hmask : Assn.list cur1 cr.omMask ≤ Assn.block cur1 nG :=
       Assn.list_le_block (by simp [cr, planarCropDet, markListMask, nG])
     dsimp only [lpCropOrientTabs, Q, pt]
-    rw [lpCO_rearrAll, show cur4 - hp_1 = 18 + sz1 + nG + sz3 + sz4 by omega]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' hdesc h1_blk (by omega))
-      hmask (by omega)) h3_blk (by omega)) h4_blk (by omega)
+    rw [lpCO_rearrAll, show cur4 - hp_1 = 18 + sz1 + nG + sz3 + sz4 by wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' hdesc h1_blk (by wr_omega))
+      hmask (by wr_omega)) h3_blk (by wr_omega)) h4_blk (by wr_omega)
   refine SE.ret (v := cur4) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropOrientSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -291,6 +291,6 @@ public theorem lpCropOrient_meets {w : ℕ} {prog : Program}
   dsimp only [lpCropOrientTabs, Q, pt] at hQ_blk ⊢
   sep_entail
   unfold lpCropPeelSideCost lpCropOmMaskCost lpCropRayWrapCost lpCropAlignBCost
-  dsimp only [psIn, alIn]; omega
+  dsimp only [psIn, alIn]; wr_omega
 
 end MinorDecomp

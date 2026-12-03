@@ -85,8 +85,8 @@ private lemma genericToTable_extract_raw {G : Graph} {X : List ℕ} {d : ℕ} {o
       (∀ p ∈ raw, p.1.encode.length ≤ 2 + 2 * K * K + 1 + 2 * K + a) ∧
       (∀ p ∈ raw, (encLists (p.2.branches.map (chunkBranchLabel X))).length ≤ 1 + 2 * K + a) := by
   dsimp only
-  set a := X.length
-  set K := a + d
+  wr_set a := X.length
+  wr_set K := a + d
   have hcard : X.toFinset.card = a := List.toFinset_card_of_nodup hX_nd
   have hnumC_eq : (allCanonicalRowSpecs X.toFinset.card d).length = (allCanonicalRowSpecs a d).length := by
     rw [hcard]
@@ -98,11 +98,11 @@ private lemma genericToTable_extract_raw {G : Graph} {X : List ℕ} {d : ℕ} {o
         p.1.IsValid a ∧ p.1.graph.n ≤ K ∧ p.1.graph.m ≤ K * K ∧
         p.2.IsValid G X p.1 := by
     intro i
-    let i' : Fin (allCanonicalRowSpecs X.toFinset.card d).length := ⟨i.1, by omega⟩
+    let i' : Fin (allCanonicalRowSpecs X.toFinset.card d).length := ⟨i.1, by wr_omega⟩
     obtain ⟨W, R, hR, hW_enc, hR_def, hRn, hRed, _, hW_val, _⟩ :=
       reconstructRow_of_encodedRowTreeModel hX_nd hbij hinj (hchunks i')
-    set spec := (allCanonicalRowSpecs X.toFinset.card d)[i']
-    have hrN_le : R.graph.n ≤ K := by rw [hRn]; have := spec.rN_le; omega
+    wr_set spec := (allCanonicalRowSpecs X.toFinset.card d)[i']
+    have hrN_le : R.graph.n ≤ K := by rw [hRn]; have := spec.rN_le; wr_omega
     have hrM_le : R.graph.m ≤ K * K := by
       have hcard_e : spec.rEdges.length = spec.rEdges.toFinset.card :=
         (List.toFinset_card_of_nodup spec.rEdges_nd).symm
@@ -111,7 +111,7 @@ private lemma genericToTable_extract_raw {G : Graph} {X : List ℕ} {d : ℕ} {o
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (Nat.lt_trans hlt.1 hlt.2), Finset.mem_range.mpr hlt.2⟩
       have hle1 : spec.rEdges.length ≤ spec.rN * spec.rN := by
         rw [hcard_e]; exact le_trans (Finset.card_le_card hsub) (by simp)
-      have hle2 : spec.rN ≤ K := by have := spec.rN_le; omega
+      have hle2 : spec.rN ≤ K := by have := spec.rN_le; wr_omega
       have hrm : R.graph.m = spec.rEdges.length := by simp [Graph.m, hRed]
       rw [hrm]; exact le_trans hle1 (Nat.mul_le_mul hle2 hle2)
     exact ⟨(R, W), hW_enc, hR_def, hR, hrN_le, hrM_le, hW_val⟩
@@ -124,13 +124,13 @@ private lemma genericToTable_extract_raw {G : Graph} {X : List ℕ} {d : ℕ} {o
       (raw[i]'hi).1.IsValid a ∧ (raw[i]'hi).1.graph.n ≤ K ∧ (raw[i]'hi).1.graph.m ≤ K * K ∧
       (raw[i]'hi).2.IsValid G X (raw[i]'hi).1 := by
     intro i hi
-    have hi' : i < (allCanonicalRowSpecs a d).length := by omega
+    have hi' : i < (allCanonicalRowSpecs a d).length := by wr_omega
     have hget : raw[i]'hi = Classical.choose (hrecon_ex ⟨i, hi'⟩) := by simp [raw]
     rw [hget]; exact Classical.choose_spec (hrecon_ex ⟨i, hi'⟩)
   have hout_eq_raw : out = raw.flatMap fun p => p.2.encode := by
     rw [hout_flat, List.flatten_eq_flatMap]
     have hch_eq : chunks = raw.map fun p => p.2.encode := by
-      apply List.ext_getElem (by simp [hraw_len]; omega)
+      apply List.ext_getElem (by simp [hraw_len]; wr_omega)
       intro i hi1 hi2
       have hi_r : i < raw.length := by simpa using hi2
       rw [List.getElem_map, ← List.getD_eq_getElem _ [] hi1]
@@ -143,16 +143,16 @@ private lemma genericToTable_extract_raw {G : Graph} {X : List ℕ} {d : ℕ} {o
     obtain ⟨_, _, hR, hRN, hRM, _⟩ := hraw_spec i hi
     have hl := encLists_lbls_len_le hR
     have hlen : (raw[i]'hi).1.encode.length = 2 + 2 * (raw[i]'hi).1.graph.m + (encLists (raw[i]'hi).1.labels).length := by
-      simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; omega
+      simp [ConcreteRow.encode, Graph.encode, encPairs, Graph.m]; wr_omega
     have h2eq : 2 * K * K = 2 * (K * K) := by ring
-    omega
+    wr_omega
   · intro p hp
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hp
     obtain ⟨_, hR_def, hR, hRN, _, _⟩ := hraw_spec i hi
     have hl := encLists_lbls_len_le hR
     have heq : (raw[i]'hi).1.labels = (raw[i]'hi).2.branches.map (chunkBranchLabel X) := by
       rw [hR_def]; rfl
-    rw [heq] at hl; omega
+    rw [heq] at hl; wr_omega
 
 private lemma genericToTable_prove_ft {G : Graph} {X : List ℕ} {d : ℕ} {out : List ℕ}
     {raw : List (ConcreteRow × RowWitness)}
@@ -173,11 +173,11 @@ private lemma genericToTable_prove_ft {G : Graph} {X : List ℕ} {d : ℕ} {out 
     hent_nd
     (fun r hr => hent_cov r (by simpa [List.take_length] using hr))
   intro names' hbij' hinj' chunks' hclen' hchunks' hout'
-  have hlen_eq : raw.length = chunks'.length := by omega
+  have hlen_eq : raw.length = chunks'.length := by wr_omega
   refine ⟨hlen_eq, fun i hi => ?_⟩
   have hex' : ∀ k : Fin chunks'.length, ∃ W' : RowWitness, chunks'.getD k.1 [] = W'.encode := fun k => by
     obtain ⟨W', _, _, hW'enc, _⟩ :=
-      reconstructRow_of_encodedRowTreeModel hX_nd hbij' hinj' (hchunks' ⟨k.1, by omega⟩)
+      reconstructRow_of_encodedRowTreeModel hX_nd hbij' hinj' (hchunks' ⟨k.1, by wr_omega⟩)
     exact ⟨W', hW'enc⟩
   let ws' : List RowWitness := List.ofFn fun k : Fin chunks'.length => Classical.choose (hex' k)
   have hws'_len : ws'.length = chunks'.length := List.length_ofFn
@@ -187,17 +187,17 @@ private lemma genericToTable_prove_ft {G : Graph} {X : List ℕ} {d : ℕ} {out 
     intro k hk1 hk2
     have hk_c : k < chunks'.length := hk2
     rw [List.getElem_map, ← List.getD_eq_getElem _ [] hk_c]
-    have hget : ws'[k]'(by omega) = Classical.choose (hex' ⟨k, hk_c⟩) := by simp only [ws', List.getElem_ofFn]
+    have hget : ws'[k]'(by wr_omega) = Classical.choose (hex' ⟨k, hk_c⟩) := by simp only [ws', List.getElem_ofFn]
     rw [hget]; exact (Classical.choose_spec (hex' ⟨k, hk_c⟩)).symm
   have hraw_flat : ((raw.map Prod.snd).map RowWitness.encode).flatten = out := by
     rw [hout_eq_raw, List.flatten_eq_flatMap, List.map_map, List.flatMap_map]; rfl
   have huniq := witnessChunks_unique (ws₁ := raw.map Prod.snd) (ws₂ := ws')
     (by simp [hws'_len, hlen_eq]) (hraw_flat.trans hws'_flat.symm) i (by simp [hlen_eq, hi])
-  have hget_c : chunks'.getD i [] = (ws'[i]'(by omega)).encode := by
-    have hget : ws'[i]'(by omega) = Classical.choose (hex' ⟨i, hi⟩) := by simp only [ws', List.getElem_ofFn]
+  have hget_c : chunks'.getD i [] = (ws'[i]'(by wr_omega)).encode := by
+    have hget : ws'[i]'(by wr_omega) = Classical.choose (hex' ⟨i, hi⟩) := by simp only [ws', List.getElem_ofFn]
     rw [hget]; exact Classical.choose_spec (hex' ⟨i, hi⟩)
-  have h1_u : raw[i].2.encode = (ws'[i]'(by omega)).encode := by simpa using huniq
-  exact ⟨h1_u.trans hget_c.symm, hraw_recon i (by omega)⟩
+  have h1_u : raw[i].2.encode = (ws'[i]'(by wr_omega)).encode := by simpa using huniq
+  exact ⟨h1_u.trans hget_c.symm, hraw_recon i (by wr_omega)⟩
 
 private lemma genericToTable_wk_je {G : Graph} {X : List ℕ} {Rk : ConcreteRow} {Wk : RowWitness}
     (hRk_val : Rk.IsValid X.length) (hWk_val : Wk.IsValid G X Rk) :
@@ -234,19 +234,19 @@ private lemma genericToTable_chunk_cost_le {a d : ℕ} {X : List ℕ} {Rk : Conc
     (hcnt : acc.length ≤ (allCanonicalRowSpecs a d).length) :
     reconstructOneChunkCost X Wk + genericToTableDedupAppendCost a acc Rk Wk + 80 ≤
     260 * Wk.encode.length + genericToTablePerChunk a d := by
-  set K := a + d
+  wr_set K := a + d
   have hrecon_cost : reconstructOneChunkCost X Wk ≤
       140 * Wk.encode.length + rmSkipEncListsCost K + 90 * (K * K) + 18 * (1 + 2 * K + a) + 280 := by
     unfold reconstructOneChunkCost scanChunkBranchesCost emitChunkEdgesCost
     have hbr_le : (encLists Wk.branches).length ≤ Wk.encode.length := by simp [RowWitness.encode]
     have hsk_le : rmSkipEncListsCost Wk.branchTrees.length ≤ rmSkipEncListsCost K := by
-      unfold rmSkipEncListsCost; rw [hWk_tr]; omega
+      unfold rmSkipEncListsCost; rw [hWk_tr]; wr_omega
     have hje_le : Wk.joinEdges.length ≤ K * K := by rw [hWk_je]; exact hRkM
-    omega
+    wr_omega
   have hscan_cost := scanRowInSrcCost_le_gt hRkN hRkM hentN hentM hcnt
   unfold genericToTablePerChunk genericToTableDedupAppendCost genericToTableAppendCost
   dsimp only [K] at hrecon_cost hRk_enc hWk_lbl ⊢
-  omega
+  wr_omega
 
 /-! ## Section 1: `genericToTableLoopProg` -/
 
@@ -366,15 +366,15 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
   sep_enter ⟨G, X, d, xIdx, br0, raw⟩ with hpre
   rcases hpre with ⟨hG, hxLen, hbr0Len, hxSpec, hraw_len, hraw_spec, hraw_val, hraw_row_le, hraw_lbl_le,
     hgW, hgenW, htblW, hxW, hbrW, hrbW, hlblW, heW, hisoW, hpermW, h2mW, houtW, hnumCW, hrbl2W, h2K2W, hKW⟩
-  set a := X.length
-  set K := a + d
-  set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
-  set lblCap := 1 + 2 * K + a
-  set out := raw.flatMap fun p => p.2.encode
-  set outCap := genericToTableOutCap a d out.length
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set a := X.length
+  wr_set K := a + d
+  wr_set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
+  wr_set lblCap := 1 + 2 * K + a
+  wr_set out := raw.flatMap fun p => p.2.encode
+  wr_set outCap := genericToTableOutCap a d out.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have h2KK_eq : 2 * K * K = 2 * (K * K) := by ring
-  have houtCap_pos : 1 ≤ outCap := by unfold outCap genericToTableOutCap; dsimp only; omega
+  have houtCap_pos : 1 ≤ outCap := by unfold outCap genericToTableOutCap; dsimp only; wr_omega
   sep_step -- tblPos := tblOut + 1
   sep_step -- cnt := 0
   sep_step -- cPos := genPtr
@@ -399,15 +399,15 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
     (fun st => raw.length - st.1)
     from (0, 0, 0, 0, 0, 0, br0, [])
     with ⟨idx, nextPos_, rowEnd_, rowLen_, wLen_, newTblPos_, brCur, acc⟩
-  · have hidx_lt : idx < raw.length := by omega
+  · have hidx_lt : idx < raw.length := by wr_omega
     have hacc_def : genericDedupStep a raw idx = acc := hinv_2.symm
-    set rwk := raw[idx]'hidx_lt
-    set Rk := rwk.1
-    set Wk := rwk.2
+    wr_set rwk := raw[idx]'hidx_lt
+    wr_set Rk := rwk.1
+    wr_set Wk := rwk.2
     obtain ⟨hRk_def, hRk_val, hRkN_le, hRkM_le, hWk_val⟩ := hraw_spec idx hidx_lt
-    obtain ⟨hacc_sub, _, _, hacc_len_le⟩ := hacc_def ▸ genericDedupStep_props hraw_val (by omega : idx ≤ raw.length)
-    set cPre := (raw.take idx).flatMap fun p => p.2.encode
-    set cSuf := (raw.drop (idx + 1)).flatMap fun p => p.2.encode
+    obtain ⟨hacc_sub, _, _, hacc_len_le⟩ := hacc_def ▸ genericDedupStep_props hraw_val (by wr_omega : idx ≤ raw.length)
+    wr_set cPre := (raw.take idx).flatMap fun p => p.2.encode
+    wr_set cSuf := (raw.drop (idx + 1)).flatMap fun p => p.2.encode
     have hout_sp : out = cPre ++ Wk.encode ++ cSuf := by
       have hsp : raw = raw.take idx ++ rwk :: raw.drop (idx + 1) := by
         conv_lhs => rw [← List.take_append_drop idx raw]
@@ -433,12 +433,12 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
     have hRk_enc_le : Rk.encode.length ≤ rowBufLen := hraw_row_le rwk (List.getElem_mem hidx_lt)
     have hWk_lbl_le : (encLists (Wk.branches.map (chunkBranchLabel X))).length ≤ lblCap :=
       hraw_lbl_le rwk (List.getElem_mem hidx_lt)
-    have hWk_trW : Wk.branchTrees.length + 2 < 2 ^ w := by rw [hWk_val.2.1]; omega
-    have hWk_2jW : 2 * Wk.joinEdges.length + 4 < 2 ^ w := by rw [hWk_val.2.2.1]; omega
+    have hWk_trW : Wk.branchTrees.length + 2 < 2 ^ w := by rw [hWk_val.2.1]; wr_omega
+    have hWk_2jW : 2 * Wk.joinEdges.length + 4 < 2 ^ w := by rw [hWk_val.2.2.1]; wr_omega
     have hRecon_enc_le : (reconstructRowFromWitness G X Wk.branches Wk.joinEdges).encode.length ≤ rowBufLen := by
       rw [← hRk_def]; exact hRk_enc_le
-    have hcPos_WkW : genPtr + cPre.length + Wk.encode.length < 2 ^ w := by omega
-    have hWk_enc2W : Wk.encode.length + 2 < 2 ^ w := by omega
+    have hcPos_WkW : genPtr + cPre.length + Wk.encode.length < 2 ^ w := by wr_omega
+    have hWk_enc2W : Wk.encode.length + 2 < 2 ^ w := by wr_omega
     sep_apply hout_rejoin.symm
     sep_step from (G, X, xIdx, brCur, Wk, rowBufLen, lblCap) -- nextPos := reconP(...)
     sep_apply (show Assn.list rowBuf (reconstructRowFromWitness G X Wk.branches Wk.joinEdges).encode =
@@ -451,14 +451,14 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
     sep_step -- rowEnd := mem[endRowCell]
     sep_step -- rowLen := rowEnd - rowBuf
     sep_step -- wLen := nextPos - cPos
-    have hsub_r : rowBuf + Rk.encode.length - rowBuf = Rk.encode.length := by omega
-    have hsub_w : genPtr + cPre.length + Wk.encode.length - (genPtr + cPre.length) = Wk.encode.length := by omega
+    have hsub_r : rowBuf + Rk.encode.length - rowBuf = Rk.encode.length := by wr_omega
+    have hsub_w : genPtr + cPre.length + Wk.encode.length - (genPtr + cPre.length) = Wk.encode.length := by wr_omega
     have hacc_srcV : ∀ Rj ∈ rowSrcRows (.inr acc), Rj.IsValid a ∧ Rj.graph.n + 2 < 2 ^ w ∧ Rj.graph.m + 2 < 2 ^ w := by
       intro Rj hRj
       obtain ⟨e, he, rfl⟩ := (List.mem_map (l := acc) (f := Prod.fst)).mp hRj
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem (List.mem_of_mem_take (hacc_sub e he))
       obtain ⟨_, hRjV, hRjN, hRjM, _⟩ := hraw_spec j hj
-      exact ⟨hRjV, by omega, by omega⟩
+      exact ⟨hRjV, by wr_omega, by wr_omega⟩
     have hacc_srcW : ∀ e ∈ acc, e.2.branches.length = e.1.graph.n ∧
         e.2.branchTrees.length = e.1.graph.n ∧ e.2.joinEdges.length = e.1.graph.m := by
       intro e he
@@ -466,20 +466,20 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
       obtain ⟨_, _, _, _, hW⟩ := hraw_spec j hj
       exact ⟨hW.1, hW.2.1, hW.2.2.1⟩
     have hacc1_cap : (encodeFolioTable (acc ++ [(Rk, Wk)])).length ≤ outCap := by
-      have h1 := hacc_def ▸ genericDedupStep_encode_le (K := K) hraw_row_le (by omega : idx ≤ raw.length)
+      have h1 := hacc_def ▸ genericDedupStep_encode_le (K := K) hraw_row_le (by wr_omega : idx ≤ raw.length)
       have henc_app : (encodeFolioTable (acc ++ [(Rk, Wk)])).length =
           (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length := by
-        simp [encodeFolioTable, List.flatMap_append]; omega
-      have h2 : cPre.length + Wk.encode.length ≤ out.length := by omega
-      have h3 : (idx + 1) * rowBufLen ≤ raw.length * rowBufLen := Nat.mul_le_mul_right _ (by omega)
+        simp [encodeFolioTable, List.flatMap_append]; wr_omega
+      have h2 : cPre.length + Wk.encode.length ≤ out.length := by wr_omega
+      have h3 : (idx + 1) * rowBufLen ≤ raw.length * rowBufLen := Nat.mul_le_mul_right _ (by wr_omega)
       have h4 : (idx + 1) * rowBufLen = idx * rowBufLen + rowBufLen := Nat.succ_mul _ _
       unfold outCap genericToTableOutCap
       dsimp only [K, rowBufLen, cPre] at h1 h2 h3 h4 hRk_enc_le ⊢
-      rw [← hraw_len]; omega
-    have hrowBuf_RkW : rowBuf + Rk.encode.length < 2 ^ w := by omega
-    have hRkN_W : Rk.graph.n + 2 < 2 ^ w := by dsimp only [Rk, rwk] at hRkN_le ⊢; omega
-    have hRkM_W : Rk.graph.m + 2 < 2 ^ w := by dsimp only [Rk, rwk] at hRkM_le ⊢; omega
-    have hRk_enc2W : Rk.encode.length + 2 < 2 ^ w := by omega
+      rw [← hraw_len]; wr_omega
+    have hrowBuf_RkW : rowBuf + Rk.encode.length < 2 ^ w := by wr_omega
+    have hRkN_W : Rk.graph.n + 2 < 2 ^ w := by dsimp only [Rk, rwk] at hRkN_le ⊢; wr_omega
+    have hRkM_W : Rk.graph.m + 2 < 2 ^ w := by dsimp only [Rk, rwk] at hRkM_le ⊢; wr_omega
+    have hRk_enc2W : Rk.encode.length + 2 < 2 ^ w := by wr_omega
     sep_step from (a, K, acc, Rk, Wk, outCap) -- newTblPos := dedupAppP(...)
     sep_apply hout_rejoin
     sep_apply (show (endRowCell ↦ rowBuf + Rk.encode.length) ≤ Assn.block endRowCell 1 by
@@ -497,13 +497,13 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
         hRk_enc_le hWk_lbl_le
         (fun e he => by obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem (List.mem_of_mem_take (hacc_sub e he)); exact (hraw_spec j hj).2.2.1)
         (fun e he => by obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem (List.mem_of_mem_take (hacc_sub e he)); exact (hraw_spec j hj).2.2.2.1)
-        (by omega)
+        (by wr_omega)
     have hmulZ : ((raw.length : ℤ) - (idx : ℤ)) * (genericToTablePerChunk a d : ℤ) =
         (genericToTablePerChunk a d : ℤ) + ((raw.length : ℤ) - ((idx + 1 : ℕ) : ℤ)) * (genericToTablePerChunk a d : ℤ) := by
       push_cast; ring
     have hbr_next_len : (setAllBranchOwners Wk.branches Wk.branches.length brCur).length = G.n := by
       rw [setAllBranchOwners_length]; exact hinv_1
-    set accNext := if (acc.map Prod.fst).any (rowIsoCheck a Rk) then acc else acc ++ [(Rk, Wk)]
+    wr_set accNext := if (acc.map Prod.fst).any (rowIsoCheck a Rk) then acc else acc ++ [(Rk, Wk)]
     have haccNext_eq : accNext = genericDedupStep a raw (idx + 1) := by
       unfold genericDedupStep
       rw [hacc_def, List.getD_eq_getElem _ _ hidx_lt]
@@ -516,26 +516,26 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
         else (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length := by
       dsimp only [accNext]; split_ifs
       · rfl
-      · simp [encodeFolioTable, List.flatMap_append]; omega
+      · simp [encodeFolioTable, List.flatMap_append]; wr_omega
     clear_value accNext
     sep_step -- if tblPos < newTblPos
     · have hcnt_next : acc.length + 1 = accNext.length := by
         cases h : (acc.map Prod.fst).any (rowIsoCheck a Rk)
-        · simp [h] at hlen_if; omega
-        · simp [h] at henc_if; omega
+        · simp [h] at hlen_if; wr_omega
+        · simp [h] at henc_if; wr_omega
       sep_step -- cnt := cnt + 1
       sep_step -- tblPos := newTblPos
       sep_step -- cPos := nextPos
       sep_step -- idx := idx + 1
     · have hcnt_next : acc.length = accNext.length := by
         cases h : (acc.map Prod.fst).any (rowIsoCheck a Rk)
-        · simp [h] at henc_if; omega
-        · simp [h] at hlen_if; omega
+        · simp [h] at henc_if; wr_omega
+        · simp [h] at hlen_if; wr_omega
       sep_step -- skip
       sep_step -- tblPos := newTblPos
       sep_step -- cPos := nextPos
       sep_step -- idx := idx + 1
-  · have hidx_eq : idx = raw.length := by omega
+  · have hidx_eq : idx = raw.length := by wr_omega
     subst hidx_eq
     have hentries_eq : acc = genericDedupStep a raw raw.length := hinv_2
     subst hentries_eq
@@ -543,9 +543,9 @@ theorem genericToTableLoop_meets {w : ℕ} {prog : Program} {f reconP dedupAppP 
       have h1 := genericDedupStep_encode_le (K := K) hraw_row_le le_rfl
       have h2 : ((raw.take raw.length).flatMap fun p => p.2.encode).length = out.length := by
         rw [List.take_length]
-      unfold outCap genericToTableOutCap; dsimp only [K, rowBufLen] at h1 ⊢; rw [← hraw_len]; omega
+      unfold outCap genericToTableOutCap; dsimp only [K, rowBufLen] at h1 ⊢; rw [← hraw_len]; wr_omega
     sep_step -- return tblPos
-    dsimp only [out]; rw [List.take_length]; omega
+    dsimp only [out]; rw [List.take_length]; wr_omega
   · unfold genericToTableLoopCost
     dsimp only [out, a]
     simp only [encodeFolioTable, List.take_zero, List.flatMap_nil, List.length_nil, List.length_singleton,
@@ -621,24 +621,24 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
     Meets w prog f ((genericToTableSpec w).withCost fun x _ =>
       genericToTableCost x.2.1.length x.2.2.1 x.1.n x.2.2.2.length) := by
   sep_enter ⟨G, X, d, out⟩ with hG hX_nd hX_lt hgen hgW hxW hgenW htblW hscrW h2mW hgnW houtW hnumCW h2K2W hKW
-  set a := X.length
-  set K := a + d
-  set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
-  set lblCap := 1 + 2 * K + a
-  set outCap := genericToTableOutCap a d out.length
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set a := X.length
+  wr_set K := a + d
+  wr_set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
+  wr_set lblCap := 1 + 2 * K + a
+  wr_set outCap := genericToTableOutCap a d out.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
   obtain ⟨raw, hraw_len, hout_eq_raw, hraw_spec, hraw_val, hraw_row_le, hraw_lbl_le⟩ :=
     genericToTable_extract_raw hX_nd hgen
   sep_apply (genericToTableScratch_split a d G.n scratch)
-  have houtCap_pos : 1 ≤ outCap := by unfold outCap genericToTableOutCap; dsimp only; omega
+  have houtCap_pos : 1 ≤ outCap := by unfold outCap genericToTableOutCap; dsimp only; wr_omega
   have hscr_exp : scratch + (G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K + K) < 2 ^ w := by
     unfold genericToTableScratch at hscrW; exact hscrW
   have hscr_iso_exp : scratch + (G.n + G.n + rowBufLen + lblCap + 1 + (K * K + K * K + a + a) + K) < 2 ^ w := by
     unfold rowIsoScratch at hscr_exp; exact hscr_exp
   have hrowBufLen_W : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) + a < 2 ^ w := by
-    dsimp only [rowBufLen, K] at hscr_exp; omega
+    dsimp only [rowBufLen, K] at hscr_exp; wr_omega
   have h2KK_eq : 2 * K * K = 2 * (K * K) := by ring
-  have hKK_W : K * K < 2 ^ w := by dsimp only [K] at h2K2W h2KK_eq ⊢; omega
+  have hKK_W : K * K < 2 ^ w := by dsimp only [K] at h2K2W h2KK_eq ⊢; wr_omega
   have hG_enc_pos : 1 ≤ G.encode.length := by simp [Graph.encode]
   refine se_unpack_block
     (pre := [Assn.list gPtr G.encode, Assn.list xPtr X, Assn.list genPtr out,
@@ -654,15 +654,15 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
   subst hgn_eq
   sep_step -- K := a + d
   sep_step -- K2 := K * K
-  set K2v := K * K
-  have hrbl_def : rowBufLen = 2 + K2v + K2v + 1 + K + K + a := by dsimp only [rowBufLen, K2v]; omega
-  have hlcap_def : lblCap = 1 + K + K + a := by dsimp only [lblCap]; omega
+  wr_set K2v := K * K
+  have hrbl_def : rowBufLen = 2 + K2v + K2v + 1 + K + K + a := by dsimp only [rowBufLen, K2v]; wr_omega
+  have hlcap_def : lblCap = 1 + K + K + a := by dsimp only [lblCap]; wr_omega
   have hiso_def : rowIsoScratch a K = K2v + K2v + a + a := rfl
   sep_step -- rowBufLen := ...
-  have hrbl_eq : rowBufLen_1 = rowBufLen := by omega
+  have hrbl_eq : rowBufLen_1 = rowBufLen := by wr_omega
   subst hrbl_eq
   sep_step -- lblCap := ...
-  have hlcap_eq : lblCap_1 = lblCap := by omega
+  have hlcap_eq : lblCap_1 = lblCap := by wr_omega
   subst hlcap_eq
   sep_step -- xIdxPtr := scratch
   sep_step -- brOfPtr := xIdxPtr + gn
@@ -671,10 +671,10 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
   sep_step -- endRowCell := lblTmp + lblCap
   sep_step -- isoScr := endRowCell + 1
   sep_step -- permBuf := isoScr + K2 + K2 + a + a
-  have hperm_eq : permBuf = scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K := by omega
+  have hperm_eq : permBuf = scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K := by wr_omega
   subst hperm_eq
   sep_step from (G.n, X, outCap) -- initP(a, gn, xPtr, tblOut, xIdxPtr)
-  set xIdx := initXIdxStep X G.n a
+  wr_set xIdx := initXIdxStep X G.n a
   have hxIdx_len : xIdx.length = G.n := initXIdxStep_length X G.n a
   have hxIdx_spec : ∀ v < G.n, xIdx.getD v 0 = if v ∈ X then X.idxOf v else a :=
     fun v hv => initXIdx_full hX_nd hX_lt hv
@@ -688,14 +688,14 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
     rw [hflat_len]; exact htblW
   have hout_flatW : (raw.flatMap fun p => p.2.encode).length + 2 < 2 ^ w := by rw [hflat_len]; exact houtW
   have hraw_lenW : raw.length + 2 < 2 ^ w := by rw [hraw_len]; exact hnumCW
-  have hrbl2W : rowBufLen + 2 < 2 ^ w := by dsimp only [lblCap] at hscr_exp; omega
-  have hxIdxW : scratch + G.n < 2 ^ w := by omega
-  have hbrOfW : scratch + G.n + G.n < 2 ^ w := by omega
-  have hrowBufW : scratch + G.n + G.n + rowBufLen < 2 ^ w := by omega
-  have hlblTmpW : scratch + G.n + G.n + rowBufLen + lblCap < 2 ^ w := by omega
-  have hendCellW : scratch + G.n + G.n + rowBufLen + lblCap + 1 < 2 ^ w := by omega
-  have hisoScrW : scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K < 2 ^ w := by omega
-  have hpermBufW : scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K + K < 2 ^ w := by omega
+  have hrbl2W : rowBufLen + 2 < 2 ^ w := by dsimp only [lblCap] at hscr_exp; wr_omega
+  have hxIdxW : scratch + G.n < 2 ^ w := by wr_omega
+  have hbrOfW : scratch + G.n + G.n < 2 ^ w := by wr_omega
+  have hrowBufW : scratch + G.n + G.n + rowBufLen < 2 ^ w := by wr_omega
+  have hlblTmpW : scratch + G.n + G.n + rowBufLen + lblCap < 2 ^ w := by wr_omega
+  have hendCellW : scratch + G.n + G.n + rowBufLen + lblCap + 1 < 2 ^ w := by wr_omega
+  have hisoScrW : scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K < 2 ^ w := by wr_omega
+  have hpermBufW : scratch + G.n + G.n + rowBufLen + lblCap + 1 + rowIsoScratch a K + K < 2 ^ w := by wr_omega
   have hloop_pre : GenericToTableLoopPre w G X d xIdx br0 raw gPtr genPtr tblOut scratch (scratch + G.n)
       (scratch + G.n + G.n) (scratch + G.n + G.n + rowBufLen)
       (scratch + G.n + G.n + rowBufLen + lblCap)
@@ -705,7 +705,7 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
      hgW, hgen_flatW, htbl_flatW, hxIdxW, hbrOfW, hrowBufW, hlblTmpW, hendCellW, hisoScrW, hpermBufW,
      h2mW, hout_flatW, hraw_lenW, hrbl2W, h2K2W, hKW⟩
   sep_step from (G, X, d, xIdx, br0, raw) -- endPtr := loopP(...)
-  set entries := genericDedupStep a raw raw.length
+  wr_set entries := genericDedupStep a raw raw.length
   have hft : IsFolioTable G X hX_nd d entries :=
     genericToTable_prove_ft hX_nd hgen hraw_len hout_eq_raw (fun i hi => (hraw_spec i hi).1) hraw_val
   have hent_le : (encodeFolioTable entries).length ≤ genericToTableOutCap X.length d out.length := by
@@ -732,7 +732,7 @@ theorem genericToTable_meets {w : ℕ} {prog : Program} {f initP loopP : ℕ}
       (genericToTableCost a d G.n out.length : ℤ) := by
     rw [genericToTableCost_eq, ← hout_eq_raw, hraw_len]
     unfold genericToTableInitCost initXIdxCost genericToTableLoopCost
-    dsimp only [a]; push_cast; omega
+    dsimp only [a]; push_cast; wr_omega
   clear_value entries
   sep_step -- return endPtr
   exact ⟨hX_nd, hft⟩

@@ -84,7 +84,7 @@ lemma length_leafD_add_leafP (origV markD : List ℕ) (n : ℕ) :
   | succ k ih =>
     rw [List.range_succ, List.filter_append, List.filter_append,
       List.length_append, List.length_append]
-    cases h : markPred markD k <;> simp [h] <;> omega
+    cases h : markPred markD k <;> simp [h] <;> wr_omega
 
 /-- Edge class returned by `ordClassifyEdge`: `0` (omitted, wholly in `S`), `1` (left child `A`),
 or `2` (right child `B`). -/
@@ -209,17 +209,17 @@ theorem ordLeafWrite_meets {w : ℕ} {p : Program} {f : ℕ}
       simpa [leafD, List.length_map] using subOrigV_length_le i (markPred markD)
     sep_step -- if 0 < mem[md + i]
     · have hpm : markPred markD i = true := by
-        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ (by omega)]; omega
+        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hsucc : leafD origV markD (i + 1) = leafD origV markD i ++ [origV[i]] := by
         simp only [leafD, subOrigV_succ_true i hpm, List.map_append, List.map_singleton,
           List.getD_eq_getElem _ _ hhi]
       sep_run
       rw [List.set_append_right _ _ le_rfl, Nat.sub_self,
-        List.drop_eq_getElem_cons (by omega), List.set_cons_zero, hsucc,
+        List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero, hsucc,
         List.append_assoc, List.singleton_append, List.length_append, List.length_singleton]
     · have hpm : markPred markD i = false := by
         simp only [markPred, decide_eq_false_iff_not, not_not]
-        rw [List.getD_eq_getElem _ _ (by omega)]; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hsucc : leafD origV markD (i + 1) = leafD origV markD i := by
         simp only [leafD, subOrigV_succ_false i hpm]
       sep_run
@@ -238,11 +238,11 @@ theorem ordLeafWrite_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [htake]
         exact List.Sublist.length_le ((List.take_sublist i _).filter _)
       have hPlt : (leafD origV markD origV.length).length + (leafP origV markD i).length ≤ origV.length := by
-        omega
+        wr_omega
       sep_step -- if mem[md + i] == 0
       · have hpm : (!markPred markD i) = true := by
           simp only [Bool.not_eq_true', markPred, decide_eq_false_iff_not, not_not]
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond
         have hsucc : leafP origV markD (i + 1) = leafP origV markD i ++ [origV[i]] := by
           simp only [leafP, subOrigV_succ_true (P := fun u => !markPred markD u) i hpm,
             List.map_append, List.map_singleton, List.getD_eq_getElem _ _ hhi]
@@ -250,23 +250,23 @@ theorem ordLeafWrite_meets {w : ℕ} {p : Program} {f : ℕ}
           have hle1 : (leafP origV markD (i + 1)).length ≤ (leafP origV markD origV.length).length := by
             simp only [leafP, List.length_map, subOrigV]
             have htake : List.range (i + 1) = (List.range origV.length).take (i + 1) := by
-              rw [List.take_range, Nat.min_eq_left (by omega)]
+              rw [List.take_range, Nat.min_eq_left (by wr_omega)]
             rw [htake]
             exact List.Sublist.length_le ((List.take_sublist (i + 1) _).filter _)
           rw [hsucc, List.length_append, List.length_singleton] at hle1
-          omega
+          wr_omega
         sep_run
         · rw [List.set_append_right _ _ (by simp), List.length_append, Nat.sub_self,
-            List.drop_eq_getElem_cons (by omega), List.set_cons_zero, hsucc]
+            List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero, hsucc]
           simp [List.append_assoc, Nat.add_assoc]
-        · rw [hsucc, List.length_append, List.length_singleton]; omega
+        · rw [hsucc, List.length_append, List.length_singleton]; wr_omega
       · have hpm : (!markPred markD i) = false := by
           simp only [Bool.not_eq_false', markPred, decide_eq_true_eq]
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond
         have hsucc : leafP origV markD (i + 1) = leafP origV markD i := by
           simp only [leafP, subOrigV_succ_false (P := fun u => !markPred markD u) i hpm]
         sep_run
-    · rw [htot, List.drop_of_length_le (by omega), List.append_nil]
+    · rw [htot, List.drop_of_length_le (by wr_omega), List.append_nil]
       sep_run
     · simp [leafP, subOrigV]
 
@@ -306,23 +306,23 @@ theorem ordBuildMarkB_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list mA markA, Assn.list mS markS,
       Assn.list mB ((ordMarkB markA markS markA.length).take i ++ buf.drop i)]⟩
   · sep_run
-    · have hval : (ordMarkB markA markS markA.length)[i]'(by omega) = 1 := by
-        rw [← List.getD_eq_getElem _ 0 (by omega), ordMarkB_getD markA markS hhi,
+    · have hval : (ordMarkB markA markS markA.length)[i]'(by wr_omega) = 1 := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega), ordMarkB_getD markA markS hhi,
           List.getD_eq_getElem _ _ hhi, hcond]
         simp
-      exact set_take_append_drop (by omega) (by omega) hval
-    · have hval : (ordMarkB markA markS markA.length)[i]'(by omega) = 1 := by
-        rw [← List.getD_eq_getElem _ 0 (by omega), ordMarkB_getD markA markS hhi,
-          List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by omega)]
-        split_ifs <;> omega
-      exact set_take_append_drop (by omega) (by omega) hval
-    · have hval : (ordMarkB markA markS markA.length)[i]'(by omega) = 0 := by
-        rw [← List.getD_eq_getElem _ 0 (by omega), ordMarkB_getD markA markS hhi,
-          List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by omega)]
-        split_ifs <;> omega
-      exact set_take_append_drop (by omega) (by omega) hval
+      exact set_take_append_drop (by wr_omega) (by wr_omega) hval
+    · have hval : (ordMarkB markA markS markA.length)[i]'(by wr_omega) = 1 := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega), ordMarkB_getD markA markS hhi,
+          List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by wr_omega)]
+        split_ifs <;> wr_omega
+      exact set_take_append_drop (by wr_omega) (by wr_omega) hval
+    · have hval : (ordMarkB markA markS markA.length)[i]'(by wr_omega) = 0 := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega), ordMarkB_getD markA markS hhi,
+          List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by wr_omega)]
+        split_ifs <;> wr_omega
+      exact set_take_append_drop (by wr_omega) (by wr_omega) hval
   · sep_run
-    exact take_append_drop_eq (by omega) (by omega)
+    exact take_append_drop_eq (by wr_omega) (by wr_omega)
 
 /-! ## `ordRenumber`: build `newIdList` and `ordChildOrigV` -/
 
@@ -367,12 +367,12 @@ theorem ordRenumber_meets {w : ℕ} {p : Program} {f : ℕ}
     have hclen : (ordChildOrigV origV mark i).length = (subOrigV i (markPred mark)).length :=
       ordChildOrigV_length ..
     have hplen : (padList origV.length (ordChildOrigV origV mark i)).length = origV.length :=
-      length_padList (by omega)
+      length_padList (by wr_omega)
     have hnlen : (newIdList origV.length (markPred mark) i).length = origV.length :=
       length_newIdList ..
     sep_step -- if 0 < mem[mk + i]
     · have hpm : markPred mark i = true := by
-        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ (by omega)]; omega
+        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hsucc : subOrigV (i + 1) (markPred mark) = subOrigV i (markPred mark) ++ [i] :=
         subOrigV_succ_true i hpm
       have hsubNew : (subOrigV i (markPred mark)).length = subNewId (markPred mark) i := rfl
@@ -382,10 +382,10 @@ theorem ordRenumber_meets {w : ℕ} {p : Program} {f : ℕ}
           List.getD_eq_getElem _ _ hhi]
       sep_run
       · rw [hsubNew, newIdList_succ_true hpm]
-      · rw [← hclen, padList_set_append (by omega), ← hcov_succ]
+      · rw [← hclen, padList_set_append (by wr_omega), ← hcov_succ]
     · have hpm : markPred mark i = false := by
         simp only [markPred, decide_eq_false_iff_not, not_not]
-        rw [List.getD_eq_getElem _ _ (by omega)]; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hsucc : subOrigV (i + 1) (markPred mark) = subOrigV i (markPred mark) :=
         subOrigV_succ_false i hpm
       have hcov_succ : ordChildOrigV origV mark (i + 1) = ordChildOrigV origV mark i := by
@@ -430,7 +430,7 @@ theorem ordMapList_meets {w : ℕ} {p : Program} {f : ℕ}
       simp only [List.getElem_map, List.getD_eq_getElem _ _ hlt]
     exact set_take_append_drop (by simp [hhi]) (by simp [hbuf]) hval
   · sep_run
-    exact take_append_drop_eq (by simp) (by omega)
+    exact take_append_drop_eq (by simp) (by wr_omega)
 
 /-! ## `ordClassifyEdge`, `ordSplitEdgesCount`, and `ordSplitEdgesWrite` -/
 
@@ -464,9 +464,9 @@ theorem ordClassifyEdge_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_run
   all_goals
     unfold ordEdgeClass markPred
-    rw [List.getD_eq_getElem markS 0 (by omega), List.getD_eq_getElem markS 0 (by omega),
+    rw [List.getD_eq_getElem markS 0 (by wr_omega), List.getD_eq_getElem markS 0 (by wr_omega),
       List.getD_eq_getElem markA 0 hu, List.getD_eq_getElem markA 0 hv]
-    split_ifs with h1 h2 <;> simp_all <;> omega
+    split_ifs with h1 h2 <;> simp_all <;> wr_omega
 
 wram_def ordSplitEdgesCount (clsP : ℕ) (g, mA, mS, outCnt) {
   m := mem[g + 1]
@@ -528,9 +528,9 @@ theorem ordSplitEdgesCount_meets {w : ℕ} {p : Program} {f clsP : ℕ}
   · have hmem : H.edges.getD j (0, 0) ∈ H.edges := by
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have ⟨hu_lt, hv_lt⟩ := hH _ hmem
-    have hcell1 : (edgeCells H.edges)[j + j]'(by omega) = (H.edges.getD j (0, 0)).1 :=
+    have hcell1 : (edgeCells H.edges)[j + j]'(by wr_omega) = (H.edges.getD j (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hcell2 : (edgeCells H.edges)[j + j + 1]'(by omega) = (H.edges.getD j (0, 0)).2 :=
+    have hcell2 : (edgeCells H.edges)[j + j + 1]'(by wr_omega) = (H.edges.getD j (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
     have hleA : (subOrigEPrefix H (ordEdgePredA markA markS) j).length ≤ j :=
       subOrigEPrefix_length_le ..
@@ -546,15 +546,15 @@ theorem ordSplitEdgesCount_meets {w : ℕ} {p : Program} {f clsP : ℕ}
     sep_run
     all_goals
       first
-      | (have hA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = true := hc1.mp (by omega);
-         rw [subOrigEPrefix_succ_true _ _ _ hA, List.length_append, List.length_singleton]; omega)
+      | (have hA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = true := hc1.mp (by wr_omega);
+         rw [subOrigEPrefix_succ_true _ _ _ hA, List.length_append, List.length_singleton]; wr_omega)
       | (have hA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = false :=
-          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; omega;
+          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; wr_omega;
          rw [subOrigEPrefix_succ_false _ _ _ hA])
-      | (have hB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = true := hc2.mp (by omega);
-         rw [subOrigEPrefix_succ_true _ _ _ hB, List.length_append, List.length_singleton]; omega)
+      | (have hB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = true := hc2.mp (by wr_omega);
+         rw [subOrigEPrefix_succ_true _ _ _ hB, List.length_append, List.length_singleton]; wr_omega)
       | (have hB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = false :=
-          Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; omega;
+          Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; wr_omega;
          rw [subOrigEPrefix_succ_false _ _ _ hB])
   · sep_run
     have hmA_eq : (subOrigEPrefix H (ordEdgePredA markA markS) H.m).length =
@@ -628,7 +628,7 @@ def ordSplitEdgesWriteSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ) wher
 private lemma split_graph_buf (g m : ℕ) :
     Assn.list g (List.replicate (1 + 1 + (m + m)) 0) =
       (g ↦ 0) * (g + 1 ↦ 0) * Assn.list (g + 1 + 1) (padList (m + m) (edgeCells [])) := by
-  rw [show 1 + 1 + (m + m) = (1 + 1) + (m + m) by omega, List.replicate_add, Assn.list_append]
+  rw [show 1 + 1 + (m + m) = (1 + 1) + (m + m) by wr_omega, List.replicate_add, Assn.list_append]
   simp only [List.replicate_succ, List.replicate_zero,
     Assn.list_cons, Assn.list_nil, mul_one, padList_nil, edgeCells, List.flatMap_nil]
   ac_rfl
@@ -642,9 +642,9 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
     (hcls : Meets w p clsP ((ordClassifyEdgeSpec w).withCost fun _ _ => 45)) :
     Meets w p f ((ordSplitEdgesWriteSpec w).withCost fun x _ => 150 * x.1.m + 100) := by
   sep_enter ⟨H, markA, markS⟩ with hH hmA hmS hQB_mB hgfit hgAfit hgBfit hw
-  set HA := ordChildGraphA H markA markS
-  set HB := ordChildGraphB H markA markS
-  set mB := ordMarkB markA markS H.n
+  wr_set HA := ordChildGraphA H markA markS
+  wr_set HB := ordChildGraphB H markA markS
+  wr_set mB := ordMarkB markA markS H.n
   sep_apply list_encode_eq g H
   sep_apply split_graph_buf gA HA.m
   sep_apply split_graph_buf gB HB.m
@@ -674,9 +674,9 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
   · have hmem : H.edges.getD j (0, 0) ∈ H.edges := by
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have ⟨hu_lt, hv_lt⟩ := hH _ hmem
-    have hcell1 : (edgeCells H.edges)[j + j]'(by omega) = (H.edges.getD j (0, 0)).1 :=
+    have hcell1 : (edgeCells H.edges)[j + j]'(by wr_omega) = (H.edges.getD j (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hcell2 : (edgeCells H.edges)[j + j + 1]'(by omega) = (H.edges.getD j (0, 0)).2 :=
+    have hcell2 : (edgeCells H.edges)[j + j + 1]'(by wr_omega) = (H.edges.getD j (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
     have hsubA : (subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) j).length ≤ HA.m := by
       rw [subEdgesPrefix_length]
@@ -691,9 +691,9 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
       simp only [HB, ordChildGraphB, subGraph_m, subOrigE, subOrigEPrefix, htake]
       exact List.Sublist.length_le ((List.take_sublist j _).filter _)
     have hplA : (padList (HA.m + HA.m) (edgeCells (subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) j))).length = HA.m + HA.m :=
-      length_padList (by rw [length_edgeCells]; omega)
+      length_padList (by rw [length_edgeCells]; wr_omega)
     have hplB : (padList (HB.m + HB.m) (edgeCells (subEdgesPrefix H (markPred mB) (ordEdgePredB markA markS) j))).length = HB.m + HB.m :=
-      length_padList (by rw [length_edgeCells]; omega)
+      length_padList (by rw [length_edgeCells]; wr_omega)
     sep_step -- u
     rw [hcell1] at hu; subst hu
     sep_step -- v
@@ -702,18 +702,18 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
     have hc1 := ordEdgeClass_eq_one_iff markA markS (H.edges.getD j (0, 0)).1 (H.edges.getD j (0, 0)).2
     have hc2 := ordEdgeClass_eq_two_iff markA markS (H.edges.getD j (0, 0)).1 (H.edges.getD j (0, 0)).2
     sep_step -- if cls == 1
-    · have hQA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = true := hc1.mp (by omega)
+    · have hQA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = true := hc1.mp (by wr_omega)
       have hQB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = false :=
-        Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; omega
+        Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; wr_omega
       have hA_strict : (subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) j).length < HA.m := by
         have hle1 : (subOrigEPrefix H (ordEdgePredA markA markS) (j + 1)).length ≤ HA.m := by
           have htake : List.range (j + 1) = (List.range H.m).take (j + 1) := by
-            rw [List.take_range, Nat.min_eq_left (by omega)]
+            rw [List.take_range, Nat.min_eq_left (by wr_omega)]
           simp only [HA, ordChildGraphA, subGraph_m, subOrigE, subOrigEPrefix, htake]
           exact List.Sublist.length_le ((List.take_sublist (j + 1) _).filter _)
         rw [subEdgesPrefix_length]
         rw [subOrigEPrefix_succ_true _ _ _ hQA, List.length_append, List.length_singleton] at hle1
-        omega
+        wr_omega
       have ⟨hp1, hp2⟩ : markPred markA (H.edges.getD j (0, 0)).1 = true ∧
           markPred markA (H.edges.getD j (0, 0)).2 = true := by
         simp only [ordEdgePredA, Bool.and_eq_true] at hQA; exact hQA.1
@@ -731,17 +731,17 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
     · sep_step -- skip
       sep_step -- if cls == 2
       · have hQA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = false :=
-          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; omega
-        have hQB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = true := hc2.mp (by omega)
+          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; wr_omega
+        have hQB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = true := hc2.mp (by wr_omega)
         have hB_strict : (subEdgesPrefix H (markPred mB) (ordEdgePredB markA markS) j).length < HB.m := by
           have hle1 : (subOrigEPrefix H (ordEdgePredB markA markS) (j + 1)).length ≤ HB.m := by
             have htake : List.range (j + 1) = (List.range H.m).take (j + 1) := by
-              rw [List.take_range, Nat.min_eq_left (by omega)]
+              rw [List.take_range, Nat.min_eq_left (by wr_omega)]
             simp only [HB, ordChildGraphB, subGraph_m, subOrigE, subOrigEPrefix, htake]
             exact List.Sublist.length_le ((List.take_sublist (j + 1) _).filter _)
           rw [subEdgesPrefix_length]
           rw [subOrigEPrefix_succ_true _ _ _ hQB, List.length_append, List.length_singleton] at hle1
-          omega
+          wr_omega
         have ⟨hp1, hp2⟩ := hQB_mB _ hmem hQB
         have hsuccA : subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) (j + 1) =
             subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) j := by
@@ -755,9 +755,9 @@ theorem ordSplitEdgesWrite_meets {w : ℕ} {p : Program} {f clsP : ℕ}
         rw [newIdList_getElem hu_lt hp1, newIdList_getElem hv_lt hp2,
           padList_set_two hB_strict, ← hsuccB]
       · have hQA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) = false :=
-          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; omega
+          Bool.eq_false_iff.mpr fun h => by have := hc1.mpr h; wr_omega
         have hQB : ordEdgePredB markA markS (H.edges.getD j (0, 0)) = false :=
-          Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; omega
+          Bool.eq_false_iff.mpr fun h => by have := hc2.mpr h; wr_omega
         have hsuccA : subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) (j + 1) =
             subEdgesPrefix H (markPred markA) (ordEdgePredA markA markS) j := by
           simp only [subEdgesPrefix, subOrigEPrefix_succ_false _ _ _ hQA]
@@ -814,17 +814,17 @@ lemma bagsAssn_split_at {ps : List ℕ} {Ds Ps : List (List ℕ)} {i : ℕ}
     (h1 : ps.length = Ds.length) (h2 : Ds.length = Ps.length) (hi : i < ps.length) :
     bagsAssn ps Ds Ps =
       bagsAssn (ps.take i) (Ds.take i) (Ps.take i) *
-      Assn.list (ps[i]'hi) ((Ds[i]'(by omega)) ++ (Ps[i]'(by omega))) *
+      Assn.list (ps[i]'hi) ((Ds[i]'(by wr_omega)) ++ (Ps[i]'(by wr_omega))) *
       bagsAssn (ps.drop (i + 1)) (Ds.drop (i + 1)) (Ps.drop (i + 1)) := by
   have h := bagsAssn_append
     (ps₁ := ps.take i) (ps₂ := ps.drop i)
     (Ds₁ := Ds.take i) (Ds₂ := Ds.drop i)
     (Ps₁ := Ps.take i) (Ps₂ := Ps.drop i)
-    (by simp; omega) (by simp; omega)
+    (by simp; wr_omega) (by simp; wr_omega)
   rw [List.take_append_drop, List.take_append_drop, List.take_append_drop] at h
   rw [h, List.drop_eq_getElem_cons hi,
-    List.drop_eq_getElem_cons (show i < Ds.length by omega),
-    List.drop_eq_getElem_cons (show i < Ps.length by omega),
+    List.drop_eq_getElem_cons (show i < Ds.length by wr_omega),
+    List.drop_eq_getElem_cons (show i < Ps.length by wr_omega),
     bagsAssn, mul_assoc]
 
 /-- Mark every vertex of every retained bag `D_i` into `markR`. -/
@@ -908,26 +908,26 @@ theorem ordMarkAllRet_meets {w : ℕ} {p : Program} {f markP : ℕ}
     [Assn.list bp ps, Assn.list rl (Ds.map List.length),
       bagsAssn ps Ds Ps, Assn.list mR (markAllRetRun ms (Ds.take i))]⟩)
     with ⟨tp, tl, tx⟩
-  · have hDlt_i : ∀ x ∈ Ds[i]'(by omega), x < (markAllRetRun ms (Ds.take i)).length := by
+  · have hDlt_i : ∀ x ∈ Ds[i]'(by wr_omega), x < (markAllRetRun ms (Ds.take i)).length := by
       rw [length_markAllRetRun]
-      exact hDlt _ (List.getElem_mem (by omega))
+      exact hDlt _ (List.getElem_mem (by wr_omega))
     sep_apply bagsAssn_split_at hlen1 hlen2 hhi
-    sep_apply Assn.list_append (ps[i]'hhi) (Ds[i]'(by omega)) (Ps[i]'(by omega))
+    sep_apply Assn.list_append (ps[i]'hhi) (Ds[i]'(by wr_omega)) (Ps[i]'(by wr_omega))
     sep_step -- p := mem[bp + i]
     sep_step -- l := mem[rl + i]
     simp only [List.getElem_map] at hl; subst hl
-    sep_step from (Ds[i]'(by omega), markAllRetRun ms (Ds.take i)) -- x := markP(...)
+    sep_step from (Ds[i]'(by wr_omega), markAllRetRun ms (Ds.take i)) -- x := markP(...)
     sep_step -- p := 0
     sep_step -- l := 0
-    sep_apply (Assn.list_append (ps[i]'hhi) (Ds[i]'(by omega)) (Ps[i]'(by omega))).symm
+    sep_apply (Assn.list_append (ps[i]'hhi) (Ds[i]'(by wr_omega)) (Ps[i]'(by wr_omega))).symm
     sep_apply (bagsAssn_split_at hlen1 hlen2 hhi).symm
     sep_step -- x := 0
-    · exact (markAllRetRun_take_succ ms (by omega)).symm
-    · have hs := sumLens_drop_succ (Ls := Ds) (i := i) (by omega)
-      omega
+    · exact (markAllRetRun_take_succ ms (by wr_omega)).symm
+    · have hs := sumLens_drop_succ (Ls := Ds) (i := i) (by wr_omega)
+      wr_omega
   · sep_run
-    rw [List.take_of_length_le (by omega)]
-  · simp [sumLens]; omega
+    rw [List.take_of_length_le (by wr_omega)]
+  · simp [sumLens]; wr_omega
 
 /-- Collect all marked indices `i < n` with `mk[i] > 0` into `out`, returning the count. -/
 wram_def ordCollectMarked (mk, n, out) {
@@ -962,18 +962,18 @@ theorem ordCollectMarked_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list mk ms, Assn.list out (padList ms.length (subOrigV i (markPred ms)))]⟩
   · have hle : (subOrigV i (markPred ms)).length ≤ i := subOrigV_length_le i _
     have hplen : (padList ms.length (subOrigV i (markPred ms))).length = ms.length :=
-      length_padList (by omega)
+      length_padList (by wr_omega)
     sep_step -- if 0 < mem[mk + i]
     · have hpm : markPred ms i = true := by
-        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ hhi]; omega
+        rw [markPred_eq_true_iff, List.getD_eq_getElem _ _ hhi]; wr_omega
       have hsucc : subOrigV (i + 1) (markPred ms) = subOrigV i (markPred ms) ++ [i] :=
         subOrigV_succ_true i hpm
       sep_run
       rw [hsucc]
-      exact padList_set_append (by omega) i
+      exact padList_set_append (by wr_omega) i
     · have hpm : markPred ms i = false := by
         simp only [markPred, decide_eq_false_iff_not, not_not]
-        rw [List.getD_eq_getElem _ _ hhi]; omega
+        rw [List.getD_eq_getElem _ _ hhi]; wr_omega
       have hsucc : subOrigV (i + 1) (markPred ms) = subOrigV i (markPred ms) :=
         subOrigV_succ_false i hpm
       sep_run

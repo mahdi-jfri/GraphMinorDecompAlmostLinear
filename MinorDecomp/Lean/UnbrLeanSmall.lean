@@ -131,13 +131,13 @@ theorem mlSmall_meets {w : ℕ} {p : Program} {f rn : ℕ} (hp : p.procs[f]? = s
       Assn.list (rv + 4) (List.replicate (mlZ x.G.n x.G.m x.P x.s x.k) 0),
       Assn.list ob (List.replicate x.Lb 0), Assn.list oe (List.replicate x.Le 0)]⟩
   · sep_step
-    rw [set_range_append_zeros _ _ (by omega), Nat.sub_sub]
+    rw [set_range_append_zeros _ _ (by wr_omega), Nat.sub_sub]
   · sep_apply (show Assn.list W (List.range x.G.n ++ List.replicate (x.G.n - x.G.n) 0) =
       Assn.list W (List.range x.G.n) by simp)
     sep_apply (show Assn.list am (List.replicate x.G.n 0) = Assn.list am (wsMarks x.G.n ∅) by
       rw [wsMarks_empty])
-    sep_apply assn_list_replicate_split ob 1 _ (x.Lb - 1) 0 (by omega)
-    sep_apply assn_list_replicate_split oe 1 _ (x.Le - 1) 0 (by omega)
+    sep_apply assn_list_replicate_split ob 1 _ (x.Lb - 1) 0 (by wr_omega)
+    sep_apply assn_list_replicate_split oe 1 _ (x.Le - 1) 0 (by wr_omega)
     obtain ⟨h4P, h4w⟩ : 4 * x.P + 4 < 2 ^ w ∧ 15 < 2 ^ w := ⟨hMW.2.1, hMW.2.2.2.2⟩
     sep_step from (⟨x.G, x.s, x.k, x.P, List.range x.G.n, ∅, 0, x.Lb - 1, x.Le - 1,
       List.replicate 4 0⟩ : MlRunArg)
@@ -146,12 +146,12 @@ theorem mlSmall_meets {w : ℕ} {p : Program} {f rn : ℕ} (hp : p.procs[f]? = s
     sep_step
     have hbl : (mlBagsPre D x.G.n (List.range x.G.n) D.k).length + 1 ≤ x.Lb := by
       have := length_mlBagsPre_le D x.G.n (List.range x.G.n) D.k
-      have hKn : D.k * (x.G.n + 1) ≤ x.P * (x.G.n + 1) := Nat.mul_le_mul_right _ (by omega)
-      omega
+      have hKn : D.k * (x.G.n + 1) ≤ x.P * (x.G.n + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega
     have hel : 2 * (mlEdgesPre D D.k).length + 1 ≤ x.Le := by
       have := length_mlEdgesPre_le D D.k
-      have hKK : D.k * D.k ≤ x.P * x.P := Nat.mul_le_mul (by omega) (by omega)
-      omega
+      have hKK : D.k * D.k ≤ x.P * x.P := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
     have jb : Assn.list ob ((List.replicate 1 0).set 0 D.k) *
         Assn.list (ob + 1) (mlBagsPre D x.G.n (List.range x.G.n) D.k ++
           List.replicate (x.Lb - 1 - (mlBagsPre D x.G.n (List.range x.G.n) D.k).length) 0) =
@@ -159,7 +159,7 @@ theorem mlSmall_meets {w : ℕ} {p : Program} {f rn : ℕ} (hp : p.procs[f]? = s
           List.replicate (x.Lb - (encLists (D.sorted x.G.n).bags).length) 0) := by
       rw [encLists_sorted, List.length_cons,
         show x.Lb - ((mlBagsPre D x.G.n (List.range x.G.n) D.k).length + 1) =
-          x.Lb - 1 - (mlBagsPre D x.G.n (List.range x.G.n) D.k).length by omega]
+          x.Lb - 1 - (mlBagsPre D x.G.n (List.range x.G.n) D.k).length by wr_omega]
       exact (Assn.list_append ob [D.k] _).symm
     have je : Assn.list oe ((List.replicate 1 0).set 0 (mlEdgesPre D D.k).length) *
         Assn.list (oe + 1) (mlEdgeCells 0 (mlEdgesPre D D.k) ++
@@ -168,7 +168,7 @@ theorem mlSmall_meets {w : ℕ} {p : Program} {f rn : ℕ} (hp : p.procs[f]? = s
           List.replicate (x.Le - (encPairs (D.sorted x.G.n).treeEdges).length) 0) := by
       rw [encPairs_sorted, List.length_cons, length_mlEdgeCells,
         show x.Le - (2 * (mlEdgesPre D D.k).length + 1) =
-          x.Le - 1 - 2 * (mlEdgesPre D D.k).length by omega]
+          x.Le - 1 - 2 * (mlEdgesPre D D.k).length by wr_omega]
       exact (Assn.list_append oe [(mlEdgesPre D D.k).length] _).symm
     sep_apply jb
     sep_apply je
@@ -185,6 +185,6 @@ theorem mlSmall_meets {w : ℕ} {p : Program} {f rn : ℕ} (hp : p.procs[f]? = s
     sep_step
     all_goals first
       | exact TreeDecomp.sorted_isLean h
-      | (rw [TreeDecomp.sorted_k]; omega)
+      | (rw [TreeDecomp.sorted_k]; wr_omega)
 
 end MinorDecomp

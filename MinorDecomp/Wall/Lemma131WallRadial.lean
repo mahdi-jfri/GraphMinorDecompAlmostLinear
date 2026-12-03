@@ -115,7 +115,7 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
   have hDlen : D.length = cap := List.length_replicate
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   let prefV (k : ℕ) := rowLeftSegV gHV bt Q row jHi k
   let prefE (k : ℕ) := rowLeftSegE gHV gHE bt eMap Q row jHi k
   let tot := (prefE steps).length
@@ -127,13 +127,13 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
     | succ k ih =>
       simp only [prefV, prefE, rowLeftSegV, rowLeftSegE, List.range_succ, List.flatMap_append,
         List.length_append, List.flatMap_singleton]
-      exact congrArg₂ (· + ·) (ih (by omega))
-        (by rw [orientSegV_length (hValid k (by omega)).1, orientSegE_length rfl])
+      exact congrArg₂ (· + ·) (ih (by wr_omega))
+        (by rw [orientSegV_length (hValid k (by wr_omega)).1, orientSegE_length rfl])
   have hpref_mono : ∀ a b, a ≤ b → (prefE a).length ≤ (prefE b).length := by
     intro a b hab
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
     simp only [prefE, rowLeftSegE, List.range_add, List.flatMap_append, List.length_append]
-    omega
+    wr_omega
   have hpref0V : Assn.free pDV cap = Assn.list pDV (prefV 0 ++ D.drop (prefE 0).length) := by
     simp [Assn.free, prefV, prefE, rowLeftSegV, rowLeftSegE, D]
   have hpref0E : Assn.free pDE cap = Assn.list pDE (prefE 0 ++ D.drop (prefE 0).length) := by
@@ -150,18 +150,18 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
       Assn.list pBT bt, Assn.list pEM eMap,
       Assn.list pDV (prefV k ++ D.drop (prefE k).length),
       Assn.list pDE (prefE k ++ D.drop (prefE k).length)]⟩) with c_t
-  · have hk : k < steps := by omega
+  · have hk : k < steps := by wr_omega
     have hVk := hValid k hk
     obtain ⟨hgv_len, hge_lt⟩ := hVk
-    have hlenV_eq : (prefV k).length = (prefE k).length := hprefV_len k (by omega)
+    have hlenV_eq : (prefV k).length = (prefE k).length := hprefV_len k (by wr_omega)
     have hcurV_len : (prefV k ++ D.drop (prefE k).length).length = cap := by
-      have := hpref_mono k steps (by omega)
-      simp [hlenV_eq, hDlen]; omega
+      have := hpref_mono k steps (by wr_omega)
+      simp [hlenV_eq, hDlen]; wr_omega
     have hcurE_len : (prefE k ++ D.drop (prefE k).length).length = cap := by
-      have := hpref_mono k steps (by omega)
-      simp [hDlen]; omega
-    have hDV_lt : pDV + (prefV k ++ D.drop (prefE k).length).length < 2 ^ w := by omega
-    have hDE_lt : pDE + (prefE k ++ D.drop (prefE k).length).length < 2 ^ w := by omega
+      have := hpref_mono k steps (by wr_omega)
+      simp [hDlen]; wr_omega
+    have hDV_lt : pDV + (prefV k ++ D.drop (prefE k).length).length < 2 ^ w := by wr_omega
+    have hDE_lt : pDE + (prefE k ++ D.drop (prefE k).length).length < 2 ^ w := by wr_omega
     have hsuccV : prefV (k + 1) = prefV k ++
         orientSegV (gHV (row * (2 * Q - 1) + (jHi - k - 1))) (bt.getD (row * (2 * Q) + (jHi - k)) 0) := by
       simp [prefV, rowLeftSegV, List.range_succ, List.flatMap_append]
@@ -172,19 +172,19 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
     have hlen_succE : (prefE (k + 1)).length = (prefE k).length +
         (gHE (row * (2 * Q - 1) + (jHi - k - 1))).length := by
       rw [hsuccE, List.length_append, orientSegE_length rfl]
-    have hnext_le : (prefE (k + 1)).length ≤ tot := hpref_mono (k + 1) steps (by omega)
+    have hnext_le : (prefE (k + 1)).length ≤ tot := hpref_mono (k + 1) steps (by wr_omega)
     have hposV_le : (prefE k).length + (gHE (row * (2 * Q - 1) + (jHi - k - 1))).length ≤
-        (prefV k ++ D.drop (prefE k).length).length := by omega
+        (prefV k ++ D.drop (prefE k).length).length := by wr_omega
     have hposE_le : (prefE k).length + (gHE (row * (2 * Q - 1) + (jHi - k - 1))).length ≤
-        (prefE k ++ D.drop (prefE k).length).length := by omega
+        (prefE k ++ D.drop (prefE k).length).length := by wr_omega
     have happV_eq := append_seg_prefix (D := D) (pref := prefV k)
       (seg := orientSegV (gHV (row * (2 * Q - 1) + (jHi - k - 1))) (bt.getD (row * (2 * Q) + (jHi - k)) 0))
-      (by rw [hlenV_eq, orientSegV_length hgv_len, hDlen]; omega)
+      (by rw [hlenV_eq, orientSegV_length hgv_len, hDlen]; wr_omega)
     rw [hlenV_eq, orientSegV_length hgv_len] at happV_eq
     have happE_eq := append_seg_prefix (D := D) (pref := prefE k)
       (seg := orientSegE (gHV (row * (2 * Q - 1) + (jHi - k - 1)))
         (gHE (row * (2 * Q - 1) + (jHi - k - 1))) eMap (bt.getD (row * (2 * Q) + (jHi - k)) 0))
-      (by rw [orientSegE_length rfl, hDlen]; omega)
+      (by rw [orientSegE_length rfl, hDlen]; wr_omega)
     rw [orientSegE_length rfl] at happE_eq
     sep_step; try subst c -- c := jHi - k
     sep_step from (gHV, gHE, bt, Q, row, jHi - k - 1, jHi - k, eMap,
@@ -192,29 +192,29 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
     try subst pos
     rw [happV_eq, ← hsuccV, happE_eq, ← hsuccE, ← hlen_succE]
     sep_step -- c := 0
-    · dsimp only [appendHorizEdgeCost]; clear * - hlen_succE hnext_le hk; omega
+    · dsimp only [appendHorizEdgeCost]; clear * - hlen_succE hnext_le hk; wr_omega
   · -- Post-loop: write final vertex bt[row * (2 * Q) + jLo] and return pos
     have hlen_fin : (prefV steps).length = tot := hprefV_len steps le_rfl
     have hbtIdx : row * (2 * Q) + jLo < bt.length := by
       rw [hbtl]
-      have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+      have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
       have h2 : (row + 1) * (2 * Q) = row * (2 * Q) + 2 * Q := by ring
-      omega
+      wr_omega
     have hbt_get : bt[row * (2 * Q) + jLo]'hbtIdx = bt.getD (row * (2 * Q) + jLo) 0 :=
       (List.getD_eq_getElem _ _ hbtIdx).symm
     have hset_fin : (prefV steps ++ D.drop tot).set tot (bt.getD (row * (2 * Q) + jLo) 0) =
         (prefV steps ++ [bt.getD (row * (2 * Q) + jLo) 0]) ++ D.drop (tot + 1) := by
       have h1 := list_set_prefix_step (D := D) (pref := prefV steps)
-        (v := bt.getD (row * (2 * Q) + jLo) 0) (by rw [hlen_fin, hDlen]; omega)
+        (v := bt.getD (row * (2 * Q) + jLo) 0) (by rw [hlen_fin, hDlen]; wr_omega)
       rwa [hlen_fin] at h1
     have hcurV_len : (prefV (jHi - jLo) ++ D.drop (prefE (jHi - jLo)).length).length = cap := by
       have h1 : (prefV (jHi - jLo)).length = (prefE (jHi - jLo)).length := hprefV_len steps le_rfl
       have h2 : (prefE (jHi - jLo)).length = (rowLeftSegE gHV gHE bt eMap Q row jHi (jHi - jLo)).length := rfl
-      simp [h1, hDlen]; omega
+      simp [h1, hDlen]; wr_omega
     have htot_eq : (prefE (jHi - jLo)).length = tot := rfl
     have hlt_cap : (prefE (jHi - jLo)).length < cap := by
       have h2 : (prefE (jHi - jLo)).length = (rowLeftSegE gHV gHE bt eMap Q row jHi (jHi - jLo)).length := rfl
-      omega
+      wr_omega
     sep_step -- mem[dstV + pos] := mem[bt + row * (2 * Q) + jLo]
     rw [hbt_get, htot_eq, hset_fin]
     have hsplitV : Assn.list pDV
@@ -231,7 +231,7 @@ theorem readRowLeft_meets {w : ℕ} {p : Program} {f appH : ℕ} (hw : 1 < 2 ^ w
     sep_apply hsplitV
     sep_apply hsplitE
     sep_step -- return pos
-  · dsimp only [prefE, rowLeftSegE, steps, tot]; clear * -; simp; omega
+  · dsimp only [prefE, rowLeftSegE, steps, tot]; clear * -; simp; wr_omega
 
 /-! ## 2. `findLastHit`, `findFirstHit`, and `trimRemapRow` -/
 
@@ -255,23 +255,23 @@ lemma lastHitPrefix_spec {qV mask : List ℕ} {n : ℕ}
     a < n ∧ mask.getD (qV.getD a 0) 0 ≠ 0 ∧
     ∀ t < n, a < t → mask.getD (qV.getD t 0) 0 = 0 := by
   induction n with
-  | zero => rcases hex with ⟨t, ht, _⟩; omega
+  | zero => rcases hex with ⟨t, ht, _⟩; wr_omega
   | succ m ih =>
     dsimp only [lastHitPrefix]
     by_cases hm : mask.getD (qV.getD m 0) 0 ≠ 0
     · rw [ite_eq_left hm]
-      exact ⟨Nat.lt_succ_self m, hm, fun t ht hgt => by omega⟩
+      exact ⟨Nat.lt_succ_self m, hm, fun t ht hgt => by wr_omega⟩
     · rw [ite_eq_right hm]
       have hex' : ∃ t < m, mask.getD (qV.getD t 0) 0 ≠ 0 := by
         rcases hex with ⟨t, ht, hne⟩
         by_cases htm : t = m
         · subst htm; exact (hm hne).elim
-        · exact ⟨t, by omega, hne⟩
+        · exact ⟨t, by wr_omega, hne⟩
       obtain ⟨h1, h2, h3⟩ := ih hex'
-      refine ⟨by omega, h2, fun t ht hgt => ?_⟩
+      refine ⟨by wr_omega, h2, fun t ht hgt => ?_⟩
       by_cases htm : t = m
       · subst htm; exact not_not.mp hm
-      · exact h3 t (by omega) hgt
+      · exact h3 t (by wr_omega) hgt
 
 lemma firstHitPrefix_spec {qV mask : List ℕ} {n : ℕ}
     (hex : ∃ t < n, mask.getD (qV.getD t 0) 0 ≠ 0) :
@@ -279,13 +279,13 @@ lemma firstHitPrefix_spec {qV mask : List ℕ} {n : ℕ}
     res.2 = 1 ∧ res.1 < n ∧ mask.getD (qV.getD res.1 0) 0 ≠ 0 ∧
     ∀ t < res.1, mask.getD (qV.getD t 0) 0 = 0 := by
   induction n with
-  | zero => rcases hex with ⟨t, ht, _⟩; omega
+  | zero => rcases hex with ⟨t, ht, _⟩; wr_omega
   | succ m ih =>
     dsimp only [firstHitPrefix]
     by_cases hex' : ∃ t < m, mask.getD (qV.getD t 0) 0 ≠ 0
     · obtain ⟨hf, hlt, hne, hmin⟩ := ih hex'
-      rw [ite_eq_right (by omega)]
-      exact ⟨hf, by omega, hne, hmin⟩
+      rw [ite_eq_right (by wr_omega)]
+      exact ⟨hf, by wr_omega, hne, hmin⟩
     · have hzero : ∀ t < m, mask.getD (qV.getD t 0) 0 = 0 := by
         intro t ht; by_contra hne; exact hex' ⟨t, ht, hne⟩
       have hprev0 : (firstHitPrefix qV mask m).2 = 0 := by
@@ -294,14 +294,14 @@ lemma firstHitPrefix_spec {qV mask : List ℕ} {n : ℕ}
         | zero => rfl
         | succ k ihk =>
           dsimp only [firstHitPrefix]
-          rw [ite_eq_left (ihk fun t ht => hzero t (by omega))]
-          rw [ite_eq_right (by rw [hzero k (Nat.lt_succ_self k)]; omega)]
-          exact ihk fun t ht => hzero t (by omega)
+          rw [ite_eq_left (ihk fun t ht => hzero t (by wr_omega))]
+          rw [ite_eq_right (by rw [hzero k (Nat.lt_succ_self k)]; wr_omega)]
+          exact ihk fun t ht => hzero t (by wr_omega)
       have hm : mask.getD (qV.getD m 0) 0 ≠ 0 := by
         rcases hex with ⟨t, ht, hne⟩
         by_cases htm : t = m
         · rwa [← htm]
-        · exact (hne (hzero t (by omega))).elim
+        · exact (hne (hzero t (by wr_omega))).elim
       rw [ite_eq_left hprev0, ite_eq_left hm]
       exact ⟨rfl, Nat.lt_succ_self m, hm, hzero⟩
 
@@ -344,8 +344,8 @@ theorem findLastHit_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
      t ≤ qV.length,
      35 * (qV.length - t) + 12,
      [Assn.list pQ qV, Assn.list pM mask]⟩) with v_t
-  · have hvt := hlt t (by omega)
-    have hqv : qV[t]'(by omega) = qV.getD t 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hvt := hlt t (by wr_omega)
+    have hqv : qV[t]'(by wr_omega) = qV.getD t 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hmg : mask[qV.getD t 0]'hvt = mask.getD (qV.getD t 0) 0 :=
       (List.getD_eq_getElem _ _ hvt).symm
     sep_step
@@ -356,7 +356,7 @@ theorem findLastHit_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       rw [hnext]; sep_run
     · simp only [hqv] at hcond; rw [hmg] at hcond
       have hnext : lastHitPrefix qV mask (t + 1) = lastHitPrefix qV mask t := by
-        simp only [lastHitPrefix]; rw [ite_eq_right (by omega)]
+        simp only [lastHitPrefix]; rw [ite_eq_right (by wr_omega)]
       rw [hnext]; sep_run
   · sep_run
 
@@ -403,8 +403,8 @@ theorem findFirstHit_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
      t ≤ qV.length,
      50 * (qV.length - t) + 12,
      [Assn.list pQ qV, Assn.list pM mask]⟩) with v_t
-  · have hvt := hlt t (by omega)
-    have hqv : qV[t]'(by omega) = qV.getD t 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hvt := hlt t (by wr_omega)
+    have hqv : qV[t]'(by wr_omega) = qV.getD t 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hmg : mask[qV.getD t 0]'hvt = mask.getD (qV.getD t 0) 0 :=
       (List.getD_eq_getElem _ _ hvt).symm
     sep_step -- if found == 0
@@ -416,7 +416,7 @@ theorem findFirstHit_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         rw [hnext]; sep_run
       · simp only [hqv] at hcond_1; rw [hmg] at hcond_1
         have hnext : firstHitPrefix qV mask (t + 1) = firstHitPrefix qV mask t := by
-          simp only [firstHitPrefix]; rw [ite_eq_left hcond, ite_eq_right (by omega)]
+          simp only [firstHitPrefix]; rw [ite_eq_left hcond, ite_eq_right (by wr_omega)]
         rw [hnext]; sep_run
     · have hnext : firstHitPrefix qV mask (t + 1) = firstHitPrefix qV mask t := by
         simp only [firstHitPrefix]; rw [ite_eq_right hcond]
@@ -499,8 +499,8 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
   let lenE0 := b0 - a0
   let D := List.replicate cap 0
   have hDlen : D.length = cap := List.length_replicate
-  have hltW : ∀ t < qV.length, qV.getD t 0 < onW.length := fun t ht => (hVlt t (by omega)).1
-  have hltE : ∀ t < qV.length, qV.getD t 0 < onE.length := fun t ht => (hVlt t (by omega)).2.1
+  have hltW : ∀ t < qV.length, qV.getD t 0 < onW.length := fun t ht => (hVlt t (by wr_omega)).1
+  have hltE : ∀ t < qV.length, qV.getD t 0 < onE.length := fun t ht => (hVlt t (by wr_omega)).2.1
   have hfree0 : Assn.free pOut cap = Assn.list pOut D := rfl
   sep_apply hfree0
   sep_step from (qV, onW)
@@ -513,7 +513,7 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
   have hvs_l : ∀ k, (vs k).length = k := fun k => by simp [vs]
   have hes_l : ∀ k, (es k).length = k := fun k => by simp [es]
   have hset0 : D.set 0 (lenE0 + 1) = ((lenE0 + 1) :: vs 0) ++ D.drop (1 + 0) := by
-    have h := list_set_prefix_step (D := D) (pref := []) (v := lenE0 + 1) (by simp [hDlen]; omega)
+    have h := list_set_prefix_step (D := D) (pref := []) (v := lenE0 + 1) (by simp [hDlen]; wr_omega)
     simpa [vs] using h
   sep_step -- mem[out] := lenE + 1
   rw [hset0]
@@ -524,37 +524,37 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
      [Assn.list pQV qV, Assn.list pQE qE, Assn.list pW onW, Assn.list pE onE,
       Assn.list pVM vMap, Assn.list pEM eMap,
       Assn.list pOut (((lenE0 + 1) :: vs t) ++ D.drop (1 + t))]⟩) with v_t
-  · have ht : t < lenE0 + 1 := by omega
-    have hvt := hVlt (a0 + t) (by omega)
+  · have ht : t < lenE0 + 1 := by wr_omega
+    have hvt := hVlt (a0 + t) (by wr_omega)
     have hcur_l : (((lenE0 + 1) :: vs t) ++ D.drop (1 + t)).length = cap := by
-      simp [hvs_l, hDlen]; omega
-    have hqv_g : qV[a0 + t]'(by omega) = qV.getD (a0 + t) 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+      simp [hvs_l, hDlen]; wr_omega
+    have hqv_g : qV[a0 + t]'(by wr_omega) = qV.getD (a0 + t) 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hvm_g : vMap[qV.getD (a0 + t) 0]'hvt.2.2 = vMap.getD (qV.getD (a0 + t) 0) 0 :=
       (List.getD_eq_getElem _ _ hvt.2.2).symm
     have hsetV : (((lenE0 + 1) :: vs t) ++ D.drop (1 + t)).set (t + 1)
         (vMap.getD (qV.getD (a0 + t) 0) 0) =
         ((lenE0 + 1) :: vs (t + 1)) ++ D.drop (1 + (t + 1)) := by
       have h1 := list_set_prefix_step (D := D) (pref := (lenE0 + 1) :: vs t)
-        (v := vMap.getD (qV.getD (a0 + t) 0) 0) (by simp [hvs_l, hDlen]; omega)
+        (v := vMap.getD (qV.getD (a0 + t) 0) 0) (by simp [hvs_l, hDlen]; wr_omega)
       simp only [List.length_cons, hvs_l] at h1
-      rw [show t + 1 + 1 = 1 + (t + 1) by omega] at h1
-      rw [show 1 + t = t + 1 by omega]
+      rw [show t + 1 + 1 = 1 + (t + 1) by wr_omega] at h1
+      rw [show 1 + t = t + 1 by wr_omega]
       rw [h1]; congr 1; simp [vs, List.range_succ]
     sep_step; try subst v; rw [hqv_g]
     sep_step; rw [hvm_g, hsetV]
   · have hcur_l : (((lenE0 + 1) :: vs ((firstHitPrefix qV onE (qLen + 1)).1 - lastHitPrefix qV onW (qLen + 1) + 1)) ++
         D.drop (1 + ((firstHitPrefix qV onE (qLen + 1)).1 - lastHitPrefix qV onW (qLen + 1) + 1))).length = cap := by
-      simp [hvs_l, hDlen]; omega
+      simp [hvs_l, hDlen]; wr_omega
     have hsetL : (((lenE0 + 1) :: vs ((firstHitPrefix qV onE (qLen + 1)).1 - lastHitPrefix qV onW (qLen + 1) + 1)) ++
         D.drop (1 + ((firstHitPrefix qV onE (qLen + 1)).1 - lastHitPrefix qV onW (qLen + 1) + 1))).set (lenE0 + 2) lenE0 =
         (((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es 0) ++ D.drop (lenE0 + 3 + 0) := by
       have h1 := list_set_prefix_step (D := D) (pref := (lenE0 + 1) :: vs (lenE0 + 1))
-        (v := lenE0) (by simp [hvs_l, hDlen]; omega)
+        (v := lenE0) (by simp [hvs_l, hDlen]; wr_omega)
       simp only [List.length_cons, hvs_l] at h1
       change (((lenE0 + 1) :: vs (lenE0 + 1)) ++ D.drop (1 + (lenE0 + 1))).set (lenE0 + 2) lenE0 = _
-      rw [show 1 + (lenE0 + 1) = lenE0 + 2 by omega]
-      rw [show lenE0 + 1 + 1 = lenE0 + 2 by omega] at h1
+      rw [show 1 + (lenE0 + 1) = lenE0 + 2 by wr_omega]
+      rw [show lenE0 + 1 + 1 = lenE0 + 2 by wr_omega] at h1
       rw [h1]; simp [es]
     sep_step -- mem[out + lenE + 2] := lenE
     rw [hsetL]
@@ -565,12 +565,12 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
        [Assn.list pQV qV, Assn.list pQE qE, Assn.list pW onW, Assn.list pE onE,
         Assn.list pVM vMap, Assn.list pEM eMap,
         Assn.list pOut ((((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es t) ++ D.drop (lenE0 + 3 + t))]⟩) with e_t
-    · have ht : t < lenE0 := by omega
-      have het := hElt (a0 + t) (by omega)
+    · have ht : t < lenE0 := by wr_omega
+      have het := hElt (a0 + t) (by wr_omega)
       have hcur_l2 : ((((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es t) ++ D.drop (lenE0 + 3 + t)).length = cap := by
-        simp [hvs_l, hes_l, hDlen]; omega
-      have hqe_g : qE[a0 + t]'(by omega) = qE.getD (a0 + t) 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
+        simp [hvs_l, hes_l, hDlen]; wr_omega
+      have hqe_g : qE[a0 + t]'(by wr_omega) = qE.getD (a0 + t) 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
       have hem_g : eMap[qE.getD (a0 + t) 0]'het = eMap.getD (qE.getD (a0 + t) 0) 0 :=
         (List.getD_eq_getElem _ _ het).symm
       have hsetE : ((((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es t) ++ D.drop (lenE0 + 3 + t)).set
@@ -578,10 +578,10 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
           ((((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es (t + 1)) ++ D.drop (lenE0 + 3 + (t + 1))) := by
         have h1 := list_set_prefix_step (D := D)
           (pref := ((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es t)
-          (v := eMap.getD (qE.getD (a0 + t) 0) 0) (by simp [hvs_l, hes_l, hDlen]; omega)
+          (v := eMap.getD (qE.getD (a0 + t) 0) 0) (by simp [hvs_l, hes_l, hDlen]; wr_omega)
         have hpl : (((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es t).length = lenE0 + 3 + t := by
-          simp [hvs_l, hes_l]; omega
-        rw [hpl] at h1; rw [show lenE0 + t + 3 = lenE0 + 3 + t by omega, h1]; congr 1
+          simp [hvs_l, hes_l]; wr_omega
+        rw [hpl] at h1; rw [show lenE0 + t + 3 = lenE0 + 3 + t by wr_omega, h1]; congr 1
         simp [es, List.range_succ, List.append_assoc]
       sep_step; try subst e; rw [hqe_g]
       sep_step; rw [hem_g, hsetE]
@@ -590,17 +590,17 @@ theorem trimRemapRow_meets {w : ℕ} {p : Program} {f lastP firstP : ℕ} (hw : 
         simp [trimmedRemappedPath, Path.encode, encList, vs, es, a0, b0, lenE0]
       have henc_len : (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode.length =
           lenE0 + lenE0 + 3 := by
-        rw [← henc_eq]; simp [hvs_l, hes_l]; omega
+        rw [← henc_eq]; simp [hvs_l, hes_l]; wr_omega
       have hsplit : Assn.list pOut
           ((((lenE0 + 1) :: vs (lenE0 + 1)) ++ lenE0 :: es lenE0) ++ D.drop (lenE0 + 3 + lenE0)) =
           Assn.list pOut (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode *
           Assn.free (pOut + (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode.length)
             (cap - (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode.length) := by
         rw [henc_eq, show lenE0 + 3 + lenE0 =
-            (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode.length by omega,
+            (trimmedRemappedPath qV qE onW onE vMap eMap qLen).encode.length by wr_omega,
             Assn.list_append, List.drop_replicate]; rfl
       sep_apply hsplit
       sep_step -- return lenE + lenE + 3
-  · dsimp only [findLastHitCost, findFirstHitCost, lenE0, a0, b0]; clear * - hab hb; omega
+  · dsimp only [findLastHitCost, findFirstHitCost, lenE0, a0, b0]; clear * - hab hb; wr_omega
 
 end MinorDecomp.Wall

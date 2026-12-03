@@ -167,18 +167,18 @@ theorem slPair_meets {w : ℕ} {p : Program} {f bl big sm : ℕ}
     hZ₂ hZd hwd
   obtain ⟨hG, hD, hunbr, hadh, hk, hks⟩ := hc
   obtain ⟨hfit, hh, hkw, hsw, hw15⟩ := hwd
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   have hKn := hfit.mul_n
-  have hK : D.k * G.n < 2 ^ w := by omega
+  have hK : D.k * G.n < 2 ^ w := by wr_omega
   have hsub := TreeDecomp.bag_subset_range hD
   have hc₁ := TreeDecomp.length_slBagL hsub t₁
   have hc₂ := TreeDecomp.length_slBagL hsub t₂
   have hl₁ := D.length_slBagL_le G.n t₁
   have hl₂ := D.length_slBagL_le G.n t₂
   have hZ₁' : (D.slBagL G.n t₁ ++ Z₁.drop (D.slBagL G.n t₁).length).length = G.n := by
-    simp; omega
+    simp; wr_omega
   have hZ₂' : (D.slBagL G.n t₂ ++ Z₂.drop (D.slBagL G.n t₂).length).length = G.n := by
-    simp; omega
+    simp; wr_omega
   sep_step from (D, G.n, (t₁ : ℕ), Z₁)
   sep_step from (D, G.n, (t₂ : ℕ), Z₂)
   sep_step
@@ -186,44 +186,44 @@ theorem slPair_meets {w : ℕ} {p : Program} {f bl big sm : ℕ}
   · sep_step
     · sep_step from (⟨G, D, k, t₁, t₂, D.slBagL G.n t₁ ++ Z₁.drop (D.slBagL G.n t₁).length,
         D.slBagL G.n t₂ ++ Z₂.drop (D.slBagL G.n t₂).length, Zd⟩ : SlSmallArg)
-      have h1' : (D.slBagL G.n t₁).length ≤ min (s + s) G.n := le_min (by omega) hl₁
-      have h2' : (D.slBagL G.n t₂).length ≤ min (s + s) G.n := le_min (by omega) hl₂
+      have h1' : (D.slBagL G.n t₁).length ≤ min (s + s) G.n := le_min (by wr_omega) hl₁
+      have h2' : (D.slBagL G.n t₂).length ≤ min (s + s) G.n := le_min (by wr_omega) hl₂
       have hsb := slSmallCost_le (x := ⟨G, D, k, t₁, t₂, D.slBagL G.n t₁ ++ Z₁.drop
         (D.slBagL G.n t₁).length, D.slBagL G.n t₂ ++ Z₂.drop (D.slBagL G.n t₂).length, Zd⟩)
         (b := min (s + s) G.n) h1' h2' (min_le_right _ _)
       have hpow : (min (s + s) G.n + 2) ^ (k + k) ≤ (s + s + 2) ^ (k + k) :=
-        Nat.pow_le_pow_left (by omega) _
+        Nat.pow_le_pow_left (by wr_omega) _
       have hpm := Nat.mul_le_mul_right (slLeafCost G.n G.m k + 160) hpow
       have hout := slPairOut_of_small (s := s) hG hD h_4
       sep_run
       unfold slPairCost slSmallBound
       simp only at hsb
       push_cast
-      nlinarith
+      wr_nlinarith
     · sep_run
       · have : 2 * (40 * G.n + 20) + 60 ≤ slPairCost G.n G.m D.k s k := by
-          unfold slPairCost; omega
-        omega
+          unfold slPairCost; wr_omega
+        wr_omega
       · refine Or.inr ⟨rfl, rfl, rfl, fun hT => ?_⟩
         exfalso
-        rcases hT with ⟨-, h2⟩ | ⟨-, h2⟩ <;> omega
+        rcases hT with ⟨-, h2⟩ | ⟨-, h2⟩ <;> wr_omega
   · sep_step
     · have e : t₁ = t₂ := Fin.ext hcond_1
       subst e
       sep_step from (⟨G, N, s, k, D, t₁, buf, ob, vb⟩ : SlBigArg)
-      have hout := slPairOut_of_big hD hunbr hadh (t := t₁) (by omega) h_4
+      have hout := slPairOut_of_big hD hunbr hadh (t := t₁) (by wr_omega) h_4
       sep_run
       have : 2 * (40 * G.n + 20) + slBigCost s k G.n + 60 ≤ slPairCost G.n G.m D.k s k := by
-        unfold slPairCost; omega
-      omega
+        unfold slPairCost; wr_omega
+      wr_omega
     · sep_run
       · have : 2 * (40 * G.n + 20) + 60 ≤ slPairCost G.n G.m D.k s k := by
-          unfold slPairCost; omega
-        omega
+          unfold slPairCost; wr_omega
+        wr_omega
       · refine Or.inr ⟨rfl, rfl, rfl, fun hT => ?_⟩
         exfalso
         rcases hT with ⟨h1, -⟩ | ⟨h2, -⟩
         · exact hcond_1 (congrArg Fin.val h1)
-        · omega
+        · wr_omega
 
 end MinorDecomp

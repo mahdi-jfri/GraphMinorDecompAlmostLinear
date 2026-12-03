@@ -79,11 +79,11 @@ private theorem emitConstLoop_tri {w : ℕ} {P : Program} :
   | x :: tl, p, r, ρ, c, hρ0, hfit, hw1, hwords => by
     have hx : x < 2 ^ w := hwords x (List.mem_cons_self ..)
     have htl_words : ∀ y ∈ tl, y < 2 ^ w := fun y hy => hwords y (List.mem_cons_of_mem x hy)
-    have hfit_tl : (p + 1) + tl.length < 2 ^ w := by simp at hfit ⊢; omega
-    have hp1_lt : p + 1 < 2 ^ w := by simp at hfit; omega
+    have hfit_tl : (p + 1) + tl.length < 2 ^ w := by simp at hfit ⊢; wr_omega
+    have hp1_lt : p + 1 < 2 ^ w := by simp at hfit; wr_omega
     have hfree_split : Assn.free p ((x :: tl).length + r) =
         (p ↦ 0) * Assn.free (p + 1) (tl.length + r) := by
-      have hlen : (x :: tl).length + r = 1 + (tl.length + r) := by simp; omega
+      have hlen : (x :: tl).length + r = 1 + (tl.length + r) := by simp; wr_omega
       rw [hlen, Assn.free_add']; simp [Assn.free]
     -- Step 1: `store`
     have hst := Tri.store (w := w) (p := P) (ρ := ρ) (c := c + (9 * tl.length + 9 : ℕ))
@@ -113,18 +113,18 @@ private theorem emitConstLoop_tri {w : ℕ} {P : Program} :
         (fun ρ' => ?_)
       · have hsub : c + (9 * tl.length + 5 : ℕ) -
             ((Expr.bin .add (.reg 0) (.const 1)).size + 1) = c + (9 * tl.length + 1 : ℕ) := by
-          simp [Expr.size]; omega
+          simp [Expr.size]; wr_omega
         rw [hsub, Assn.pure_and]
         exact le_of_eq (by ac_rfl)
       · have hupd2 : Function.update (Function.update ρ 0 (p + 1)) 0 (p + 1 + tl.length) =
             Function.update ρ 0 (p + (x :: tl).length) := by
-          rw [Function.update_idem]; congr 1; simp; omega
-        have hlen : p + 1 + tl.length = p + (x :: tl).length := by simp; omega
+          rw [Function.update_idem]; congr 1; simp; wr_omega
+        have hlen : p + 1 + tl.length = p + (x :: tl).length := by simp; wr_omega
         rw [hupd2, hlen, Assn.list_cons]
         exact le_of_eq (by ac_rfl)
       · have hcred : $ (c + (9 * tl.length + 6 : ℕ)) =
             $ (1 : ℤ) * $ (c + (9 * tl.length + 5 : ℕ)) := by
-          rw [← Assn.credits_add]; congr 1; omega
+          rw [← Assn.credits_add]; congr 1; wr_omega
         rw [hcred]; exact le_of_eq (by ac_rfl)
     -- Combine Step 1 with Steps 2–3
     refine (Tri.seq_normal
@@ -133,13 +133,13 @@ private theorem emitConstLoop_tri {w : ℕ} {P : Program} :
       (hst.mono_post (fun o ρ' => ?_)) h23).mono_pre (fun ρ' => ?_)
     · have hsub : c + (9 * tl.length + 9 : ℕ) -
           ((Expr.reg 0).size + (Expr.const x).size + 1) = c + (9 * tl.length + 6 : ℕ) := by
-        simp [Expr.size]; omega
+        simp [Expr.size]; wr_omega
       rw [hsub, Assn.pure_and]
       exact le_of_eq (by ac_rfl)
     · rw [hfree_split]
       have hcred : $ (c + (9 * (x :: tl).length + 1 : ℕ)) =
           $ (1 : ℤ) * $ (c + (9 * tl.length + 9 : ℕ)) := by
-        rw [← Assn.credits_add]; congr 1; simp; omega
+        rw [← Assn.credits_add]; congr 1; simp; wr_omega
       rw [hcred]; exact le_of_eq (by ac_rfl)
 
 /-- `emitConstProc xs` meets `emitConstSpec w xs` for every constant list `xs`. -/
@@ -166,9 +166,9 @@ theorem emitConstProc_meets {w : ℕ} {P : Program} {f : ℕ} (xs : List ℕ)
     (fun ρ' => ?_) |>.mono_post (fun o ρ' => ?_)
   · have hcred : $ ((9 * xs.length + 4 : ℕ) : ℤ) =
         $ (1 : ℤ) * $ ((2 : ℤ) + (9 * xs.length + 1 : ℕ)) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcred]; exact le_of_eq (by ac_rfl)
-  · simp only [Expr.size, Nat.cast_add, Nat.cast_one, show (2 : ℤ) - (1 + 1) = 0 by omega,
+  · simp only [Expr.size, Nat.cast_add, Nat.cast_one, show (2 : ℤ) - (1 + 1) = 0 by wr_omega,
       Assn.credits_zero, mul_one, emitConstSpec]
     refine Assn.pure_mul_le.mpr fun ⟨ho, _⟩ => ?_
     rw [ho, mul_assoc]
@@ -189,7 +189,7 @@ theorem vNotInBoundWords_length (base d : ℕ) :
     | zero => rfl
     | succ k ih =>
       rw [List.range_succ, List.flatMap_append, List.length_append, ih]
-      simp; omega
+      simp; wr_omega
   rw [h]; rfl
 
 theorem encodeBody_conj {lv le nv ne nV nE : ℕ} (fs : List (Formula lv le nv ne nV nE)) :
@@ -218,7 +218,7 @@ theorem encodeBody_vNotInBound {lv le nv ne nV nE : ℕ} (v : Fin nv) (hv : v.1 
   congr 1
   rw [List.flatMap_map]
   have hfin : (List.finRange d).flatMap (fun i : Fin d =>
-      9 :: (Formula.neg (Formula.vEq v ⟨base + i.1, by omega⟩) :
+      9 :: (Formula.neg (Formula.vEq v ⟨base + i.1, by wr_omega⟩) :
         Formula lv le nv ne nV nE).encodeBody) =
       (List.range d).flatMap fun i => [9, 8, 0, 0, base + i] := by
     have hmap : List.finRange d = (List.range d).attach.map fun ⟨i, hi⟩ =>
@@ -236,7 +236,7 @@ theorem encodeBody_vNotInBound {lv le nv ne nV nE : ℕ} (v : Fin nv) (hv : v.1 
         congr 1
         exact ih (fun x hx => hl x (List.mem_cons_of_mem a hx))
     have h2 : (List.range d).attach.flatMap (fun x =>
-        9 :: (Formula.neg (Formula.vEq v ⟨base + x.1, by have := List.mem_range.mp x.2; omega⟩) :
+        9 :: (Formula.neg (Formula.vEq v ⟨base + x.1, by have := List.mem_range.mp x.2; wr_omega⟩) :
           Formula lv le nv ne nV nE).encodeBody) =
         (List.range d).attach.flatMap (fun x => [9, 8, 0, 0, base + x.1]) := by
       congr 1; funext x; simp [Formula.encodeBody, hv]
@@ -345,13 +345,13 @@ theorem permittedPairFormula_encode_eq (d : ℕ) :
     Formula.allVS (Formula.imp permClause12Ant
       (exVN d (.exVS (Formula.conj [
         Formula.vSubset 0 3,
-        Formula.allV (Formula.imp (.and (.vMem 0 1) (vNotInBound 0 1 d (by omega))) (.vMem 0 0)),
+        Formula.allV (Formula.imp (.and (.vMem 0 1) (vNotInBound 0 1 d (by wr_omega))) (.vMem 0 0)),
         Formula.allV (Formula.imp
-          (.and (.vMem 0 2) (.and (.neg (.vMem 0 1)) (vNotInBound 0 1 d (by omega))))
+          (.and (.vMem 0 2) (.and (.neg (.vMem 0 1)) (vNotInBound 0 1 d (by wr_omega))))
           (.neg (.vMem 0 0))),
         Formula.allV (Formula.imp (.vMem 0 0)
           (Formula.allV (Formula.imp
-            (.and (.vMem 0 3) (.and (vNotInBound 0 2 d (by omega)) (Formula.vAdjInE 1 0 0)))
+            (.and (.vMem 0 3) (.and (vNotInBound 0 2 d (by wr_omega)) (Formula.vAdjInE 1 0 0)))
             (.vMem 0 0))))]))))
   have hpf : permittedPairFormula d =
       .exVS (Formula.conj (permStaticClauses1to11 ++ [c12, permClause13])) := rfl
@@ -372,8 +372,8 @@ theorem permittedPairFormula_encode_eq (d : ℕ) :
         Formula.or, Formula.or, Formula.or, Formula.or]
     simp only [Formula.encodeBody]
     rw [encodeBody_vSubset_shift (0 + d), encodeBody_vAdjInE_shift (0 + d),
-        encodeBody_vNotInBound (0 : Fin (0 + d + 1)) (by simp) 1 d (by omega),
-        encodeBody_vNotInBound (0 : Fin (0 + d + 1 + 1)) (by simp) 2 d (by omega)]
+        encodeBody_vNotInBound (0 : Fin (0 + d + 1)) (by simp) 1 d (by wr_omega),
+        encodeBody_vNotInBound (0 : Fin (0 + d + 1 + 1)) (by simp) 2 d (by wr_omega)]
     have h01 : ((0 : Fin (0 + d + 1)) : ℕ) = 0 := rfl
     have h02 : ((0 : Fin (0 + d + 1 + 1)) : ℕ) = 0 := rfl
     have hf0 : ((0 : Fin 4) : ℕ) = 0 := rfl
@@ -395,45 +395,45 @@ def permStaticLen : ℕ :=
 theorem encodeBody_word_lt {lv le : ℕ} :
     ∀ {nv ne nV nE : ℕ} (φ : Formula lv le nv ne nV nE),
       ∀ x ∈ φ.encodeBody, x < max 14 (max lv (max le (nv + ne + nV + nE + φ.qDepth)))
-  | _, _, _, _, .vEq a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .eEq a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .inc a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .vLab c a, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .eLab c a, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .vMem a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .eMem a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> omega
-  | _, _, _, _, .bot, x, hx => by simp [Formula.encodeBody] at hx; subst hx; omega
+  | _, _, _, _, .vEq a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .eEq a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .inc a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .vLab c a, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .eLab c a, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .vMem a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .eMem a b, x, hx => by simp [Formula.encodeBody, Formula.qDepth] at hx ⊢; rcases hx with rfl | rfl | rfl <;> wr_omega
+  | _, _, _, _, .bot, x, hx => by simp [Formula.encodeBody] at hx; subst hx; wr_omega
   | _, _, _, _, .neg φ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons] at hx
     rcases hx with rfl | hx
-    · omega
+    · wr_omega
     · simpa [Formula.qDepth] using encodeBody_word_lt φ x hx
   | _, _, _, _, .and φ ψ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons, List.mem_append] at hx
     rcases hx with rfl | hx | hx
-    · omega
-    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; omega
-    · have := encodeBody_word_lt ψ x hx; simp only [Formula.qDepth]; omega
+    · wr_omega
+    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; wr_omega
+    · have := encodeBody_word_lt ψ x hx; simp only [Formula.qDepth]; wr_omega
   | _, _, _, _, .exV φ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons] at hx
     rcases hx with rfl | hx
-    · omega
-    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; omega
+    · wr_omega
+    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; wr_omega
   | _, _, _, _, .exE φ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons] at hx
     rcases hx with rfl | hx
-    · omega
-    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; omega
+    · wr_omega
+    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; wr_omega
   | _, _, _, _, .exVS φ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons] at hx
     rcases hx with rfl | hx
-    · omega
-    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; omega
+    · wr_omega
+    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; wr_omega
   | _, _, _, _, .exES φ, x, hx => by
     simp only [Formula.encodeBody, List.mem_cons] at hx
     rcases hx with rfl | hx
-    · omega
-    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; omega
+    · wr_omega
+    · have := encodeBody_word_lt φ x hx; simp only [Formula.qDepth]; wr_omega
 
 /-- Every word in the five fixed segments `permPart1..5` is `< 32`. -/
 theorem permParts_lt_32 :
@@ -444,54 +444,54 @@ theorem permParts_lt_32 :
     have hq : φ.qDepth ≤ 20 := by
       simp only [permStaticClauses1to11, List.mem_cons, List.not_mem_nil, or_false] at hφ
       rcases hφ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-    have := encodeBody_word_lt φ x hx; omega
+    have := encodeBody_word_lt φ x hx; wr_omega
   have ha : ∀ x ∈ permClause12Ant.encodeBody, x < 32 := fun x hx => by
     have hq : permClause12Ant.qDepth ≤ 20 := by decide
-    have := encodeBody_word_lt permClause12Ant x hx; omega
+    have := encodeBody_word_lt permClause12Ant x hx; wr_omega
   have h13 : ∀ x ∈ permClause13.encodeBody, x < 32 := fun x hx => by
     have hq : permClause13.qDepth ≤ 20 := by decide
-    have := encodeBody_word_lt permClause13 x hx; omega
+    have := encodeBody_word_lt permClause13 x hx; wr_omega
   have hs : ∀ x ∈ (Formula.vSubset 0 3 : Formula 7 4 0 0 4 2).encodeBody, x < 32 := fun x hx => by
     have hq : (Formula.vSubset 0 3 : Formula 7 4 0 0 4 2).qDepth ≤ 20 := by decide
-    have := encodeBody_word_lt (Formula.vSubset 0 3 : Formula 7 4 0 0 4 2) x hx; omega
+    have := encodeBody_word_lt (Formula.vSubset 0 3 : Formula 7 4 0 0 4 2) x hx; wr_omega
   have hj : ∀ x ∈ (Formula.vAdjInE 1 0 0 : Formula 7 4 2 0 4 2).encodeBody, x < 32 := fun x hx => by
     have hq : (Formula.vAdjInE 1 0 0 : Formula 7 4 2 0 4 2).qDepth ≤ 20 := by decide
-    have := encodeBody_word_lt (Formula.vAdjInE 1 0 0 : Formula 7 4 2 0 4 2) x hx; omega
+    have := encodeBody_word_lt (Formula.vAdjInE 1 0 0 : Formula 7 4 2 0 4 2) x hx; wr_omega
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
     simp only [permPart1, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
       List.mem_flatMap] at hx
     rcases hx with (((h | ⟨φ, hφ, rfl | hx⟩) | h) | h) | rfl
-    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-    · omega
+    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
+    · wr_omega
     · exact h11 φ hφ x hx
-    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
     · exact ha x h
-    · omega
+    · wr_omega
   · intro x hx
     simp only [permPart2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with ((rfl | rfl) | h) | h
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
     · exact hs x h
-    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
   · intro x hx
     simp only [permPart3, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
   · intro x hx
     simp only [permPart4, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
   · intro x hx
     simp only [permPart5, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with ((h | h) | h) | (rfl | rfl)
     · exact hj x h
-    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+    · rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
     · exact h13 x h
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
 
 /-! ## Word-RAM procedures for dynamic segments and full `emitPermittedPair` -/
 
@@ -517,7 +517,7 @@ theorem emitRep10_meets {w : ℕ} {P : Program} {f : ℕ}
     (hp : P.procs[f]? = some emitRep10) :
     Meets w P f (emitRep10Spec w) := by
   sep_enter ⟨p, d, r⟩ with hfit hw10
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step
   have hinit : Assn.free p (d + r) =
       Assn.list p (List.replicate 0 10) * Assn.free (p + 0) ((d - 0) + r) := by
@@ -529,8 +529,8 @@ theorem emitRep10_meets {w : ℕ} {P : Program} {f : ℕ}
       (fun i => d - i) from 0 with i
   · have hsplit : Assn.free (p + i) ((d - i) + r) =
         ((p + i) ↦ 0) * Assn.free (p + (i + 1)) ((d - (i + 1)) + r) := by
-      rw [show (d - i) + r = 1 + ((d - (i + 1)) + r) by omega, Assn.free_add',
-          show p + i + 1 = p + (i + 1) by omega]
+      rw [show (d - i) + r = 1 + ((d - (i + 1)) + r) by wr_omega, Assn.free_add',
+          show p + i + 1 = p + (i + 1) by wr_omega]
       simp [Assn.free]
     sep_apply hsplit
     sep_step
@@ -539,7 +539,7 @@ theorem emitRep10_meets {w : ℕ} {P : Program} {f : ℕ}
       rw [List.replicate_succ', Assn.list_append, List.length_replicate, Assn.list_singleton]
     sep_apply hmerge
     sep_step
-  · have hid : i = d := by omega
+  · have hid : i = d := by wr_omega
     subst hid
     simp only [Nat.sub_self, Nat.zero_add]
     sep_run
@@ -583,7 +583,7 @@ theorem emitNotInBound_meets {w : ℕ} {P : Program} {f : ℕ}
     | zero => rfl
     | succ m ih =>
       simp only [pref, List.range_succ, List.flatMap_append, List.length_append] at ih ⊢
-      simp [ih]; omega
+      simp [ih]; wr_omega
   have hinit : Assn.free p ((5 * d + 2) + r) =
       Assn.list p (pref 0) * Assn.free (p + 5 * 0) ((5 * (d - 0) + 2) + r) := by
     simp [pref]
@@ -596,8 +596,8 @@ theorem emitNotInBound_meets {w : ℕ} {P : Program} {f : ℕ}
         ((p + 5 * i) ↦ 0) * ((p + 5 * i + 1) ↦ 0) * ((p + 5 * i + 2) ↦ 0) *
         ((p + 5 * i + 3) ↦ 0) * ((p + 5 * i + 4) ↦ 0) *
         Assn.free (p + 5 * (i + 1)) ((5 * (d - (i + 1)) + 2) + r) := by
-      rw [show (5 * (d - i) + 2) + r = 5 + ((5 * (d - (i + 1)) + 2) + r) by omega, Assn.free_add',
-          show p + 5 * i + 5 = p + 5 * (i + 1) by omega]
+      rw [show (5 * (d - i) + 2) + r = 5 + ((5 * (d - (i + 1)) + 2) + r) by wr_omega, Assn.free_add',
+          show p + 5 * i + 5 = p + 5 * (i + 1) by wr_omega]
       simp [Assn.free, Assn.list_cons, mul_assoc, Nat.add_assoc]
     sep_apply hsplit
     sep_step; sep_step; sep_step; sep_step; sep_step
@@ -610,12 +610,12 @@ theorem emitNotInBound_meets {w : ℕ} {P : Program} {f : ℕ}
       simp [Assn.list_cons, mul_assoc, Nat.add_assoc]
     sep_apply hmerge
     sep_step; sep_step
-  · have hid : i = d := by omega
+  · have hid : i = d := by wr_omega
     rw [hid]
     have htail : Assn.free (p + 5 * d) ((5 * (d - d) + 2) + r) =
         ((p + 5 * d) ↦ 0) * ((p + 5 * d + 1) ↦ 0) * Assn.free (p + (5 * d + 2)) r := by
-      rw [show (5 * (d - d) + 2) + r = 2 + r by omega, Assn.free_add',
-          show p + 5 * d + 2 = p + (5 * d + 2) by omega]
+      rw [show (5 * (d - d) + 2) + r = 2 + r by wr_omega, Assn.free_add',
+          show p + 5 * d + 2 = p + (5 * d + 2) by wr_omega]
       simp [Assn.free, Assn.list_cons, mul_assoc]
     sep_apply htail
     sep_step; sep_step
@@ -686,8 +686,8 @@ private theorem emitPermittedPair_meets_aux {w : ℕ} {P : Program} {f p1 p2 p3 
           Assn.list p (out d) * Assn.free (p + (out d).length) r } := by
   intro out slen
   sep_enter ⟨p, d, r⟩ with hfit hdfit hw32
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw10 : 10 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   have hlt1 : ∀ x ∈ s1, x < 2 ^ w := fun x hx => lt_trans (hs1 x hx) hw32
   have hlt2 : ∀ x ∈ s2, x < 2 ^ w := fun x hx => lt_trans (hs2 x hx) hw32
   have hlt3 : ∀ x ∈ s3, x < 2 ^ w := fun x hx => lt_trans (hs3 x hx) hw32
@@ -695,12 +695,12 @@ private theorem emitPermittedPair_meets_aux {w : ℕ} {P : Program} {f p1 p2 p3 
   have hlt5 : ∀ x ∈ s5, x < 2 ^ w := fun x hx => lt_trans (hs5 x hx) hw32
   have hout_len : (out d).length = slen + 16 * d + 6 := by
     simp only [out, slen, List.length_append, List.length_replicate, vNotInBoundWords_length]
-    omega
+    wr_omega
   rw [hout_len] at hfit
   have hL : (out d).length + r =
       s1.length + (d + (s2.length + ((5 * d + 2) + (s3.length + ((5 * d + 2) +
         (s4.length + ((5 * d + 2) + (s5.length + r)))))))) := by
-    rw [hout_len]; simp only [slen]; omega
+    rw [hout_len]; simp only [slen]; wr_omega
   rw [hL]
   dsimp only [slen] at hfit
   sep_step from (p, d + (s2.length + ((5 * d + 2) + (s3.length +
@@ -739,7 +739,7 @@ private theorem emitPermittedPair_meets_aux {w : ℕ} {P : Program} {f p1 p2 p3 
   sep_apply hmerge
   have hfinal_eq : p + s1.length + d + s2.length + (5 * d + 2) + s3.length + (5 * d + 2) +
       s4.length + (5 * d + 2) + s5.length = p + (out d).length := by
-    rw [hout_len]; simp only [slen]; omega
+    rw [hout_len]; simp only [slen]; wr_omega
   rw [hfinal_eq]
   sep_run
 

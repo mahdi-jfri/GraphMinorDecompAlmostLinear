@@ -222,7 +222,7 @@ theorem refRefineMid_meets {ws : ℕ} {prog : Program} {f expandP dfsP : ℕ} {K
     (by rw [hrootEq]; exact hroot) hflat hmark.2.2.2.2.1 hGn hws1 hws2
   rw [hrootEq, ← hbs] at hpreE
   have hbsE : d.d.h.ell_aut = d.bs := by
-    rw [hell, hbs]; unfold dynEllAut leanDynWidth; omega
+    rw [hell, hbs]; unfold dynEllAut leanDynWidth; wr_omega
   sep_apply (show Assn.list pOutHdr [d.rootOut, d.ms, d.capOut, d.pOutPar, d.pOutPar + d.capOut,
       d.pOutPar + d.capOut + d.capOut, d.pOutPar + d.capOut + d.capOut + d.capOut,
       d.pOutPar + d.capOut + d.capOut + d.capOut + d.capOut, hpEnd] =
@@ -339,13 +339,13 @@ theorem refRefineMid_meetsO (Ke Kd : ℕ) :
   refine ⟨Ke + Kd + 50, fun hf hKe hKd =>
     (refRefineMid_meets hf hKe hKd).withCost_mono fun d _ => ?_⟩
   unfold refMidCost
-  have h1 : 1 ≤ refMidExpandCost d := by unfold refMidExpandCost; omega
-  set a := refMidExpandCost d
-  set b := refMidDfsCost d
-  have ha : Ke * a ≤ Ke * (a + b) := Nat.mul_le_mul_left _ (by omega)
-  have hb : Kd * b ≤ Kd * (a + b) := Nat.mul_le_mul_left _ (by omega)
+  have h1 : 1 ≤ refMidExpandCost d := by unfold refMidExpandCost; wr_omega
+  wr_set a := refMidExpandCost d
+  wr_set b := refMidDfsCost d
+  have ha : Ke * a ≤ Ke * (a + b) := Nat.mul_le_mul_left _ (by wr_omega)
+  have hb : Kd * b ≤ Kd * (a + b) := Nat.mul_le_mul_left _ (by wr_omega)
   have hR : (Ke + Kd + 50) * (a + b) = Ke * (a + b) + Kd * (a + b) + 50 * (a + b) := by ring
-  omega
+  wr_omega
 
 end RefMid
 

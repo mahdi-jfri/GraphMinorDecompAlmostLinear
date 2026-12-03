@@ -28,12 +28,12 @@ theorem idxOf_sub_block {L pre mid post : List ℕ} (hnd : L.Nodup)
     (heq : L = pre ++ mid ++ post) {u : ℕ} (hu : u ∈ mid) :
     L.idxOf u = pre.length + mid.idxOf u := by
   have hlt := List.idxOf_lt_length_of_mem hu
-  have hlen : pre.length + mid.idxOf u < L.length := by rw [heq]; simp; omega
+  have hlen : pre.length + mid.idxOf u < L.length := by rw [heq]; simp; wr_omega
   have hget : L[pre.length + mid.idxOf u]'hlen = u := by
-    rw [List.getElem_of_eq heq hlen, List.getElem_append_left (by simp; omega),
-      List.getElem_append_right (by omega)]
+    rw [List.getElem_of_eq heq hlen, List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_right (by wr_omega)]
     exact (show mid[pre.length + mid.idxOf u - pre.length]'_ = mid[mid.idxOf u]'hlt by
-      congr 1; omega).trans (List.getElem_idxOf hlt)
+      congr 1; wr_omega).trans (List.getElem_idxOf hlt)
   have hi := hnd.idxOf_getElem (pre.length + mid.idxOf u) hlen
   rwa [hget] at hi
 
@@ -45,21 +45,21 @@ theorem arcLabs_of_sub_block {L pre mid post : List ℕ}
     letterArcLabs L (pre.length + mid.idxOf p) (mid.idxOf q - mid.idxOf p) =
       letterSeg mid p q := by
   have hqlt := List.idxOf_lt_length_of_mem hq
-  have hLlen : L.length = pre.length + mid.length + post.length := by rw [heq]; simp; omega
+  have hLlen : L.length = pre.length + mid.length + post.length := by rw [heq]; simp; wr_omega
   rw [letterSeg_of_le (le_of_lt hlt)]
   apply List.ext_getElem
-  · simp [letterArcLabs]; omega
+  · simp [letterArcLabs]; wr_omega
   · intro d hd1 _
     have hd : d < mid.idxOf q - mid.idxOf p := by simpa [letterArcLabs] using hd1
     simp only [letterArcLabs, List.getElem_map, List.getElem_range, List.getElem_take,
       List.getElem_drop]
-    rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]
+    rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]
     have hidx : (pre.length + mid.idxOf p + d) % L.length = pre.length + mid.idxOf p + d :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     simp only [hidx]
-    rw [List.getElem_of_eq heq (by omega), List.getElem_append_left (by simp; omega),
-      List.getElem_append_right (by omega)]
-    congr 1; omega
+    rw [List.getElem_of_eq heq (by wr_omega), List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_right (by wr_omega)]
+    congr 1; wr_omega
 
 /-- Helper for `[c_lo] ++ innerSeg = letterSeg bank c_lo c_hi` on a forward boundary
 `[a] ++ mid ++ [b]`. -/
@@ -74,13 +74,13 @@ private theorem cons_forward_bank_seg {a b : ℕ} {mid : List ℕ}
     letterSeg_of_le (by rw [hnd_mid.idxOf_getElem, hnd_mid.idxOf_getElem]; exact le_of_lt h01),
     hnd_mid.idxOf_getElem, hnd_mid.idxOf_getElem]
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro k hk1 _
     cases k with
     | zero => simp
     | succ k =>
       simp only [List.singleton_append, List.getElem_cons_succ, List.getElem_take, List.getElem_drop]
-      congr 1; omega
+      congr 1; wr_omega
 
 private theorem cons_tail_of_chord {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     (ch : LetterChord M f Ω) {bank1 : List ℕ} {a : ℕ}
@@ -97,8 +97,8 @@ private theorem cons_tail_of_chord {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
     have h0 : ch.nds.reverse.dropLast[0]'hpos = ch.endLab := by
       rw [List.getElem_dropLast, List.getElem_reverse]
-      refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; omega)).trans ch.hlast
-      congr 1; have := ch.hlen; omega
+      refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega)).trans ch.hlast
+      congr 1; have := ch.hlen; wr_omega
     simp only [hhd, List.getElem_cons_zero] at h0
     subst h0; rw [hhd]; simp
   · obtain ⟨tl, htl⟩ := letterSeg_cons ha he h
@@ -202,16 +202,16 @@ def iYB0 : ℕ := max (I.inYB.idxOf I.W3.startLab) (I.inYB.idxOf I.SB2.startLab)
 def iYB1 : ℕ := min (I.inYB.idxOf I.W4.endLab) (I.inYB.idxOf I.SB1.endLab)
 
 theorem iXA1_lt : iXA1 I < I.inXA.length := by
-  have := List.idxOf_lt_length_of_mem I.W1_ends.2; unfold iXA1; omega
+  have := List.idxOf_lt_length_of_mem I.W1_ends.2; unfold iXA1; wr_omega
 theorem iXA0_lt : iXA0 I < I.inXA.length := lt_trans I.order_XA (iXA1_lt I)
 theorem iXB1_lt : iXB1 I < I.inXB.length := by
-  have := List.idxOf_lt_length_of_mem I.W2_ends.2; unfold iXB1; omega
+  have := List.idxOf_lt_length_of_mem I.W2_ends.2; unfold iXB1; wr_omega
 theorem iXB0_lt : iXB0 I < I.inXB.length := lt_trans I.order_XB (iXB1_lt I)
 theorem iYA1_lt : iYA1 I < I.inYA.length := by
-  have := List.idxOf_lt_length_of_mem I.W3_ends.2; unfold iYA1; omega
+  have := List.idxOf_lt_length_of_mem I.W3_ends.2; unfold iYA1; wr_omega
 theorem iYA0_lt : iYA0 I < I.inYA.length := lt_trans I.order_YA (iYA1_lt I)
 theorem iYB1_lt : iYB1 I < I.inYB.length := by
-  have := List.idxOf_lt_length_of_mem I.W4_ends.2; unfold iYB1; omega
+  have := List.idxOf_lt_length_of_mem I.W4_ends.2; unfold iYB1; wr_omega
 theorem iYB0_lt : iYB0 I < I.inYB.length := lt_trans I.order_YB (iYB1_lt I)
 
 def c0 : ℕ := I.inXA[iXA0 I]'(iXA0_lt I)
@@ -386,11 +386,11 @@ theorem farA : FourChordFar I.W1 I.W2 I.W3 I.W4 where
     have hrot_len : (I.Ωa.rotate I.shift).length = I.Ωa.length := by simp
     have hlen : I.Ωa.length = 8 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length +
         I.inYA.length + I.G3.length + I.inYB.length + I.G4.length := by
-      rw [← hrot_len, I.Ωa_eq]; simp; omega
-    have hXA : I.inXA.idxOf I.W4.startLab < I.inXA.idxOf I.W1.endLab := by have := I.order_XA; omega
-    have hXB : I.inXB.idxOf I.W1.startLab < I.inXB.idxOf I.W2.endLab := by have := I.order_XB; omega
-    have hYA : I.inYA.idxOf I.W2.startLab < I.inYA.idxOf I.W3.endLab := by have := I.order_YA; omega
-    have hYB : I.inYB.idxOf I.W3.startLab < I.inYB.idxOf I.W4.endLab := by have := I.order_YB; omega
+      rw [← hrot_len, I.Ωa_eq]; simp; wr_omega
+    have hXA : I.inXA.idxOf I.W4.startLab < I.inXA.idxOf I.W1.endLab := by have := I.order_XA; wr_omega
+    have hXB : I.inXB.idxOf I.W1.startLab < I.inXB.idxOf I.W2.endLab := by have := I.order_XB; wr_omega
+    have hYA : I.inYA.idxOf I.W2.startLab < I.inYA.idxOf I.W3.endLab := by have := I.order_YA; wr_omega
+    have hYB : I.inYB.idxOf I.W3.startLab < I.inYB.idxOf I.W4.endLab := by have := I.order_YB; wr_omega
     have hl1 := List.idxOf_lt_length_of_mem I.W1_ends.2
     have hl2 := List.idxOf_lt_length_of_mem I.W2_ends.2
     have hl3 := List.idxOf_lt_length_of_mem I.W3_ends.2
@@ -419,15 +419,15 @@ theorem farA : FourChordFar I.W1 I.W2 I.W3 I.W4 where
       idxOf_Ωa_rot_inXB I I.W1_ends.1, idxOf_Ωa_rot_inXB I I.W2_ends.2,
       idxOf_Ωa_rot_inYA I I.W2_ends.1, idxOf_Ωa_rot_inYA I I.W3_ends.2,
       idxOf_Ωa_rot_inYB I I.W3_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2, hrot_len,
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_gt (by omega) (by omega)]
-    omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_gt (by wr_omega) (by wr_omega)]
+    wr_omega
 
 private theorem rect_twoChordFar {M : NodeMap} {f : Fin M.F} {Ω inX inY inR inL : List ℕ}
     {x1 xR yR y1 : ℕ} {S1 S2 : LetterChord M f Ω}
@@ -440,7 +440,7 @@ private theorem rect_twoChordFar {M : NodeMap} {f : Fin M.F} {Ω inX inY inR inL
   hf_simple := hf
   hdisj := fun v h2 h1 => hdisj v h1 h2
   hsum := by
-    have hlen : Ω.length = 4 + inX.length + inR.length + inY.length + inL.length := by rw [hΩ_eq]; simp; omega
+    have hlen : Ω.length = 4 + inX.length + inR.length + inY.length + inL.length := by rw [hΩ_eq]; simp; wr_omega
     have hS1s : Ω.idxOf S1.startLab = 1 + inX.idxOf S1.startLab := by
       simpa using idxOf_sub_block hΩ_nd (pre := [x1])
         (post := [xR] ++ inR ++ [yR] ++ inY ++ [y1] ++ inL) (by rw [hΩ_eq]; simp [List.append_assoc]) hS1.1
@@ -464,19 +464,19 @@ private theorem rect_twoChordFar {M : NodeMap} {f : Fin M.F} {Ω inX inY inR inL
     change letterSteps Ω.length S2.i₂ S1.i₁ + letterSteps Ω.length S2.i₁ S2.i₂ +
       letterSteps Ω.length S1.i₂ S2.i₁ + letterSteps Ω.length S1.i₁ S1.i₂ = Ω.length
     rw [hS1i1, hS1i2, hS2i1, hS2i2, hS1s, hS2e, hS2s, hS1e,
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_lt (by omega) (by omega),
-      crossHostSteps_of_gt (by omega) (by omega)]
-    omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega),
+      crossHostSteps_of_gt (by wr_omega) (by wr_omega)]
+    wr_omega
 
 theorem farRA : TwoChordFar I.SA2 I.SA1 :=
   rect_twoChordFar I.fA_simple I.ΩA_eq I.ΩA_nd I.SA_disj I.SA1_ends I.SA2_ends
-    (by have := I.order_XA; omega) (by have := I.order_YA; omega)
+    (by have := I.order_XA; wr_omega) (by have := I.order_YA; wr_omega)
 
 theorem farRB : TwoChordFar I.SB2 I.SB1 :=
   rect_twoChordFar I.fB_simple I.ΩB_eq I.ΩB_nd I.SB_disj I.SB1_ends I.SB2_ends
-    (by have := I.order_XB; omega) (by have := I.order_YB; omega)
+    (by have := I.order_XB; wr_omega) (by have := I.order_YB; wr_omega)
 
 /-! ## Writing `farA.ν`, `farRA.ν`, `farRB.ν` via `letterSeg` -/
 
@@ -489,11 +489,11 @@ theorem farA_ν_eq :
   have hrot_len : (I.Ωa.rotate I.shift).length = I.Ωa.length := by simp
   have hlen : I.Ωa.length = 8 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length +
       I.inYA.length + I.G3.length + I.inYB.length + I.G4.length := by
-    rw [← hrot_len, I.Ωa_eq]; simp; omega
-  have hXA : I.inXA.idxOf I.W4.startLab < I.inXA.idxOf I.W1.endLab := by have := I.order_XA; omega
-  have hXB : I.inXB.idxOf I.W1.startLab < I.inXB.idxOf I.W2.endLab := by have := I.order_XB; omega
-  have hYA : I.inYA.idxOf I.W2.startLab < I.inYA.idxOf I.W3.endLab := by have := I.order_YA; omega
-  have hYB : I.inYB.idxOf I.W3.startLab < I.inYB.idxOf I.W4.endLab := by have := I.order_YB; omega
+    rw [← hrot_len, I.Ωa_eq]; simp; wr_omega
+  have hXA : I.inXA.idxOf I.W4.startLab < I.inXA.idxOf I.W1.endLab := by have := I.order_XA; wr_omega
+  have hXB : I.inXB.idxOf I.W1.startLab < I.inXB.idxOf I.W2.endLab := by have := I.order_XB; wr_omega
+  have hYA : I.inYA.idxOf I.W2.startLab < I.inYA.idxOf I.W3.endLab := by have := I.order_YA; wr_omega
+  have hYB : I.inYB.idxOf I.W3.startLab < I.inYB.idxOf I.W4.endLab := by have := I.order_YB; wr_omega
   have hl1 := List.idxOf_lt_length_of_mem I.W1_ends.2
   have hl2 := List.idxOf_lt_length_of_mem I.W2_ends.2
   have hl3 := List.idxOf_lt_length_of_mem I.W3_ends.2
@@ -502,22 +502,22 @@ theorem farA_ν_eq :
     unfold FourChordFar.s41; rw [letterSteps_of_rotate I.Ωa_nd I.shift I.W1.hi₂ I.W4.hi₁]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W1.endLab) ((I.Ωa.rotate I.shift).idxOf I.W4.startLab) = _
     rw [idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXA I I.W4_ends.1, hrot_len,
-      crossHostSteps_of_lt (by omega) (by omega)]; omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have hs12 : (farA I).s12 = I.inXB.idxOf I.W2.endLab - I.inXB.idxOf I.W1.startLab := by
     unfold FourChordFar.s12; rw [letterSteps_of_rotate I.Ωa_nd I.shift I.W2.hi₂ I.W1.hi₁]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W2.endLab) ((I.Ωa.rotate I.shift).idxOf I.W1.startLab) = _
     rw [idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1, hrot_len,
-      crossHostSteps_of_lt (by omega) (by omega)]; omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have hs23 : (farA I).s23 = I.inYA.idxOf I.W3.endLab - I.inYA.idxOf I.W2.startLab := by
     unfold FourChordFar.s23; rw [letterSteps_of_rotate I.Ωa_nd I.shift I.W3.hi₂ I.W2.hi₁]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W3.endLab) ((I.Ωa.rotate I.shift).idxOf I.W2.startLab) = _
     rw [idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1, hrot_len,
-      crossHostSteps_of_lt (by omega) (by omega)]; omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have hs34 : (farA I).s34 = I.inYB.idxOf I.W4.endLab - I.inYB.idxOf I.W3.startLab := by
     unfold FourChordFar.s34; rw [letterSteps_of_rotate I.Ωa_nd I.shift I.W4.hi₂ I.W3.hi₁]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W4.endLab) ((I.Ωa.rotate I.shift).idxOf I.W3.startLab) = _
     rw [idxOf_Ωa_rot_inYB I I.W4_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1, hrot_len,
-      crossHostSteps_of_lt (by omega) (by omega)]; omega
+      crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have ha1 : letterArcLabs I.Ωa I.W4.i₁ (farA I).s41 = letterSeg (XbA I) I.W4.startLab I.W1.endLab := by
     rw [arcLabs_rotate I.Ωa_nd I.shift I.W4.i₁ (farA I).s41 I.W4.hi₁]
     change letterArcLabs (I.Ωa.rotate I.shift) ((I.Ωa.rotate I.shift).idxOf I.W4.startLab) (farA I).s41 = _
@@ -530,7 +530,7 @@ theorem farA_ν_eq :
     rw [arcLabs_rotate I.Ωa_nd I.shift I.W1.i₁ (farA I).s12 I.W1.hi₁]
     change letterArcLabs (I.Ωa.rotate I.shift) ((I.Ωa.rotate I.shift).idxOf I.W1.startLab) (farA I).s12 = _
     rw [idxOf_Ωa_rot_inXB I I.W1_ends.1, hs12, XbB, letterSeg_pad (XbB_nd I) I.W1_ends.1 I.W2_ends.2]
-    have hpre : ([I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B]).length = 3 + I.inXA.length + I.G1.length := by simp; omega
+    have hpre : ([I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B]).length = 3 + I.inXA.length + I.G1.length := by simp; wr_omega
     rw [← hpre]
     exact arcLabs_of_sub_block (pre := [I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B])
       (post := [I.xRB] ++ I.G2 ++ [I.yRA] ++ I.inYA ++ [I.y1A] ++ I.G3 ++ [I.yRB] ++ I.inYB ++ [I.y1B] ++ I.G4)
@@ -540,7 +540,7 @@ theorem farA_ν_eq :
     change letterArcLabs (I.Ωa.rotate I.shift) ((I.Ωa.rotate I.shift).idxOf I.W2.startLab) (farA I).s23 = _
     rw [idxOf_Ωa_rot_inYA I I.W2_ends.1, hs23, YbA, letterSeg_pad (YbA_nd I) I.W2_ends.1 I.W3_ends.2]
     have hpre : ([I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B] ++ I.inXB ++ [I.xRB] ++ I.G2 ++ [I.yRA]).length =
-        5 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length := by simp; omega
+        5 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length := by simp; wr_omega
     rw [← hpre]
     exact arcLabs_of_sub_block (pre := [I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B] ++ I.inXB ++ [I.xRB] ++ I.G2 ++ [I.yRA])
       (post := [I.y1A] ++ I.G3 ++ [I.yRB] ++ I.inYB ++ [I.y1B] ++ I.G4)
@@ -551,7 +551,7 @@ theorem farA_ν_eq :
     rw [idxOf_Ωa_rot_inYB I I.W3_ends.1, hs34, YbB, letterSeg_pad (YbB_nd I) I.W3_ends.1 I.W4_ends.2]
     have hpre : ([I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B] ++ I.inXB ++ [I.xRB] ++ I.G2 ++
         [I.yRA] ++ I.inYA ++ [I.y1A] ++ I.G3 ++ [I.yRB]).length =
-        7 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length + I.inYA.length + I.G3.length := by simp; omega
+        7 + I.inXA.length + I.G1.length + I.inXB.length + I.G2.length + I.inYA.length + I.G3.length := by simp; wr_omega
     rw [← hpre]
     exact arcLabs_of_sub_block
       (pre := [I.x1A] ++ I.inXA ++ [I.xRA] ++ I.G1 ++ [I.x1B] ++ I.inXB ++ [I.xRB] ++ I.G2 ++
@@ -570,7 +570,7 @@ private theorem rect_far_ν_eq {M : NodeMap} {f : Fin M.F} {Ω inX inY inR inL :
     (hY : inY.idxOf S2.startLab < inY.idxOf S1.endLab) :
     F.ν = letterSeg ([x1] ++ inX ++ [xR]) S1.startLab S2.endLab ++ S2.nds.reverse.dropLast ++
       letterSeg ([yR] ++ inY ++ [y1]) S2.startLab S1.endLab ++ S1.nds.reverse.dropLast := by
-  have hlen : Ω.length = 4 + inX.length + inR.length + inY.length + inL.length := by rw [hΩ_eq]; simp; omega
+  have hlen : Ω.length = 4 + inX.length + inR.length + inY.length + inL.length := by rw [hΩ_eq]; simp; wr_omega
   have hS1i1 : S1.i₁ = 1 + inX.idxOf S1.startLab :=
     (show S1.i₁ = Ω.idxOf S1.startLab from (hΩ_nd.idxOf_getElem _ S1.hi₁).symm).trans (by
       simpa using idxOf_sub_block hΩ_nd (pre := [x1])
@@ -592,16 +592,16 @@ private theorem rect_far_ν_eq {M : NodeMap} {f : Fin M.F} {Ω inX inY inR inL :
   have hlt1 := List.idxOf_lt_length_of_mem hS2.2
   have hlt2 := List.idxOf_lt_length_of_mem hS1.2
   have hs12 : F.s12 = inX.idxOf S2.endLab - inX.idxOf S1.startLab := by
-    unfold TwoChordFar.s12; rw [hS2i2, hS1i1, crossHostSteps_of_lt (by omega) (by omega)]; omega
+    unfold TwoChordFar.s12; rw [hS2i2, hS1i1, crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have hs21 : F.s21 = inY.idxOf S1.endLab - inY.idxOf S2.startLab := by
-    unfold TwoChordFar.s21; rw [hS1i2, hS2i1, crossHostSteps_of_lt (by omega) (by omega)]; omega
+    unfold TwoChordFar.s21; rw [hS1i2, hS2i1, crossHostSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega
   have ha1 : letterArcLabs Ω S1.i₁ F.s12 = letterSeg ([x1] ++ inX ++ [xR]) S1.startLab S2.endLab := by
     rw [hS1i1, hs12, letterSeg_pad hXb_nd hS1.1 hS2.2]
     exact arcLabs_of_sub_block (pre := [x1])
       (post := [xR] ++ inR ++ [yR] ++ inY ++ [y1] ++ inL) (by rw [hΩ_eq]; simp [List.append_assoc]) hS2.2 hX
   have ha2 : letterArcLabs Ω S2.i₁ F.s21 = letterSeg ([yR] ++ inY ++ [y1]) S2.startLab S1.endLab := by
     rw [hS2i1, hs21, letterSeg_pad hYb_nd hS2.1 hS1.2]
-    have hpre : ([x1] ++ inX ++ [xR] ++ inR ++ [yR]).length = 3 + inX.length + inR.length := by simp; omega
+    have hpre : ([x1] ++ inX ++ [xR] ++ inR ++ [yR]).length = 3 + inX.length + inR.length := by simp; wr_omega
     rw [← hpre]
     exact arcLabs_of_sub_block (pre := [x1] ++ inX ++ [xR] ++ inR ++ [yR])
       (post := [y1] ++ inL) (by rw [hΩ_eq]; simp [List.append_assoc]) hS1.2 hY
@@ -611,13 +611,13 @@ theorem farRA_ν_eq :
     (farRA I).ν = letterSeg (XbA I) I.SA1.startLab I.SA2.endLab ++ I.SA2.nds.reverse.dropLast ++
       letterSeg (YbA I) I.SA2.startLab I.SA1.endLab ++ I.SA1.nds.reverse.dropLast :=
   rect_far_ν_eq (farRA I) I.ΩA_eq I.ΩA_nd (XbA_nd I) (YbA_nd I) I.SA1_ends I.SA2_ends
-    (by have := I.order_XA; omega) (by have := I.order_YA; omega)
+    (by have := I.order_XA; wr_omega) (by have := I.order_YA; wr_omega)
 
 theorem farRB_ν_eq :
     (farRB I).ν = letterSeg (XbB I) I.SB1.startLab I.SB2.endLab ++ I.SB2.nds.reverse.dropLast ++
       letterSeg (YbB I) I.SB2.startLab I.SB1.endLab ++ I.SB1.nds.reverse.dropLast :=
   rect_far_ν_eq (farRB I) I.ΩB_eq I.ΩB_nd (XbB_nd I) (YbB_nd I) I.SB1_ends I.SB2_ends
-    (by have := I.order_XB; omega) (by have := I.order_YB; omega)
+    (by have := I.order_XB; wr_omega) (by have := I.order_YB; wr_omega)
 
 end
 

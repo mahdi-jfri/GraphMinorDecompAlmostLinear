@@ -103,56 +103,56 @@ lemma e47_eq : x.e47 = (x.k + 1) ^ (x.c47 * (x.k + 1) ^ 2) := by
 lemma thTorsoX_one_le : thTorsoX x.k x.Q 1 ≤ x.tX := by
   unfold thTorsoX tX
   ring_nf
-  omega
+  wr_omega
 
 lemma one_le_e44 : 1 ≤ x.e44 := by unfold e44; rw [one_mul]; exact Nat.one_le_two_pow
 
-lemma one_le_N : 1 ≤ x.N := by unfold N; omega
+lemma one_le_N : 1 ≤ x.N := by unfold N; wr_omega
 
 lemma N_le_M : x.N ≤ x.M := by
   unfold M thMr
   have := Nat.one_le_two_pow (n := 16 * (x.k + 1))
-  exact Nat.le_mul_of_pos_left _ (by omega)
+  exact Nat.le_mul_of_pos_left _ (by wr_omega)
 
 lemma thMr_le_M : thMr x.k ≤ x.M := Nat.le_mul_of_pos_right _ (x.one_le_N)
 
-lemma eS_le : x.eS ≤ x.eS * x.N3 := Nat.le_mul_of_pos_right _ (by unfold N3; have := x.one_le_N; omega)
+lemma eS_le : x.eS ≤ x.eS * x.N3 := Nat.le_mul_of_pos_right _ (by unfold N3; have := x.one_le_N; wr_omega)
 
 lemma N3_le : x.N3 ≤ x.eS * x.N3 :=
-  Nat.le_mul_of_pos_left _ (by unfold eS; have := x.one_le_e44; omega)
+  Nat.le_mul_of_pos_left _ (by unfold eS; have := x.one_le_e44; wr_omega)
 
 lemma kk_le (hK : 1 ≤ x.K) : x.k + x.k + 1 ≤ x.K * (x.k + x.k + 1) := Nat.le_mul_of_pos_left _ hK
 
 lemma s47_le_Q : x.s47 + x.k ≤ x.Q := by
   unfold Q
-  have h1 : 1 ≤ ml49X (x.s47 + x.k) x.k := by unfold ml49X; omega
+  have h1 : 1 ≤ ml49X (x.s47 + x.k) x.k := by unfold ml49X; wr_omega
   have h8 : ml49X (x.s47 + x.k) x.k ≤ ml49X (x.s47 + x.k) x.k ^ 8 := by
     calc ml49X (x.s47 + x.k) x.k = ml49X (x.s47 + x.k) x.k ^ 1 := (pow_one _).symm
       _ ≤ ml49X (x.s47 + x.k) x.k ^ 8 := Nat.pow_le_pow_right h1 (by norm_num)
-  unfold ml49Qa; unfold ml49X at h8 ⊢; omega
+  unfold ml49Qa; unfold ml49X at h8 ⊢; wr_omega
 
-lemma tX_le1 : (x.k + 1) * (x.k + 1) * 22 ≤ x.tX := Nat.le_mul_of_pos_right _ (by omega)
+lemma tX_le1 : (x.k + 1) * (x.k + 1) * 22 ≤ x.tX := Nat.le_mul_of_pos_right _ (by wr_omega)
 
 lemma tX_le2 : x.Q + 1 ≤ x.tX := Nat.le_mul_of_pos_left _ (by positivity)
 
 lemma TT_le1 : x.C * 3 ≤ x.TT := Nat.le_mul_of_pos_left _ (by
   have := x.tX_le1
-  have : 0 < (x.k + 1) * (x.k + 1) := Nat.mul_pos (by omega) (by omega)
-  omega)
+  have : 0 < (x.k + 1) * (x.k + 1) := Nat.mul_pos (by wr_omega) (by wr_omega)
+  wr_omega)
 
-lemma TT_le2 : x.tX ≤ x.TT := Nat.le_mul_of_pos_right _ (by unfold C; omega)
+lemma TT_le2 : x.tX ≤ x.TT := Nat.le_mul_of_pos_right _ (by unfold C; wr_omega)
 
-lemma R48_le1 : (x.k + 3) * x.N3 + x.TT + x.C * 6 + 1 ≤ x.R48 := Nat.le_mul_of_pos_right _ (by omega)
+lemma R48_le1 : (x.k + 3) * x.N3 + x.TT + x.C * 6 + 1 ≤ x.R48 := Nat.le_mul_of_pos_right _ (by wr_omega)
 
-lemma R48_le2 : x.c48 + 1 ≤ x.R48 := Nat.le_mul_of_pos_left _ (by omega)
+lemma R48_le2 : x.c48 + 1 ≤ x.R48 := Nat.le_mul_of_pos_left _ (by wr_omega)
 
 lemma k3_le : x.k + 3 ≤ (x.k + 3) * x.N3 :=
-  Nat.le_mul_of_pos_right _ (by unfold N3; have := x.one_le_N; omega)
+  Nat.le_mul_of_pos_right _ (by unfold N3; have := x.one_le_N; wr_omega)
 
 lemma c_le : x.c44 + x.c45 + x.c47 ≤ (x.c44 + x.c45 + x.c47) * (x.C * 6 + 1) :=
-  Nat.le_mul_of_pos_right _ (by omega)
+  Nat.le_mul_of_pos_right _ (by wr_omega)
 
-lemma N3_le' : x.N3 ≤ (x.k + 3) * x.N3 := Nat.le_mul_of_pos_left _ (by omega)
+lemma N3_le' : x.N3 ≤ (x.k + 3) * x.N3 := Nat.le_mul_of_pos_left _ (by wr_omega)
 
 lemma top_eq : x.top = x.M + x.SR + x.room + x.C + x.Q + x.TT + x.R48 + x.Rst + x.nb + x.dwB +
     x.s45 + x.s47 + x.Lout := rfl
@@ -162,22 +162,22 @@ lemma a_lt {w : ℕ} (h : x.top < 2 ^ w) : x.eS + x.s45 + x.s47 < 2 ^ w := by
   have h1 := x.eS_le
   rw [top_eq] at h
   unfold SR at h
-  omega
+  wr_omega
 
 /-- The numbers of the second part of `thPar` fit in a word. -/
 lemma b_lt {w : ℕ} (h : x.top < 2 ^ w) : x.C < 2 ^ w := by
   rw [top_eq] at h
-  omega
+  wr_omega
 
 /-- The numbers of the third part of `thPar` fit in a word. -/
 lemma c_lt {w : ℕ} (h : x.top < 2 ^ w) : x.Q + x.TT + x.R48 + x.Rst + x.Lout < 2 ^ w := by
   rw [top_eq] at h
-  omega
+  wr_omega
 
 /-- The numbers of the last part of `thPar` fit in a word. -/
 lemma d_lt {w : ℕ} (h : x.top < 2 ^ w) : x.nb + x.dwB < 2 ^ w := by
   rw [top_eq] at h
-  omega
+  wr_omega
 
 /-- `k + 1` fits in a word. -/
 lemma k_lt {w : ℕ} (h : x.top < 2 ^ w) : x.k + 1 < 2 ^ w := by
@@ -185,7 +185,7 @@ lemma k_lt {w : ℕ} (h : x.top < 2 ^ w) : x.k + 1 < 2 ^ w := by
   have h2 := x.tX_le2
   have h3 := x.TT_le2
   rw [top_eq] at h
-  omega
+  wr_omega
 
 end ThPar
 
@@ -250,29 +250,29 @@ theorem thPa_meets {w c44 c45 c47 : ℕ} {p : Program} {f powP : ℕ}
   clear htop
   simp only [ThPar.eS, ThPar.e44, ThPar.e45, ThPar.e47, ThPar.s45, ThPar.s47] at hA ⊢
   simp only [thPaCost]
-  have hk1 : 2 ≤ x.k + 1 := by omega
-  have q1 : x.c44 * (x.k + 1) ≤ x.c44 * (x.k + 1) * (x.k + 1) := le_mul_of_one_le (by omega)
+  have hk1 : 2 ≤ x.k + 1 := by wr_omega
+  have q1 : x.c44 * (x.k + 1) ≤ x.c44 * (x.k + 1) * (x.k + 1) := le_mul_of_one_le (by wr_omega)
   have q2 : x.c44 * (x.k + 1) * (x.k + 1) ≤ 1 * 2 ^ (x.c44 * (x.k + 1) * (x.k + 1)) := by
     rw [one_mul]; exact le_two_pow _
-  have q3 : x.c44 + 1 ≤ (x.c44 + 1) * (x.k + 1) := le_mul_of_one_le (by omega)
+  have q3 : x.c44 + 1 ≤ (x.c44 + 1) * (x.k + 1) := le_mul_of_one_le (by wr_omega)
   have q4 : (x.c44 + 1) * (x.k + 1) ≤ 1 * 2 ^ ((x.c44 + 1) * (x.k + 1)) := by
     rw [one_mul]; exact le_two_pow _
   have q5 : x.c45 * (x.k + 1) ≤
       1 * (1 * 2 ^ ((x.c44 + 1) * (x.k + 1)) + 1) ^ (x.c45 * (x.k + 1)) := by
     rw [one_mul]
     exact le_pow_of_two_le
-      (by have := Nat.one_le_two_pow (n := (x.c44 + 1) * (x.k + 1)); omega) _
+      (by have := Nat.one_le_two_pow (n := (x.c44 + 1) * (x.k + 1)); wr_omega) _
   have q6 : x.c47 * (x.k + 1) ≤ 1 * (x.k + 1) ^ (x.c47 * (x.k + 1)) := by
     rw [one_mul]; exact le_pow_of_two_le hk1 _
-  have q7 : x.c47 * (x.k + 1) ≤ x.c47 * (x.k + 1) * (x.k + 1) := le_mul_of_one_le (by omega)
+  have q7 : x.c47 * (x.k + 1) ≤ x.c47 * (x.k + 1) * (x.k + 1) := le_mul_of_one_le (by wr_omega)
   have q8 : x.c47 * (x.k + 1) * (x.k + 1) ≤ 1 * (x.k + 1) ^ (x.c47 * (x.k + 1) * (x.k + 1)) := by
     rw [one_mul]; exact le_pow_of_two_le hk1 _
-  have r1 : x.c44 ≤ x.c44 * (x.k + 1) := le_mul_of_one_le (by omega)
-  have r2 : x.c45 ≤ x.c45 * (x.k + 1) := le_mul_of_one_le (by omega)
-  have r3 : x.c47 ≤ x.c47 * (x.k + 1) := le_mul_of_one_le (by omega)
-  have r4 : x.c44 < 2 ^ w := by omega
-  have r5 : x.c45 < 2 ^ w := by omega
-  have r6 : x.c47 < 2 ^ w := by omega
+  have r1 : x.c44 ≤ x.c44 * (x.k + 1) := le_mul_of_one_le (by wr_omega)
+  have r2 : x.c45 ≤ x.c45 * (x.k + 1) := le_mul_of_one_le (by wr_omega)
+  have r3 : x.c47 ≤ x.c47 * (x.k + 1) := le_mul_of_one_le (by wr_omega)
+  have r4 : x.c44 < 2 ^ w := by wr_omega
+  have r5 : x.c45 < 2 ^ w := by wr_omega
+  have r6 : x.c47 < 2 ^ w := by wr_omega
   sep_step
   try subst_vars
   sep_step
@@ -440,10 +440,10 @@ theorem thPc_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f rateP : ℕ}
   simp only [ThPar.Q, ThPar.tX, ThPar.TT, ThPar.R48, ThPar.Rst, ThPar.Lout, ThPar.N3,
     ThPar.N] at hc u6 u7 u8 u9 u10 u11 u12 u13 u14 u15 ⊢
   simp only [thPcCost]
-  have h1 : 1 ≤ (x.k + 1) * (x.k + 1) := Nat.mul_pos (by omega) (by omega)
-  have h22 : 22 < 2 ^ w := by omega
-  have r1 : x.c48 < 2 ^ w := by omega
-  have r2 : x.c44 + x.c45 + x.c47 < 2 ^ w := by omega
+  have h1 : 1 ≤ (x.k + 1) * (x.k + 1) := Nat.mul_pos (by wr_omega) (by wr_omega)
+  have h22 : 22 < 2 ^ w := by wr_omega
+  have r1 : x.c48 < 2 ^ w := by wr_omega
+  have r2 : x.c44 + x.c45 + x.c47 < 2 ^ w := by wr_omega
   sep_step from ((x.s47 + x.k, x.k) : ℕ × ℕ)
   try subst_vars
   sep_step
@@ -518,18 +518,18 @@ theorem thPd_meets {w : ℕ} {p : Program} {f powP : ℕ}
   simp only [ThPar.nb, ThPar.dwB] at hd ⊢
   simp only [thPdCost]
   have t2 : 1 ≤ 1 * 8 ^ x.k := by rw [one_mul]; exact Nat.one_le_pow _ _ (by norm_num)
-  have t3 : 1 * 4 ^ x.k + 1 ≤ (x.k + x.k) * (1 * 4 ^ x.k + 1) := le_mul_of_one_le' (by omega)
-  have t4 : x.k + x.k ≤ (x.k + x.k) * (1 * 4 ^ x.k + 1) := le_mul_of_one_le (by omega)
+  have t3 : 1 * 4 ^ x.k + 1 ≤ (x.k + x.k) * (1 * 4 ^ x.k + 1) := le_mul_of_one_le' (by wr_omega)
+  have t4 : x.k + x.k ≤ (x.k + x.k) * (1 * 4 ^ x.k + 1) := le_mul_of_one_le (by wr_omega)
   have t5 : (x.k + x.k) * (1 * 4 ^ x.k + 1) * 3 ≤
       (x.k + x.k) * (1 * 4 ^ x.k + 1) * 3 * (1 * 8 ^ x.k) := le_mul_of_one_le t2
   have t6 : 1 * 8 ^ x.k ≤ (x.k + x.k) * (1 * 4 ^ x.k + 1) * 3 * (1 * 8 ^ x.k) :=
-    le_mul_of_one_le' (by omega)
+    le_mul_of_one_le' (by wr_omega)
   have t7 : 4 ≤ 1 * 4 ^ x.k := by
-    rw [one_mul]; exact le_self_pow₀ (by norm_num) (by omega)
+    rw [one_mul]; exact le_self_pow₀ (by norm_num) (by wr_omega)
   have t8 : 8 ≤ 1 * 8 ^ x.k := by
-    rw [one_mul]; exact le_self_pow₀ (by norm_num) (by omega)
-  have h4 : 4 < 2 ^ w := by omega
-  have h8 : 8 < 2 ^ w := by omega
+    rw [one_mul]; exact le_self_pow₀ (by norm_num) (by wr_omega)
+  have h4 : 4 < 2 ^ w := by wr_omega
+  have h8 : 8 < 2 ^ w := by wr_omega
   sep_step from ((1, 4, x.k) : ℕ × ℕ × ℕ)
   try subst_vars
   sep_step

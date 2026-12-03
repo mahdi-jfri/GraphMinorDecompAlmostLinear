@@ -71,10 +71,10 @@ theorem alNumNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   sep_enter ⟨n, N, L, vb, c⟩ with hc hNn hfit hw
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[c]'(by omega) = start N c := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[c + 1]'(by omega) = start N c + (N c).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[c]'(by wr_omega) = start N c := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -92,13 +92,13 @@ theorem alNumNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       Assn.list nm (alIdx n (alExt L ((N c).take (j - start N c))) 0),
       Assn.list vl (alExt L ((N c).take (j - start N c)) ++
         vb.drop (alExt L ((N c).take (j - start N c))).length)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N c + r := ⟨j - start N c, by omega⟩
-    have hr : r < (N c).length := by omega
-    rw [Nat.add_sub_cancel_left, show start N c + r + 1 - start N c = r + 1 by omega]
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N c + r := ⟨j - start N c, by wr_omega⟩
+    have hr : r < (N c).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start N c + r + 1 - start N c = r + 1 by wr_omega]
     have hlt := length_targets n N
     have hsu := start_succ N c
-    have hsn := start_mono N (show c + 1 ≤ n by omega)
-    have hT : (targets n N)[start N c + r]'(by omega) = (N c)[r] := by
+    have hsn := start_mono N (show c + 1 ≤ n by wr_omega)
+    have hT : (targets n N)[start N c + r]'(by wr_omega) = (N c)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hc hr, List.getD_eq_getElem _ _ hr]
     have hx : (N c)[r] < n := hNn c hc _ (List.getElem_mem hr)
     have htk : (N c).take (r + 1) = (N c).take r ++ [(N c)[r]] := by
@@ -116,15 +116,15 @@ theorem alNumNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     sep_step
     · rw [getElem_alIdx, hT] at hcond
       have hyM : (N c)[r] ∉ M := by
-        intro h; simp only [List.drop_zero, h, ↓reduceIte] at hcond; exact absurd hcond (by omega)
+        intro h; simp only [List.drop_zero, h, ↓reduceIte] at hcond; exact absurd hcond (by wr_omega)
       simp only [hyM, ↓reduceIte]
       have hlen : M.length + 1 ≤ vb.length := by
         have h1 := hpre.length_le
         have h2 : alExt M [(N c)[r]] = M ++ [(N c)[r]] := by simp [alExt, hyM]
         rw [h2, List.length_append, List.length_singleton] at h1
-        omega
+        wr_omega
       sep_step
-      rw [alPad_set (by omega)]
+      rw [alPad_set (by wr_omega)]
       sep_step
       sep_step
       rw [hT, hcnt, alIdx_set_new hyM]
@@ -133,7 +133,7 @@ theorem alNumNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         by_contra h; simp only [List.drop_zero, h, ↓reduceIte] at hcond; exact hcond rfl
       simp only [hyM, ↓reduceIte]
       sep_run
-  · rw [show start N c + (N c).length - start N c = (N c).length by omega, List.take_length]
+  · rw [show start N c + (N c).length - start N c = (N c).length by wr_omega, List.take_length]
     sep_apply (adj_eq o nb n N)
     sep_run
   all_goals rw [e0]
@@ -185,7 +185,7 @@ theorem alNum_meets {w : ℕ} {p : Program} {f nbr : ℕ} (hp : p.procs[f]? = so
     [Assn.adj o nb n N, Assn.list nm (alIdx n (Cl.take i) 0), Assn.list cP (Cl ++ cb),
       Assn.list vl (Cl.take i ++ vb.drop i)]⟩
   · have hi : i < Cl.length := hhi
-    have hget : (Cl ++ cb)[i]'(by simp; omega) = Cl[i] := List.getElem_append_left hi
+    have hget : (Cl ++ cb)[i]'(by simp; wr_omega) = Cl[i] := List.getElem_append_left hi
     have htk : Cl.take (i + 1) = Cl.take i ++ [Cl[i]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some]
     have hnot : Cl[i] ∉ Cl.take i := by
@@ -193,14 +193,14 @@ theorem alNum_meets {w : ℕ} {p : Program} {f nbr : ℕ} (hp : p.procs[f]? = so
       obtain ⟨j, hj, hji⟩ := List.mem_iff_getElem.mp h
       rw [List.getElem_take] at hji
       have := (hCl.getElem_inj_iff).mp hji
-      simp at hj; omega
-    have hlen : (Cl.take i).length = i := by simp; omega
+      simp at hj; wr_omega
+    have hlen : (Cl.take i).length = i := by simp; wr_omega
     sep_step
     rw [hget]
-    have := alPad_set (L := Cl.take i) (vb := vb) (by omega) Cl[i]
+    have := alPad_set (L := Cl.take i) (vb := vb) (by wr_omega) Cl[i]
     rw [hlen] at this
     rw [this, ← htk]
-    have hcn : (Cl ++ cb)[i]'(by simp; omega) < (alIdx n (Cl.take i) 0).length := by
+    have hcn : (Cl ++ cb)[i]'(by simp; wr_omega) < (alIdx n (Cl.take i) 0).length := by
       rw [hget, length_alIdx]; exact hCn _ (List.getElem_mem hi)
     sep_step
     rw [hget]
@@ -220,18 +220,18 @@ theorem alNum_meets {w : ℕ} {p : Program} {f nbr : ℕ} (hp : p.procs[f]? = so
     · have hj : j < Cl.length := hhi
       have hpj := prefix_alNumList N Cl j
       have hget : (alNumList N Cl j ++ vb.drop (alNumList N Cl j).length)[j]'(by
-          simp; have := hpj.length_le; omega) = Cl[j] := by
-        rw [List.getElem_append_left (by have := hpj.length_le; omega), ← hpj.getElem hj]
+          simp; have := hpj.length_le; wr_omega) = Cl[j] := by
+        rw [List.getElem_append_left (by have := hpj.length_le; wr_omega), ← hpj.getElem hj]
       have hfit' : (alExt (alNumList N Cl j) (N Cl[j])).length ≤ vb.length := by
         rw [← alNumList_succ N hj]
-        exact le_trans (alNumList_prefix_final N (by omega)).length_le hfit
+        exact le_trans (alNumList_prefix_final N (by wr_omega)).length_le hfit
       have hdeg := alDeg_drop (N := N) hj
       rw [alNumList_succ N hj]
       sep_step from (n, N, alNumList N Cl j, vb, Cl[j])
       exact hCn _ (List.getElem_mem hj)
     · rw [List.drop_length]
       sep_run
-    all_goals (simp only [List.drop_zero]; omega)
-  all_goals (simp only [alNumCost]; omega)
+    all_goals (simp only [List.drop_zero]; wr_omega)
+  all_goals (simp only [alNumCost]; wr_omega)
 
 end MinorDecomp

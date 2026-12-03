@@ -115,7 +115,7 @@ theorem bandRect_refineOrdCellsDet_dummy (M : NodeMap) {d : Cell} (hd : d.ports 
     have := i.2
     simp only [List.length_cons] at this
     simp only [ne_eq, decide_eq_true_eq]
-    omega
+    wr_omega
   have h2 : (((List.finRange (d :: cells).length).filter fun i => decide (i.1 ≠ 0)).map
       fun i => (d :: cells)[i]) = cells := by
     refine (bandRect_filter_ne_zero_map cells.length fun i => (d :: cells)[i]).trans ?_
@@ -134,7 +134,7 @@ theorem bandRect_faceAs_dummy (F0 : ℕ) (M' : NodeMap) {d : Cell} (hd : d.ports
   unfold lcRefineFaceAs
   refine List.map_congr_left fun k hk => ?_
   have hk' : k < cells.length + 1 := by simpa using hk
-  have hk1 : k ≠ cells.length + 1 := by omega
+  have hk1 : k ≠ cells.length + 1 := by wr_omega
   simp only [hk1, ↓reduceIte, bandRect_cellBase_dummy F0 hd cells k]
   by_cases hk0 : k = 0
   · subst hk0
@@ -155,7 +155,7 @@ theorem bandRect_chordTab_dummy (F0 : ℕ) (M' : NodeMap) {d : Cell} (hd : d.por
   by_cases hk0 : k = 0
   · subst hk0
     simp [lcRefineChordRow, hd]
-  · rw [decide_eq_false (by omega : ¬ k = cells.length + 1), decide_eq_false hk0]
+  · rw [decide_eq_false (by wr_omega : ¬ k = cells.length + 1), decide_eq_false hk0]
 
 /-! ## 2. The chord table of a cell with three terminals
 
@@ -169,7 +169,7 @@ private theorem bandRect_tri_case {u v w p q r : ℕ} (hpq : p ≠ q) (hp : p = 
     (hq : q = u ∨ q = v) (hru : r ≠ u) (hrv : r ≠ v) (hw : w = r) :
     u ≠ v ∧ v ≠ w ∧ w ≠ u ∧ ∀ a, (a = p ∨ a = q ∨ a = r) → (a = u ∨ a = v ∨ a = w) := by
   subst hw
-  exact ⟨by omega, by omega, by omega, fun a ha => by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, fun a ha => by wr_omega⟩
 
 /-- **The three labels of a cell with three terminals are its terminals.** Let `L z` be the label at
 flag `z`, and let the chord from `a` to `b` be chosen from the labels `u, v, w` at `base + 2`,
@@ -224,14 +224,14 @@ theorem bandRect_tri_labels (L : ℕ → ℕ) (base : ℕ) {ports : List ℕ} (h
   suffices h : u ≠ v ∧ v ≠ w ∧ w ≠ u ∧ ∀ a, (a = p ∨ a = q ∨ a = r) → (a = u ∨ a = v ∨ a = w) by
     exact ⟨h.1, h.2.1, h.2.2.1, fun a ha => h.2.2.2 a (by simpa using ha)⟩
   by_cases hp : p = u ∨ p = v <;> by_cases hq : q = u ∨ q = v <;> by_cases hr : r = u ∨ r = v
-  · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; omega
+  · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; wr_omega
   · simp only [not_or] at hr
     have hw : w = r := by
       rcases hp with hp | hp
       · exact n5 hr.1 hr.2 hp
       · rcases hq with hq | hq
         · exact n6 hr.1 hr.2 hq
-        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; omega
+        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; wr_omega
     exact bandRect_tri_case hpq hp hq hr.1 hr.2 hw
   · simp only [not_or] at hq
     have hw : w = q := by
@@ -239,9 +239,9 @@ theorem bandRect_tri_labels (L : ℕ → ℕ) (base : ℕ) {ports : List ℕ} (h
       · exact n3 hq.1 hq.2 hp
       · rcases hr with hr | hr
         · exact n4 hq.1 hq.2 hr
-        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; omega
+        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; wr_omega
     obtain ⟨h1, h2, h3, h4⟩ := bandRect_tri_case hpr hp hr hq.1 hq.2 hw
-    exact ⟨h1, h2, h3, fun a ha => h4 a (by clear k1 k2 k3 n1 n2 n3 n4 n5 n6 h4; omega)⟩
+    exact ⟨h1, h2, h3, fun a ha => h4 a (by clear k1 k2 k3 n1 n2 n3 n4 n5 n6 h4; wr_omega)⟩
   · simp only [not_or] at hq hr; exact (k3 hq.1 hq.2 hr.1 hr.2).elim
   · simp only [not_or] at hp
     have hw : w = p := by
@@ -249,9 +249,9 @@ theorem bandRect_tri_labels (L : ℕ → ℕ) (base : ℕ) {ports : List ℕ} (h
       · exact n1 hp.1 hp.2 hq
       · rcases hr with hr | hr
         · exact n2 hp.1 hp.2 hr
-        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; omega
+        · exfalso; clear k1 k2 k3 n1 n2 n3 n4 n5 n6; wr_omega
     obtain ⟨h1, h2, h3, h4⟩ := bandRect_tri_case hqr hq hr hp.1 hp.2 hw
-    exact ⟨h1, h2, h3, fun a ha => h4 a (by clear k1 k2 k3 n1 n2 n3 n4 n5 n6 h4; omega)⟩
+    exact ⟨h1, h2, h3, fun a ha => h4 a (by clear k1 k2 k3 n1 n2 n3 n4 n5 n6 h4; wr_omega)⟩
   · simp only [not_or] at hp hr; exact (k2 hp.1 hp.2 hr.1 hr.2).elim
   · simp only [not_or] at hp hq; exact (k1 hp.1 hp.2 hq.1 hq.2).elim
   · simp only [not_or] at hp hq; exact (k1 hp.1 hp.2 hq.1 hq.2).elim
@@ -283,7 +283,7 @@ theorem bandRect_chordLookup10_eq (F0 : ℕ) (M' : NodeMap) (cells : List Cell) 
       have h := hlab a' ha' b' hb' hab'
       simp only [lcRefineChordFn, lcCellRefMeta, h3, (by decide : ¬ ((3 : ℕ) = 2)),
         ↓reduceIte] at h
-      omega)
+      wr_omega)
   exact ⟨t1, t2, t3, t4 a ha, t4 b hb, hab⟩
 
 /-! ## 3. Changing the tables the tracer reads
@@ -310,7 +310,7 @@ theorem bandRect_tracePathDet_congr (P : Path) (isNode : ℕ → Bool) (ec₁ ec
   dsimp only
   congr 1
   refine List.map_congr_left fun k hk => ?_
-  exact h k (by simp only [List.mem_range] at hk; omega)
+  exact h k (by simp only [List.mem_range] at hk; wr_omega)
 
 /-- **Each read of the tracer is on two distinct terminals of a cell other than the center.** The
 hypotheses are those of `tracePathDet_spec`, without the chord function. -/
@@ -349,8 +349,8 @@ theorem bandRect_trace_query {S : Society} {R : Rendition} (T : TracedMap S R)
       hchordOf
   have hlen : (tracePathDet P isNode edgeCell chordOf).1.length = ns.length - 1 := by
     simp [tracePathDet, ns]
-  obtain ⟨hlt, -⟩ := hΦ ⟨k, by omega⟩
-  have hget : (tracePathDet P isNode edgeCell chordOf).1[k]'(by omega) =
+  obtain ⟨hlt, -⟩ := hΦ ⟨k, by wr_omega⟩
+  have hget : (tracePathDet P isNode edgeCell chordOf).1[k]'(by wr_omega) =
       chordOf (edgeCell (P.edges.getD (ns.getD k 0) 0)) (P.verts.getD (ns.getD k 0) 0)
         (P.verts.getD (ns.getD (k + 1) 0) 0) := by
     simp [tracePathDet, ns]

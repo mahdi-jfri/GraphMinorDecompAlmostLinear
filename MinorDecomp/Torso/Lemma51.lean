@@ -196,7 +196,7 @@ private lemma compOff_heavy_unique {J : Graph} {K : Finset ℕ} {weights : List 
     rw [← sum_range_getD_eq_sum weights]
     exact Finset.sum_le_sum_of_subset hsub
   rw [Finset.sum_union hdisj] at hle
-  omega
+  wr_omega
 
 /-! ## Step 1 of Lemma 5.1: `RootedMinor` hit guarantee when `|B| > R` -/
 
@@ -212,12 +212,12 @@ theorem exists_topRowGridAllowed_hit {J : Graph} (hJ : J.IsValid) {σ Q : ℕ} (
     (hZ_len : Z.length = splitR σ Q) :
     ∃ (R : ConcreteRow) (_ : R ∈ topRowGridAllowed (splitG Q) Z.length)
       (W : RowWitness), W.IsValid J Z R := by
-  have hg2 : 2 ≤ splitG Q := by unfold splitG; omega
+  have hg2 : 2 ≤ splitG Q := by unfold splitG; wr_omega
   have hZ_range : Z.toFinset ⊆ Finset.range J.n := fun v hv =>
     Finset.mem_range.mpr (hlean.1.2.2.2.2.1 t₀ v (hZ_sub hv))
   rcases claim_5_D hJ hZ_range hg2 with ⟨M, hM, htop⟩ | ⟨U, D, hZU, hUr, hD, hOm, hbag⟩
   · obtain ⟨R, hR_mem, hR_val, ⟨M_row⟩⟩ :=
-      exists_topRowGridAllowed_of_minorModel hZ_nd (by omega) hM htop
+      exists_topRowGridAllowed_of_minorModel hZ_nd (by wr_omega) hM htop
     obtain ⟨W, hW⟩ := RowWitness.exists_of_rowModel hZ_nd hR_val M_row
     exact ⟨R, hR_mem, W, hW⟩
   · -- Contradiction with `balancing_marked`!
@@ -232,11 +232,11 @@ theorem exists_topRowGridAllowed_hit {J : Graph} (hJ : J.IsValid) {σ Q : ℕ} (
     have hZcard : Z.toFinset.card = 3 * splitH σ Q := by
       rw [List.toFinset_card_of_nodup hZ_nd, hZ_len]; rfl
     have hmin : splitH σ Q ≤ (D.bag c).card := by
-      rw [hZcard] at hbal; omega
+      rw [hZcard] at hbal; wr_omega
     have hbag_c := hbag c.1 c.2
     have hlt : 30 * planarForcingBound ((6144 * (splitG Q) ^ 4) * (6144 * (splitG Q) ^ 4)) + 2 < splitH σ Q := by
-      unfold splitH splitA; omega
-    omega
+      unfold splitH splitA; wr_omega
+    wr_omega
 
 private lemma centroid_component_weight_le {J : Graph} {D : TreeDecomp}
     (hTD : D.IsTreeDecomposition J) {owner : ℕ → Fin D.k} (hown : D.IsWeightOwner J owner)
@@ -301,7 +301,7 @@ theorem lemma_5_1_small_bag {H J : Graph} (hJ : J.IsValid)
       (List.toFinset_card_le X).trans hX_len
     have hU_le : (K.toFinset ∪ X.toFinset).card ≤ 7 * splitR σ Q := by
       calc (K.toFinset ∪ X.toFinset).card ≤ K.toFinset.card + X.toFinset.card := Finset.card_union_le _ _
-        _ ≤ splitR σ Q + 6 * splitR σ Q := by rw [hK_eq]; omega
+        _ ≤ splitR σ Q + 6 * splitR σ Q := by rw [hK_eq]; wr_omega
         _ = 7 * splitR σ Q := by ring
     exact hU_le.trans (le_max_left _ _)
 
@@ -349,7 +349,7 @@ theorem lemma_5_1_Y_card_le {J : Graph} (hJ : J.IsValid) {σ Q : ℕ} (hQ : 3 * 
       calc S_rows.card = (S_rows.image pickT).card := (Finset.card_image_of_injOn hpick_inj).symm
         _ ≤ s := Finset.card_le_card fun v hv => by
           rcases Finset.mem_image.mp hv with ⟨i, hi, rfl⟩; exact (hpick_spec i hi).2
-    omega
+    wr_omega
   obtain ⟨i_star, hi_star_S, hi_star_avoid⟩ := hrow_avoid
   have hi_star_lt : i_star < Q := Finset.mem_range.mp (hS_range hi_star_S)
   obtain ⟨v_K, hvK_in, hvK_row⟩ := hS_hit i_star hi_star_S
@@ -385,7 +385,7 @@ theorem lemma_5_1_Y_card_le {J : Graph} (hJ : J.IsValid) {σ Q : ℕ} (hQ : 3 * 
       exact hne.ne_empty hdj
     have hsum : hitCols.card + freeCols.card = 2 * Q - 2 := by
       rw [← Finset.card_union_of_disjoint hdis, hun, Finset.card_univ, Fintype.card_fin]
-    omega
+    wr_omega
   -- Each `j ∈ freeCols` gives a distinct vertex `z_j ∈ B \ C`!
   choose zOf hzOf_B hzOf_Col using hCol_B
   have hzOf_inj : Function.Injective zOf := fun j₁ j₂ heq => by
@@ -407,18 +407,18 @@ theorem lemma_5_1_Y_card_le {J : Graph} (hJ : J.IsValid) {σ Q : ℕ} (hQ : 3 * 
       calc freeCols.card = (freeCols.image zOf).card := (Finset.card_image_of_injective _ hzOf_inj).symm
         _ ≤ _ := Finset.card_le_card fun v hv => by
           rcases Finset.mem_image.mp hv with ⟨j, hj, rfl⟩; exact hzOf_out j hj
-    omega
+    wr_omega
   -- Step 3: Apply `lean_side` to the separation `(C ∪ T, range J.n \ C)` of order `s < splitH σ Q`!
   obtain ⟨hsep, hinter⟩ := compOff_isSeparation hJ hv₀
   have hs_lt_h : ((C ∪ T) ∩ (Finset.range J.n \ C)).card < splitH σ Q := by
-    rw [hinter]; unfold splitH splitRho; exact lt_of_le_of_lt hs_le (by omega)
+    rw [hinter]; unfold splitH splitRho; exact lt_of_le_of_lt hs_le (by wr_omega)
   have hside := lean_side hlean t₀ hsep hs_lt_h
   rw [hinter] at hside
   have hBC_le : (D_lean.bag t₀ ∩ C).card ≤ (D_lean.bag t₀ ∩ (C ∪ T)).card :=
     Finset.card_le_card (Finset.inter_subset_inter_left Finset.subset_union_left)
   change min (D_lean.bag t₀ ∩ (C ∪ T)).card (D_lean.bag t₀ ∩ (Finset.range J.n \ C)).card ≤ s at hside
   change (D_lean.bag t₀ ∩ C).card ≤ s
-  rcases min_le_iff.mp hside with h1 | h2 <;> omega
+  rcases min_le_iff.mp hside with h1 | h2 <;> wr_omega
 
 /-- **Large-bag branch of Lemma 5.1:**
 Given a `SurfaceResult` on a wall `W` with `Q` pairwise disjoint connected rows and `2 * Q - 2`
@@ -496,7 +496,7 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
       exact (lemma_5_1_Y_card_le hJ hQ hlean t₀ hWQ hrows_disj hrow_conn hCol_conn hCol_disj
         hCol_B hCol_row hK₀_rows hw hT_le).trans hT_le
     · simp
-  have hrho_lt_h : 3 * σ + 3 < splitH σ Q := by unfold splitH splitRho; omega
+  have hrho_lt_h : 3 * σ + 3 < splitH σ Q := by unfold splitH splitRho; wr_omega
   refine ⟨hK_nd, hK_eq ▸ Finset.union_subset hK₀V hY_sub_range, fun v hv => ?_,
     hedges_nd, hedges_ll, hedges_adj, hE'_ae, ?_, ?_⟩
   · -- Component bounds for `C' = J.compOff K v hv`!
@@ -539,7 +539,7 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
           calc (J.openNbr C').card ≤ (J.openNbr C₀ ∪ Y).card := Finset.card_le_card hnbr_sub
             _ ≤ (J.openNbr C₀).card + Y.card := Finset.card_union_le _ _
             _ ≤ 3 * σ + 3 + (3 * σ + 3) := Nat.add_le_add hT₀ hY_card
-            _ ≤ splitR σ Q := by unfold splitR; omega
+            _ ≤ splitR σ Q := by unfold splitR; wr_omega
         exact ⟨hnbr_le, hwt_eq ▸ hwt_half⟩
       · -- `C₀ ≠ C_heavy`: `C₀` is disjoint from `C_heavy ⊇ Y`, so `C' = C₀`, light and `≤ ρ < R`!
         have hC₀_disj_Y : Disjoint C₀ Y := Finset.disjoint_left.mpr fun u huC₀ huY => by
@@ -577,7 +577,7 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
         rw [hC'_eq_C₀]
         have hnbr_le : (J.openNbr C₀).card ≤ splitR σ Q := by
           rw [← J.compOffNbr_eq_openNbr_compOff hJ hv₀]
-          have := hK₀_nbr v hv₀; unfold splitR; omega
+          have := hK₀_nbr v hv₀; unfold splitR; wr_omega
         have hlight : 2 * ∑ u ∈ C₀, weights.getD u 0 ≤ weights.sum := by
           by_contra hheavy; push Not at hheavy
           exact hsame (compOff_heavy_unique hwt_len hv₀ hw hheavy hw_heavy)
@@ -590,7 +590,7 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
       rw [hC'_eq]
       have hnbr_le : (J.openNbr C₀).card ≤ splitR σ Q := by
         rw [← J.compOffNbr_eq_openNbr_compOff hJ hv₀]
-        have := hK₀_nbr v hv₀; unfold splitR; omega
+        have := hK₀_nbr v hv₀; unfold splitR; wr_omega
       exact ⟨hnbr_le, hall_light v hv₀⟩
   · -- Verify `E'.BoundedBy (splitBeta σ Q)`!
     let aMax := 4 * σ + 3 + 6 * splitR σ Q
@@ -600,12 +600,12 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
       calc (A.toFinset ∪ (X.toFinset ∪ Y)).card
           ≤ A.toFinset.card + (X.toFinset ∪ Y).card := Finset.card_union_le _ _
         _ ≤ A.toFinset.card + (X.toFinset.card + Y.card) := Nat.add_le_add_left (Finset.card_union_le _ _) _
-        _ ≤ σ + (6 * splitR σ Q + (3 * σ + 3)) := by omega
-        _ = aMax := by dsimp [aMax]; omega
+        _ ≤ σ + (6 * splitR σ Q + (3 * σ + 3)) := by wr_omega
+        _ = aMax := by dsimp [aMax]; wr_omega
     have hbeta_ge : aMax + (aMax + 3 * σ) * (2 * σ + 1) ≤ splitBeta σ Q := le_max_right _ _
     have hσ_le : σ ≤ splitBeta σ Q := by
-      have : σ ≤ aMax := by dsimp [aMax]; omega
-      omega
+      have : σ ≤ aMax := by dsimp [aMax]; wr_omega
+      wr_omega
     refine ⟨?_, ?_, hE'_vort.trans hσ_le, fun Wv hWv bag hbag => ?_⟩
     · calc E'.apex.toFinset.card
           ≤ (A.toFinset ∪ (X.toFinset ∪ Y)).card +
@@ -618,8 +618,8 @@ theorem lemma_5_1_large_bag {H J : Graph} (hJ : J.IsValid)
       exact hg_le.trans (by exact_mod_cast hσ_le)
     · calc bag.toFinset.card
           ≤ ((A.toFinset ∪ (X.toFinset ∪ Y)).card + 1) * (2 * σ + 1) := hE'_bag Wv hWv bag hbag
-        _ ≤ (aMax + 3 * σ) * (2 * σ + 1) := Nat.mul_le_mul_right _ (by omega)
-        _ ≤ splitBeta σ Q := by omega
+        _ ≤ (aMax + 3 * σ) * (2 * σ + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+        _ ≤ splitBeta σ Q := by wr_omega
   · -- Surface excludes `H`!
     intro hemb
     obtain ⟨M, hMc, hMchi, hMori, hrest⟩ := hemb

@@ -45,7 +45,7 @@ lemma encodeStk_length (stk : List (ℕ × ℕ)) : (encodeStk stk).length = 2 * 
   have h : ∀ l : List (ℕ × ℕ), (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
     intro l; induction l with
     | nil => rfl
-    | cons a as ih => simp [List.flatMap_cons, ih]; omega
+    | cons a as ih => simp [List.flatMap_cons, ih]; wr_omega
   rw [h, List.length_reverse]
 
 lemma encodeStk_cons (s nm : ℕ) (stk : List (ℕ × ℕ)) :
@@ -57,24 +57,24 @@ private lemma flatMap_pair_getElem (l : List (ℕ × ℕ)) {j : ℕ} (hj : j < l
       have : (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
         induction l with
         | nil => rfl
-        | cons _ _ ih => simp [List.flatMap_cons, ih]; omega
-      omega) = (l[j]'hj).1 ∧
+        | cons _ _ ih => simp [List.flatMap_cons, ih]; wr_omega
+      wr_omega) = (l[j]'hj).1 ∧
     (l.flatMap fun p => [p.1, p.2])[2 * j + 1]'(by
       have : (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
         induction l with
         | nil => rfl
-        | cons _ _ ih => simp [List.flatMap_cons, ih]; omega
-      omega) = (l[j]'hj).2 := by
+        | cons _ _ ih => simp [List.flatMap_cons, ih]; wr_omega
+      wr_omega) = (l[j]'hj).2 := by
   induction l generalizing j with
   | nil => simp at hj
   | cons a as ih =>
     cases j with
     | zero => simp [List.flatMap_cons]
     | succ j' =>
-      have hj' : j' < as.length := by simp at hj; omega
+      have hj' : j' < as.length := by simp at hj; wr_omega
       have hsub := ih hj'
-      have h2 : 2 * (j' + 1) = (2 * j') + 1 + 1 := by omega
-      have h2' : 2 * (j' + 1) + 1 = (2 * j' + 1) + 1 + 1 := by omega
+      have h2 : 2 * (j' + 1) = (2 * j') + 1 + 1 := by wr_omega
+      have h2' : 2 * (j' + 1) + 1 = (2 * j' + 1) + 1 + 1 := by wr_omega
       constructor
       · simp only [List.flatMap_cons, List.cons_append, List.nil_append, h2, List.getElem_cons_succ]
         exact hsub.1
@@ -82,14 +82,14 @@ private lemma flatMap_pair_getElem (l : List (ℕ × ℕ)) {j : ℕ} (hj : j < l
         exact hsub.2
 
 lemma encodeStk_getElem (stk : List (ℕ × ℕ)) {i : ℕ} (hi : i < stk.length) :
-    (encodeStk stk)[2 * (stk.length - 1 - i)]'(by rw [encodeStk_length]; omega) = (stk[i]'hi).1 ∧
-    (encodeStk stk)[2 * (stk.length - 1 - i) + 1]'(by rw [encodeStk_length]; omega) = (stk[i]'hi).2 := by
+    (encodeStk stk)[2 * (stk.length - 1 - i)]'(by rw [encodeStk_length]; wr_omega) = (stk[i]'hi).1 ∧
+    (encodeStk stk)[2 * (stk.length - 1 - i) + 1]'(by rw [encodeStk_length]; wr_omega) = (stk[i]'hi).2 := by
   unfold encodeStk
-  have hj : stk.length - 1 - i < stk.reverse.length := by rw [List.length_reverse]; omega
+  have hj : stk.length - 1 - i < stk.reverse.length := by rw [List.length_reverse]; wr_omega
   obtain ⟨h1, h2⟩ := flatMap_pair_getElem stk.reverse hj
   have hrev : stk.reverse[stk.length - 1 - i]'hj = stk[i]'hi := by
     rw [List.getElem_reverse]
-    congr 1; omega
+    congr 1; wr_omega
   exact ⟨h1.trans (congrArg Prod.fst hrev), h2.trans (congrArg Prod.snd hrev)⟩
 
 /-- Agreement between the flat runtime variable stack `stk` and `(ctx, μ)`. -/
@@ -333,10 +333,10 @@ theorem valid_msoToTaggedTF {ℓ numColors : ℕ} (φ : MSO2Formula numColors) :
     · exact TaggedTF.valid_col c _
   | neg φ ih => intro stk; exact ih stk
   | and φ₁ φ₂ ih₁ ih₂ => intro stk; exact ⟨ih₁ stk, ih₂ stk⟩
-  | existsV x φ ih => intro stk; exact ⟨hlv, ⟨hlv, by omega, by omega⟩, ih _⟩
-  | existsE e φ ih => intro stk; exact ⟨hlv, ⟨hlv, by omega, by omega⟩, ih _⟩
-  | existsVS X φ ih => intro stk; exact ⟨⟨hlv, by omega, by omega⟩, ih _⟩
-  | existsES Y φ ih => intro stk; exact ⟨⟨hlv, by omega, by omega⟩, ih _⟩
+  | existsV x φ ih => intro stk; exact ⟨hlv, ⟨hlv, by wr_omega, by wr_omega⟩, ih _⟩
+  | existsE e φ ih => intro stk; exact ⟨hlv, ⟨hlv, by wr_omega, by wr_omega⟩, ih _⟩
+  | existsVS X φ ih => intro stk; exact ⟨⟨hlv, by wr_omega, by wr_omega⟩, ih _⟩
+  | existsES Y φ ih => intro stk; exact ⟨⟨hlv, by wr_omega, by wr_omega⟩, ih _⟩
 
 /-- Exact `TaggedTF 1` corresponding to `translateQuery ℓ φ.toMsoQuery`. -/
 def queryToTaggedTF (ℓ numColors : ℕ) (φ : MSO2Formula numColors) : TaggedTF 1 :=
@@ -372,8 +372,8 @@ theorem toDTA_queryToTaggedTF (ℓ numColors : ℕ) (φ : MSO2Formula numColors)
 theorem valid_queryToTaggedTF (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
     (queryToTaggedTF ℓ numColors φ).Valid ℓ (2 ^ numColors) := by
   have hlv : 0 < 2 ^ numColors := Nat.two_pow_pos numColors
-  exact ⟨⟨⟨hlv, by omega, by omega⟩, hlv⟩, hlv, hlv, ⟨hlv, by omega, by omega⟩,
-    ⟨hlv, hlv, ⟨hlv, by omega, by omega⟩, hlv, hlv⟩, valid_msoToTaggedTF φ _⟩
+  exact ⟨⟨⟨hlv, by wr_omega, by wr_omega⟩, hlv⟩, hlv, hlv, ⟨hlv, by wr_omega, by wr_omega⟩,
+    ⟨hlv, hlv, ⟨hlv, by wr_omega, by wr_omega⟩, hlv, hlv⟩, valid_msoToTaggedTF φ _⟩
 
 /-- Structural AST size of an `MSO2Formula` (recursion measure for `emitMSO2Rec`). -/
 def msoSize {numColors : ℕ} : MSO2Formula numColors → ℕ
@@ -455,29 +455,29 @@ private lemma stkLookupVal_cons_hit {a : ℕ × ℕ} {as : List (ℕ × ℕ)} {s
 
 private lemma stkLookup_drop_spec (stk : List (ℕ × ℕ)) (sort name : ℕ) :
     ∀ k (hk : k ≤ stk.length),
-      (∀ j (hj : j < k), ¬ ((stk[j]'(by omega)).1 = sort ∧ (stk[j]'(by omega)).2 = name)) →
+      (∀ j (hj : j < k), ¬ ((stk[j]'(by wr_omega)).1 = sort ∧ (stk[j]'(by wr_omega)).2 = name)) →
       stkLookupVal stk sort name = k + stkLookupVal (stk.drop k) sort name := by
   induction stk with
   | nil =>
     intro k hk _
-    have : k = 0 := by simp at hk; omega
+    have : k = 0 := by simp at hk; wr_omega
     subst this; rfl
   | cons a as ih =>
     intro k hk hno
     cases k with
     | zero => rw [List.drop_zero, Nat.zero_add]
     | succ k' =>
-      have ha_ne : ¬ (a.1 = sort ∧ a.2 = name) := hno 0 (by omega)
-      have hsub := ih k' (by simp at hk; omega) (fun j hj => hno (j + 1) (by omega))
+      have ha_ne : ¬ (a.1 = sort ∧ a.2 = name) := hno 0 (by wr_omega)
+      have hsub := ih k' (by simp at hk; wr_omega) (fun j hj => hno (j + 1) (by wr_omega))
       have hstep : stkLookupVal (a :: as) sort name = 1 + stkLookupVal as sort name := by
         unfold stkLookupVal
         simp only [stkLookup, ha_ne, ↓reduceIte]
         cases stkLookup as sort name <;> simp [Nat.add_comm]
       rw [hstep, hsub, List.drop_succ_cons]
-      omega
+      wr_omega
 
 private def StkNotFoundBefore (stk : List (ℕ × ℕ)) (sort name k : ℕ) : Prop :=
-  ∃ (_ : k ≤ stk.length), ∀ j (hj : j < k), ¬ ((stk[j]'(by omega)).1 = sort ∧ (stk[j]'(by omega)).2 = name)
+  ∃ (_ : k ≤ stk.length), ∀ j (hj : j < k), ¬ ((stk[j]'(by wr_omega)).1 = sort ∧ (stk[j]'(by wr_omega)).2 = name)
 
 set_option maxHeartbeats 600000 in
 theorem dtaStkLookup_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -486,8 +486,8 @@ theorem dtaStkLookup_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨stk, sort, name⟩ with hws hsort hname
   sep_words
   have hlen : (encodeStk stk).length = 2 * stk.length := encodeStk_length stk
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ =>
     let k := st.1
@@ -500,10 +500,10 @@ theorem dtaStkLookup_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
     obtain ⟨hk_le, hno⟩ := hinv
-    have hk_lt : k < stk.length := by omega
+    have hk_lt : k < stk.length := by wr_omega
     obtain ⟨hs_eq, hnm_eq⟩ := encodeStk_getElem stk hk_lt
-    have hidx_lt : 2 * (stk.length - 1 - k) < (encodeStk stk).length := by rw [hlen]; omega
-    have hidx1_lt : 2 * (stk.length - 1 - k) + 1 < (encodeStk stk).length := by rw [hlen]; omega
+    have hidx_lt : 2 * (stk.length - 1 - k) < (encodeStk stk).length := by rw [hlen]; wr_omega
+    have hidx1_lt : 2 * (stk.length - 1 - k) + 1 < (encodeStk stk).length := by rw [hlen]; wr_omega
     sep_step -- idx
     sep_step -- s
     sep_step -- nm
@@ -515,22 +515,22 @@ theorem dtaStkLookup_meets {ws : ℕ} {prog : Program} {f : ℕ}
           ⟨hs_val.symm.trans hcond_1, hnm_val.symm.trans hcond_2⟩
         have hres : (match stkLookup stk sort name with | some i => i.1 | none => stk.length) = k := by
           change stkLookupVal stk sort name = k
-          rw [stkLookup_drop_spec stk sort name k (by omega) hno,
+          rw [stkLookup_drop_spec stk sort name k (by wr_omega) hno,
             List.drop_eq_getElem_cons hk_lt, stkLookupVal_cons_hit hmatch, Nat.add_zero]
         sep_step -- return i
       · have hne : ¬ ((stk[k]'hk_lt).1 = sort ∧ (stk[k]'hk_lt).2 = name) := by
-          intro ⟨h1, h2⟩; omega
+          intro ⟨h1, h2⟩; wr_omega
         have hno' : StkNotFoundBefore stk sort name (k + 1) := by
-          refine ⟨by omega, fun j hj => ?_⟩
+          refine ⟨by wr_omega, fun j hj => ?_⟩
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
           · exact hno j hjk
           · exact hne
         sep_step -- skip
         sep_step -- i := i + 1
     · have hne : ¬ ((stk[k]'hk_lt).1 = sort ∧ (stk[k]'hk_lt).2 = name) := by
-        intro ⟨h1, h2⟩; omega
+        intro ⟨h1, h2⟩; wr_omega
       have hno' : StkNotFoundBefore stk sort name (k + 1) := by
-        refine ⟨by omega, fun j hj => ?_⟩
+        refine ⟨by wr_omega, fun j hj => ?_⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
         · exact hno j hjk
         · exact hne
@@ -539,7 +539,7 @@ theorem dtaStkLookup_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
     obtain ⟨hk_le, hno⟩ := hinv
-    have hk_eq : k = stk.length := by omega
+    have hk_eq : k = stk.length := by wr_omega
     subst hk_eq
     have hres : (match stkLookup stk sort name with | some i => i.1 | none => stk.length) = stk.length := by
       change stkLookupVal stk sort name = stk.length
@@ -665,7 +665,7 @@ private def cEmitCol (x : Σ numColors n : ℕ, List ℕ × Fin numColors × Fin
   40 * x.1 + 200 * 2 ^ x.1 + 150
 
 private lemma getElem_pre_mid_suf_atom {pre mid suf : List ℕ} {i : ℕ} (hi : i < mid.length) :
-    (pre ++ mid ++ suf)[pre.length + i]'(by simp; omega) = mid[i]'hi := by
+    (pre ++ mid ++ suf)[pre.length + i]'(by simp; wr_omega) = mid[i]'hi := by
   simp only [List.append_assoc, List.getElem_append_right (Nat.le_add_right pre.length i),
     Nat.add_sub_cancel_left, List.getElem_append_left hi]
 
@@ -687,19 +687,20 @@ theorem emitMSO2Atom_meets {ws : ℕ} {prog : Program} {f e1 e3 incP colP lkP : 
   rcases d with ⟨ℓ, numColors, φ, preF, sufF, preBuf, stk, extraStk, rBuf⟩
   dsimp only at hat hws hstk_ws hflen hwords hwords_1 ⊢
   have h64 : 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
   have hws_buf : pBuf + preBuf.length + (msoToTaggedTF ℓ numColors stk φ).encode.length + rBuf + stk.length + 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
   have hws_inc : pBuf + preBuf.length + (msoToTaggedTF ℓ numColors stk φ).encode.length + rBuf + 3 ^ (ℓ + 1) + 64 < 2 ^ ws := by
-    have := Nat.zero_le (2 ^ numColors); linarith
+    have := Nat.zero_le (2 ^ numColors); wr_linarith
   have hws_col : pBuf + preBuf.length + (msoToTaggedTF ℓ numColors stk φ).encode.length + rBuf + 2 ^ numColors + numColors + 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); linarith
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
-  have h4 : 4 < 2 ^ ws := by omega
-  have h5 : 5 < 2 ^ ws := by omega
-  have h6 : 6 < 2 ^ ws := by omega
+    have := Nat.zero_le (3 ^ (ℓ + 1)); wr_linarith
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
+  have h4 : 4 < 2 ^ ws := by wr_omega
+  have h5 : 5 < 2 ^ ws := by wr_omega
+  have h6 : 6 < 2 ^ ws := by wr_omega
+  have hpreF_len : preF.length + 3 < 2 ^ ws := by simp only [List.length_append] at hflen; wr_omega
   cases φ with
   | bot =>
     simp only [MSO2Formula.encode, msoToTaggedTF, TaggedTF.encode, msoEmitCost, List.headD_cons] at hws hws_buf hflen hwords hwords_1 ⊢

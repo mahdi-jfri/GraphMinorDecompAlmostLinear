@@ -72,7 +72,7 @@ def IsEscapePath (G_off : Graph) (S T B : Set ℕ) (vs : List ℕ) : Prop :=
   vs.getLastD 0 ∈ S ∧
   (∀ i, 0 < i → i + 1 < vs.length → vs.getD i 0 ∉ B ∧ vs.getD i 0 ∉ T ∧ vs.getD i 0 ∉ S) ∧
   (∀ i (hi : i + 1 < vs.length),
-    hasEdge G_off (vs[i]'(by omega)) (vs[i + 1]'hi))
+    hasEdge G_off (vs[i]'(by wr_omega)) (vs[i + 1]'hi))
 
 /-- A single-step relaxation of neighbor `v` from `u` during `escapeScan`. -/
 def escRelax (n u : ℕ) (M_tgt M_blk : List ℕ) (st : List ℕ × List ℕ) (v : ℕ) : List ℕ × List ℕ :=
@@ -162,7 +162,7 @@ lemma EscGood.par_le {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
   by_cases hq : v ∈ Qs
   · exact le_of_lt (hg.q_mem_par v hq)
   · by_cases heq : par.getD v 0 = G_off.n
-    · omega
+    · wr_omega
     · exact le_of_lt (hg.q_lt _ (hg.nonq_par v hv hq heq).2.1)
 
 lemma escSeedPrefix_len (n : ℕ) (M_src : List ℕ) (k : ℕ) :
@@ -186,23 +186,23 @@ lemma escSeedPrefix_props {n : ℕ} (M_src : List ℕ) (_hM : M_src.length = n) 
       refine ⟨by simp, ?_⟩
       rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
   | succ k ih =>
-    rcases ih (by omega) with ⟨hlen, hnd, hlt, hmem, hpar⟩
+    rcases ih (by wr_omega) with ⟨hlen, hnd, hlt, hmem, hpar⟩
     simp only [escSeedPrefix]
     split_ifs with hsrc
-    · have hk_not : k ∉ (escSeedPrefix n M_src k).2 := fun h => by have := hlt k h; omega
+    · have hk_not : k ∉ (escSeedPrefix n M_src k).2 := fun h => by have := hlt k h; wr_omega
       refine ⟨by simp [hlen],
         List.nodup_append.2 ⟨hnd, List.nodup_singleton k, fun a ha b hb => by
           simp only [List.mem_singleton] at hb; subst hb; intro heq; exact hk_not (heq ▸ ha)⟩,
         ?_, ?_, ?_⟩
       · intro x hx
         rcases List.mem_append.1 hx with hx | hx
-        · have := hlt x hx; omega
-        · simp only [List.mem_singleton] at hx; omega
+        · have := hlt x hx; wr_omega
+        · simp only [List.mem_singleton] at hx; wr_omega
       · intro v hv
         rw [List.mem_append, List.mem_singleton, hmem v hv]
         constructor
         · rintro (⟨h1, h2⟩ | rfl)
-          · exact ⟨by omega, h2⟩
+          · exact ⟨by wr_omega, h2⟩
           · exact ⟨Nat.lt_succ_self _, hsrc⟩
         · rintro ⟨h1, h2⟩
           rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with hlt' | heq
@@ -212,16 +212,16 @@ lemma escSeedPrefix_props {n : ℕ} (M_src : List ℕ) (_hM : M_src.length = n) 
         by_cases hvk : v = k
         · subst hvk; left
           refine ⟨List.mem_append_right _ (List.mem_singleton_self _), ?_⟩
-          rw [getD_set_self (by omega)]
+          rw [getD_set_self (by wr_omega)]
         · rw [getD_set_ne hvk, List.mem_append, List.mem_singleton]
           rcases hpar v hv with ⟨hm, hp⟩ | ⟨hm, hp⟩
           · exact Or.inl ⟨Or.inl hm, hp⟩
           · exact Or.inr ⟨by simp [hm, hvk], hp⟩
-    · refine ⟨hlen, hnd, fun x hx => by have := hlt x hx; omega, ?_, hpar⟩
+    · refine ⟨hlen, hnd, fun x hx => by have := hlt x hx; wr_omega, ?_, hpar⟩
       intro v hv
       rw [hmem v hv]
       constructor
-      · intro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+      · intro ⟨h1, h2⟩; exact ⟨by wr_omega, h2⟩
       · intro ⟨h1, h2⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with hlt' | heq
         · exact ⟨hlt', h2⟩
@@ -241,14 +241,14 @@ lemma escSeed_good (G_off : Graph) (M_src M_tgt M_blk : List ℕ)
     left
     have hxlt := hlt x hx
     rcases hpar x hxlt with ⟨_, hp⟩ | ⟨hnot, _⟩
-    · exact ⟨⟨by omega, ((hmem x hxlt).mp hx).2⟩, hp⟩
+    · exact ⟨⟨by wr_omega, ((hmem x hxlt).mp hx).2⟩, hp⟩
     · exact (hnot hx).elim
   · intro v hv hnot hne
     rcases hpar v hv with ⟨hm, _⟩ | ⟨_, hp⟩
     · exact (hnot hm).elim
     · exact (hne hp).elim
   · intro s ⟨hs1, hs2⟩
-    have hlt' : s < G_off.n := by omega
+    have hlt' : s < G_off.n := by wr_omega
     have hmq : s ∈ (escSeedPrefix G_off.n M_src G_off.n).2 := (hmem s hlt').mpr ⟨hlt', hs2⟩
     rcases hpar s hlt' with ⟨_, hp⟩ | ⟨hnot, _⟩
     · exact ⟨hmq, hp⟩
@@ -270,10 +270,10 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
   dsimp only
   split_ifs with hunv htgt hblk
   · have hv_notq : v ∉ Qs := fun h => (Nat.ne_of_lt (hg.q_mem_par v h)) hunv
-    have hvT : v ∈ markSet M_tgt := ⟨by omega, htgt⟩
+    have hvT : v ∈ markSet M_tgt := ⟨by wr_omega, htgt⟩
     refine ⟨⟨by simp [hplen], hg.q_nodup, hg.q_lt, ?_, ?_, ?_, ?_⟩,
       ⟨[], by simp, by simp⟩,
-      fun _ => by rw [getD_set_self (by omega)]; omega,
+      fun _ => by rw [getD_set_self (by wr_omega)]; wr_omega,
       fun h => (h.1 hvT).elim,
       fun w hw hne => by rw [getD_set_ne (by intro h; subst h; exact hne hunv)]⟩
     · intro x hx
@@ -284,7 +284,7 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
       exact hg.q_parent x hx
     · intro w hw hwnot hne
       by_cases hwv : w = v
-      · subst hwv; rw [getD_set_self (by omega)]; exact ⟨hvT, hu, hadj⟩
+      · subst hwv; rw [getD_set_self (by wr_omega)]; exact ⟨hvT, hu, hadj⟩
       · rw [getD_set_ne hwv] at hne ⊢; exact hg.nonq_par w hw hwnot hne
     · intro s hs
       rcases hg.src_in_q s hs with ⟨hsq, hsp⟩
@@ -298,7 +298,7 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
       fun a ha b hb => by simp only [List.mem_singleton] at hb; subst hb; intro h; exact hv_notq (h ▸ ha)⟩
     refine ⟨⟨by simp [hplen], hnd', ?_, ?_, ?_, ?_, ?_⟩,
       ⟨[v], rfl, fun x hx => by simp only [List.mem_singleton] at hx; exact ⟨hx, hx ▸ hv_notq⟩⟩,
-      fun _ => by rw [getD_set_self (by omega)]; omega,
+      fun _ => by rw [getD_set_self (by wr_omega)]; wr_omega,
       fun _ => List.mem_append_right _ (List.mem_singleton_self _),
       fun w hw hne => by rw [getD_set_ne (by intro h; subst h; exact hne hunv)]⟩
     · intro x hx
@@ -311,7 +311,7 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
       · rw [getD_set_ne (by intro h; subst h; exact hv_notq hx1)]
         exact hg.q_mem_par x hx1
       · simp only [List.mem_singleton] at hx2; subst hx2
-        rw [getD_set_self (by omega)]; exact hu_lt
+        rw [getD_set_self (by wr_omega)]; exact hu_lt
     · intro x hx
       dsimp only at hx
       rcases List.mem_append.1 hx with hx1 | hx2
@@ -322,7 +322,7 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
           rw [idxOf_append_left h4, idxOf_append_left hx1]; exact h6
       · simp only [List.mem_singleton] at hx2; subst hx2
         right
-        rw [getD_set_self (by omega), idxOf_append_left hu, idxOf_append_singleton_self hv_notq]
+        rw [getD_set_self (by wr_omega), idxOf_append_left hu, idxOf_append_singleton_self hv_notq]
         exact ⟨hv_notsrc, hv_nottgt, hv_notblk, List.mem_append_left _ hu, hadj,
           idxOf_lt_length_of_mem hu⟩
     · intro w hw hwnot hne
@@ -338,8 +338,8 @@ lemma EscGood.relax {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ}
   · refine ⟨hg, ⟨[], by simp, by simp⟩, ?_, ?_, fun _ _ _ => rfl⟩
     · rintro (hT' | hB')
       · exact (htgt hT'.2).elim
-      · exact (hB' ⟨by omega, hblk⟩).elim
-    · rintro ⟨_, hB'⟩; exact (hB' ⟨by omega, hblk⟩).elim
+      · exact (hB' ⟨by wr_omega, hblk⟩).elim
+    · rintro ⟨_, hB'⟩; exact (hB' ⟨by wr_omega, hblk⟩).elim
   · refine ⟨hg, ⟨[], by simp, by simp⟩, fun _ => hunv, ?_, fun _ _ _ => rfl⟩
     rintro ⟨hT', _⟩
     by_contra hv_notq
@@ -403,10 +403,10 @@ private lemma escReconstructList_q_sound {G_off : Graph} {M_src M_tgt M_blk par 
       l.getLastD 0 ∈ markSet M_src ∧
       (∀ i, i + 1 < l.length →
         l.getD i 0 ∉ markSet M_src ∧ l.getD i 0 ∉ markSet M_tgt ∧ l.getD i 0 ∉ markSet M_blk) ∧
-      (∀ i (hi : i + 1 < l.length), hasEdge G_off (l[i]'(by omega)) (l[i + 1]'hi)) := by
+      (∀ i (hi : i + 1 < l.length), hasEdge G_off (l[i]'(by wr_omega)) (l[i + 1]'hi)) := by
   intro fuel
   induction fuel with
-  | zero => intro cur _ hlt; omega
+  | zero => intro cur _ hlt; wr_omega
   | succ fuel ih =>
     intro cur hcur hlt
     simp only [escReconstructList]
@@ -419,11 +419,11 @@ private lemma escReconstructList_q_sound {G_off : Graph} {M_src M_tgt M_blk par 
       · rw [heq] at hidx; exact (Nat.lt_irrefl _ hidx).elim
     · rcases hg.q_parent cur hcur with ⟨_, hpeq⟩ | ⟨hns, hnt, hnb, hpq, hadj, hidx⟩
       · exact (heq hpeq).elim
-      · have hp_lt : Qs.idxOf (par.getD cur 0) < fuel := by omega
+      · have hp_lt : Qs.idxOf (par.getD cur 0) < fuel := by wr_omega
         rcases ih (par.getD cur 0) hpq hp_lt with
           ⟨hne, hnd, hmem, hhead, hlast, hint, hadjs⟩
         have hcur_not : cur ∉ escReconstructList par fuel (par.getD cur 0) := by
-          intro h; have := (hmem cur h).2; omega
+          intro h; have := (hmem cur h).2; wr_omega
         refine ⟨List.cons_ne_nil _ _, List.nodup_cons.2 ⟨hcur_not, hnd⟩, ?_, rfl, ?_, ?_, ?_⟩
         · intro x hx
           rcases List.mem_cons.1 hx with rfl | hx
@@ -493,7 +493,7 @@ theorem escReconstruct_sound {G_off : Graph} {M_src M_tgt M_blk par Qs : List �
       exact hlast
   · intro i hi0 hi1
     cases i with
-    | zero => omega
+    | zero => wr_omega
     | succ i' =>
       have hi' : i' + 1 < (escReconstructList par G_off.n (par.getD found 0)).length := by
         simpa using hi1
@@ -522,38 +522,38 @@ theorem no_escapePath_of_unreached {G_off : Graph} {M_src M_tgt M_blk par Qs : L
     ∀ vs, ¬ IsEscapePath G_off (markSet M_src) (markSet M_tgt) (markSet M_blk) vs := by
   intro vs ⟨hlen, _, hlt, hhead, hlast, hint, hadj⟩
   have hmem_back : ∀ k, k < vs.length → 0 < vs.length - 1 - k →
-      vs[vs.length - 1 - k]'(by omega) ∈ Qs := by
+      vs[vs.length - 1 - k]'(by wr_omega) ∈ Qs := by
     intro k
     induction k with
     | zero =>
       intro _ _
-      have hidx : vs.length - 1 - 0 = vs.length - 1 := by omega
-      have hlast_eq : vs[vs.length - 1]'(by omega) = vs.getLastD 0 := by
-        rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+      have hidx : vs.length - 1 - 0 = vs.length - 1 := by wr_omega
+      have hlast_eq : vs[vs.length - 1]'(by wr_omega) = vs.getLastD 0 := by
+        rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
       simpa only [hidx, hlast_eq] using (hg.src_in_q _ hlast).1
     | succ k ih =>
       intro hk hpos
-      have hu : vs[vs.length - 1 - k]'(by omega) ∈ Qs := ih (by omega) (by omega)
-      have ha := hadj (vs.length - 1 - (k + 1)) (by omega)
-      have hidx_eq : vs.length - 1 - (k + 1) + 1 = vs.length - 1 - k := by omega
-      have ha' : hasEdge G_off (vs[vs.length - 1 - k]'(by omega)) (vs[vs.length - 1 - (k + 1)]'(by omega)) := by
+      have hu : vs[vs.length - 1 - k]'(by wr_omega) ∈ Qs := ih (by wr_omega) (by wr_omega)
+      have ha := hadj (vs.length - 1 - (k + 1)) (by wr_omega)
+      have hidx_eq : vs.length - 1 - (k + 1) + 1 = vs.length - 1 - k := by wr_omega
+      have ha' : hasEdge G_off (vs[vs.length - 1 - k]'(by wr_omega)) (vs[vs.length - 1 - (k + 1)]'(by wr_omega)) := by
         simpa only [hidx_eq] using hasEdge_symm ha
-      have hnbr : vs[vs.length - 1 - (k + 1)]'(by omega) ∈ incNbrList G_off (vs[vs.length - 1 - k]'(by omega)) :=
+      have hnbr : vs[vs.length - 1 - (k + 1)]'(by wr_omega) ∈ incNbrList G_off (vs[vs.length - 1 - k]'(by wr_omega)) :=
         (mem_incNbrList_hasEdge_iff G_off _ _).mpr ha'
-      have hintk := hint (vs.length - 1 - (k + 1)) hpos (by omega)
-      rw [List.getD_eq_getElem _ _ (by omega)] at hintk
+      have hintk := hint (vs.length - 1 - (k + 1)) hpos (by wr_omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hintk
       exact (hclosed _ hu _ hnbr).2 ⟨hintk.2.1, hintk.1⟩
-  have h1q : vs[1]'(by omega) ∈ Qs := by
-    have := hmem_back (vs.length - 2) (by omega) (by omega)
-    have hidx : vs.length - 1 - (vs.length - 2) = 1 := by omega
+  have h1q : vs[1]'(by wr_omega) ∈ Qs := by
+    have := hmem_back (vs.length - 2) (by wr_omega) (by wr_omega)
+    have hidx : vs.length - 1 - (vs.length - 2) = 1 := by wr_omega
     simpa only [hidx] using this
-  have ha0 : hasEdge G_off (vs[1]'(by omega)) (vs[0]'(by omega)) := hasEdge_symm (hadj 0 (by omega))
-  have hnbr0 : vs[0]'(by omega) ∈ incNbrList G_off (vs[1]'(by omega)) :=
+  have ha0 : hasEdge G_off (vs[1]'(by wr_omega)) (vs[0]'(by wr_omega)) := hasEdge_symm (hadj 0 (by wr_omega))
+  have hnbr0 : vs[0]'(by wr_omega) ∈ incNbrList G_off (vs[1]'(by wr_omega)) :=
     (mem_incNbrList_hasEdge_iff G_off _ _).mpr ha0
-  have h0eq : vs[0]'(by omega) = vs.headD 0 := by
+  have h0eq : vs[0]'(by wr_omega) = vs.headD 0 := by
     cases vs with | nil => simp at hlen | cons a as => rfl
-  have h0T : vs[0]'(by omega) ∈ markSet M_tgt := h0eq ▸ hhead
-  have h0lt : vs[0]'(by omega) < G_off.n := hlt _ (List.getElem_mem (by omega))
+  have h0T : vs[0]'(by wr_omega) ∈ markSet M_tgt := h0eq ▸ hhead
+  have h0lt : vs[0]'(by wr_omega) < G_off.n := hlt _ (List.getElem_mem (by wr_omega))
   exact (hclosed _ h1q _ hnbr0).1 (Or.inl h0T) (hnone _ h0lt h0T)
 
 /-! ## 3. Word-RAM Procedure 1: `escapeScan` -/
@@ -626,7 +626,7 @@ private lemma escScanPrefix_eq_take (n u : ℕ) (M_tgt M_blk : List ℕ) (init :
   | zero => intro _; simp [escScanPrefix, escScan]
   | succ k ih =>
     intro hk
-    rw [escScanPrefix, ih (by omega), escScan_take_succ _ _ _ _ _ _ (by omega)]
+    rw [escScanPrefix, ih (by wr_omega), escScan_take_succ _ _ _ _ _ _ (by wr_omega)]
 
 theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hproc : prog.procs[f]? = some escapeScan) :
@@ -635,7 +635,7 @@ theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨G_off, M_src, M_tgt, M_blk, par, Qs, u⟩ with
     hG hTlen hBlen hgood hu hofit hbfit hparfit hqfit htfit hblfit
   have hu_lt : u < G_off.n := hgood.q_lt u hu
-  have hu1_le : u + 1 ≤ G_off.n := by omega
+  have hu1_le : u + 1 ≤ G_off.n := by wr_omega
   have hst_u : start (incNbrList G_off) u + (incNbrList G_off u).length =
       start (incNbrList G_off) (u + 1) := (start_succ (incNbrList G_off) u).symm
   have hst_le : start (incNbrList G_off) (u + 1) ≤ start (incNbrList G_off) G_off.n :=
@@ -646,9 +646,9 @@ theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     length_offsets G_off.n (incNbrList G_off)
   sep_apply (adj_eq o b G_off.n (incNbrList G_off)).symm
   sep_step -- lo := mem[o + u]
-  rw [offsets_getElem_eq (incNbrList G_off) (by omega)] at hlo; subst hlo
+  rw [offsets_getElem_eq (incNbrList G_off) (by wr_omega)] at hlo; subst hlo
   sep_step -- hi := mem[o + u + 1]
-  rw [offsets_getElem_of_eq (incNbrList G_off) (i := u + 1) (by omega) hu1_le] at hhi; subst hhi
+  rw [offsets_getElem_of_eq (incNbrList G_off) (i := u + 1) (by wr_omega) hu1_le] at hhi; subst hhi
   sep_step -- v := 0
   sep_for (fun r v_t =>
     let st := escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u)
@@ -662,25 +662,25 @@ theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pPar st.1, Assn.list pQ (qcells G_off.n st.2),
        Assn.list pTgt M_tgt, Assn.list pBlk M_blk]⟩) with v_t
   · obtain ⟨idx, rfl⟩ : ∃ idx, r = start (incNbrList G_off) u + idx :=
-      ⟨r - start (incNbrList G_off) u, by omega⟩
-    have hidx_lt : idx < (incNbrList G_off u).length := by omega
+      ⟨r - start (incNbrList G_off) u, by wr_omega⟩
+    have hidx_lt : idx < (incNbrList G_off u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start (incNbrList G_off) u + idx + 1 - start (incNbrList G_off) u = idx + 1 by omega]
+    rw [show start (incNbrList G_off) u + idx + 1 - start (incNbrList G_off) u = idx + 1 by wr_omega]
     have htake_vs : ∀ y ∈ (incNbrList G_off u).take idx, y < G_off.n ∧ hasEdge G_off u y := by
       intro y hy
       have hadj := (mem_incNbrList_hasEdge_iff G_off u y).mp (List.mem_of_mem_take hy)
       exact ⟨(hasEdge_lt hG hadj).2, hadj⟩
-    have hpre_eq := escScanPrefix_eq_take G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx (by omega)
+    have hpre_eq := escScanPrefix_eq_take G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx (by wr_omega)
     have hspec := escScan_spec hTlen hBlen ((incNbrList G_off u).take idx) htake_vs hgood hu
     rw [← hpre_eq] at hspec
     rcases hspec with ⟨hg_cur, _, _, _, _⟩
     have hpar_len := hg_cur.par_len
     have hq_len := length_qcells G_off.n
       (escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx).2
-    have hv_get : (targets G_off.n (incNbrList G_off))[start (incNbrList G_off) u + idx]'(by omega) =
+    have hv_get : (targets G_off.n (incNbrList G_off))[start (incNbrList G_off) u + idx]'(by wr_omega) =
         (incNbrList G_off u).getD idx 0 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega), targets_getD hu_lt hidx_lt]
-    set v_val := (incNbrList G_off u).getD idx 0
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega), targets_getD hu_lt hidx_lt]
+    wr_set v_val := (incNbrList G_off u).getD idx 0
     have hv_mem : v_val ∈ incNbrList G_off u := by
       dsimp [v_val]; rw [List.getD_eq_getElem _ _ hidx_lt]; exact List.getElem_mem hidx_lt
     have hv_adj : hasEdge G_off u v_val := (mem_incNbrList_hasEdge_iff G_off u v_val).mp hv_mem
@@ -689,13 +689,13 @@ theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
         escRelax G_off.n u M_tgt M_blk
           (escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx) v_val := rfl
     rw [hstep_eq]
-    have hpar_get : (escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx).1[v_val]'(by omega) =
+    have hpar_get : (escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx).1[v_val]'(by wr_omega) =
         (escScanPrefix G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) idx).1.getD v_val 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have htgt_get : M_tgt[v_val]'(by omega) = M_tgt.getD v_val 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hblk_get : M_blk[v_val]'(by omega) = M_blk.getD v_val 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have htgt_get : M_tgt[v_val]'(by wr_omega) = M_tgt.getD v_val 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hblk_get : M_blk[v_val]'(by wr_omega) = M_blk.getD v_val 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- v := mem[b + r]
     rw [hv_get] at hv; subst hv
     sep_step -- if mem[par + v] == n
@@ -742,7 +742,7 @@ theorem escapeScan_meets {w : ℕ} {prog : Program} {f : ℕ}
         (start (incNbrList G_off) (u + 1) - start (incNbrList G_off) u) =
         escScan G_off.n u M_tgt M_blk (par, Qs) (incNbrList G_off u) := by
       rw [show start (incNbrList G_off) (u + 1) - start (incNbrList G_off) u =
-            (incNbrList G_off u).length by omega,
+            (incNbrList G_off u).length by wr_omega,
         escScanPrefix_eq_take _ _ _ _ _ _ _ le_rfl, List.take_length]
     rw [hfin]
     sep_apply (adj_eq o b G_off.n (incNbrList G_off))
@@ -790,11 +790,11 @@ private lemma escReconstructList_eq_of_gt {G_off : Graph} {M_src M_tgt M_blk par
       escReconstructList par f1 cur = escReconstructList par f2 cur := by
   intro f1
   induction f1 with
-  | zero => intro _ _ _ h1 _; omega
+  | zero => intro _ _ _ h1 _; wr_omega
   | succ f1 ih =>
     intro f2 cur hcur h1 h2
     cases f2 with
-    | zero => omega
+    | zero => wr_omega
     | succ f2 =>
       simp only [escReconstructList]
       split_ifs with heq
@@ -802,7 +802,7 @@ private lemma escReconstructList_eq_of_gt {G_off : Graph} {M_src M_tgt M_blk par
       · rcases hg.q_parent cur hcur with ⟨_, hp⟩ | ⟨_, _, _, hpq, _, hidx⟩
         · exact (heq hp).elim
         · congr 1
-          exact ih f2 (par.getD cur 0) hpq (by omega) (by omega)
+          exact ih f2 (par.getD cur 0) hpq (by wr_omega) (by wr_omega)
 
 private structure EscRecInv (n : ℕ) (par Qs : List ℕ) (found : ℕ) (full : List ℕ)
     (cur : ℕ) (pref : List ℕ) : Prop where
@@ -825,9 +825,9 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
   rcases hgood.nonq_par found hf_lt hf_notq hf_vis with ⟨_, huq, _⟩
   have hu_lt : par.getD found 0 < G_off.n := hgood.q_lt _ huq
   have hf_ne_u : par.getD found 0 ≠ found := fun h => hf_notq (h ▸ huq)
-  set full := found :: escReconstructList par G_off.n (par.getD found 0)
+  wr_set full := found :: escReconstructList par G_off.n (par.getD found 0)
   have hfull_len : full.length ≤ G_off.n := (escReconstruct_sound hgood hf_lt hf_tgt hf_vis hdisj).2
-  have hf_get : par[found]'(by omega) = par.getD found 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hf_get : par[found]'(by wr_omega) = par.getD found 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step -- cur := found
   sep_step -- len := 0
   sep_step -- p := mem[par + cur]
@@ -857,8 +857,8 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [List.length_append] at hlen_eq
       have hpos : 0 < (if pref = [] then full else escReconstructList par G_off.n cur).length :=
         List.length_pos_of_ne_nil hne_rem
-      omega
-    have hpad_len : (padList G_off.n pref).length = G_off.n := length_padList (by omega)
+      wr_omega
+    have hpad_len : (padList G_off.n pref).length = G_off.n := length_padList (by wr_omega)
     have hnext_q : par.getD cur 0 ∈ Qs := by
       rcases hcase with ⟨_, rfl⟩ | ⟨_, hcq⟩
       · exact huq
@@ -866,15 +866,15 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
         · exact (hp_ne hpeq).elim
         · exact hpq
     have hnext_lt : par.getD cur 0 < G_off.n := hgood.q_lt _ hnext_q
-    have hnext_get : par[par.getD cur 0]'(by omega) = par.getD (par.getD cur 0) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hnext_get : par[par.getD cur 0]'(by wr_omega) = par.getD (par.getD cur 0) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- mem[out + len] := cur
     sep_step -- len := len + 1
     sep_step -- cur := p
     sep_step -- p := mem[par + cur]
     rw [hnext_get]
     have hpad_step : (padList G_off.n pref).set pref.length cur = padList G_off.n (pref ++ [cur]) :=
-      padList_set_append (by omega) cur
+      padList_set_append (by wr_omega) cur
     have hsplit_next :
         (pref ++ [cur]) ++
           (if pref ++ [cur] = [] then full else escReconstructList par G_off.n (par.getD cur 0)) =
@@ -887,14 +887,14 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
         have hstep_l : escReconstructList par G_off.n cur =
             cur :: escReconstructList par G_off.n (par.getD cur 0) := by
           cases hN : G_off.n with
-          | zero => omega
+          | zero => wr_omega
           | succ n' =>
             simp only [escReconstructList, hp_ne, ↓reduceIte]
             congr 1
             rcases hgood.q_parent cur hcq with ⟨_, hpeq⟩ | ⟨_, _, _, hpq, _, hidx'⟩
             · exact (hp_ne hpeq).elim
             · exact escReconstructList_eq_of_gt hgood n' (n' + 1) (par.getD cur 0) hpq
-                (by omega) (by omega)
+                (by wr_omega) (by wr_omega)
         rw [List.append_assoc, List.singleton_append, ← hstep_l, hsplit]
     have hrec_next : EscRecInv G_off.n par Qs found full (par.getD cur 0) (pref ++ [cur]) :=
       ⟨hnext_lt, Or.inr ⟨List.append_ne_nil_of_right_ne_nil _ (List.cons_ne_nil _ _), hnext_q⟩,
@@ -903,9 +903,9 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_apply (congrArg (Assn.list pOut) hpad_step)
     have hcr : (60 * (↑G_off.n - ↑pref.length) + 30 - 25 : ℤ) =
         (60 * (↑G_off.n - ↑(pref ++ [cur]).length) + 30) + 35 := by
-      simp only [List.length_append, List.length_singleton]; push_cast; omega
+      simp only [List.length_append, List.length_singleton]; push_cast; wr_omega
     rw [hcr, Assn.credits_add]
-    have hcr_gc : Assn.credits 35 ≤ Assn.gc := Assn.credits_le_gc (by omega)
+    have hcr_gc : Assn.credits 35 ≤ Assn.gc := Assn.credits_le_gc (by wr_omega)
     have hrearr :
         (Assn.credits (60 * (↑G_off.n - ↑(pref ++ [cur]).length) + 30) * Assn.credits 35) *
           [Assn.list pPar par, Assn.list pOut (padList G_off.n (pref ++ [cur]))].prod =
@@ -914,7 +914,7 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
           Assn.credits 35 := by ac_rfl
     rw [hrearr]
     refine Assn.mul_le_mul_of_le (Assn.le_iSup_of (par.getD cur 0, pref ++ [cur]) ?_) hcr_gc
-    refine Assn.le_pure_mul (by simp only [List.length_append, List.length_singleton]; omega) ?_
+    refine Assn.le_pure_mul (by simp only [List.length_append, List.length_singleton]; wr_omega) ?_
     rw [mul_assoc]
     exact Assn.le_pure_mul ⟨by simp only [List.length_append, List.length_singleton], hrec_next⟩ le_rfl
   · rcases hinv with ⟨hcur_lt, hcase, hsplit⟩
@@ -928,14 +928,14 @@ theorem escapeReconstruct_meets {w : ℕ} {prog : Program} {f : ℕ}
     simp only [hne0, ↓reduceIte] at hsplit
     have hlast_eq : escReconstructList par G_off.n cur = [cur] := by
       cases hN : G_off.n with
-      | zero => omega
+      | zero => wr_omega
       | succ n' => simp only [escReconstructList, hp_eq, ↓reduceIte]
     rw [hlast_eq] at hsplit
     have hpref_lt : pref.length < G_off.n := by
       have := congrArg List.length hsplit
       rw [List.length_append, List.length_singleton] at this
-      omega
-    have hpad_len : (padList G_off.n pref).length = G_off.n := length_padList (by omega)
+      wr_omega
+    have hpad_len : (padList G_off.n pref).length = G_off.n := length_padList (by wr_omega)
     sep_step -- mem[out + len] := cur
     sep_step -- len := len + 1
     sep_step -- return len
@@ -973,7 +973,7 @@ lemma escSeedFill_par_lt (n : ℕ) (M_src : List ℕ) (hM : M_src.length = n)
     (k : ℕ) (hk : k ≤ n) (x : ℕ) (hx : x < k) :
     (escSeedFill n M_src k).1.getD x 0 = (escSeedPrefix n M_src k).1.getD x 0 := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     have h1 := escSeedFill_len n M_src k
     have h2 := escSeedPrefix_len n M_src k
@@ -981,15 +981,15 @@ lemma escSeedFill_par_lt (n : ℕ) (M_src : List ℕ) (hM : M_src.length = n)
     by_cases hxk : x = k
     · subst hxk
       split_ifs with hsrc
-      · rw [getD_set_self (by omega), getD_set_self (by omega)]
-      · rw [getD_set_self (by omega)]
-        rcases escSeedPrefix_props M_src hM x (by omega) with ⟨_, _, hlt, _, hpar⟩
-        rcases hpar x (by omega) with ⟨hm, _⟩ | ⟨_, hp⟩
-        · have := hlt x hm; omega
+      · rw [getD_set_self (by wr_omega), getD_set_self (by wr_omega)]
+      · rw [getD_set_self (by wr_omega)]
+        rcases escSeedPrefix_props M_src hM x (by wr_omega) with ⟨_, _, hlt, _, hpar⟩
+        rcases hpar x (by wr_omega) with ⟨hm, _⟩ | ⟨_, hp⟩
+        · have := hlt x hm; wr_omega
         · exact hp.symm
     · split_ifs
-      · rw [getD_set_ne hxk, getD_set_ne hxk, ih (by omega) (by omega)]
-      · rw [getD_set_ne hxk, ih (by omega) (by omega)]
+      · rw [getD_set_ne hxk, getD_set_ne hxk, ih (by wr_omega) (by wr_omega)]
+      · rw [getD_set_ne hxk, ih (by wr_omega) (by wr_omega)]
 
 lemma escSeedFill_eq_prefix (n : ℕ) (M_src : List ℕ) (hM : M_src.length = n) :
     escSeedFill n M_src n = escSeedPrefix n M_src n := by
@@ -1023,11 +1023,11 @@ lemma EscLoopInv.step {G_off : Graph} {M_src M_tgt M_blk par Qs : List ℕ} {hd 
     ⟨(hasEdge_lt hG hadj).2, hadj⟩
   rcases escScan_spec hT hB (incNbrList G_off u) hvs hinv.good huq with
     ⟨hg', ⟨new, hq'⟩, hpar', hq_in', hpres⟩
-  refine ⟨hg', by rw [hq', List.length_append]; omega, ?_⟩
+  refine ⟨hg', by rw [hq', List.length_append]; wr_omega, ?_⟩
   intro w hw v hv
   have htake : st'.2.take (hd + 1) = Qs.take hd ++ [u] := by
     dsimp [st', u]
-    rw [hq', List.take_append_of_le_length (by omega), List.take_add_one,
+    rw [hq', List.take_append_of_le_length (by wr_omega), List.take_add_one,
       List.getElem?_eq_getElem hlt, List.getD_eq_getElem _ _ hlt, Option.toList_some]
   rw [htake, List.mem_append, List.mem_singleton] at hw
   rcases hw with hw_old | rfl
@@ -1053,19 +1053,19 @@ lemma escFindPrefix_props (n : ℕ) (M_tgt par : List ℕ) (hT : M_tgt.length = 
       escFindPrefix n M_tgt par k ∈ markSet M_tgt ∧
       par.getD (escFindPrefix n M_tgt par k) 0 < n) := by
   induction k with
-  | zero => left; exact ⟨rfl, fun _ h _ => by omega⟩
+  | zero => left; exact ⟨rfl, fun _ h _ => by wr_omega⟩
   | succ k ih =>
     simp only [escFindPrefix]
-    rcases ih (by omega) with ⟨hprev, hnone⟩ | ⟨hlt, htgt, hvis⟩
+    rcases ih (by wr_omega) with ⟨hprev, hnone⟩ | ⟨hlt, htgt, hvis⟩
     · split_ifs with hc
-      · right; exact ⟨by omega, ⟨by omega, hc.2.1⟩, hc.2.2⟩
+      · right; exact ⟨by wr_omega, ⟨by wr_omega, hc.2.1⟩, hc.2.2⟩
       · left; refine ⟨hprev, fun v hv hvt => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hv with hlt' | rfl
         · exact hnone v hlt' hvt
         · by_contra hne
-          have hle := hpar_le v (by omega)
-          exact hc ⟨hprev, hvt.2, by omega⟩
-    · rw [ite_eq_right_iff.mpr (fun hc => by omega)]
+          have hle := hpar_le v (by wr_omega)
+          exact hc ⟨hprev, hvt.2, by wr_omega⟩
+    · rw [ite_eq_right_iff.mpr (fun hc => by wr_omega)]
       right; exact ⟨hlt, htgt, hvis⟩
 
 /-- Multi-source escape-path BFS on CSR `(o, b)` of `G_off`:
@@ -1168,12 +1168,12 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
   · have hpar_len : (escSeedFill G_off.n M_src i).1.length = G_off.n := escSeedFill_len G_off.n M_src i
     have hq_len := length_qcells G_off.n (escSeedFill G_off.n M_src i).2
     have hq_eq := escSeedFill_q_eq G_off.n M_src i
-    have hq_props := escSeedPrefix_props M_src hSlen i (by omega)
+    have hq_props := escSeedPrefix_props M_src hSlen i (by wr_omega)
     have hq_lt : (escSeedFill G_off.n M_src i).2.length < G_off.n := by
       rw [hq_eq]
       have hle := length_le_of_nodup hq_props.2.1 hq_props.2.2.1
-      omega
-    have hsrc_get : M_src[i]'(by omega) = M_src.getD i 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+      wr_omega
+    have hsrc_get : M_src[i]'(by wr_omega) = M_src.getD i 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- mem[par + i] := n
     sep_step -- if mem[mSrc + i]
     · have hsrc_ne : M_src.getD i 0 ≠ 0 := by rw [← hsrc_get]; exact hcond
@@ -1226,7 +1226,7 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
       have hpre : (escScan G_off.n (Qs.getD hd 0) M_tgt M_blk (par, Qs) (incNbrList G_off (Qs.getD hd 0))).2.take (hd + 1) =
           Qs.take (hd + 1) := by
         obtain ⟨new, hnew⟩ := (escScan_spec hTlen hBlen (incNbrList G_off (Qs.getD hd 0)) hvs_u hgood huQ).2.1
-        rw [hnew, List.take_append_of_le_length (by omega)]
+        rw [hnew, List.take_append_of_le_length (by wr_omega)]
       have hdeg' := degsum_le (G := incNbrList G_off)
         (hstep.good.q_nodup.sublist (List.take_sublist (hd + 1) _))
         (fun x hx => hstep.good.q_lt x (List.mem_of_mem_take hx))
@@ -1235,10 +1235,10 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
       rw [qcells_getElem] at hu; subst hu
       sep_step -- hd := hd + 1
       sep_step from (G_off, M_src, M_tgt, M_blk, par, Qs, Qs.getD hd 0) -- tl := scanP(...)
-      rw [hpre]; push_cast; omega
+      rw [hpre]; push_cast; wr_omega
     · have hgood := hinv_1.good
       have hpar_len := hgood.par_len
-      have hhd_eq : hd = Qs.length := by have := hinv_1.hd_le; omega
+      have hhd_eq : hd = Qs.length := by have := hinv_1.hd_le; wr_omega
       have hhd_le_n : hd ≤ G_off.n := by rw [hhd_eq]; exact hgood.q_length_le
       have hdone : ∀ u ∈ Qs, ∀ v ∈ incNbrList G_off u,
           ((v ∈ markSet M_tgt ∨ v ∉ markSet M_blk) → par.getD v 0 ≠ G_off.n) ∧
@@ -1258,31 +1258,31 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
            Assn.list pSrc M_src, Assn.list pTgt M_tgt, Assn.list pBlk M_blk,
            Assn.list work par, Assn.list (work + G_off.n) (qcells G_off.n Qs),
            Assn.list out (List.replicate G_off.n 0)]⟩)
-      · have htgt_get : M_tgt[v]'(by omega) = M_tgt.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-        have hpar_get : par[v]'(by omega) = par.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+      · have htgt_get : M_tgt[v]'(by wr_omega) = M_tgt.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+        have hpar_get : par[v]'(by wr_omega) = par.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
         sep_step -- if found == n
         · sep_step -- if mem[mTgt + v]
           · sep_step -- if mem[par + v] < n
             · sep_step -- found := v
-              have hfp1 : escFindPrefix G_off.n M_tgt par v = G_off.n := by omega
-              have ht1 : M_tgt.getD v 0 ≠ 0 := by omega
-              have hp1 : par.getD v 0 < G_off.n := by omega
+              have hfp1 : escFindPrefix G_off.n M_tgt par v = G_off.n := by wr_omega
+              have ht1 : M_tgt.getD v 0 ≠ 0 := by wr_omega
+              have hp1 : par.getD v 0 < G_off.n := by wr_omega
               have hnext : escFindPrefix G_off.n M_tgt par (v + 1) = v := by
                 simp only [escFindPrefix, hfp1, ht1, hp1, ↓reduceIte, ne_eq, not_false_eq_true, and_self]
               rw [hnext]
             · have hnext : escFindPrefix G_off.n M_tgt par (v + 1) = escFindPrefix G_off.n M_tgt par v := by
                 simp only [escFindPrefix]
-                rw [ite_eq_right_iff.mpr (fun hc => by omega)]
+                rw [ite_eq_right_iff.mpr (fun hc => by wr_omega)]
               rw [hnext]; sep_run
           · have hnext : escFindPrefix G_off.n M_tgt par (v + 1) = escFindPrefix G_off.n M_tgt par v := by
               simp only [escFindPrefix]
-              rw [ite_eq_right_iff.mpr (fun hc => by omega)]
+              rw [ite_eq_right_iff.mpr (fun hc => by wr_omega)]
             rw [hnext]; sep_run
         · have hnext : escFindPrefix G_off.n M_tgt par (v + 1) = escFindPrefix G_off.n M_tgt par v := by
             simp only [escFindPrefix]
-            rw [ite_eq_right_iff.mpr (fun hc => by omega)]
+            rw [ite_eq_right_iff.mpr (fun hc => by wr_omega)]
           rw [hnext]; sep_run
-      · set found := escFindPrefix G_off.n M_tgt par G_off.n
+      · wr_set found := escFindPrefix G_off.n M_tgt par G_off.n
         have hfp := escFindPrefix_props G_off.n M_tgt par hTlen hgood.par_le G_off.n le_rfl
         have hwork_blk : Assn.list work par * Assn.list (work + G_off.n) (qcells G_off.n Qs) ≤
             Assn.block work (G_off.n + G_off.n) := by
@@ -1292,7 +1292,7 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
           exact le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (Assn.block_add work G_off.n G_off.n).symm)
         sep_step -- if found < n
         · rcases hfp with ⟨heq, _⟩ | ⟨hf_lt, hf_tgt, hf_vis⟩
-          · omega
+          · wr_omega
           · have hf_ne : par.getD found 0 ≠ G_off.n := Nat.ne_of_lt hf_vis
             sep_step from (G_off, M_src, M_tgt, M_blk, par, Qs, found) -- len := recP(...)
             sep_apply hwork_blk
@@ -1306,8 +1306,8 @@ theorem escapeBfs_meets {w : ℕ} {prog : Program} {f scanP recP : ℕ}
             sep_apply (congrArg (Assn.list out) hpad_nil)
             sep_run
             intro _; exact no_escapePath_of_unreached hgood hdone hnone
-          · omega
-  · simp only [escapeBfsCost]; push_cast; omega
+          · wr_omega
+  · simp only [escapeBfsCost]; push_cast; wr_omega
 
 /-! ## 6. Bridges from `escapeBfs` to GM13 dividingness and `H`-paths -/
 
@@ -1347,17 +1347,17 @@ theorem escapeBfs_dividing_of_none {G : Graph} (hG : G.IsValid)
       have hhe : hasEdge (offWallGraph G we mz) (vs[k]'hk) (vs[k + 1]'hk0) :=
         (hasEdge_iff_exists_fin _ _ _).mpr ⟨e', hj'⟩
       exact (hasEdge_lt hvalid hhe).1
-    · rcases hadj (k - 1) (by omega) with ⟨e', hj'⟩
+    · rcases hadj (k - 1) (by wr_omega) with ⟨e', hj'⟩
       have hvalid := offWallGraph_isValid hG we mz
-      have hhe : hasEdge (offWallGraph G we mz) (vs[k - 1]'(by omega)) (vs[k]'hk) := by
-        have heq : k - 1 + 1 = k := by omega
+      have hhe : hasEdge (offWallGraph G we mz) (vs[k - 1]'(by wr_omega)) (vs[k]'hk) := by
+        have heq : k - 1 + 1 = k := by wr_omega
         exact (hasEdge_iff_exists_fin _ _ _).mpr ⟨e', by simpa only [heq] using hj'⟩
       exact (hasEdge_lt hvalid hhe).2
   · cases hrev : vs.reverse with
     | nil =>
       have hlen0 := congrArg List.length hrev
       simp only [List.length_reverse, List.length_nil] at hlen0
-      omega
+      wr_omega
     | cons a as =>
       have hl : vs.getLastD 0 = a := by
         have h1 : vs.getLastD 0 = vs.getLast hne := by
@@ -1373,17 +1373,17 @@ theorem escapeBfs_dividing_of_none {G : Graph} (hG : G.IsValid)
     rwa [h1]
   · intro i hi0 hi1
     rw [List.length_reverse] at hi1
-    have hidx : vs.reverse.getD i 0 = vs[vs.length - 1 - i]'(by omega) := by
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_reverse]; omega), List.getElem_reverse]
+    have hidx : vs.reverse.getD i 0 = vs[vs.length - 1 - i]'(by wr_omega) := by
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_reverse]; wr_omega), List.getElem_reverse]
     rw [hidx]
-    have hnotW := hint (vs.length - 1 - i) (by omega) (by omega) (by omega)
+    have hnotW := hint (vs.length - 1 - i) (by wr_omega) (by wr_omega) (by wr_omega)
     exact ⟨hnotW, fun h => hnotW h.1,
       fun h => hnotW (hsub_V h.1)⟩
   · intro i hi
     rw [List.length_reverse] at hi
     rw [List.getElem_reverse, List.getElem_reverse]
-    rcases hadj (vs.length - 1 - (i + 1)) (by omega) with ⟨e', hj'⟩
-    have heq : vs.length - 1 - (i + 1) + 1 = vs.length - 1 - i := by omega
+    rcases hadj (vs.length - 1 - (i + 1)) (by wr_omega) with ⟨e', hj'⟩
+    have heq : vs.length - 1 - (i + 1) + 1 = vs.length - 1 - i := by wr_omega
     exact hasEdge_symm ((hasEdge_iff_exists_fin _ _ _).mpr ⟨e', by simpa only [heq] using hj'⟩)
 
 end MinorDecomp.Wall

@@ -57,7 +57,7 @@ lemma dynImprove_claim_6_3 {V : Type*} [Fintype V] [DecidableEq V]
     simp only [ubAppStrict, Finset.mem_filter, not_and] at htNotUB
     by_cases hsh : T.height t < h (j + 1)
     · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨ht, hsh⟩)
-    · have hdeep' : h (j + 1) ≤ T.height t := by omega
+    · have hdeep' : h (j + 1) ≤ T.height t := by wr_omega
       have hbig' : n (j + 1) ≤ T.size t := Nat.le_of_not_lt (htNotUB htApp hdeep')
       exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨ht, hbig'⟩)
   have hsum_shal : ∑ t ∈ Pshal, T.height t ≤ 2 * P.card * h (j + 1) := by
@@ -87,7 +87,7 @@ lemma dynImprove_claim_6_3 {V : Type*} [Fintype V] [DecidableEq V]
         _ ≤ n j := hsmall
         _ = n (j + 1) * h (j + 1) := hrel_n
         _ = h (j + 1) * n (j + 1) := Nat.mul_comm _ _
-    exact Nat.le_of_mul_le_mul_right hmul_le (by omega)
+    exact Nat.le_of_mul_le_mul_right hmul_le (by wr_omega)
   have hsum_big : ∑ t ∈ Pbig, T.height t ≤ P.card * h (j + 1) := by
     calc ∑ t ∈ Pbig, T.height t
         ≤ ∑ _t ∈ Pbig, P.card := Finset.sum_le_sum fun t ht =>
@@ -99,11 +99,11 @@ lemma dynImprove_claim_6_3 {V : Type*} [Fintype V] [DecidableEq V]
     have h1 : ∑ t ∈ Pfound, T.height t ≤ ∑ t ∈ Pshal ∪ Pbig, T.height t :=
       Finset.sum_le_sum_of_subset_of_nonneg hcover (fun _ _ _ => Nat.zero_le _)
     have h2 : ∑ t ∈ Pshal ∪ Pbig, T.height t ≤ (∑ t ∈ Pshal, T.height t) + ∑ t ∈ Pbig, T.height t := by
-      have := Finset.sum_union_inter (s₁ := Pshal) (s₂ := Pbig) (f := T.height); omega
+      have := Finset.sum_union_inter (s₁ := Pshal) (s₂ := Pbig) (f := T.height); wr_omega
     have h3 : P.card ≤ P.card * h (j + 1) := Nat.le_mul_of_pos_right _ hh_pos
     have h5 : 5 * P.card * h (j + 1) = P.card * h (j + 1) + 2 * P.card * h (j + 1) +
         P.card * h (j + 1) + P.card * h (j + 1) := by ring
-    omega
+    wr_omega
   have hP_lb : P.card * (20 * C * L * h (j + 1)) ≤ 2 * ∑ t ∈ P, T.height t := by
     have h1 : P.card * h j ≤ T.height r * T.height r := by
       rw [hP_card]; exact Nat.mul_le_mul_left _ hdeep
@@ -117,7 +117,7 @@ lemma dynImprove_claim_6_3 {V : Type*} [Fintype V] [DecidableEq V]
           Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right L (Nat.mul_le_mul_left (2 * C) hsum_found))
       _ = P.card * (20 * C * L * h (j + 1)) := by ring
   have h2le := le_trans hlhs_le hP_lb
-  omega
+  wr_omega
 
 /-- Loop invariant for the stack-driven DFS `hiUnbalLoopModel` on `T = D.tree`. -/
 private structure DynUnbalLoopInvAt {m : ℕ} (T : RootedTree (Fin m)) (nid : Fin m → ℕ)
@@ -175,11 +175,11 @@ private lemma disjoint_subtree_of_mem_appendices {V : Type*} [Fintype V] [Decida
     · by_cases hwr : w = r
       · exact absurd (T.ancestor_antisymm ha_sub (hwr ▸ haw)) (hwr ▸ hwa)
       · cases hpw : T.parent w with
-        | none => rw [T.parent_eq_none_iff.mp hpw, T.depth_root] at hdw; omega
+        | none => rw [T.parent_eq_none_iff.mp hpw, T.depth_root] at hdw; wr_omega
         | some q =>
           have hqP := hP.2.2 w hw hwr q hpw
           have hdq := T.depth_eq_succ_of_parent hpw
-          exact ih q hqP (by omega) (T.ancestor_parent_of_ne haw (Ne.symm hwa) hpw)
+          exact ih q hqP (by wr_omega) (T.ancestor_parent_of_ne haw (Ne.symm hwa) hpw)
 
 /-- Single-step preservation of `DynUnbalLoopInv` and `HiUnbalStepLivePre`, separated with plain
 numeric parameters so `omega` and `whnf` never expand `leanHeightStepCLin` or `leanRefinePotConst`. -/
@@ -221,33 +221,33 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
     DynUnbalLoopInv T nid c aLen Cpot Llog st' ∧
     st.outW.length < st'.outW.length := by
   obtain ⟨stN_fin, outW_fin, hinv⟩ := hinv_ex
-  set top := st.stN.length
-  set top1 := top - 1
+  wr_set top := st.stN.length
+  wr_set top1 := top - 1
   have hstN_len : stN_fin.length = top := by dsimp only [top]; rw [← hinv.stN_map, List.length_map]
-  have htop1_lt : top1 < stN_fin.length := by omega
-  set r : Fin m := stN_fin[top1]'htop1_lt
-  set j : ℕ := st.stJ.getD top1 0
+  have htop1_lt : top1 < stN_fin.length := by wr_omega
+  wr_set r : Fin m := stN_fin[top1]'htop1_lt
+  wr_set j : ℕ := st.stJ.getD top1 0
   have hr_nid : st.stN.getD top1 0 = nid r := by
-    rw [← hinv.stN_map, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map]
+    rw [← hinv.stN_map, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map]
   obtain ⟨hj1, hja, hr_deep, hr_small⟩ := hinv.stack_ok top1 htop1_lt
   have hr_live : ∃ v : Fin m, nid v = nid r := ⟨r, rfl⟩
   have hHr : heightL.getD (nid r) 0 = T.height r := hH r
   obtain ⟨P, side, hPmap, hSmap, hPnd, hSnd, hPlen, hSlen, hPref, hTop, hSum, hAppEq, hAppP,
     hAppD, hAppC⟩ :=
     hiLongestPathModel_tree_props T leftL rightL heightL nid hnid_lt hch hH (T.height r) r le_rfl
-  set lp := hiLongestPathModel cap leftL rightL heightL (heightL.getD (nid r) 0) (nid r)
+  wr_set lp := hiLongestPathModel cap leftL rightL heightL (heightL.getD (nid r) 0) (nid r)
   have hPmap' : P.map nid = lp.1 := by rw [hPmap, ← hHr]
   have hSmap' : side.map nid = lp.2 := by rw [hSmap, ← hHr]
-  set stN1_fin := stN_fin.take top1
+  wr_set stN1_fin := stN_fin.take top1
   have hstN1_len : stN1_fin.length = top1 := by simp [stN1_fin, hstN_len, top1]
   have hstN_split : stN_fin = stN1_fin ++ [r] := by
     have h1 := List.take_append_drop top1 stN_fin
     have h2 : stN_fin.drop top1 = [r] := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro idx hi1 hi2
         simp only [List.length_singleton] at hi2
-        have hi0 : idx = 0 := by omega
+        have hi0 : idx = 0 := by wr_omega
         subst hi0; simp [List.getElem_drop, r]
     rw [h2] at h1; exact h1.symm
   have hr_not_stN1 : r ∉ stN1_fin := by
@@ -263,11 +263,11 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
     have h1 : outW_fin.toFinset.card + (T.subtree r).card ≤ m := by
       have hu := Finset.card_union_of_disjoint hdisj.symm
       have hle := Finset.card_le_univ (outW_fin.toFinset ∪ T.subtree r)
-      rw [Fintype.card_fin] at hle; omega
+      rw [Fintype.card_fin] at hle; wr_omega
     have h2 : st.outW.length = outW_fin.toFinset.card := by
       rw [← hinv.outW_map, List.length_map, List.toFinset_card_of_nodup hinv.outW_nodup]
     have h3 : T.height r ≤ (T.subtree r).card := T.height_le_size r
-    omega
+    wr_omega
   have htop1_add_side : top1 + side.length ≤ m := by
     have hdisj_st : Disjoint stN1_fin.toFinset side.toFinset := by
       rw [Finset.disjoint_left]; intro x hx1 hx2
@@ -279,7 +279,7 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
     have h1 : stN1_fin.toFinset.card + side.toFinset.card ≤ m := by
       have hu := Finset.card_union_of_disjoint hdisj_st
       have hle := Finset.card_le_univ (stN1_fin.toFinset ∪ side.toFinset)
-      rw [Fintype.card_fin] at hle; omega
+      rw [Fintype.card_fin] at hle; wr_omega
     rw [List.toFinset_card_of_nodup hstN1_nodup, List.toFinset_card_of_nodup hSnd, hstN1_len] at h1
     exact h1
   have htop_le_m : top ≤ m := by
@@ -293,20 +293,20 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
   have hja_ws : j < aLen →
       cap + cap + hs.getD (j + 1) 0 + ns.getD (j + 1) 0 + (j + 1) + 32 < 2 ^ ws := by
     intro hlt
-    obtain ⟨hhj, hnj⟩ := hseq_eq (j + 1) (by omega) (by omega)
+    obtain ⟨hhj, hnj⟩ := hseq_eq (j + 1) (by wr_omega) (by wr_omega)
     have hH_le_2 : seqH c aLen (j + 1) ≤ seqH c aLen 2 := by
-      unfold seqH; exact Nat.pow_le_pow_right (by omega) (by omega)
+      unfold seqH; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     have hN_le_2 : seqN c aLen (j + 1) ≤ seqN c aLen 2 := by
-      unfold seqN; apply Nat.pow_le_pow_right (by omega)
+      unfold seqN; apply Nat.pow_le_pow_right (by wr_omega)
       have h1 := two_mul_triNum (aLen - (j + 1) + 1)
       have h2 := two_mul_triNum (aLen - 2 + 1)
       have h3 : (aLen - (j + 1) + 1) * (aLen - (j + 1) + 1 + 1) ≤
-          (aLen - 2 + 1) * (aLen - 2 + 1 + 1) := Nat.mul_le_mul (by omega) (by omega)
-      omega
-    rw [hhj, hnj]; omega
+          (aLen - 2 + 1) * (aLen - 2 + 1 + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
+    rw [hhj, hnj]; wr_omega
   have hstepPre : HiUnbalStepLivePre ws (fun x => ∃ v : Fin m, nid v = x)
       ⟨cap, aLen, cap, cap, cap, leftL, rightL, heightL, sizeL, hs, ns, st⟩ := by
-    refine ⟨hpos, by rw [hinv.stJ_len, hstN_len], by dsimp only; omega,
+    refine ⟨hpos, by rw [hinv.stJ_len, hstN_len], by dsimp only; wr_omega,
       hL_len, hR_len, hH_len, hS_len, hhs_len, hns_len,
       hr_nid ▸ hr_live, hlive, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · change (hiLongestPathModel cap leftL rightL heightL
@@ -315,22 +315,22 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
       rw [hr_nid]; change lp.1.length = heightL.getD (nid r) 0
       rw [← hPmap', List.length_map, hPlen, hHr]
     · change st.outW.length + heightL.getD (st.stN.getD top1 0) 0 ≤ cap
-      rw [hr_nid, hHr]; omega
+      rw [hr_nid, hHr]; wr_omega
     · change heightL.getD (st.stN.getD top1 0) 0 ≤ cap
-      rw [hr_nid, hHr]; omega
+      rw [hr_nid, hHr]; wr_omega
     · change top1 + (hiLongestPathModel cap leftL rightL heightL
         (heightL.getD (st.stN.getD top1 0) 0) (st.stN.getD top1 0)).2.length ≤ cap
-      rw [hr_nid]; change top1 + lp.2.length ≤ cap; omega
+      rw [hr_nid]; change top1 + lp.2.length ≤ cap; wr_omega
     · intro s0 hs0
       change s0 ∈ (hiLongestPathModel cap leftL rightL heightL
         (heightL.getD (st.stN.getD top1 0) 0) (st.stN.getD top1 0)).2 at hs0
       rw [hr_nid] at hs0; exact hside_lt_cap s0 hs0
     · intro hlt; exact hja_ws hlt
-    · dsimp only; omega
-  set hNext := hs.getD (j + 1) 0
-  set nNext := ns.getD (j + 1) 0
-  obtain ⟨hhNext_eq, hnNext_eq⟩ := hseq_eq (j + 1) (by omega) (by omega)
-  set pushed_fin : List (Fin m) := side.filter fun t =>
+    · dsimp only; wr_omega
+  wr_set hNext := hs.getD (j + 1) 0
+  wr_set nNext := ns.getD (j + 1) 0
+  obtain ⟨hhNext_eq, hnNext_eq⟩ := hseq_eq (j + 1) (by wr_omega) (by wr_omega)
+  wr_set pushed_fin : List (Fin m) := side.filter fun t =>
     decide (seqH c aLen (j + 1) ≤ T.height t ∧ T.size t < seqN c aLen (j + 1))
   have hpushed_map : pushed_fin.map nid =
       hiFilterPushModel lp.2 heightL sizeL hNext nNext := by
@@ -400,34 +400,34 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
     intro i hi
     dsimp only
     by_cases hilt : i < top1
-    · have hr'_eq : (stN1_fin ++ pushed_fin)[i]'hi = stN_fin[i]'(by omega) := by
-        rw [List.getElem_append_left (by omega)]; simp [stN1_fin]
+    · have hr'_eq : (stN1_fin ++ pushed_fin)[i]'hi = stN_fin[i]'(by wr_omega) := by
+        rw [List.getElem_append_left (by wr_omega)]; simp [stN1_fin]
       have hj'_eq : (st.stJ.take top1 ++ List.replicate pushed_fin.length (j + 1)).getD i 0 =
           st.stJ.getD i 0 := by
         have htake_len : (st.stJ.take top1).length = top1 := by
-          rw [List.length_take]; have := hinv.stJ_len; omega
-        rw [List.getD_eq_getElem _ _ (by simp [htake_len]; omega),
-          List.getElem_append_left (by omega), List.getElem_take,
-          List.getD_eq_getElem _ _ (by have := hinv.stJ_len; omega)]
+          rw [List.length_take]; have := hinv.stJ_len; wr_omega
+        rw [List.getD_eq_getElem _ _ (by simp [htake_len]; wr_omega),
+          List.getElem_append_left (by wr_omega), List.getElem_take,
+          List.getD_eq_getElem _ _ (by have := hinv.stJ_len; wr_omega)]
       rw [hr'_eq, hj'_eq]
-      exact hinv.stack_ok i (by omega)
+      exact hinv.stack_ok i (by wr_omega)
     · have htake_len : (st.stJ.take top1).length = top1 := by
-        rw [List.length_take]; have := hinv.stJ_len; omega
-      have hi_sub : i - top1 < pushed_fin.length := by simp at hi; omega
+        rw [List.length_take]; have := hinv.stJ_len; wr_omega
+      have hi_sub : i - top1 < pushed_fin.length := by simp at hi; wr_omega
       have hr'_mem : (stN1_fin ++ pushed_fin)[i]'hi ∈ pushed_fin := by
-        rw [List.getElem_append_right (by omega)]
+        rw [List.getElem_append_right (by wr_omega)]
         exact List.getElem_mem (by rw [hstN1_len]; exact hi_sub)
       have hj'_eq : (st.stJ.take top1 ++ List.replicate pushed_fin.length (j + 1)).getD i 0 = j + 1 := by
-        rw [List.getD_eq_getElem _ _ (by simp [htake_len]; omega),
-          List.getElem_append_right (by omega), List.getElem_replicate]
+        rw [List.getD_eq_getElem _ _ (by simp [htake_len]; wr_omega),
+          List.getElem_append_right (by wr_omega), List.getElem_replicate]
       rw [hj'_eq]
       have hfilt := decide_eq_true_eq.mp (List.mem_filter.mp hr'_mem).2
       have hj1_lt : j + 1 < aLen := by
         by_contra hnot
-        have heq : j + 1 = aLen := by omega
+        have heq : j + 1 = aLen := by wr_omega
         have hhs := T.height_le_size ((stN1_fin ++ pushed_fin)[i]'hi)
-        rw [heq] at hfilt; omega
-      exact ⟨by omega, hj1_lt, hfilt.1, hfilt.2⟩
+        rw [heq] at hfilt; wr_omega
+      exact ⟨by wr_omega, hj1_lt, hfilt.1, hfilt.2⟩
   have hstack'_disj_pair : Set.PairwiseDisjoint ((stN1_fin ++ pushed_fin).toFinset : Set (Fin m)) T.subtree := by
     intro x hx y hy hne
     change Disjoint (T.subtree x) (T.subtree y)
@@ -503,18 +503,18 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
     · rw [List.getElem_append_left hiO, List.getElem_append_left hjO] at hpij
       exact hinv.topDown i j hiO hjO hpij
     · exfalso
-      rw [List.getElem_append_left hiO, List.getElem_append_right (by omega)] at hpij
+      rw [List.getElem_append_left hiO, List.getElem_append_right (by wr_omega)] at hpij
       rcases hinv.prefix_or_init with ⟨hout_nil, -⟩ | ⟨-, hpref_out, -⟩
       · simp [hout_nil] at hiO
-      · have hv_in : P[j - outW_fin.length]'(by simp at hj; omega) ∈ outW_fin.toFinset :=
+      · have hv_in : P[j - outW_fin.length]'(by simp at hj; wr_omega) ∈ outW_fin.toFinset :=
           hpref_out _ (List.mem_toFinset.mpr (List.getElem_mem hiO)) _ hpij
         exact Finset.disjoint_left.mp hP_disj_outW
-          (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; omega))) hv_in
-    · omega
-    · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)] at hpij
+          (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; wr_omega))) hv_in
+    · wr_omega
+    · rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega)] at hpij
       have := hTop (i - outW_fin.length) (j - outW_fin.length)
-        (by simp at hi; omega) (by simp at hj; omega) hpij
-      omega
+        (by simp at hi; wr_omega) (by simp at hj; wr_omega) hpij
+      wr_omega
   have happ_done_eq :
       T.appendices (outW_fin ++ P).toFinset \ (stN1_fin ++ pushed_fin).toFinset =
       (T.appendices outW_fin.toFinset \ stN_fin.toFinset) ∪
@@ -583,7 +583,7 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
   have hP_claim := dynImprove_claim_6_3 T (seqH c aLen) (seqN c aLen)
     (by rw [List.toFinset_card_of_nodup hPnd, hPlen]) hSum hAppP hAppD hAppC
     hr_deep (le_of_lt hr_small) (hrel j hj1 hja).1 (hrel j hj1 hja).2.1
-    (Nat.one_le_pow _ _ (by omega)) (Nat.one_le_pow _ _ (by omega)) hc_ge_pot
+    (Nat.one_le_pow _ _ (by wr_omega)) (Nat.one_le_pow _ _ (by wr_omega)) hc_ge_pot
   rw [← hpushed_toFinset] at hP_claim
   have hpot_ineq' :
       2 * Cpot * ((outW_fin ++ P).toFinset.card +
@@ -602,19 +602,19 @@ private lemma dynImprove_unbalStep_pres {ws m cap c N aLen Cpot Llog hLim : ℕ}
         2 * Cpot * (P.toFinset.card +
           ∑ t ∈ T.appendices P.toFinset \ pushed_fin.toFinset, T.height t) * Llog := by
       ring
-    rw [hdist]; omega
+    rw [hdist]; wr_omega
   have hinv' : DynUnbalLoopInv T nid c aLen Cpot Llog
       (hiUnbalStepModel cap aLen leftL rightL heightL sizeL hs ns st) := by
     rw [hst'_eq]
     exact ⟨stN1_fin ++ pushed_fin, outW_fin ++ P,
-      ⟨rfl, rfl, by simp [List.length_take, hinv.stJ_len, hstN1_len, top1]; omega,
+      ⟨rfl, rfl, by simp [List.length_take, hinv.stJ_len, hstN1_len, top1]; wr_omega,
        hstN'_nodup, houtW'_nodup, hstack'_ok, hstack'_disj_pair, hstack'_disj_outW,
        Or.inr hprefix', htopDown', hpot_ineq'⟩⟩
   have hgrow : st.outW.length <
       (hiUnbalStepModel cap aLen leftL rightL heightL sizeL hs ns st).outW.length := by
     rw [hst'_eq, ← hinv.outW_map]
     have hH1 : 1 ≤ T.height r := T.one_le_height r
-    simp [List.length_append, hPlen]; omega
+    simp [List.length_append, hPlen]; wr_omega
   exact ⟨hstepPre, hinv', hgrow⟩
 
 /-- **Full combinatorial correctness of `hiUnbalLoopModel` on `DynTDCoreValid`:**
@@ -669,15 +669,15 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
   have hc2 : 2 ≤ c := le_max_left 2 _
   have hc1_le_hL : c + 1 ≤ leanHeightLimitLin M k s.n := le_max_right _ _
   have hh1_le_hL : seqH c aLen 1 ≤ leanHeightLimitLin M k s.n := le_max_left _ _
-  have hc_lt_N : c < N := by omega
+  have hc_lt_N : c < N := by wr_omega
   obtain ⟨ha2, hh_dec, hn_dec, hN_le_n1, ⟨h1_lt_na, hna_lt_ha⟩, hrel, -⟩ := lemma_6_2 hc2 hc_lt_N
   have hseqN2_lt : seqN c aLen 2 < N := by
     have hmin := (heightSeqLen_spec (c := c) (N := N) hc2).2.2
-    have hlt := hmin (aLen - 1) (by omega) (by omega)
+    have hlt := hmin (aLen - 1) (by wr_omega) (by wr_omega)
     unfold seqN
-    rwa [show aLen - 2 + 1 = aLen - 1 by omega]
+    rwa [show aLen - 2 + 1 = aLen - 1 by wr_omega]
   have hseqH2_le : seqH c aLen 2 ≤ leanHeightLimitLin M k s.n :=
-    le_trans (le_of_lt (hh_dec 1 le_rfl (by omega))) hh1_le_hL
+    le_trans (le_of_lt (hh_dec 1 le_rfl (by wr_omega))) hh1_le_hL
   have hlive : DynImproveLive h.cap aArr.left aArr.right aArr.height Live :=
     dynImproveLive_of_core hv
   have hL_le : Nat.log 2 m + 1 ≤ Nat.log 2 N + 1 :=
@@ -686,17 +686,17 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
     have h1 : 20 * leanRefinePotConst M k (leanSmallClosureC k) * (Nat.log 2 N + 1) ≤ c :=
       le_max_right _ _
     exact le_trans (Nat.mul_le_mul_left _ hL_le) h1
-  set Cpot := leanRefinePotConst M k (leanSmallClosureC k)
-  set Llog := Nat.log 2 m + 1
+  wr_set Cpot := leanRefinePotConst M k (leanSmallClosureC k)
+  wr_set Llog := Nat.log 2 m + 1
   have hN_le_cap : N ≤ h.cap := hcap_eq ▸ dynShrinkThreshLin_le_dynCap M k s.n
   have ha_le_cap : aLen ≤ h.cap :=
-    le_trans (heightSeqLen_le_N hc2 (by have := leanShrinkThreshLin_pos M k s.n; omega)) hN_le_cap
+    le_trans (heightSeqLen_le_N hc2 (by have := leanShrinkThreshLin_pos M k s.n; wr_omega)) hN_le_cap
   have ha_le_hLim : aLen ≤ leanHeightLimitLin M k s.n := by
     have h1 : aLen ≤ 2 ^ aLen := le_of_lt Nat.lt_two_pow_self
     have h2 : 2 ^ aLen ≤ c ^ aLen := Nat.pow_le_pow_left hc2 aLen
     have h3 : c ^ aLen ≤ seqH c aLen 1 := by
-      unfold seqH; exact Nat.pow_le_pow_right (by omega) (by omega)
-    omega
+      unfold seqH; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    wr_omega
   have hstep_pres : ∀ (st : HiUnbalState),
       DynUnbalLoopInv D.tree nid c aLen Cpot Llog st → 0 < st.stN.length →
       HiUnbalStepLivePre ws Live
@@ -729,18 +729,18 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
         rw [← hinvA.outW_map, List.length_map]; exact h1
       have hstN0 : st.stN.length = 0 := by
         by_contra hne
-        have hpos : 0 < st.stN.length := by omega
+        have hpos : 0 < st.stN.length := by wr_omega
         obtain ⟨-, ⟨stN', outW', hinv'⟩, hgrow⟩ := hstep_pres st ⟨stN_fin, outW_fin, hinvA⟩ hpos
         have h1 := Finset.card_le_univ outW'.toFinset
         rw [Fintype.card_fin, List.toFinset_card_of_nodup hinv'.outW_nodup] at h1
         rw [← hinv'.outW_map, List.length_map] at hgrow
-        omega
+        wr_omega
       exact ⟨hstN0, hstN0, ⟨stN_fin, outW_fin, hinvA⟩⟩
     | succ f ih =>
       intro st hinv hrem
       by_cases hpos : 0 < st.stN.length
       · obtain ⟨hstepPre, hinv', hgrow⟩ := hstep_pres st hinv hpos
-        obtain ⟨hloopPre', hst0', hinvEnd⟩ := ih _ hinv' (by omega)
+        obtain ⟨hloopPre', hst0', hinvEnd⟩ := ih _ hinv' (by wr_omega)
         refine ⟨?_, ?_, ?_⟩
         · dsimp only [HiUnbalLoopLivePre]; simp only [hpos, ↓reduceIte]
           exact ⟨hstepPre, hloopPre'⟩
@@ -748,7 +748,7 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
         · dsimp only [hiUnbalLoopModel]; simp only [hpos, ↓reduceIte]; exact hinvEnd
       · refine ⟨?_, ?_, ?_⟩
         · dsimp only [HiUnbalLoopLivePre]; simp only [hpos, ↓reduceIte]
-        · dsimp only [hiUnbalLoopModel]; simp only [hpos, ↓reduceIte]; omega
+        · dsimp only [hiUnbalLoopModel]; simp only [hpos, ↓reduceIte]; wr_omega
         · dsimp only [hiUnbalLoopModel]; simp only [hpos, ↓reduceIte]; exact hinv
   have hinv0 : DynUnbalLoopInv D.tree nid c aLen Cpot Llog ⟨[h.root], [1], []⟩ := by
     refine ⟨[D.tree.root], [], ⟨?_, rfl, rfl, List.nodup_singleton _, List.nodup_nil, ?_, ?_, ?_,
@@ -756,10 +756,10 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
     · exact congrArg (· :: []) hcl.root_eq.symm
     · intro i hi
       simp only [List.length_singleton] at hi
-      have hi0 : i = 0 := by omega
+      have hi0 : i = 0 := by wr_omega
       subst hi0
       simp only [List.getElem_cons_zero, List.getD_cons_zero]
-      exact ⟨le_rfl, by omega, le_trans hh1_le_hL hh_ge,
+      exact ⟨le_rfl, by wr_omega, le_trans hh1_le_hL hh_ge,
         lt_of_lt_of_le (by rw [hsz_root]; exact hm_lt) hN_le_n1⟩
     · simp
     · simp
@@ -771,13 +771,13 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
     hloop_ind m ⟨[h.root], [1], []⟩ hinv0 (by simp)
   have hstN_fin_nil : stN_finF = [] := by
     have : stN_finF.length = 0 := by
-      have := congrArg List.length hinvF.stN_map; simp at this; omega
+      have := congrArg List.length hinvF.stN_map; simp at this; wr_omega
     exact List.eq_nil_of_length_eq_zero this
   have hprefF : D.tree.root ∈ outW_finF ∧ D.tree.IsPrefix outW_finF.toFinset := by
     rcases hinvF.prefix_or_init with ⟨-, hroot, -⟩ | ⟨h1, h2, -⟩
     · rw [hstN_fin_nil] at hroot; cases hroot
     · exact ⟨h1, h2⟩
-  set W_fin := outW_finF.reverse
+  wr_set W_fin := outW_finF.reverse
   have hW_toFinset : W_fin.toFinset = outW_finF.toFinset := List.toFinset_reverse
   have hW_len_le : stF.outW.length ≤ m := by
     have h1 := Finset.card_le_univ outW_finF.toFinset
@@ -789,15 +789,15 @@ theorem dynImprove_unbalLoop_correct {ws numColors m M k : ℕ} {φ : MSO2Formul
       have : outW_finF = [] := List.reverse_eq_nil_iff.mp hnil
       rw [this] at hprefF; exact List.not_mem_nil hprefF.1
     · intro i j hi hj hpij
-      set L := outW_finF.length
-      have hi' : L - 1 - i < L := by simp [W_fin] at hi; omega
-      have hj' : L - 1 - j < L := by simp [W_fin] at hj; omega
+      wr_set L := outW_finF.length
+      have hi' : L - 1 - i < L := by simp [W_fin] at hi; wr_omega
+      have hj' : L - 1 - j < L := by simp [W_fin] at hj; wr_omega
       have hgi : W_fin[i]'hi = outW_finF[L - 1 - i]'hi' := List.getElem_reverse hi
       have hgj : W_fin[j]'hj = outW_finF[L - 1 - j]'hj' := List.getElem_reverse hj
       rw [hgi, hgj] at hpij
       have hlt := hinvF.topDown (L - 1 - i) (L - 1 - j) hi' hj' hpij
       simp only [W_fin, List.length_reverse] at hi hj
-      omega
+      wr_omega
   have hW_claim : 2 * refPotSlack M k D.toRootedTD W_fin.toFinset ≤
       ∑ t ∈ W_fin.toFinset, D.tree.height t := by
     have hp := hinvF.pot_ineq

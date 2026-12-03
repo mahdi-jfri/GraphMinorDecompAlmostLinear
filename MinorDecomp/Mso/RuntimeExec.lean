@@ -110,25 +110,25 @@ theorem bagQueryExecCompiled_meets {w lv le nV nE : ℕ} (φ : Formula lv le 0 0
       buildTreeMem k x.L.graph.n x.L.graph.m x.D.k := rfl
   have hbt_rep := buildTreeOutAssn_repack_le_block k x.L x.D endArena x.nT hnT_lt
     hvn_len hen_len htl_len hl_len hr_len ho_len
-  set bt0 := buildTreeMem k x.L.graph.n x.L.graph.m x.D.k
-  set Q0 := (queryDTA k φ).numStates
-  set init0 := (queryDTA k φ).init.1
-  set tot0 := 2 ^ (nV + nE) * Q0 * Q0
-  set dl0 := treeAlphabetSize k lv le * tot0
+  wr_set bt0 := buildTreeMem k x.L.graph.n x.L.graph.m x.D.k
+  wr_set Q0 := (queryDTA k φ).numStates
+  wr_set init0 := (queryDTA k φ).init.1
+  wr_set tot0 := 2 ^ (nV + nE) * Q0 * Q0
+  wr_set dl0 := treeAlphabetSize k lv le * tot0
   have hQ0 : Q0 = (queryDTA k φ).numStates := rfl
   have hinit0 : init0 = (queryDTA k φ).init.1 := rfl
   have htot0 : tot0 = 2 ^ (nV + nE) * (queryDTA k φ).numStates * (queryDTA k φ).numStates := rfl
   have hdl0 : dl0 = treeAlphabetSize k lv le *
       (2 ^ (nV + nE) * (queryDTA k φ).numStates * (queryDTA k φ).numStates) := rfl
   clear_value bt0 Q0 init0 tot0 dl0
-  have hdl_w : dl0 < 2 ^ w := by omega
-  have hQ_w : Q0 < 2 ^ w := by omega
-  have hnTQ_w : (x.nT + 1) * Q0 < 2 ^ w := by omega
-  have hnT_w : x.nT < 2 ^ w := by omega
-  have hmax_w : 2 * x.D.k + x.L.graph.n + x.L.graph.m < 2 ^ w := by omega
-  have h2max_w : 2 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) < 2 ^ w := by omega
-  have h3max_w : 3 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) < 2 ^ w := by omega
-  have h9nT_w : 9 * x.nT < 2 ^ w := by omega
+  have hdl_w : dl0 < 2 ^ w := by wr_omega
+  have hQ_w : Q0 < 2 ^ w := by wr_omega
+  have hnTQ_w : (x.nT + 1) * Q0 < 2 ^ w := by wr_omega
+  have hnT_w : x.nT < 2 ^ w := by wr_omega
+  have hmax_w : 2 * x.D.k + x.L.graph.n + x.L.graph.m < 2 ^ w := by wr_omega
+  have h2max_w : 2 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) < 2 ^ w := by wr_omega
+  have h3max_w : 3 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) < 2 ^ w := by wr_omega
+  have h9nT_w : 9 * x.nT < 2 ^ w := by wr_omega
   sep_words
   sep_step -- maxNodes
   sep_step -- btMem

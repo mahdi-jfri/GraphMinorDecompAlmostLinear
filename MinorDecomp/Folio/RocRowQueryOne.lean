@@ -109,7 +109,7 @@ private lemma rocEntry_length_eq (a d' : ℕ) (spec : RowSpec a d') :
     (rocEntryList a d' spec).length =
       3 + (rocPhiEnc a d' spec).length + 1 + (rocCrEnc a d' spec).length := by
   rw [rocEntryList_eq, rocPhiEnc_eq, rocCrEnc_eq]
-  unfold rocQueryEntry; simp [List.length_append]; omega
+  unfold rocQueryEntry; simp [List.length_append]; wr_omega
 
 /-- Pure helper extracting `rocParseVLists` and `rocRunBranchBfs` preconditions from `φ.Satisfies`. -/
 private lemma rocExtract_witness_facts {c : RocQueryCtx} {spec : RowSpec c.a c.d'}
@@ -134,30 +134,30 @@ private lemma rocExtract_witness_facts {c : RocQueryCtx} {spec : RowSpec c.a c.d
   obtain ⟨hvlen, helen, hvSets, heSets⟩ := hwit
   refine ⟨hvlen, helen, ?_, ?_, ?_, Mso.length_encodeWitness_le hA_val ⟨hvlen, helen, hvSets, heSets⟩⟩
   · intro u hu
-    obtain ⟨_, _, hfin⟩ := hvSets ⟨u, by omega⟩
-    obtain ⟨⟨v0, hv0⟩⟩ := (hA_conn ⟨u, by omega⟩).nonempty
+    obtain ⟨_, _, hfin⟩ := hvSets ⟨u, by wr_omega⟩
+    obtain ⟨⟨v0, hv0⟩⟩ := (hA_conn ⟨u, by wr_omega⟩).nonempty
     have hmem0 : v0 ∈ vLists[u]'hu := by rw [← List.mem_toFinset, hfin]; exact hv0
     refine ⟨List.length_pos_of_mem hmem0, fun v hv => ?_⟩
-    have hvA : v ∈ A.vSets ⟨u, by omega⟩ := by rw [← hfin, List.mem_toFinset]; exact hv
-    exact Finset.mem_range.mp (hA_val.1 ⟨u, by omega⟩ hvA)
+    have hvA : v ∈ A.vSets ⟨u, by wr_omega⟩ := by rw [← hfin, List.mem_toFinset]; exact hv
+    exact Finset.mem_range.mp (hA_val.1 ⟨u, by wr_omega⟩ hvA)
   · intro u hu v hv huv
-    obtain ⟨_, _, hfu⟩ := hvSets ⟨u, by omega⟩
-    obtain ⟨_, _, hfv⟩ := hvSets ⟨v, by omega⟩
+    obtain ⟨_, _, hfu⟩ := hvSets ⟨u, by wr_omega⟩
+    obtain ⟨_, _, hfv⟩ := hvSets ⟨v, by wr_omega⟩
     rw [hfu, hfv]
-    exact hA_disj ⟨u, by omega⟩ ⟨v, by omega⟩ (fun h => huv (congrArg Fin.val h))
+    exact hA_disj ⟨u, by wr_omega⟩ ⟨v, by wr_omega⟩ (fun h => huv (congrArg Fin.val h))
   · intro j hj
-    obtain ⟨_, _, hfin⟩ := heSets ⟨j, by omega⟩
-    obtain ⟨e0, he0⟩ := (hA_join ⟨j, by omega⟩).1
+    obtain ⟨_, _, hfin⟩ := heSets ⟨j, by wr_omega⟩
+    obtain ⟨e0, he0⟩ := (hA_join ⟨j, by wr_omega⟩).1
     have hmem0 : e0 ∈ eLists[j]'hj := by rw [← List.mem_toFinset, hfin]; exact he0
     have hpos : 0 < (eLists[j]'hj).length := List.length_pos_of_mem hmem0
     refine ⟨hpos, ?_⟩
-    have h0A : (eLists[j]'hj)[0]'hpos ∈ A.eSets ⟨j, by omega⟩ := by
+    have h0A : (eLists[j]'hj)[0]'hpos ∈ A.eSets ⟨j, by wr_omega⟩ := by
       rw [← hfin, List.mem_toFinset]; exact List.getElem_mem hpos
     have hlt : (eLists[j]'hj)[0]'hpos < (inducedSubgraph c.J c.U).m :=
-      Finset.mem_range.mp (hA_val.2 ⟨j, by omega⟩ h0A)
+      Finset.mem_range.mp (hA_val.2 ⟨j, by wr_omega⟩ h0A)
     have hlen : (Wram.subOrigE c.J (fun e => decide (e.1 ∈ c.U ∧ e.2 ∈ c.U))).length =
         (inducedSubgraph c.J c.U).m := (Wram.subGraph_m c.J _ _).symm
-    omega
+    wr_omega
 
 /-- Pure helper converting `rocRunBranchBfs` output into `rocEmitWitness` preconditions and `RowWitness.IsValid`. -/
 private lemma rocExtract_bfs_valid {c : RocQueryCtx} {spec : RowSpec c.a c.d'}
@@ -188,7 +188,7 @@ private lemma rocExtract_bfs_valid {c : RocQueryCtx} {spec : RowSpec c.a c.d'}
     rw [List.mem_flatten] at hv
     obtain ⟨q, hq, hvq⟩ := hv
     obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem hq
-    have huN : u < spec.rN := by omega
+    have huN : u < spec.rN := by wr_omega
     have h1 := (hBs_tree u huN).2.1
     rw [List.getD_eq_getElem _ _ hu] at h1
     have hmem : v ∈ A.vSets ⟨u, huN⟩ := by rw [← h1, List.mem_toFinset]; exact hvq
@@ -198,13 +198,13 @@ private lemma rocExtract_bfs_valid {c : RocQueryCtx} {spec : RowSpec c.a c.d'}
     rw [List.mem_flatten] at he
     obtain ⟨t, ht, het⟩ := he
     obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem ht
-    have huN : u < spec.rN := by omega
+    have huN : u < spec.rN := by wr_omega
     have hbt := (hBs_tree u huN).2.2
     rw [List.getD_eq_getElem _ _ hu] at hbt
     have hlt := (hbt.2.2.2.2.1 e het).1
     have hlen : (Wram.subOrigE c.J (fun e => decide (e.1 ∈ c.U ∧ e.2 ∈ c.U))).length =
         (inducedSubgraph c.J c.U).m := (Wram.subGraph_m c.J _ _).symm
-    omega
+    wr_omega
   refine ⟨hQ_lt, hT_lt, ?_⟩
   refine rowWitness_of_mso_bfs hJ hU hSnd hSU hSlen spec hsat hQs_len hTs_len (by simp [helen])
     (fun u => hBs_tree u.1 u.2) ?_
@@ -303,10 +303,10 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
   sep_enter ⟨c, spec, A, vLists, eLists, cap⟩
     with hctx hsat hwit hcap hbqW houtW hhpW hn'W hrNW hw1
   obtain ⟨hJ, hU, hSnd, hSU, hSlen, _, _, _, _, _, _, _, _⟩ := hctx
-  set G' := inducedSubgraph c.J c.U
-  set origV := inducedOrigV c.J c.U
-  set origE := Wram.subOrigE c.J (fun e => decide (e.1 ∈ c.U ∧ e.2 ∈ c.U))
-  set bfsSp := 4 * G'.n + 3 * spec.rN + 2
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set origV := inducedOrigV c.J c.U
+  wr_set origE := Wram.subOrigE c.J (fun e => decide (e.1 ∈ c.U ∧ e.2 ∈ c.U))
+  wr_set bfsSp := 4 * G'.n + 3 * spec.rN + 2
   have hG'val : G'.IsValid := inducedSubgraph_isValid hJ c.U
   obtain ⟨hvlen, helen, hv_ne, hv_disj, hE_lt, _⟩ :=
     rocExtract_witness_facts hJ hU hSnd hSU hSlen hsat hwit
@@ -336,13 +336,13 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
   have hoe_eq : oePtr = c.oePtr := by rw [hoePtr]; rfl
   rw [hoe_eq] at *
   -- Split `Assn.free curHp bfsSp` cleanly with short address names
-  set pVis := curHp + G'.n
-  set pVBuf := pVis + G'.n
-  set pTeBuf := pVBuf + G'.n
-  set pRoots := pTeBuf + G'.n
-  set pQLens := pRoots + spec.rN
-  set pTLens := pQLens + spec.rN
-  set pMeta := pTLens + spec.rN
+  wr_set pVis := curHp + G'.n
+  wr_set pVBuf := pVis + G'.n
+  wr_set pTeBuf := pVBuf + G'.n
+  wr_set pRoots := pTeBuf + G'.n
+  wr_set pQLens := pRoots + spec.rN
+  wr_set pTLens := pQLens + spec.rN
+  wr_set pMeta := pTLens + spec.rN
   have hbfs_free : Assn.free curHp bfsSp =
       Assn.list curHp (List.replicate G'.n 0) *
       Assn.list pVis (List.replicate G'.n 0) *
@@ -353,7 +353,7 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
       Assn.list pTLens (List.replicate Bs.length 0) *
       Assn.list pMeta [0, 0] := by
     have hsum : bfsSp = G'.n + (G'.n + (G'.n + (G'.n + (spec.rN + (spec.rN + (spec.rN + 2)))))) := by
-      dsimp only [bfsSp]; omega
+      dsimp only [bfsSp]; wr_omega
     rw [hsum]; simp only [mul_assoc, hvlen, hBs_len]
     refine free_split_step pVis rfl ?_
     refine free_split_step pVBuf rfl ?_
@@ -381,7 +381,7 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
   have hparse_w : bqOut + (encLists vLists).length < 2 ^ w := by
     have : (encLists vLists).length ≤ (Mso.encodeWitness vLists eLists).length := by
       unfold Mso.encodeWitness; simp
-    omega
+    wr_omega
   unfold Mso.encodeWitness
   sep_step from (G', vLists, encLists eLists) with _ hbr_len hbr_get -- parseVP
   sep_apply (Assn.list_append bqOut (encLists vLists) (encLists eLists))
@@ -392,11 +392,11 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
     obtain ⟨hA_val, hA_conn, _, _, _⟩ :=
       (rowModelFormula_satisfies_iff hJ hU hSnd hSU hSlen spec A).mp hsat
     intro u hu
-    have hget : Bs[u]'hu = A.vSets ⟨u, by omega⟩ := by simp [Bs]
+    have hget : Bs[u]'hu = A.vSets ⟨u, by wr_omega⟩ := by simp [Bs]
     rw [hget]
-    obtain ⟨hu', _, hfin⟩ := hwit.2.2.1 ⟨u, by omega⟩
-    refine ⟨hA_val.1 ⟨u, by omega⟩, hA_conn ⟨u, by omega⟩, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [hvlen]; omega), List.getElem_map,
+    obtain ⟨hu', _, hfin⟩ := hwit.2.2.1 ⟨u, by wr_omega⟩
+    refine ⟨hA_val.1 ⟨u, by wr_omega⟩, hA_conn ⟨u, by wr_omega⟩, ?_, ?_⟩
+    · rw [List.getD_eq_getElem _ _ (by simp [hvlen]; wr_omega), List.getElem_map,
         List.getD_eq_getElem _ _ (hv_ne u hu').1, ← hfin, List.mem_toFinset]
       exact List.getElem_mem (hv_ne u hu').1
     · intro v hv
@@ -407,25 +407,25 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
       (rowModelFormula_satisfies_iff hJ hU hSnd hSU hSlen spec A).mp hsat
     intro u hu v hv huv
     simp only [Bs, List.getElem_map, List.getElem_finRange]
-    exact hA_disj ⟨u, by omega⟩ ⟨v, by omega⟩ (fun h => huv (congrArg Fin.val h))
+    exact hA_disj ⟨u, by wr_omega⟩ ⟨v, by wr_omega⟩ (fun h => huv (congrArg Fin.val h))
   sep_step from (G', Bs, brId1, vLists.map fun l => l.getD 0 0)
     with _ hvis_len hom_len hQs_len hTs_len hQv_len hTv_len hBs_tree -- bfsP
-  have hQflat_le : Qs.flatten.length ≤ G'.n := by omega
-  have hTflat_le : Ts.flatten.length ≤ G'.n := by omega
+  have hQflat_le : Qs.flatten.length ≤ G'.n := by wr_omega
+  have hTflat_le : Ts.flatten.length ≤ G'.n := by wr_omega
   obtain ⟨hQ_lt, hT_lt, hW_valid⟩ := rocExtract_bfs_valid (Qs := Qs) (Ts := Ts) hJ hU hSnd hSU hSlen hsat hwit
-    (by omega) (by omega) (fun u hu => by
-      have h1 := hBs_tree u (by omega)
+    (by wr_omega) (by wr_omega) (fun u hu => by
+      have h1 := hBs_tree u (by wr_omega)
       simpa [Bs] using h1)
-  set W : RowWitness :=
+  wr_set W : RowWitness :=
     { branches := Qs.map (List.map fun v => origV.getD v 0)
       branchTrees := Ts.map (List.map fun e => origE.getD e 0)
       joinEdges := (eLists.map fun l => l.getD 0 0).map fun e => origE.getD e 0 }
   have hW_le : W.encode.length ≤ rocRowWitnessCap G'.n spec :=
     roc_rowWitness_encode_length_le (a := c.a) (d' := c.d') (n' := G'.n) (spec := spec)
-      (origV := origV) (origE := origE) (by omega) (by omega) helen hQflat_le hTflat_le
+      (origV := origV) (origE := origE) (by wr_omega) (by wr_omega) helen hQflat_le hTflat_le
   have hW_cap : W.encode.length ≤ cap := le_trans hW_le hcap
   have hePtr_w : bqOut + (encLists vLists).length + (encLists eLists).length < 2 ^ w := by
-    unfold Mso.encodeWitness at hbqW; simp only [List.length_append] at hbqW; omega
+    unfold Mso.encodeWitness at hbqW; simp only [List.length_append] at hbqW; wr_omega
   sep_step from (Qs, Ts, eLists, origV, origE, vTail, teTail, cap) -- emitWP
   -- Fold every dead array pairwise (only 1- and 2-atom `sep_apply`s!)
   sep_apply (Assn.list_append bqOut (encLists vLists) (encLists eLists)).symm
@@ -441,16 +441,16 @@ theorem rocQueryExtractWitness_meets {w : ℕ} {p : Program} {f parseVP bfsP emi
   sep_apply (list_le_block_of_len (a := pTLens) (by simp [hTs_len, hBs_len] : (Ts.map List.length).length = spec.rN))
   sep_apply (list_le_block_of_len (a := pMeta) hom_len)
   sep_apply (block_chain (k₁ := G'.n) (k₂ := G'.n) (show pVis = curHp + G'.n from rfl) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n) (k₂ := G'.n) (show pVBuf = curHp + (G'.n + G'.n) by dsimp only [pVBuf, pVis]; omega) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n) (k₂ := G'.n) (show pTeBuf = curHp + (G'.n + G'.n + G'.n) by dsimp only [pTeBuf, pVBuf, pVis]; omega) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n) (k₂ := spec.rN) (show pRoots = curHp + (G'.n + G'.n + G'.n + G'.n) by dsimp only [pRoots, pTeBuf, pVBuf, pVis]; omega) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN) (k₂ := spec.rN) (show pQLens = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN) by dsimp only [pQLens, pRoots, pTeBuf, pVBuf, pVis]; omega) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN) (k₂ := spec.rN) (show pTLens = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN) by dsimp only [pTLens, pQLens, pRoots, pTeBuf, pVBuf, pVis]; omega) rfl)
-  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN) (k₂ := 2) (show pMeta = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN) by dsimp only [pMeta, pTLens, pQLens, pRoots, pTeBuf, pVBuf, pVis]; omega)
-    (show G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN + 2 = bfsSp by dsimp only [bfsSp]; omega))
+  sep_apply (block_chain (k₁ := G'.n + G'.n) (k₂ := G'.n) (show pVBuf = curHp + (G'.n + G'.n) by dsimp only [pVBuf, pVis]; wr_omega) rfl)
+  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n) (k₂ := G'.n) (show pTeBuf = curHp + (G'.n + G'.n + G'.n) by dsimp only [pTeBuf, pVBuf, pVis]; wr_omega) rfl)
+  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n) (k₂ := spec.rN) (show pRoots = curHp + (G'.n + G'.n + G'.n + G'.n) by dsimp only [pRoots, pTeBuf, pVBuf, pVis]; wr_omega) rfl)
+  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN) (k₂ := spec.rN) (show pQLens = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN) by dsimp only [pQLens, pRoots, pTeBuf, pVBuf, pVis]; wr_omega) rfl)
+  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN) (k₂ := spec.rN) (show pTLens = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN) by dsimp only [pTLens, pQLens, pRoots, pTeBuf, pVBuf, pVis]; wr_omega) rfl)
+  sep_apply (block_chain (k₁ := G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN) (k₂ := 2) (show pMeta = curHp + (G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN) by dsimp only [pMeta, pTLens, pQLens, pRoots, pTeBuf, pVBuf, pVis]; wr_omega)
+    (show G'.n + G'.n + G'.n + G'.n + spec.rN + spec.rN + spec.rN + 2 = bfsSp by dsimp only [bfsSp]; wr_omega))
   sep_step -- return outCur
   unfold rocQueryExtractWitCost
-  omega
+  wr_omega
 
 /-! ## Section 3: Context-reading `BagQuery` wrapper (`rocQueryRunBq`) -/
 
@@ -655,11 +655,11 @@ theorem rocQueryRunBq_meets {w : ℕ} {p : Program} {f bqP : ℕ} {C_bq : ℕ ×
     Meets w p f (rocQueryRunBqSpec w C_bq) := by
   sep_enter ⟨c, spec, rem⟩ with hctx hphiW hwCapW hbqW
   obtain ⟨hJ, hU, hSnd, hSU, hSlen, hD, hDw, heW, hvlW, helW, hboW, hbeW, hteW⟩ := hctx
-  set G' := inducedSubgraph c.J c.U
-  set D' := renumberInducedTD c.U c.D
-  set L := labelledInduced c.J c.U c.S
-  set φ := rowModelFormula c.a c.d' spec
-  set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set D' := renumberInducedTD c.U c.D
+  wr_set L := labelledInduced c.J c.U c.S
+  wr_set φ := rowModelFormula c.a c.d' spec
+  wr_set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
   have hLval : L.IsValid (c.a + 1) 1 := by simpa [hSlen] using labelledInduced_isValid hJ c.U c.S
   have hD'td : D'.IsTreeDecomposition L.graph := renumberInducedTD_isTreeDecomp hJ hU hD
   have hD'w : Mso.WidthAtMost D' c.b := renumberInducedTD_widthAtMost hDw
@@ -694,7 +694,7 @@ theorem rocQueryRunBq_meets {w : ℕ} {p : Program} {f bqP : ℕ} {C_bq : ℕ ×
   sep_apply (rocQueryCtxBody_split_bq c).symm
   sep_apply (rocQueryCtxAssn_eq_list_mul_body c ctx).symm
   sep_step -- return curHp
-  all_goals (try rw [rocPhiEnc_eq c.a c.d' spec]; dsimp only [G', D', φ, wCap] at *; omega)
+  all_goals (try rw [rocPhiEnc_eq c.a c.d' spec]; dsimp only [G', D', φ, wCap] at *; wr_omega)
 
 /-! ## Section 4: Hit-branch emitter (`rocQueryEmitHit`) -/
 
@@ -776,16 +776,16 @@ theorem rocQueryEmitHit_meets {w : ℕ} {p : Program} {f copyP extractWitP : ℕ
     Meets w p f (rocQueryEmitHitSpec w) := by
   sep_enter ⟨mode, c, spec, A, vLists, eLists, outCap⟩
     with hctx hsat hwit houtCap hcrW hbqW houtW hhpW hn'W hrNW hw1
-  set G' := inducedSubgraph c.J c.U
-  set crEnc := rocCrEnc c.a c.d' spec
-  set bfsSp := 4 * G'.n + 3 * spec.rN + 2
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set crEnc := rocCrEnc c.a c.d' spec
+  wr_set bfsSp := 4 * G'.n + 3 * spec.rN + 2
   have hcrEnc_eq : crEnc = spec.rocToConcreteRow.encode := rocCrEnc_eq c.a c.d' spec
   have hcr_le : crEnc.length ≤ outCap := by
-    rw [hcrEnc_eq]; unfold rocQueryRowOutCap at houtCap; omega
+    rw [hcrEnc_eq]; unfold rocQueryRowOutCap at houtCap; wr_omega
   have hout_split : Assn.free outCur outCap =
       Assn.list outCur (List.replicate crEnc.length 0) *
       Assn.free (outCur + crEnc.length) (outCap - crEnc.length) := by
-    conv_lhs => rw [show outCap = crEnc.length + (outCap - crEnc.length) by omega]
+    conv_lhs => rw [show outCap = crEnc.length + (outCap - crEnc.length) by wr_omega]
     rw [Assn.free_add', Assn.free]
   sep_apply hout_split
   sep_step from (crEnc, List.replicate crEnc.length 0) -- copyP
@@ -794,7 +794,7 @@ theorem rocQueryEmitHit_meets {w : ℕ} {p : Program} {f copyP extractWitP : ℕ
   sep_step -- if mode
   · -- Model mode (`mode ≠ 0`)
     have hcap_le : rocRowWitnessCap G'.n spec ≤ outCap - crEnc.length := by
-      rw [hcrEnc_eq]; unfold rocQueryRowOutCap at houtCap; omega
+      rw [hcrEnc_eq]; unfold rocQueryRowOutCap at houtCap; wr_omega
     sep_step from (⟨c, spec, A, vLists, eLists, outCap - crEnc.length⟩ : RocQueryExtractWitInput)
       with hW_le hW_val houtCur2 -- extractWitP
     rw [houtCur2]
@@ -812,15 +812,15 @@ theorem rocQueryEmitHit_meets {w : ℕ} {p : Program} {f copyP extractWitP : ℕ
     sep_step -- return outCur
     all_goals first
       | exact ⟨W, by simp [hcond, hcrEnc_eq], fun _ => hW_val⟩
-      | (simp only [List.length_append, hcrEnc_eq]; unfold rocQueryRowOutCap; dsimp only [G'] at *; omega)
-      | (unfold rocQueryEmitHitCost; dsimp only [G'] at *; omega)
+      | (simp only [List.length_append, hcrEnc_eq]; unfold rocQueryRowOutCap; dsimp only [G'] at *; wr_omega)
+      | (unfold rocQueryEmitHitCost; dsimp only [G'] at *; wr_omega)
   · -- Value mode (`mode = 0`)
     sep_apply (Assn.free_le_block curHp bfsSp)
     sep_step -- return outCur
     all_goals first
       | exact ⟨emptyRowWitness, by simp [hcond, hcrEnc_eq], fun hne => absurd hcond hne⟩
-      | (rw [hcrEnc_eq]; unfold rocQueryRowOutCap; dsimp only [G'] at *; omega)
-      | (unfold rocQueryEmitHitCost; dsimp only [G'] at *; omega)
+      | (rw [hcrEnc_eq]; unfold rocQueryRowOutCap; dsimp only [G'] at *; wr_omega)
+      | (unfold rocQueryEmitHitCost; dsimp only [G'] at *; wr_omega)
 
 /-! ## Section 5: Row execution step (`rocQueryStepRow`) and single-row driver (`rocQueryOneRow`) -/
 
@@ -948,14 +948,14 @@ private lemma rocStepRow_hit_cost {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m'
       rocQueryEmitHitCost n' m' spec.rN spec.rEdges.length (rocCrEnc a d' spec).length vEncLen + 100 ≤
       rocQueryStepRowCost C_bq b a d' n' m' dSz spec := by
   dsimp only; rw [rocPhiEnc_eq, rocCrEnc_eq]
-  unfold rocQueryStepRowCost rocQueryEmitHitCost rocQueryExtractWitCost; dsimp only; omega
+  unfold rocQueryStepRowCost rocQueryEmitHitCost rocQueryExtractWitCost; dsimp only; wr_omega
 
 private lemma rocStepRow_miss_cost {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m' dSz : ℕ}
     {spec : RowSpec a d'} :
     let bqBud := 1 + C_bq (b, rocPhiEnc a d' spec) * (n' + m' + dSz + 1)
     (bqBud + 80) + 100 ≤ rocQueryStepRowCost C_bq b a d' n' m' dSz spec := by
   dsimp only; rw [rocPhiEnc_eq]
-  unfold rocQueryStepRowCost; dsimp only; omega
+  unfold rocQueryStepRowCost; dsimp only; wr_omega
 
 theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
     {C_bq : ℕ × List ℕ → ℕ}
@@ -967,16 +967,16 @@ theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
     with hctx hresLen houtCap hphiW hcrW houtW hhpW hnextW hresW hn'W hrNW hw1
   have hctx0 := hctx
   obtain ⟨hJ, hU, hSnd, hSU, hSlen, _, _, _, _, _, _, _, _⟩ := hctx
-  set G' := inducedSubgraph c.J c.U
-  set D' := renumberInducedTD c.U c.D
-  set L := labelledInduced c.J c.U c.S
-  set φ := rowModelFormula c.a c.d' spec
-  set cr := spec.rocToConcreteRow
-  set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
-  set bqBud := 1 + C_bq (c.b, rocPhiEnc c.a c.d' spec) * (G'.n + G'.m + Mso.decompSize D' + 1)
-  set bfsSp := 4 * G'.n + 3 * spec.rN + 2
-  set sp := rocQueryRowSpace C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
-  set tm := rocQueryStepRowCost C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set D' := renumberInducedTD c.U c.D
+  wr_set L := labelledInduced c.J c.U c.S
+  wr_set φ := rowModelFormula c.a c.d' spec
+  wr_set cr := spec.rocToConcreteRow
+  wr_set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
+  wr_set bqBud := 1 + C_bq (c.b, rocPhiEnc c.a c.d' spec) * (G'.n + G'.m + Mso.decompSize D' + 1)
+  wr_set bfsSp := 4 * G'.n + 3 * spec.rN + 2
+  wr_set sp := rocQueryRowSpace C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
+  wr_set tm := rocQueryStepRowCost C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
   have hsp_eq : sp = wCap + bqBud + bfsSp := by
     dsimp only [sp, rocQueryRowSpace, bqBud, wCap, bfsSp]; rw [rocPhiEnc_eq]
   have hbqBud_def : bqBud = 1 + C_bq (c.b, rocPhiEnc c.a c.d' spec) *
@@ -995,10 +995,10 @@ theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
       (inducedSubgraph c.J c.U).m + (1 + C_bq (c.b, rocPhiEnc c.a c.d' spec) *
         ((inducedSubgraph c.J c.U).n + (inducedSubgraph c.J c.U).m + Mso.decompSize (renumberInducedTD c.U c.D) + 1)) +
       (bfsSp + remHp) < 2 ^ w := by
-    change curHp + wCap + bqBud + (bfsSp + remHp) < 2 ^ w; omega
+    change curHp + wCap + bqBud + (bfsSp + remHp) < 2 ^ w; wr_omega
   have hhp_split : Assn.free curHp (sp + remHp) =
       Assn.free curHp wCap * Assn.free (curHp + wCap) (bqBud + (bfsSp + remHp)) := by
-    have hsp' : sp + remHp = wCap + (bqBud + (bfsSp + remHp)) := by omega
+    have hsp' : sp + remHp = wCap + (bqBud + (bfsSp + remHp)) := by wr_omega
     rw [hsp', Assn.free_add']
   sep_apply hhp_split
   sep_step from ⟨c, spec, bfsSp + remHp⟩ -- curHp := runBqP(...)
@@ -1030,34 +1030,34 @@ theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
     have hv_enc_le : (encLists vLists).length ≤ wCap := by
       have : (encLists vLists).length ≤ (Mso.encodeWitness vLists eLists).length := by
         unfold Mso.encodeWitness; simp
-      omega
+      wr_omega
     have hcurHp1_bfs_w : curHp_1 + (4 * (inducedSubgraph c.J c.U).n + 3 * spec.rN + 2) < 2 ^ w := by
-      change curHp_1 + bfsSp < 2 ^ w; omega
+      change curHp_1 + bfsSp < 2 ^ w; wr_omega
     sep_apply (Assn.free_add' curHp_1 bfsSp remHp)
     sep_step from (⟨mode, c, spec, A, vLists, eLists, outCap⟩ : RocQueryEmitHitInput)
       with hem_le hW_ex houtCur1 -- emitHitP
     obtain ⟨W, hem_eq, hW_val⟩ := hW_ex
     rw [houtCur1]
     sep_step -- curHp := curHp + 4 * n' + 3 * rN + 2
-    rw [show curHp_2 = curHp_1 + bfsSp by rw [hcurHp_2]; dsimp only [bfsSp]; omega]
+    rw [show curHp_2 = curHp_1 + bfsSp by rw [hcurHp_2]; dsimp only [bfsSp]; wr_omega]
     sep_step -- mem[resPtr] := nextPos
     sep_step -- mem[resPtr + 1] := outCur
     sep_step -- mem[resPtr + 2] := curHp
     sep_step -- mem[resPtr + 3] := hit
     sep_apply (list_le_block_of_len (a := curHp) (rfl : (Mso.encodeWitness vLists eLists).length = _))
     sep_apply (roc_block_merge2 (show (Mso.encodeWitness vLists eLists).length +
-        (wCap - (Mso.encodeWitness vLists eLists).length) = wCap by omega))
+        (wCap - (Mso.encodeWitness vLists eLists).length) = wCap by wr_omega))
     sep_apply (roc_pt_le_block (curHp + wCap) 1)
-    sep_apply (roc_block_merge2 (show 1 + (curHp_1 - (curHp + wCap + 1)) = curHp_1 - (curHp + wCap) by omega))
-    sep_apply (block_chain rfl (show wCap + (curHp_1 - (curHp + wCap)) = curHp_1 - curHp by omega))
-    sep_apply (block_chain (show curHp_1 = curHp + (curHp_1 - curHp) by omega)
-      (show curHp_1 - curHp + bfsSp = curHp_1 + bfsSp - curHp by omega))
+    sep_apply (roc_block_merge2 (show 1 + (curHp_1 - (curHp + wCap + 1)) = curHp_1 - (curHp + wCap) by wr_omega))
+    sep_apply (block_chain rfl (show wCap + (curHp_1 - (curHp + wCap)) = curHp_1 - curHp by wr_omega))
+    sep_apply (block_chain (show curHp_1 = curHp + (curHp_1 - curHp) by wr_omega)
+      (show curHp_1 - curHp + bfsSp = curHp_1 + bfsSp - curHp by wr_omega))
     sep_apply (congrArg (Assn.list resPtr) (res0_set4 hresLen _ _ _ _))
     have hres_ok : RocOneRowResult mode c spec 1 emitted :=
-      ⟨fun h0 => absurd h0 (by omega), fun _ => ⟨W, rfl, hem_eq, hmod_on, hW_val⟩⟩
+      ⟨fun h0 => absurd h0 (by wr_omega), fun _ => ⟨W, rfl, hem_eq, hmod_on, hW_val⟩⟩
     have hcost_h := hcost_h_all _ hv_enc_le
     sep_step -- return 0
-    all_goals (try rw [← hbqBud_def]; dsimp only [G', D'] at hcost_h ⊢; omega)
+    all_goals (try rw [← hbqBud_def]; dsimp only [G', D'] at hcost_h ⊢; wr_omega)
   · -- Miss branch (`hit = 0`)
     have hmiss_unfold : Mso.bagQueryOutAssn φ curHp L hit ≤
         ⌜hit = 0 ∧ ¬ ∃ A : Mso.Assignment spec.rN spec.rEdges.length, φ.Satisfies L A⌝ *
@@ -1065,7 +1065,7 @@ theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
       unfold Mso.bagQueryOutAssn
       refine sup_le le_rfl (iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => ?_)
       rw [mul_assoc]
-      exact Assn.pure_mul_le.mpr fun ⟨h1, _⟩ => by omega
+      exact Assn.pure_mul_le.mpr fun ⟨h1, _⟩ => by wr_omega
     sep_apply hmiss_unfold
     have hhit0 : hit = 0 := by assumption
     rw [hhit0]
@@ -1078,10 +1078,10 @@ theorem rocQueryStepRow_meets {w : ℕ} {p : Program} {f runBqP emitHitP : ℕ}
     sep_step -- mem[resPtr + 2] := curHp
     sep_step -- mem[resPtr + 3] := hit
     sep_apply (roc_pt_le_block (curHp + wCap) 0)
-    sep_apply (roc_block_merge2 (show 1 + (curHp_1 - (curHp + wCap + 1)) = curHp_1 - (curHp + wCap) by omega))
-    sep_apply (block_chain rfl (show wCap + (curHp_1 - (curHp + wCap)) = curHp_1 - curHp by omega))
+    sep_apply (roc_block_merge2 (show 1 + (curHp_1 - (curHp + wCap + 1)) = curHp_1 - (curHp + wCap) by wr_omega))
+    sep_apply (block_chain rfl (show wCap + (curHp_1 - (curHp + wCap)) = curHp_1 - curHp by wr_omega))
     have hfree_drop : Assn.free curHp_1 (bfsSp + remHp) ≤ Assn.free curHp_1 remHp * Assn.gc := by
-      rw [show bfsSp + remHp = remHp + bfsSp by omega, Assn.free_add']
+      rw [show bfsSp + remHp = remHp + bfsSp by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
     sep_apply hfree_drop
     sep_apply (show Assn.free outCur outCap =
@@ -1174,7 +1174,7 @@ private lemma rocOneRow_step_cost {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m'
     rocQueryStepRowCost C_bq b a d' n' m' dSz spec + 160 ≤
       rocQueryRowTime C_bq b a d' n' m' dSz spec := by
   unfold rocQueryRowTime rocQueryStepRowCost rocQueryEmitHitCost rocQueryExtractWitCost
-  dsimp only; omega
+  dsimp only; wr_omega
 
 theorem rocQueryOneRow_meets {w : ℕ} {p : Program} {f stepRowP : ℕ}
     {C_bq : ℕ × List ℕ → ℕ}
@@ -1183,12 +1183,12 @@ theorem rocQueryOneRow_meets {w : ℕ} {p : Program} {f stepRowP : ℕ}
     Meets w p f (rocQueryOneRowSpec w C_bq) := by
   sep_enter ⟨mode, c, spec, outCap, remHp, ctx, pos, outCur, curHp, resPtr⟩
     with hctx hresLen houtCap hposW houtW hhpW hresW hn'W hrNW hw1
-  set G' := inducedSubgraph c.J c.U
-  set D' := renumberInducedTD c.U c.D
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set D' := renumberInducedTD c.U c.D
   rw [← rocEntryList_eq c.a c.d' spec] at hposW ⊢
-  set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
-  set sp := rocQueryRowSpace C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
-  have hwCap_le_sp : wCap ≤ sp := by unfold sp rocQueryRowSpace; omega
+  wr_set wCap := Mso.witnessBound spec.rN spec.rEdges.length G'.n G'.m
+  wr_set sp := rocQueryRowSpace C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') spec
+  have hwCap_le_sp : wCap ≤ sp := by unfold sp rocQueryRowSpace; wr_omega
   have hcost : rocQueryStepRowCost C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
       (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec + 160 ≤
       rocQueryRowTime C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
@@ -1198,7 +1198,7 @@ theorem rocQueryOneRow_meets {w : ℕ} {p : Program} {f stepRowP : ℕ}
       3 + (rocPhiEnc c.a c.d' spec).length + 1 + (rocCrEnc c.a c.d' spec).length :=
     rocEntry_length_eq c.a c.d' spec
   have hctx_len : (rocCtxWords c).length = 15 := rfl
-  have hcurHp_wCap_w : curHp + wCap < 2 ^ w := by omega
+  have hcurHp_wCap_w : curHp + wCap < 2 ^ w := by wr_omega
   -- Load ONLY `n'` and `m'` from `ctx`, then fold `rocQueryCtxAssn` right back
   sep_apply (rocQueryCtxAssn_eq_list_mul_body c ctx)
   sep_step -- n' := mem[ctx + 1]
@@ -1226,11 +1226,11 @@ theorem rocQueryOneRow_meets {w : ℕ} {p : Program} {f stepRowP : ℕ}
   sep_step -- crPtr := crLenPtr + 1
   rw [hcrPtr]
   sep_step -- nextPos := crPtr + crLen
-  rw [show nextPos = pos + (rocEntryList c.a c.d' spec).length by rw [hnextPos, hentry_len]; omega]
+  rw [show nextPos = pos + (rocEntryList c.a c.d' spec).length by rw [hnextPos, hentry_len]; wr_omega]
   have hwCap_eq : spec.rN + 1 + spec.rN * G'.n + spec.rEdges.length + 1 + spec.rEdges.length * G'.m = wCap := by
-    unfold wCap Mso.witnessBound; omega
+    unfold wCap Mso.witnessBound; wr_omega
   have hwCap_w : spec.rN + 1 + spec.rN * G'.n + spec.rEdges.length + 1 + spec.rEdges.length * G'.m < 2 ^ w := by
-    rw [hwCap_eq]; omega
+    rw [hwCap_eq]; wr_omega
   sep_step -- wCap := ...
   rw [show wCap_1 = wCap by rw [hwCap_1, hwCap_eq]]
   sep_step -- bqOut := curHp
@@ -1246,6 +1246,6 @@ theorem rocQueryOneRow_meets {w : ℕ} {p : Program} {f stepRowP : ℕ}
   sep_apply (rocEntry_split1 pos c.a c.d' spec).symm
   rw [rocEntryList_eq c.a c.d' spec]
   sep_step -- return 0
-  all_goals (dsimp only [sp, G', D'] at *; omega)
+  all_goals (dsimp only [sp, G', D'] at *; wr_omega)
 
 end MinorDecomp

@@ -272,7 +272,7 @@ private theorem lhRecsD_getD (t : Fin pc.X.toChordRing.cells.length) :
       (lhRecsD idx st).getD t.1 (emptyCell, 0, 0, fun _ _ => 0) =
         lhRec pc ((letterCellPairs pc.X.toChordRing.keptCells)[t.1]'(letterCells_lt _ t)).1
           (letterKeptAt _ _ _ ⟨_, hj⟩) := by
-  set p := (letterCellPairs pc.X.toChordRing.keptCells)[t.1]'(letterCells_lt _ t)
+  wr_set p := (letterCellPairs pc.X.toChordRing.keptCells)[t.1]'(letterCells_lt _ t)
   have hj : p.2 < (pc.X.toChordRing.keptCells p.1).length := letterCellPairs_lt _ _ _
   refine ⟨hj, ?_⟩
   have hB := (lhRecsD_eq pc).trans (flatMap_eq_map_letterCellPairs _ pc.X.toChordRing.keptCells

@@ -152,7 +152,7 @@ private lemma tracePathDet_phi_len_ct (P : Path) (isNode : ℕ → Bool) (edgeCe
   simp [tracePathDet]
 
 private lemma list_getElem_last_ct (vs : List ℕ) (h : 0 < vs.length) :
-    vs[vs.length - 1]'(by omega) = vs.getLastD 0 := by
+    vs[vs.length - 1]'(by wr_omega) = vs.getLastD 0 := by
   cases vs with
   | nil => simp at h
   | cons a as =>
@@ -190,7 +190,7 @@ private lemma free_split_ct (hp lenV lenOm cycLen : ℕ) (hcyc : cycLen ≤ lenV
     show hp + lenV + lenV = hp + lenV + lenV from rfl,
     ← Assn.free_add' (hp + lenV) lenV (lenOm + (lenV + lenOm)),
     ← Assn.free_add' hp lenV (lenV + (lenOm + (lenV + lenOm)))]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma free9_split_ct (p : ℕ) :
     Assn.free p 9 =
@@ -245,11 +245,11 @@ private lemma block_pack_ct (hp lenV lenOm : ℕ) (Φ nds ring cyc : List ℕ)
       Assn.block (hp + 2 * lenV) lenOm * Assn.block (hp + 2 * lenV + lenOm) (lenV + lenOm) =
       Assn.block hp (3 * lenV + 2 * lenOm) := by
     rw [← Assn.block_add hp lenV lenV,
-      show lenV + lenV = 2 * lenV by omega,
+      show lenV + lenV = 2 * lenV by wr_omega,
       ← Assn.block_add hp (2 * lenV) lenOm,
-      show hp + 2 * lenV + lenOm = hp + (2 * lenV + lenOm) by omega,
+      show hp + 2 * lenV + lenOm = hp + (2 * lenV + lenOm) by wr_omega,
       ← Assn.block_add hp (2 * lenV + lenOm) (lenV + lenOm)]
-    congr 1; omega
+    congr 1; wr_omega
   calc _ = (Assn.list hp Φ * Assn.free (hp + Φ.length) (lenV - Φ.length)) *
           (Assn.list (hp + lenV) nds * Assn.free (hp + lenV + nds.length) (lenV - nds.length)) *
           Assn.list (hp + 2 * lenV) ring *
@@ -279,14 +279,14 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
     hpPV hpPE hpIN hpEC hpCh hpT0 hpT1 hpT2 hpOm hhpW hpOutW hw10
   rcases x with ⟨P, isNodeTab, edgeCellTab, chordTab, M, f, hf, Ω⟩
   dsimp only [lhRunSphTraceChordSpace, lhRunSphTraceChordCost] at *
-  set tr := tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
+  wr_set tr := tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
     (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab) with htrDef
-  set Φ := tr.1 with hΦ
-  set nds := tr.2 with hnds
-  set i1 := Ω.idxOf (nds.getD 0 0) with hi1Def
-  set i2 := Ω.idxOf (nds.getLastD 0) with hi2Def
-  set steps := (i1 + Ω.length - i2) % Ω.length with hstepsDef
-  set cyc := lcChordCycleDet M ⟨f, hf⟩ Ω.length i1 i2 Φ with hcycDef
+  wr_set Φ := tr.1 with hΦ
+  wr_set nds := tr.2 with hnds
+  wr_set i1 := Ω.idxOf (nds.getD 0 0) with hi1Def
+  wr_set i2 := Ω.idxOf (nds.getLastD 0) with hi2Def
+  wr_set steps := (i1 + Ω.length - i2) % Ω.length with hstepsDef
+  wr_set cyc := lcChordCycleDet M ⟨f, hf⟩ Ω.length i1 i2 Φ with hcycDef
   have hPhiLen : Φ.length = nds.length - 1 := tracePathDet_phi_len_ct P _ _ _
   have hStepsLt : steps < Ω.length := Nat.mod_lt _ hOmPos
   have hCycLen : cyc.1.length = Φ.length + steps := lcChordCycleDet_len_ct M ⟨f, hf⟩ Ω.length i1 i2 Φ hPhiF
@@ -295,8 +295,8 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
         (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab)).2.length ≤ P.verts.length := by
       simp [tracePathDet]; exact (List.length_filter_le _ _).trans (by simp)
     exact this
-  have hPhiLe : Φ.length ≤ P.verts.length := by omega
-  have hCycLe : Φ.length + steps ≤ P.verts.length + Ω.length := by omega
+  have hPhiLe : Φ.length ≤ P.verts.length := by wr_omega
+  have hCycLe : Φ.length + steps ≤ P.verts.length + Ω.length := by wr_omega
   sep_apply free_split_ct hp P.verts.length Ω.length (Φ.length + steps) hCycLe
   sep_apply free9_split_ct pOut9
   sep_step -- pPhi := hp
@@ -312,14 +312,14 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
       (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab)).2.length := hNdsPos
   have h1lt : nNds - 1 < (tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
       (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab)).2.length := by
-    change nNds - 1 < nds.length; omega
+    change nNds - 1 < nds.length; wr_omega
   have h0eq : (tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
       (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab)).2[0]'h0lt = nds.getD 0 0 :=
     (List.getD_eq_getElem nds 0 hNdsPos).symm
   have h1eq : (tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
       (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab)).2[nNds - 1]'h1lt = nds.getLastD 0 := by
     have h := list_getElem_last_ct nds hNdsPos
-    convert h using 2; omega
+    convert h using 2; wr_omega
   sep_step -- v0 := mem[pNds + 0]
   sep_step -- v1 := mem[pNds + nPhi]
   -- Call 2: cropFindIdx for i1
@@ -331,11 +331,11 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
   rw [hv1Eq]
   sep_step from (Ω, nds.getLastD 0)
   -- Call 4: lcChordCycle
-  have hnPhiEq : nNds - 1 = Φ.length := by omega
+  have hnPhiEq : nNds - 1 = Φ.length := by wr_omega
   rw [hnPhiEq]
   sep_step from (⟨M, f, hf, Ω.length, i1, i2, Φ⟩ : ChordCycleInput)
   have hCycBoundW : Φ.length + (i1_1 + Ω.length - i2_1) % Ω.length < 2 ^ w := by
-    rw [h_7, h_8]; omega
+    rw [h_7, h_8]; wr_omega
   sep_step -- cycLen := nPhi + (i1 + lenOm - i2) % lenOm
   sep_step -- mem[pOut9 + 0] := pPhi
   sep_step -- mem[pOut9 + 1] := nPhi
@@ -349,10 +349,10 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
   sep_step -- ret := pCyc + (lenV + lenOm)
   -- Package 9-word output and junk block
   have hCycLenEq : cycLen = cyc.1.length := by rw [hcycLen, h_7, h_8, hCycLen]
-  have hpCycAddr : pCyc = hp + 2 * P.verts.length + Ω.length := by omega
+  have hpCycAddr : pCyc = hp + 2 * P.verts.length + Ω.length := by wr_omega
   have hpNdsAddr : pNds = hp + P.verts.length := hpNds
-  have hpRingAddr : pRing = hp + 2 * P.verts.length := by omega
-  have hRetEq : ret = hp + (3 * P.verts.length + 2 * Ω.length) := by omega
+  have hpRingAddr : pRing = hp + 2 * P.verts.length := by wr_omega
+  have hRetEq : ret = hp + (3 * P.verts.length + 2 * Ω.length) := by wr_omega
   sep_apply list9_eq_ct pOut9 hp Φ.length pNds nNds i1_1 i2_1 pCyc cycLen fSide
   rw [hpNdsAddr, hNdsEq, h_7, h_8, hpCycAddr, hCycLenEq, hfSide]
   have hRingLen : (lcFaceRing M.toMap ⟨f, hf⟩ Ω.length).length = Ω.length := by
@@ -360,9 +360,9 @@ theorem lhRunSphTraceChord_meets {w : ℕ} {p : Program} {fn traceRailP findIdxP
   have hCycMapLen : (cyc.1.map Fin.val).length = Φ.length + steps := by
     rw [List.length_map, hCycLen]
   have hBlk := block_pack_ct hp P.verts.length Ω.length Φ nds
-    (lcFaceRing M.toMap ⟨f, hf⟩ Ω.length) (cyc.1.map Fin.val) hPhiLe hNdsLe hRingLen (by omega)
+    (lcFaceRing M.toMap ⟨f, hf⟩ Ω.length) (cyc.1.map Fin.val) hPhiLe hNdsLe hRingLen (by wr_omega)
   have hCostMono : lcChordCycleCost Ω.length Φ.length ≤ lcChordCycleCost Ω.length P.verts.length := by
-    unfold lcChordCycleCost; omega
+    unfold lcChordCycleCost; wr_omega
   let junk : Assn :=
     Assn.free (hp + Φ.length) (P.verts.length - Φ.length) *
     Assn.free (hp + P.verts.length + nds.length) (P.verts.length - nds.length) *

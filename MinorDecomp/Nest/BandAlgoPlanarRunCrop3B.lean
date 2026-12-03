@@ -180,16 +180,16 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
     hpre hinFit hpSD hpT0 hpT1 hpT2 hpLab hpLb hpOD hpGam hpOm hpMD hpVM hpEM hpMC hpCD hcurFit h2l hw2
   dsimp only [lpCropMainCost, lpCropCallMainCost, lpCropPostMainCost]
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set F := I.T.map.F; set nG := I.S.graph.n; set mG := I.S.graph.m
-  set cr := planarCropDet I with hcr_def
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set F := I.T.map.F; wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩) with hFg_def
-  set lG := Fg.length
-  set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
-  set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag with hC'_def
-  set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g with hKF_def
+  wr_set lG := Fg.length
+  wr_set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
+  wr_set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag with hC'_def
+  wr_set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g with hKF_def
   let cmIn : LpCropCallMainInput := ⟨I, hg, hr0, ptS, ptO, pVM0, pEM0, pMC0⟩
-  set sz1 := lpCropCallMainSpace cmIn
+  wr_set sz1 := lpCropCallMainSpace cmIn
   have hsz1 : sz1 = 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 := rfl
   have hsp : lpCropMainSpace cmIn = sz1 + cr.M_out.F := rfl
   have hKFL : keptF.length = cr.M_out.F := by
@@ -205,10 +205,10 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
       rw [(lpCO_rawG_eq I hpre hg).2.2.2.1]
       simp only [alignCycleBySideDet, lcOrientDir, List.length_map]
       split_ifs <;> simp [Map.reverseCycle, lG, Fg]
-    simp only [C', Map.alignCycleToSide, List.length_map]; omega
+    simp only [C', Map.alignCycleToSide, List.length_map]; wr_omega
   -- Split `pCD` (18 + 9) and `cur` (`sz1 + cr.M_out.F`)
   have hcur1 : cur + lpCropCallMainSpace cmIn < 2 ^ w := by
-    change cur + sz1 < 2 ^ w; rw [hsp] at hcurFit; omega
+    change cur + sz1 < 2 ^ w; rw [hsp] at hcurFit; wr_omega
   sep_apply (show Assn.free pCD 27 = Assn.free pCD 18 * Assn.free (pCD + 18) 9 by
     symm; exact lpCS_fstep rfl)
   sep_apply (show Assn.free cur (lpCropMainSpace cmIn) =
@@ -216,7 +216,7 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
     rw [hsp]; exact (lpCS_fstep rfl).symm)
   -- Call 1: `lpCropCallMain`
   sep_step from cmIn
-  have hc1 : cur_1 = cur + sz1 := by omega
+  have hc1 : cur_1 = cur + sz1 := by wr_omega
   subst hc1
   have h1_blk :
       Assn.list (cur + 5 * F + lG) (mapT0Table cr.M_out.toMap) *
@@ -240,25 +240,25 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
         [cr.M_out.F, cr.keptV.length, cr.keptE.length, 2 + 2 * cr.keptE.length] *
       Q ≤ Assn.block cur sz1 := by assumption
   -- Prepare `LpCropPostMainInput` and Call 2: `lpCropPostMain`
-  set pTank := cur + F
-  set pCycA := cur + 3 * F
-  set pKeptF := cur + 3 * F + lG
-  set pOTN := cur + 4 * F + lG
-  set pNT0 := cur + 5 * F + lG
-  set pNT1 := cur + 6 * F + lG
-  set pNT2 := cur + 7 * F + lG
-  set pKeptV := cur + 9 * F + lG
-  set pVInv := cur + 9 * F + lG + nG
-  set pKeptE := cur + 9 * F + lG + 2 * nG
-  set pEInv := cur + 9 * F + lG + 2 * nG + mG
-  set pGOut := cur + 9 * F + lG + 2 * nG + 2 * mG
-  set pSites := cur + 9 * F + lG + 2 * nG + 4 * mG + 2
-  set pXg := cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
-  set pYg := cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
-  set pLens := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
-  set pMCI0 := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
-  set pMeta := cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
-  set d18 : List ℕ := [pNT0, pNT1, pNT2, pTank, pOTN, pGOut, pSites, pKeptV, pKeptE,
+  wr_set pTank := cur + F
+  wr_set pCycA := cur + 3 * F
+  wr_set pKeptF := cur + 3 * F + lG
+  wr_set pOTN := cur + 4 * F + lG
+  wr_set pNT0 := cur + 5 * F + lG
+  wr_set pNT1 := cur + 6 * F + lG
+  wr_set pNT2 := cur + 7 * F + lG
+  wr_set pKeptV := cur + 9 * F + lG
+  wr_set pVInv := cur + 9 * F + lG + nG
+  wr_set pKeptE := cur + 9 * F + lG + 2 * nG
+  wr_set pEInv := cur + 9 * F + lG + 2 * nG + mG
+  wr_set pGOut := cur + 9 * F + lG + 2 * nG + 2 * mG
+  wr_set pSites := cur + 9 * F + lG + 2 * nG + 4 * mG + 2
+  wr_set pXg := cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
+  wr_set pYg := cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
+  wr_set pLens := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
+  wr_set pMCI0 := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
+  wr_set pMeta := cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
+  wr_set d18 : List ℕ := [pNT0, pNT1, pNT2, pTank, pOTN, pGOut, pSites, pKeptV, pKeptE,
     pVInv, pEInv, pXg, pYg, pMCI0, pKeptF, pCycA, pLens, pMeta]
   have hpm_d18 : d18.length = 18 := rfl
   have hpm_4 : d18.getD 4 0 = pOTN := rfl
@@ -269,7 +269,7 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
   have hpm_fits : pOTN + F < 2 ^ w ∧ pKeptF + cr.M_out.F < 2 ^ w ∧
       pCycA + C'.length < 2 ^ w ∧ pLens + 2 < 2 ^ w ∧ pMeta + 4 < 2 ^ w ∧
       cur + sz1 + cr.M_out.F < 2 ^ w := by
-    dsimp only [pOTN, pKeptF, pCycA, pLens, pMeta]; rw [hsp] at hcurFit; omega
+    dsimp only [pOTN, pKeptF, pCycA, pLens, pMeta]; rw [hsp] at hcurFit; wr_omega
   have hpm_f1 : pOTN + I.T.map.F < 2 ^ w := hpm_fits.1
   have hpm_f2 : pKeptF + (planarCropDet I).M_out.F < 2 ^ w := hpm_fits.2.1
   have hpm_f3 : pCycA + C'.length < 2 ^ w := hpm_fits.2.2.1
@@ -277,11 +277,11 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
   have hpm_f5 : pMeta + 4 < 2 ^ w := hpm_fits.2.2.2.2.1
   have hpm_f6 : cur + sz1 + (planarCropDet I).M_out.F < 2 ^ w := hpm_fits.2.2.2.2.2
   sep_step from (⟨I, hg, hr0, ptS, d18, pOTN, pKeptF, pCycA, pLens, pMeta⟩ : LpCropPostMainInput)
-  have hc2 : cur_1 = cur + sz1 + cr.M_out.F := by omega
+  have hc2 : cur_1 = cur + sz1 + cr.M_out.F := by wr_omega
   subst hc2
   -- Build combined `Q'` and block witness
-  set pOutLb := cur + sz1
-  set Q' : Assn :=
+  wr_set pOutLb := cur + sz1
+  wr_set Q' : Assn :=
     Assn.list pKeptF (keptF.map Fin.val) *
     Assn.list pCycA (C'.map Fin.val) *
     Assn.list pLens [cr.X_sub.length, cr.Y_sub.length] *
@@ -316,6 +316,6 @@ public theorem lpCropMain_meets {w : ℕ} {prog : Program} {fn callMainP postMai
   sep_entail
   all_goals
     try dsimp only [lpCropCallMainCost, lpCropPostMainCost, lpCropMainSpace, cmIn, sz1, cr]
-    try omega
+    try wr_omega
 
 end MinorDecomp

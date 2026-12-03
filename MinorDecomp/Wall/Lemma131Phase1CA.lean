@@ -277,8 +277,8 @@ def l131Phase1RunCASpec (w C_disk : ℕ) : Spec L131RunCAInput where
           StrictMono sel ∧
           FlatOutTblValid s.p h flatCnt sel slots outTbl ∧
           (∀ (i : Fin flatCnt) (hi : i.1 < slots.length),
-            ∃ hdz_int : Disjoint (candSubwallInterior (by omega : 3 ≤ h) s.W₀ (sel i)).verts (Z : Set ℕ),
-              FlatRendSlotValid w C_disk (by omega : 3 ≤ h) s.W₀ Z (sel i) hdz_int (slots[i.1]'hi)) ∧
+            ∃ hdz_int : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ h) s.W₀ (sel i)).verts (Z : Set ℕ),
+              FlatRendSlotValid w C_disk (by wr_omega : 3 ≤ h) s.W₀ Z (sel i) hdz_int (slots[i.1]'hi)) ∧
           (¬ (Wall.completeGraph s.p).HasMinor s.G → flatCnt = s.p ^ 2)⌝ *
       Assn.list pIn s.inWords * Assn.list pW0 s.w0Words * Assn.list pOut [pCAHp, vEnd] *
       Assn.list s.g s.G.encode *
@@ -297,12 +297,12 @@ public theorem l131FillCADescHead_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131FillCADescHead) :
     Meets w p f ((l131FillCADescHeadSpec w).withCost fun _ _ => 200) := by
   sep_enter ⟨s, pIn⟩ with hpIn hpB hQ
-  set h := 6 * s.σ + 21; set Q := wallStateHeight s.p s.σ
+  wr_set h := 6 * s.σ + 21; wr_set Q := wallStateHeight s.p s.σ
   have hh_lt : h < 2 ^ w := by
     have h1 := claim13AHeight_sub_one_ge s.p h
-    have h2 : h ≤ claim13AStep s.p h := by unfold claim13AStep; omega
+    have h2 : h ≤ claim13AStep s.p h := by unfold claim13AStep; wr_omega
     have h3 : h ≤ (claim13AT s.p + 1) * claim13AStep s.p h := le_trans h2 (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
-    have hQeq : Q = claim13AHeight s.p h := rfl; omega
+    have hQeq : Q = claim13AHeight s.p h := rfl; wr_omega
   have hW : s.inWords =
       [s.g, s.p, s.σ, s.H, Q, claim13AT s.p, claim13AStep s.p h, claim13AJ0 s.p h,
        GM13.theorem_9_3_boundK s.p, GM13.theorem_7_7_boundL s.p,
@@ -310,7 +310,7 @@ public theorem l131FillCADescHead_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_apply (congrArg (Assn.list pIn) hW)
   sep_apply (show Assn.free s.pBufCA 9 = Assn.list s.pBufCA (List.replicate 9 0) from rfl)
   sep_step; (try subst a); sep_step; sep_step; (try subst a); sep_step
-  sep_step; (try subst s_1); sep_step; subst a; rw [show s.σ + s.σ + s.σ + s.σ + s.σ + s.σ + 21 = h by omega]; sep_step
+  sep_step; (try subst s_1); sep_step; subst a; rw [show s.σ + s.σ + s.σ + s.σ + s.σ + s.σ + 21 = h by wr_omega]; sep_step
   sep_step; (try subst a); sep_step; sep_step; (try subst a); sep_step
   sep_step; (try subst a); sep_step; sep_step; (try subst a); sep_step
   sep_step; (try subst a); sep_step; sep_step; (try subst a); sep_step
@@ -340,13 +340,13 @@ public theorem l131Phase1RunCA_meets {w C_disk : ℕ} {p : Program} {f fillHeadP
     (hCA : Meets w p caDescP (claim13AFromDescSpec w C_disk)) :
     Meets w p f (l131Phase1RunCASpec w C_disk) := by
   sep_enter s with hpIn hpW0 hpOut hg hQ ht hl h1 h2 h3 h4 h5 h6 h7 h8 h9 hpB hw4
-  set h := 6 * s.σ + 21; set Q := wallStateHeight s.p s.σ
-  set B := claim13ABudget C_disk s.p s.G; set pCAHp := s.pBufCA + 19
+  wr_set h := 6 * s.σ + 21; wr_set Q := wallStateHeight s.p s.σ
+  wr_set B := claim13ABudget C_disk s.p s.G; wr_set pCAHp := s.pBufCA + 19
   have hsp : Assn.free s.pBufCA (19 + B + s.remAfter) =
       Assn.free s.pBufCA 9 * Assn.free (s.pBufCA + 9) 10 * Assn.free pCAHp (B + s.remAfter) := by
     have h1 := free_split_p1ca s.pBufCA 9 (10 + (B + s.remAfter))
     have h2 := free_split_p1ca (s.pBufCA + 9) 10 (B + s.remAfter)
-    rw [show 19 + B + s.remAfter = 9 + (10 + (B + s.remAfter)) by omega, h1, h2]
+    rw [show 19 + B + s.remAfter = 9 + (10 + (B + s.remAfter)) by wr_omega, h1, h2]
     simp only [pCAHp, Nat.add_assoc, mul_assoc]
   sep_apply hsp
   have hW0 : s.w0Words = [s.dOH, s.dVH, s.dOHE, s.dHE, s.dOV, s.dVV, s.dOVE, s.dVE, s.dBT, s.pBufCA] := rfl
@@ -357,7 +357,7 @@ public theorem l131Phase1RunCA_meets {w C_disk : ℕ} {p : Program} {f fillHeadP
   sep_step from (s, pW0)
   try subst pCAHp_1
   let caDesc : Claim13ADesc :=
-    ⟨⟨s.G, s.hG, s.p, h, by omega, s.W₀, s.remAfter⟩,
+    ⟨⟨s.G, s.hG, s.p, h, by wr_omega, s.W₀, s.remAfter⟩,
       s.g, s.dOH, s.dVH, s.dOV, s.dVV, s.dOHE, s.dHE, s.dOVE, s.dVE, s.dBT, pCAHp⟩
   have hjoin : Assn.list s.pBufCA [s.g, s.p, h, Q, claim13AT s.p, claim13AStep s.p h, claim13AJ0 s.p h,
         GM13.theorem_9_3_boundK s.p, GM13.theorem_7_7_boundL s.p] *
@@ -373,6 +373,17 @@ public theorem l131Phase1RunCA_meets {w C_disk : ℕ} {p : Program} {f fillHeadP
         (claim13AHeight caDesc.a.p caDesc.a.h) (wallHorizVerts caDesc.a.W) (wallHorizEdges caDesc.a.W)
         (wallVertVerts caDesc.a.W) (wallVertEdges caDesc.a.W) (wallBranchTable caDesc.a.W) := rfl
   sep_apply hjoin; sep_apply hwra_eq
+  -- wall bounds in the form expected by Claim 13.A
+  have hQ' : claim13AHeight caDesc.a.p caDesc.a.h < 2 ^ w := hQ
+  have h1' : caDesc.oh + claim13AHeight caDesc.a.p caDesc.a.h * (2 * claim13AHeight caDesc.a.p caDesc.a.h - 1) + 1 < 2 ^ w := h1
+  have h2' : caDesc.vh + start (wallHorizVerts caDesc.a.W) (claim13AHeight caDesc.a.p caDesc.a.h * (2 * claim13AHeight caDesc.a.p caDesc.a.h - 1)) < 2 ^ w := h2
+  have h3' : caDesc.ov + (claim13AHeight caDesc.a.p caDesc.a.h - 1) * (2 * claim13AHeight caDesc.a.p caDesc.a.h) + 1 < 2 ^ w := h3
+  have h4' : caDesc.vv + start (wallVertVerts caDesc.a.W) ((claim13AHeight caDesc.a.p caDesc.a.h - 1) * (2 * claim13AHeight caDesc.a.p caDesc.a.h)) < 2 ^ w := h4
+  have h5' : caDesc.ohe + claim13AHeight caDesc.a.p caDesc.a.h * (2 * claim13AHeight caDesc.a.p caDesc.a.h - 1) + 1 < 2 ^ w := h5
+  have h6' : caDesc.hE + start (wallHorizEdges caDesc.a.W) (claim13AHeight caDesc.a.p caDesc.a.h * (2 * claim13AHeight caDesc.a.p caDesc.a.h - 1)) < 2 ^ w := h6
+  have h7' : caDesc.ove + (claim13AHeight caDesc.a.p caDesc.a.h - 1) * (2 * claim13AHeight caDesc.a.p caDesc.a.h) + 1 < 2 ^ w := h7
+  have h8' : caDesc.vE + start (wallVertEdges caDesc.a.W) ((claim13AHeight caDesc.a.p caDesc.a.h - 1) * (2 * claim13AHeight caDesc.a.p caDesc.a.h)) < 2 ^ w := h8
+  have h9' : caDesc.bt + claim13AHeight caDesc.a.p caDesc.a.h * (2 * claim13AHeight caDesc.a.p caDesc.a.h) < 2 ^ w := h9
   sep_step from (s.pBufCA, caDesc)
   sep_apply hwra_eq.symm
   sep_apply (show Assn.free pOut 2 = Assn.list pOut (List.replicate 2 0) from rfl)
@@ -380,7 +391,7 @@ public theorem l131Phase1RunCA_meets {w C_disk : ℕ} {p : Program} {f fillHeadP
   sep_apply (show Assn.list pOut (((List.replicate 2 0).set 0 pCAHp).set 1 vEnd) =
       Assn.list pOut [pCAHp, vEnd] from rfl)
   sep_step
-  · dsimp only [B, caDesc]; omega
+  · dsimp only [B, caDesc]; wr_omega
   · rcases h_16 with ⟨sel, hs1, hs2, hs3, hs4⟩
     exact ⟨sel, hs1, hs2, hs3, fun hnk => by rcases hs4 hnk with ⟨hfc, _⟩; exact hfc⟩
 

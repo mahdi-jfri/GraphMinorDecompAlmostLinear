@@ -289,7 +289,7 @@ theorem LhRunHostCtx.doPaste_to_afterPaste (c : LhRunHostCtx) (hf : LhRunHostFac
     c.peelEmitKeep ≤
     c.doPasteRoCore * c.pasteEmitCarry pFinal * Assn.gc := by
   intro xPa f res pTrack
-  set tLen := xPa.sl.paste.trackLen
+  wr_set tLen := xPa.sl.paste.trackLen
   have hB : xPa.sl.paste.B = lhRunHostB c.idx c.st := c.doPaste_B hf
   have hPcs : xPa.sl.paste.pcs = lhRunHostPcs c.idx c.st := c.doPaste_pcs hf
   have hRes : res = letterPasteRingDet (lhRunHostB c.idx c.st) (lhRunHostPcs c.idx c.st) := by
@@ -383,7 +383,7 @@ theorem LhRunHostCtx.doPaste_to_afterPaste (c : LhRunHostCtx) (hf : LhRunHostFac
   have h2 : Assn.list (c.hp + 6) [(lhRunHostNear c.idx c.st).2.2.2] *
       Assn.list (c.hp + 7) [pFinal] =
       Assn.list (c.hp + 6) [(lhRunHostNear c.idx c.st).2.2.2, pFinal] := by
-    have h67 : c.hp + 6 + 1 = c.hp + 7 := by omega
+    have h67 : c.hp + 6 + 1 = c.hp + 7 := by wr_omega
     rw [← h67]; exact list_cons2 (c.hp + 6) (lhRunHostNear c.idx c.st).2.2.2 pFinal
   have h4 : Assn.list (c.hp + 10) [f.farA.F, f.farRA.F, f.farRB.F, f.nearM.F] =
       Assn.list (c.hp + 10) [(lhRunHostFarA c.idx c.st).1.F, (lhRunHostFarR c.idx c.st 0).1.F,
@@ -640,7 +640,7 @@ private lemma peelMapSideCost_eq (F len : ℕ) :
   unfold peelMapSideCost peelMapScanCost peelMapBuildCost
     markCycleFlagsCost traceSideScanCost alignCycleBySideCost
     collectKeptFlagsCost copyPeeledTablesCost rewirePeelT1Cost
-  omega
+  wr_omega
 
 private lemma ctx_size_bounds (c : LhRunHostCtx) :
     let cellFlat (cs : List Cell) : ℕ :=
@@ -682,7 +682,7 @@ private lemma doSkelCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
   have h2 := hSz.2.1
   have h3 := hSz.2.2.1
   have h5 := hSz.2.2.2.2.1
-  omega
+  wr_omega
 
 private lemma doPeelsCost_le (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx c.st) :
     lhRunHostDoPeelsCost (c.doPeelsIn hf) ≤ 12000 * c.S := by
@@ -723,7 +723,7 @@ private lemma doPeelsCost_le (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx c.st)
   have h2 := hSz.2.1
   have h4 := hSz.2.2.2.1
   have h7 := hSz.2.2.2.2.2.2
-  omega
+  wr_omega
 
 private lemma doPasteCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     lhRunHostDoPasteCost (c.doPasteIn hP.hFacts) ≤ 65000 * c.S := by
@@ -746,7 +746,7 @@ private lemma doPasteCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
         (lhRunHostFarR c.idx c.st 1).1.F + (lhRunHostNear c.idx c.st).1.F) + 1120) +
     400 + 300 + 300 ≤ 65000 * c.S
   have h2 := hSz.2.1
-  omega
+  wr_omega
 
 private lemma doEmitCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) (pFinal : ℕ) :
     lhRunHostDoEmitCost (c.doEmitIn pFinal) ≤ 10000 * c.S := by
@@ -769,7 +769,7 @@ private lemma doEmitCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) (pFinal 
         ((c.doEmitIn pFinal).cells.far3.bRB.emitted.flatMap Cell.encode).length := by
       simp [LhRunHostEmitCellsIn.rest, LhRunHostEmitFar3In.emitted, List.flatMap_append,
         List.length_append, Nat.add_assoc]
-    omega
+    wr_omega
   have hHMapEnc : (letterPasteRingDet (lhRunHostB c.idx c.st) (lhRunHostPcs c.idx c.st)).1.encode.length =
       1 + 4 * (letterPasteRingDet (lhRunHostB c.idx c.st) (lhRunHostPcs c.idx c.st)).1.F :=
     nodeMap_encode_length_eq _
@@ -799,7 +799,7 @@ private lemma doEmitCost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) (pFinal 
   rw [hΓL, hHMapEnc]
   have h6 := hSz.2.2.2.2.2.1
   have h7 := hSz.2.2.2.2.2.2
-  omega
+  wr_omega
 
 /-- Combined linear cost of all 5 Stage (e) calls plus `lhRunHost` overhead fits in
 `lhRunHostCost c.idx c.st = 150000 * c.S`. -/
@@ -816,7 +816,7 @@ theorem LhRunHostCtx.lhRunHost_cost_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre 
   have h4 := doEmitCost_le c hP pFinal
   unfold lhRunHostReadSizeCost lhRunHostCost
   change _ ≤ 150000 * c.S
-  omega
+  wr_omega
 
 end
 

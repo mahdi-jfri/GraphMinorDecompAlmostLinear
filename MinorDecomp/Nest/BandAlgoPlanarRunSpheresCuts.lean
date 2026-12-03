@@ -97,7 +97,7 @@ private noncomputable def lpRunCutsRem (y : LpRunCutsIn) (j : ℕ) : ℕ :=
 private theorem lpRunCutsRem_step (y : LpRunCutsIn) {j : ℕ} (hj : j < y.nG) :
     lpRunCutsRem y j = 160 * y.lenAt j + 265 + lpRunCutsRem y (j + 1) := by
   unfold lpRunCutsRem
-  rw [show y.nG - j = (y.nG - (j + 1)) + 1 by omega, List.range'_succ]
+  rw [show y.nG - j = (y.nG - (j + 1)) + 1 by wr_omega, List.range'_succ]
   simp
 
 private theorem lpRunCutsRem_zero (y : LpRunCutsIn) :
@@ -109,7 +109,7 @@ private theorem lpRunCutsRem_zero (y : LpRunCutsIn) :
 private theorem lpRunCuts_set (f : ℕ → ℕ) {j N : ℕ} (hj : j < N) :
     ((List.range j).map f ++ List.replicate (N - j) 0).set j (f j) =
       (List.range (j + 1)).map f ++ List.replicate (N - (j + 1)) 0 := by
-  rw [show N - j = (N - (j + 1)) + 1 by omega, List.replicate_succ,
+  rw [show N - j = (N - (j + 1)) + 1 by wr_omega, List.replicate_succ,
     List.set_append_right _ _ (by simp), List.length_map, List.length_range, Nat.sub_self,
     List.set_cons_zero, List.range_succ, List.map_append, List.map_singleton, List.append_assoc,
     List.singleton_append]
@@ -117,7 +117,7 @@ private theorem lpRunCuts_set (f : ℕ → ℕ) {j N : ℕ} (hj : j < N) :
 private theorem lpRunCuts_len (f : ℕ → ℕ) (j N : ℕ) (hj : j ≤ N) :
     ((List.range j).map f ++ List.replicate (N - j) 0).length = N := by
   simp only [List.length_append, List.length_map, List.length_range, List.length_replicate]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1000000 in
 public theorem lpRunSpheresCuts_meets {w : ℕ} {p : Program} {fn stepP : ℕ}
@@ -145,16 +145,16 @@ public theorem lpRunSpheresCuts_meets {w : ℕ} {p : Program} {fn stepP : ℕ}
      [Assn.list pIn y.I.enc, Assn.list pPM y.portsM, Assn.list pDM y.dM, Assn.list pNM y.nodeM,
       Assn.list pCut ((List.range k).map y.cutAt ++ List.replicate (y.nG - k) 0),
       Assn.list pJoin ((List.range k).map y.joinAt ++ List.replicate (y.nG - k) 0)]⟩) with z0
-  · have hk : k < y.nG := by omega
+  · have hk : k < y.nG := by wr_omega
     have hrem := lpRunCutsRem_step y hk
-    have hcl := lpRunCuts_len y.cutAt k y.nG (by omega)
-    have hjl := lpRunCuts_len y.joinAt k y.nG (by omega)
+    have hcl := lpRunCuts_len y.cutAt k y.nG (by wr_omega)
+    have hjl := lpRunCuts_len y.joinAt k y.nG (by wr_omega)
     have hgi := hg k hk
     have hVi := hV k hk
     have hoki : LpRunCutIn.Ok ⟨y.I, y.o, k, y.portsM, y.dM, y.nodeM,
         (List.range k).map y.cutAt ++ List.replicate (y.nG - k) 0,
         (List.range k).map y.joinAt ++ List.replicate (y.nG - k) 0⟩ :=
-      ⟨ho, hk, hgi, hVi, by dsimp only; omega, by dsimp only; omega⟩
+      ⟨ho, hk, hgi, hVi, by dsimp only; wr_omega, by dsimp only; wr_omega⟩
     have hlen : LpRunCutIn.ray ⟨y.I, y.o, k, y.portsM, y.dM, y.nodeM,
         (List.range k).map y.cutAt ++ List.replicate (y.nG - k) 0,
         (List.range k).map y.joinAt ++ List.replicate (y.nG - k) 0⟩ = (y.step k [] []).ray := rfl
@@ -164,7 +164,7 @@ public theorem lpRunSpheresCuts_meets {w : ℕ} {p : Program} {fn stepP : ℕ}
     all_goals first
       | (rw [← lpRunCuts_set y.cutAt hk]; rfl)
       | (rw [← lpRunCuts_set y.joinAt hk]; rfl)
-      | (rw [hlen]; simp only [LpRunCutsIn.lenAt] at hrem; omega)
+      | (rw [hlen]; simp only [LpRunCutsIn.lenAt] at hrem; wr_omega)
   · sep_run
 
 end MinorDecomp

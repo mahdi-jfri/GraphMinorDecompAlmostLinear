@@ -56,7 +56,7 @@ lemma sh_foldl_fst (l : List ℕ) (st : ℕ × List ℕ) :
   | cons a l ih =>
     rw [List.foldl_cons, ih, List.filter_cons]
     unfold shRidStep
-    split <;> simp_all; omega
+    split <;> simp_all; wr_omega
 
 lemma sh_foldl_getD_of_notMem (l : List ℕ) (st : ℕ × List ℕ) {t : ℕ} (ht : t ∉ l) :
     (l.foldl (shRidStep P par) st).2.getD t 0 = st.2.getD t 0 := by
@@ -113,7 +113,7 @@ lemma sh_getElem_notMem_drop {ord : List ℕ} (hnd : ord.Nodup) {j : ℕ} (hj : 
   obtain ⟨m, hm, he⟩ := List.getElem_of_mem hm
   rw [List.getElem_drop] at he
   have := (hnd.getElem_inj_iff).mp he
-  omega
+  wr_omega
 
 lemma sh_getElem_notMem_take {ord : List ℕ} (hnd : ord.Nodup) {j : ℕ} (hj : j < ord.length) :
     ord[j] ∉ ord.take j := by
@@ -122,15 +122,15 @@ lemma sh_getElem_notMem_take {ord : List ℕ} (hnd : ord.Nodup) {j : ℕ} (hj : 
   rw [List.getElem_take] at he
   have := (hnd.getElem_inj_iff).mp he
   simp at hm
-  omega
+  wr_omega
 
 /-- Later steps do not change the number of an earlier node. -/
 lemma shRidRun_getD_of_lt {ord : List ℕ} (hnd : ord.Nodup) {j i : ℕ} (hj : j < i)
     (hi : i ≤ ord.length) :
     (shRidRun P par ord K i).2.getD (ord.getD j 0) 0 =
       (shRidRun P par ord K (j + 1)).2.getD (ord.getD j 0) 0 := by
-  obtain ⟨d, rfl⟩ : ∃ d, i = (j + 1) + d := ⟨i - (j + 1), by omega⟩
-  have hjl : j < ord.length := by omega
+  obtain ⟨d, rfl⟩ : ∃ d, i = (j + 1) + d := ⟨i - (j + 1), by wr_omega⟩
+  have hjl : j < ord.length := by wr_omega
   rw [shRidRun, List.take_add, List.foldl_append, List.getD_eq_getElem _ _ hjl]
   refine sh_foldl_getD_of_notMem P par _ _ fun hm => ?_
   exact sh_getElem_notMem_drop hnd hjl (List.mem_of_mem_take hm)
@@ -167,10 +167,10 @@ lemma shNfL_succ {ord : List ℕ} (hnd : ord.Nodup) {i : ℕ} (hi : i < ord.leng
       intro he
       apply hx
       rw [← he]
-      have : ord.idxOf x < ord.length := by omega
+      have : ord.idxOf x < ord.length := by wr_omega
       rw [List.getD_eq_getElem _ _ this, List.getElem_idxOf]
     simp only [hx, ite_false, shNfL, List.getElem_map, List.getElem_range]
-    have : ord.idxOf x < i + 1 ↔ ord.idxOf x < i := by omega
+    have : ord.idxOf x < i + 1 ↔ ord.idxOf x < i := by wr_omega
     simp only [this]
 
 lemma shNfL_getD {ord : List ℕ} {i t : ℕ} (ht : t < K) (hti : ord.idxOf t < i) :
@@ -216,12 +216,12 @@ lemma shRidRun_ok {D : TreeDecomp} {ord par : List ℕ} {P : ℕ → Bool}
     have htk := shNodes_lt hR htN
     have hPt : P t = true := by
       rw [hN] at htN; exact (List.mem_filter.mp htN).2
-    set j := ord.idxOf t with hj
+    wr_set j := ord.idxOf t with hj
     have hjl : j < ord.length := by rw [hlen]; exact hR.idxOf_lt ⟨t, htk⟩
     have hjt := hrep t htk
     rw [← hj] at hjt
     rw [← hjt, shRidRun_getD_of_lt P par D.k hnd (Nat.lt_succ_self j |>.trans_le
-        (by omega : j + 1 ≤ D.k)) (by omega)]
+        (by wr_omega : j + 1 ≤ D.k)) (by wr_omega)]
     · rw [shRidRun_getD_self P par ord D.k hjl (by rw [hjt]; exact htk), hjt, ite_eq_left hPt,
         shRidRun_fst, hN]
       have hge : ord.getD j 0 = ord[j] := List.getD_eq_getElem _ _ hjl
@@ -231,20 +231,20 @@ lemma shRidRun_ok {D : TreeDecomp} {ord par : List ℕ} {P : ℕ → Bool}
     have ht0 : t ≠ 0 := fun h0 => hnec (Or.inl h0)
     have hPt : P t = false := by
       rw [hP t (hR.mem_ord ⟨t, htk⟩)]; exact decide_eq_false hnec
-    set j := ord.idxOf t with hj
+    wr_set j := ord.idxOf t with hj
     have hjl : j < ord.length := by rw [hlen]; exact hR.idxOf_lt ⟨t, htk⟩
     have hjt := hrep t htk
     rw [← hj] at hjt
     -- the parent `p` comes earlier in `ord`
-    set p := (hR.parFin ⟨t, htk⟩).1 with hp
+    wr_set p := (hR.parFin ⟨t, htk⟩).1 with hp
     have hpj : ord.idxOf p < j := hR.idxOf_par_lt (u := ⟨t, htk⟩) ht0
     have hpt := hrep p (hR.parFin ⟨t, htk⟩).2
     have hpar : par.getD t 0 = p := rfl
-    rw [← hjt, shRidRun_getD_of_lt P par D.k hnd (show j < D.k by omega) (by omega),
+    rw [← hjt, shRidRun_getD_of_lt P par D.k hnd (show j < D.k by wr_omega) (by wr_omega),
       shRidRun_getD_self P par ord D.k hjl (by rw [hjt]; exact htk), hjt, hPt]
     simp only [Bool.false_eq_true, ite_false]
-    rw [hpar, ← hpt, shRidRun_getD_of_lt P par D.k hnd hpj (by omega),
-      shRidRun_getD_of_lt P par D.k hnd (show ord.idxOf p < D.k by omega) (by omega)]
+    rw [hpar, ← hpt, shRidRun_getD_of_lt P par D.k hnd hpj (by wr_omega),
+      shRidRun_getD_of_lt P par D.k hnd (show ord.idxOf p < D.k by wr_omega) (by wr_omega)]
 
 /-! ## The program -/
 
@@ -323,12 +323,12 @@ theorem shRid_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = so
       35 * (x.2.1 x.2.2.2.1).length + 30)) :
     Meets w p f ((shRidSpec w).withCost fun x _ => shRidCost x) := by
   sep_enter x with hK0 hol hnd hoK hpl hpK hBT hKw hw1
-  set P := shQ x.ord x.B x.T with hPdef
+  wr_set P := shQ x.ord x.B x.T with hPdef
   let rowSum : ℕ → ℕ := fun i => ((x.ord.take i).map fun t => (x.B t).length).sum
-  set S := (x.ord.map fun t => (x.B t).length).sum with hS
+  wr_set S := (x.ord.map fun t => (x.B t).length).sum with hS
   have hsum_le : ∀ i, rowSum i ≤ S := fun i =>
     ((List.take_sublist i x.ord).map _).sum_le_sum (fun _ _ => Nat.zero_le _)
-  have h0l : 0 < x.ord.length := by omega
+  have h0l : 0 < x.ord.length := by wr_omega
   have ho0 : x.ord[0]'h0l = x.ord.getD 0 0 := (List.getD_eq_getElem _ _ h0l).symm
   have ho0K : x.ord.getD 0 0 < x.K := hoK _ (by rw [← ho0]; exact List.getElem_mem h0l)
   have hP0 : P (x.ord.getD 0 0) = true := shQ_getD_zero _ _ h0l
@@ -353,7 +353,7 @@ theorem shRid_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = so
     35 * (S - rowSum i) + 100 * (x.K - i) + 10,
     [Assn.list ordP x.ord, Assn.list parP x.par, Assn.adj bo bb x.K x.B, Assn.list topP x.T,
       Assn.list nf (shNfL P x.ord x.K i), Assn.list R (shRidRun P x.par x.ord x.K i).2]⟩
-  · have hil : i < x.ord.length := by omega
+  · have hil : i < x.ord.length := by wr_omega
     have hoi : x.ord[i]'hil = x.ord.getD i 0 := (List.getD_eq_getElem _ _ hil).symm
     have hti : x.ord.getD i 0 < x.K := hoK _ (by rw [← hoi]; exact List.getElem_mem hil)
     have hsucc : rowSum (i + 1) = rowSum i + (x.B (x.ord.getD i 0)).length := by
@@ -361,13 +361,13 @@ theorem shRid_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = so
       rw [List.take_add_one, List.getElem?_eq_getElem hil, Option.toList_some,
         List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, hoi]
     have hle := hsum_le (i + 1)
-    have hQ := shQ_getD x.B x.T hnd hil (by omega)
+    have hQ := shQ_getD x.B x.T hnd hil (by wr_omega)
     rw [← hPdef] at hQ
     have hcl := shRidRun_fst_le P x.par x.ord x.K i
     have hRl := length_shRidRun P x.par x.ord x.K i
     have hNl := length_shNfL P x.ord x.K i
     have hpt : x.par.getD (x.ord.getD i 0) 0 < x.K := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hpK _ (List.getElem_mem _)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hpK _ (List.getElem_mem _)
     sep_step
     rw [hoi] at ht
     subst ht
@@ -379,23 +379,23 @@ theorem shRid_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = so
     rw [shNfL_succ P x.K hnd hil]
     sep_step
     · have hPt : P (x.ord.getD i 0) = true := by
-        by_contra hn; rw [ite_eq_right hn] at hcond; exact absurd hcond (by omega)
+        by_contra hn; rw [ite_eq_right hn] at hcond; exact absurd hcond (by wr_omega)
       rw [shRidRun_succ_fst_pos P x.par x.ord x.K hil hPt,
         shRidRun_succ_snd_pos P x.par x.ord x.K hil hPt]
       sep_run
     · have hPt : P (x.ord.getD i 0) = false := by
         by_contra hn; rw [Bool.not_eq_false] at hn; rw [ite_eq_left hn] at hcond
         exact hcond rfl
-      have e1 : x.par.getD (x.ord.getD i 0) 0 = x.par[x.ord.getD i 0]'(by omega) :=
+      have e1 : x.par.getD (x.ord.getD i 0) 0 = x.par[x.ord.getD i 0]'(by wr_omega) :=
         List.getD_eq_getElem _ _ _
-      have e2 : (shRidRun P x.par x.ord x.K i).2.getD (x.par[x.ord.getD i 0]'(by omega)) 0 =
-          (shRidRun P x.par x.ord x.K i).2[x.par[x.ord.getD i 0]'(by omega)]'(by
+      have e2 : (shRidRun P x.par x.ord x.K i).2.getD (x.par[x.ord.getD i 0]'(by wr_omega)) 0 =
+          (shRidRun P x.par x.ord x.K i).2[x.par[x.ord.getD i 0]'(by wr_omega)]'(by
             rw [hRl, ← e1]; exact hpt) :=
         List.getD_eq_getElem _ _ _
       rw [shRidRun_succ_fst_neg P x.par x.ord x.K hil hPt,
         shRidRun_succ_snd_neg P x.par x.ord x.K hil hPt, e1, e2]
       sep_run
   · sep_run
-  all_goals first | omega | (simp only [shRidCost]; omega)
+  all_goals first | wr_omega | (simp only [shRidCost]; wr_omega)
 
 end MinorDecomp

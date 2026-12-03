@@ -100,10 +100,10 @@ private lemma free_split_runBuild (k δ n sK pk p2 : ℕ)
       Assn.list p16 (List.replicate K 0) * Assn.list p17 (List.replicate 2 0) := by
   subst hsK; subst hpk
   dsimp only [gfPhase3Space]
-  set K := pk + δ
+  wr_set K := pk + δ
   have hsum : 6 * n + 7 * K + pk + K * K + 6 =
       n + (n + ((K + 1) + (n + ((K + 1) + (n + (K + (K + (pk + ((K + 1) + (n + ((K + 1) + (n + (K * K + (K + 2)))))))))))))) := by
-    omega
+    wr_omega
   rw [hsum]
   rw [Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add,
       Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add,
@@ -125,7 +125,7 @@ private lemma runBuild_repack_prefix (k δ n p2 : ℕ)
       Assn.list (p2 + n + n + (K + 1) + n + (K + 1) + n + K) slotL *
       Assn.list (p2 + n + n + (K + 1) + n + (K + 1) + n + K + K) namesL ≤
     Assn.block p2 (4 * n + 4 * K + k + 2) := by
-  dsimp only; set K := k + δ
+  dsimp only; wr_set K := k + δ
   have hb1 := Assn.list_le_block (a := p2) h1
   have hb2 := Assn.list_le_block (a := p2 + n) h2
   have hb3 := Assn.list_le_block (a := p2 + n + n) h3
@@ -142,8 +142,8 @@ private lemma runBuild_repack_prefix (k δ n p2 : ℕ)
         Assn.block (p2 + n + n + (K + 1) + n + (K + 1) + n + K) K *
         Assn.block (p2 + n + n + (K + 1) + n + (K + 1) + n + K + K) k := by gcongr
     _ = Assn.block p2 (4 * n + 4 * K + k + 2) := by
-        repeat rw [block_mul_block (by omega)]
-        congr 1; omega
+        repeat rw [block_mul_block (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma runBuild_shift_suffix (k δ n sK p2 : ℕ) (hsK : sK = k + δ)
     (cV cT : ℕ → List ℕ) (cVTail cTTail jm om1 : List ℕ) :
@@ -166,7 +166,7 @@ private lemma runBuild_shift_suffix (k δ n sK p2 : ℕ) (hsK : sK = k + δ)
     Assn.list (q + (K + 1) + n + (K + 1) + n + K * K + K) om1 := by
   subst hsK
   have hq : p2 + n + n + (k + δ + 1) + n + (k + δ + 1) + n + (k + δ) + (k + δ) + k =
-      p2 + 4 * n + 4 * (k + δ) + k + 2 := by omega
+      p2 + 4 * n + 4 * (k + δ) + k + 2 := by wr_omega
   dsimp only; rw [hq]
 
 set_option maxHeartbeats 900000 in
@@ -181,8 +181,8 @@ theorem gfRunBuild_meets {w k δ : ℕ} {p : Program} {f forestP assembleP : ℕ
   sep_enter ⟨G, M, h, X, avail, S, ps, incG, work2⟩
     with hG hMod hMnd hSlt havail hWnd hWdisjX hps_len hXcard hS_len hps
       hwin_w hincG_fit hwork2_fit hMe_w hKK_w
-  set K := k + δ
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set K := k + δ
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hKK_w_raw : (k + δ) * (k + δ) + 4 * (k + δ) + 10 < 2 ^ w := hKK_w
   have hwork2_fit' : work2 + (6 * G.n + 7 * K + k + K * K + 6) < 2 ^ w := hwork2_fit
   have hwork2_fit_raw : work2 + (6 * G.n + 7 * (k + δ) + k + (k + δ) * (k + δ) + 6) < 2 ^ w := hwork2_fit
@@ -214,12 +214,12 @@ theorem gfRunBuild_meets {w k δ : ℕ} {p : Program} {f forestP assembleP : ℕ
       (vLists t).Nodup ∧ (vLists t).toFinset = (M.branch.getD ((S.map (avail.getD · 0)).getD t 0) []).toFinset ∧
       IsBranchTree G (M.branch.getD ((S.map (avail.getD · 0)).getD t 0) []).toFinset (teLists t) := by
     rw [List.length_map]; assumption
-  have hps_card : ps.length = X.toFinset.card := by omega
-  have hS_ps : S.length = ps.length + δ := by omega
+  have hps_card : ps.length = X.toFinset.card := by wr_omega
+  have hS_ps : S.length = ps.length + δ := by wr_omega
   have hjm_w_S : work2 + G.n + G.n + (K + 1) + G.n + (K + 1) + G.n + K + K + k + (K + 1) + G.n + (K + 1) + G.n +
-      S.length * S.length < 2 ^ w := by rw [hS_len]; dsimp only [K] at hwork2_fit' ⊢; omega
+      S.length * S.length < 2 ^ w := by rw [hS_len]; dsimp only [K] at hwork2_fit' ⊢; wr_omega
   have hom_w : work2 + G.n + G.n + (K + 1) + G.n + (K + 1) + G.n + K + K + k + (K + 1) + G.n + (K + 1) + G.n +
-      K * K + K + 2 < 2 ^ w := by dsimp only [K] at hwork2_fit' ⊢; omega
+      K * K + K + 2 < 2 ^ w := by dsimp only [K] at hwork2_fit' ⊢; wr_omega
   sep_step from (G, M, h, X.toFinset, δ, avail, S, ps, vLists, teLists, vTail, teTail, om1)
   clear hassm
   sep_apply hMM_unfold.symm
@@ -229,22 +229,22 @@ theorem gfRunBuild_meets {w k δ : ℕ} {p : Program} {f forestP assembleP : ℕ
     (length_brIdArray M (S.map (avail.getD · 0)) (S.map (avail.getD · 0)).length G.n)
     (by assumption : vis1.length = G.n)
     (by rw [length_offsets, List.length_map, hS_len] : (offsets (S.map (avail.getD · 0)).length vLists).length = ps.length + δ + 1)
-    (by rw [List.length_append, length_targets, List.length_map]; omega : (targets (S.map (avail.getD · 0)).length vLists ++ vTail).length = G.n)
+    (by rw [List.length_append, length_targets, List.length_map]; wr_omega : (targets (S.map (avail.getD · 0)).length vLists ++ vTail).length = G.n)
     (by rw [length_offsets, List.length_map, hS_len] : (offsets (S.map (avail.getD · 0)).length teLists).length = ps.length + δ + 1)
-    (by rw [List.length_append, length_targets, List.length_map]; omega : (targets (S.map (avail.getD · 0)).length teLists ++ teTail).length = G.n)
-    (by omega : matched1.length = ps.length + δ)
-    (by omega : slot1.length = ps.length + δ)
+    (by rw [List.length_append, length_targets, List.length_map]; wr_omega : (targets (S.map (avail.getD · 0)).length teLists ++ teTail).length = G.n)
+    (by wr_omega : matched1.length = ps.length + δ)
+    (by wr_omega : slot1.length = ps.length + δ)
     C.names_len)
   sep_apply (runBuild_shift_suffix ps.length δ G.n S.length work2 hS_K C.cV C.cT cVTailOut cTTailOut C.joinMat om1_1)
   subst hPost
-  refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   unfold gfRunBuildSpec; dsimp only [Spec.withCost]
   sep_exists brOff, brVerts, clEdges, availA, wBuf, winFlow, C, cVTailOut, cTTailOut, om1_1
-  · unfold gfRunBuildCost; dsimp only; rw [hS_len]; dsimp only [K]; push_cast; omega
-  · rw [← hS_K]; omega
-  · rw [← hS_K]; omega
-  · rw [← hS_K]; omega
-  · rw [← hS_K]; omega
+  · unfold gfRunBuildCost; dsimp only; rw [hS_len]; dsimp only [K]; push_cast; wr_omega
+  · rw [← hS_K]; wr_omega
+  · rw [← hS_K]; wr_omega
+  · rw [← hS_K]; wr_omega
+  · rw [← hS_K]; wr_omega
 
 end
 

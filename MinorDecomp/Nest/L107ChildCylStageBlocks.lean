@@ -28,25 +28,25 @@ lemma l107Stage1LoadHeap_le_block (s : L107PeelInput) (bLoad : ℕ) :
       Assn.block bLoad s.B.words.length := by
     have hl := mapT0Table_length s.B.M.toMap
     simpa [hl] using l107_list_free_le_block (a := bLoad) (n := s.B.words.length)
-      (L := mapT0Table s.B.M.toMap) (by omega)
+      (L := mapT0Table s.B.M.toMap) (by wr_omega)
   have h1 : Assn.list (bLoad + s.B.words.length) (mapT1Table s.B.M.toMap) *
       Assn.free (bLoad + s.B.words.length + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block (bLoad + s.B.words.length) s.B.words.length := by
     have hl := mapT1Table_length s.B.M.toMap
     simpa [hl] using l107_list_free_le_block (a := bLoad + s.B.words.length) (n := s.B.words.length)
-      (L := mapT1Table s.B.M.toMap) (by omega)
+      (L := mapT1Table s.B.M.toMap) (by wr_omega)
   have h2 : Assn.list (bLoad + 2 * s.B.words.length) (mapT2Table s.B.M.toMap) *
       Assn.free (bLoad + 2 * s.B.words.length + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block (bLoad + 2 * s.B.words.length) s.B.words.length := by
     have hl := mapT2Table_length s.B.M.toMap
     simpa [hl] using l107_list_free_le_block (a := bLoad + 2 * s.B.words.length) (n := s.B.words.length)
-      (L := mapT2Table s.B.M.toMap) (by omega)
+      (L := mapT2Table s.B.M.toMap) (by wr_omega)
   have h3 : Assn.list (bLoad + 3 * s.B.words.length) (nodeMapLabEnc s.B.M) *
       Assn.free (bLoad + 3 * s.B.words.length + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block (bLoad + 3 * s.B.words.length) s.B.words.length := by
     have hl := nodeMapLabEnc_length s.B.M
     simpa [hl] using l107_list_free_le_block (a := bLoad + 3 * s.B.words.length) (n := s.B.words.length)
-      (L := nodeMapLabEnc s.B.M) (by omega)
+      (L := nodeMapLabEnc s.B.M) (by wr_omega)
   have h4 := l107_list_free_le_block (a := bLoad + 4 * s.B.words.length) (n := s.B.words.length) htop
   have h5 := l107_list_free_le_block (a := bLoad + 5 * s.B.words.length) (n := s.B.words.length) hmL
   have h6 : Assn.list (bLoad + 6 * s.B.words.length)
@@ -67,25 +67,25 @@ lemma l107Stage1PeelHeap_le_block (s : L107PeelInput) (bPeel : ℕ)
       Assn.free (a + s.B.M.F) (s.B.words.length - s.B.M.F) ≤ Assn.block a s.B.words.length := fun a L hL => by
     have h1 : Assn.list a L * Assn.free (a + (s.B.l107PeelMap s.m s.hm).F) (s.B.M.F - (s.B.l107PeelMap s.m s.hm).F) ≤
         Assn.block a s.B.M.F := by
-      simpa [hL] using l107_list_free_le_block (a := a) (n := s.B.M.F) (L := L) (by omega)
-    exact (Assn.mul_le_mul_of_le h1 le_rfl).trans (l107_block_free_le_block (by omega))
+      simpa [hL] using l107_list_free_le_block (a := a) (n := s.B.M.F) (L := L) (by wr_omega)
+    exact (Assn.mul_le_mul_of_le h1 le_rfl).trans (l107_block_free_le_block (by wr_omega))
   have houtL : outM.length = s.B.M.F := hv.1
   have hinL : inTop.length = s.B.M.F := hv.2.2.2.1
   have hotnL : otn.length = s.B.M.F := hv.2.2.2.2.2.2.1
   dsimp only [l107Stage1PeelHeap]
   have h0 : Assn.list bPeel outM * Assn.free (bPeel + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block bPeel s.B.words.length := by
-    simpa [houtL] using l107_list_free_le_block (a := bPeel) (n := s.B.words.length) (L := outM) (by omega)
+    simpa [houtL] using l107_list_free_le_block (a := bPeel) (n := s.B.words.length) (L := outM) (by wr_omega)
   have h1 : Assn.list (bPeel + s.B.words.length) inTop *
       Assn.free (bPeel + s.B.words.length + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block (bPeel + s.B.words.length) s.B.words.length := by
     simpa [hinL] using l107_list_free_le_block (a := bPeel + s.B.words.length)
-      (n := s.B.words.length) (L := inTop) (by omega)
+      (n := s.B.words.length) (L := inTop) (by wr_omega)
   have h2 : Assn.list (bPeel + 2 * s.B.words.length) otn *
       Assn.free (bPeel + 2 * s.B.words.length + s.B.M.F) (s.B.words.length - s.B.M.F) ≤
       Assn.block (bPeel + 2 * s.B.words.length) s.B.words.length := by
     simpa [hotnL] using l107_list_free_le_block (a := bPeel + 2 * s.B.words.length)
-      (n := s.B.words.length) (L := otn) (by omega)
+      (n := s.B.words.length) (L := otn) (by wr_omega)
   have h3 := haux (bPeel + 3 * s.B.words.length) (mapT0Table (s.B.l107PeelMap s.m s.hm).toMap) (mapT0Table_length _)
   have h4 := haux (bPeel + 4 * s.B.words.length) (mapT1Table (s.B.l107PeelMap s.m s.hm).toMap) (mapT1Table_length _)
   have h5 := haux (bPeel + 5 * s.B.words.length) (mapT2Table (s.B.l107PeelMap s.m s.hm).toMap) (mapT2Table_length _)
@@ -106,8 +106,8 @@ lemma l107Stage2SetsHeap_le_block (s : L107CylCoreInput) (bSets : ℕ) :
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
-  have hC_le : nC ≤ sphLen := by have := B.sph_cells_le_words; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
+  have hC_le : nC ≤ sphLen := by have := B.sph_cells_le_words; wr_omega
   have hvList_le : (l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)).length ≤ nV :=
     (List.length_filter_le _ _).trans (by simp)
   have heList_le : (l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)).length ≤ nE :=
@@ -156,7 +156,7 @@ lemma l107Stage2SetsHeap_le_block (s : L107CylCoreInput) (bSets : ℕ) :
       Assn.free (bSets + 4 * nV + 4 * nE + sphLen + nC) (sphLen - nC) ≤
       Assn.block (bSets + 4 * nV + 4 * nE + sphLen) sphLen := by
     have ha := l107_list_free_le_block (a := bSets + 4 * nV + 4 * nE + sphLen) (n := nC)
-      (L := List.ofFn fun j => (B.l107PeelIsInt s.m hm j).toNat) (by omega)
+      (L := List.ofFn fun j => (B.l107PeelIsInt s.m hm j).toNat) (by wr_omega)
     exact (Assn.mul_le_mul_of_le ha le_rfl).trans (l107_block_free_le_block hC_le)
   have h10 : Assn.list (bSets + 4 * nV + 4 * nE + 2 * sphLen)
       [(l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)).length,
@@ -184,13 +184,13 @@ lemma l107Stage3RayHeap_le_block (s : L107CylCoreInput) (bRay : ℕ) :
       Assn.block bRay (l107CylSzRay s.n s.m (s.d.sph s.o).words.length s.S.graph.m) := by
   let B := s.d.sph s.o
   let nE := s.S.graph.m
-  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; omega
+  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; wr_omega
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
   let masksFlat := (List.ofFn fun i : Fin s.q =>
     l107ChildInnerMask B s.m s.q hmq E_ctr eList i).flatten
   have heList_le : eList.length ≤ nE := (List.length_filter_le _ _).trans (by simp)
-  have hq_eq : s.q = 3 * s.n - s.m := by have := s.hmq; omega
+  have hq_eq : s.q = 3 * s.n - s.m := by have := s.hmq; wr_omega
   have hmLen : masksFlat.length = s.q * eList.length := by
     simp only [masksFlat, List.length_flatten, List.map_ofFn, Function.comp_def,
       l107ChildInnerMask, List.length_map, List.sum_ofFn, Finset.sum_const, Finset.card_univ,
@@ -202,7 +202,7 @@ lemma l107Stage3RayHeap_le_block (s : L107CylCoreInput) (bRay : ℕ) :
       Assn.free (bRay + s.q * eList.length) ((3 * s.n - s.m) * nE - s.q * eList.length) ≤
       Assn.block bRay ((3 * s.n - s.m) * nE) := by
     simpa [hmLen] using l107_list_free_le_block (a := bRay) (n := (3 * s.n - s.m) * nE)
-      (L := masksFlat) (by omega)
+      (L := masksFlat) (by wr_omega)
   rw [← l107_merge_ray bRay s.n s.m B.words.length nE]
   exact Assn.mul_le_mul_of_le h0 le_rfl
 
@@ -211,7 +211,7 @@ lemma l107Stage4MapsHeap_le_block (s : L107CylCoreInput) (bMaps : ℕ) :
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let cap := l107CylCap sphLen
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let nV := s.S.graph.n
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let M_c := B.l107PeelMap s.m hm
@@ -225,7 +225,7 @@ lemma l107Stage4MapsHeap_le_block (s : L107CylCoreInput) (bMaps : ℕ) :
     have h1 := (l107CylCore_top_m_le B s.m hm).1
     have h2 : B.topList.length = (B.Γ (BandSphere.top s.n)).length := by
       simp [BandSphere.topList]
-    simp only [List.length_map] at h1; omega
+    simp only [List.length_map] at h1; wr_omega
   have hctr_le : ctrPorts.length ≤ sphLen := by
     dsimp only [ctrPorts, BandSphere.l107PeelCtrPorts]
     split_ifs with h0
@@ -245,8 +245,8 @@ lemma l107Stage4MapsHeap_le_block (s : L107CylCoreInput) (bMaps : ℕ) :
         exact ((List.length_filter_le _ _).trans (by simp [BandSphere.l107PeelOrdCells_length])).trans hsurv_le
       dsimp only; rw [l107ChildRefineList_F, List.length_map]
       change M_c.F + 4 * (l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)).length ≤ _
-      omega
-    dsimp only [cap, l107CylCap]; omega
+      wr_omega
+    dsimp only [cap, l107CylCap]; wr_omega
   dsimp only [l107Stage4MapsHeap]
   have h0 := l107_list_free_le_block (a := bMaps) htop_le
   have h1 := l107_list_free_le_block (a := bMaps + sphLen) hctr_le
@@ -255,7 +255,7 @@ lemma l107Stage4MapsHeap_le_block (s : L107CylCoreInput) (bMaps : ℕ) :
       Assn.block (bMaps + 2 * sphLen) sphLen := by
     have hl : (nodeMapLabEnc R_c_map).length = M_c.F := nodeMapLabEnc_length R_c_map
     simpa [hl] using l107_list_free_le_block (a := bMaps + 2 * sphLen) (n := sphLen)
-      (L := nodeMapLabEnc R_c_map) (by omega)
+      (L := nodeMapLabEnc R_c_map) (by wr_omega)
   have h3 : Assn.list (bMaps + 3 * sphLen) (mapT0Table T_map.toMap) *
       Assn.free (bMaps + 3 * sphLen + T_map.F) (cap - T_map.F) ≤
       Assn.block (bMaps + 3 * sphLen) cap := by
@@ -297,10 +297,10 @@ lemma l107ChildCylStages_cost_le {n cylLen sphLen nG nV nE : ℕ}
     l107ChildCylStage3Cost l107ChildRayInnerCost l107ChildCylStage4Cost
     l107ChildCylStage5Cost l107ChildCylStage6Cost l107ChildCylCoreCost
   have h1 : cylLen + sphLen + nG + 1 ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have h2 : (n + 1) * (cylLen + sphLen + 1) ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
-  nlinarith
+    Nat.mul_le_mul_left _ (by wr_omega)
+  wr_nlinarith
 
 end
 

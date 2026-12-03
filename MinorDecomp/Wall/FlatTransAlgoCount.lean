@@ -51,16 +51,16 @@ theorem flatCleanStarts_count {marks : List ℕ} {B M k : ℕ} (hB : 1 ≤ B)
         have hg := flatBlockFlags_getD marks B (M + k) j hjlt
         change flags.getD j 0 = _ at hg
         rw [hflag] at hg
-        omega
+        wr_omega
       push Not at hnotclean
       obtain ⟨d, hd, hmark⟩ := hnotclean
       have hi : j * B + d < marks.length := by
-        have hm := Nat.mul_le_mul_right B (show j + 1 ≤ M + k by omega)
+        have hm := Nat.mul_le_mul_right B (show j + 1 ≤ M + k by wr_omega)
         rw [Nat.add_mul, Nat.one_mul] at hm
-        omega
+        wr_omega
       refine Finset.mem_image.mpr ⟨j * B + d, (hmarks _ hi).mp hmark, ?_⟩
       calc (j * B + d) / B = (B * j + d) / B := by rw [Nat.mul_comm]
-        _ = j + d / B := Nat.mul_add_div (by omega) j d
+        _ = j + d / B := Nat.mul_add_div (by wr_omega) j d
         _ = j := by rw [Nat.div_eq_of_lt hd, Nat.add_zero]
     exact (Finset.card_le_card hsub).trans Finset.card_image_le
   have hsum : clean.card + dirty.card = M + k := by
@@ -68,8 +68,8 @@ theorem flatCleanStarts_count {marks : List ℕ} {B M k : ℕ} (hB : 1 ≤ B)
     have hclean : clean ⊆ Finset.range (M + k) := Finset.filter_subset _ _
     rw [Finset.inter_eq_right.mpr hclean, Finset.card_range] at h
     change dirty.card + clean.card = M + k at h
-    omega
-  have hcard : k ≤ clean.card := by omega
+    wr_omega
+  have hcard : k ≤ clean.card := by wr_omega
   let cleanList := (List.range (M + k)).filter (fun j => flags.getD j 0 != 0)
   have hset : cleanList.toFinset = clean := by
     ext j
@@ -80,7 +80,7 @@ theorem flatCleanStarts_count {marks : List ℕ} {B M k : ℕ} (hB : 1 ≤ B)
     exact List.toFinset_card_of_nodup hnd
   rw [flatCleanStartsPrefix_eq, List.length_map]
   change k ≤ cleanList.length
-  omega
+  wr_omega
 
 /-- Every returned start belongs to a clean block of the fixed partition. -/
 theorem flatCleanStarts_mem {marks : List ℕ} {B blocks start : ℕ}
@@ -93,8 +93,8 @@ theorem flatCleanStarts_mem {marks : List ℕ} {B blocks start : ℕ}
   have hn : (flatBlockFlags marks B blocks).getD j 0 ≠ 0 := bne_iff_ne.mp hjflag
   rw [flatBlockFlags_getD marks B blocks j hjlt] at hn
   have hle : flatBlockFlag marks (j * B) B ≤ 1 := by
-    unfold flatBlockFlag; split <;> omega
-  have hone : flatBlockFlag marks (j * B) B = 1 := by omega
+    unfold flatBlockFlag; split <;> wr_omega
+  have hone : flatBlockFlag marks (j * B) B = 1 := by wr_omega
   refine ⟨j, hjlt, heq.symm, ?_⟩
   rw [← heq]
   exact (flatBlockFlag_eq_one_iff _ _ _).mp hone
@@ -107,7 +107,7 @@ theorem flatCleanStarts_order (marks : List ℕ) (B blocks : ℕ) :
   apply List.Pairwise.imp (R := fun a b : ℕ => a < b) _
     (List.pairwise_lt_range.filter _)
   intro a b hab
-  have hm := Nat.mul_le_mul_right B (show a + 1 ≤ b by omega)
+  have hm := Nat.mul_le_mul_right B (show a + 1 ≤ b by wr_omega)
   rwa [Nat.add_mul, Nat.one_mul] at hm
 
 /-- Each returned block lies in the supplied column array. -/
@@ -116,7 +116,7 @@ theorem flatCleanStarts_bound {marks : List ℕ} {B blocks : ℕ}
     (hstart : start ∈ flatCleanStartsPrefix (flatBlockFlags marks B blocks) B blocks) :
     start + B ≤ marks.length := by
   obtain ⟨j, hj, rfl, _⟩ := flatCleanStarts_mem hstart
-  have hm := Nat.mul_le_mul_right B (show j + 1 ≤ blocks by omega)
+  have hm := Nat.mul_le_mul_right B (show j + 1 ≤ blocks by wr_omega)
   rw [Nat.add_mul, Nat.one_mul] at hm
   exact hm.trans hbound
 

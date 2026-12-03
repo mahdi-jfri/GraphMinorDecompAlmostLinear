@@ -89,7 +89,7 @@ theorem bandRect_trace_eq {S_sub : Society} (hS_sub : S_sub.IsValid) {R_sub : Re
     exact ⟨rim.R_rim.map.faceStep^[pos0 ⟨k, hk⟩] r0, hlab0 ⟨k, hk⟩⟩
   have hR_rim_c_empty : (rim.R_rim.cells[rim.R_rim.center]'rim.hR_rim_cyl.1).edges = [] := by
     have h0 : rim.R_rim.cells[rim.R_rim.center]'rim.hR_rim_cyl.1 =
-        rim.R_rim.cells[0]'(by rw [rim.hR_rim_len]; omega) := by congr 1; exact rim.hR_rim_c0
+        rim.R_rim.cells[0]'(by rw [rim.hR_rim_len]; wr_omega) := by congr 1; exact rim.hR_rim_c0
     rw [h0]; exact (rim.hR_rim_0 _).2
   -- The cell of an edge with the dummy cell in front is one more than without it.
   have hec : ∀ e < S_sub.graph.m, lcEdgeCellFn rim.R_rim.cells S_sub.graph.m e =
@@ -98,7 +98,7 @@ theorem bandRect_trace_eq {S_sub : Society} (hS_sub : S_sub.IsValid) {R_sub : Re
     have hci_lt : lcEdgeCellFn R_sub.cells S_sub.graph.m e < R_sub.cells.length := by
       rw [hlt]; exact (Rendition.cellOfEdge hR_sub he).2
     have hi1 : lcEdgeCellFn R_sub.cells S_sub.graph.m e + 1 < rim.R_rim.cells.length := by
-      rw [rim.hR_rim_len]; omega
+      rw [rim.hR_rim_len]; wr_omega
     have hmem : e ∈ (rim.R_rim.cells[lcEdgeCellFn R_sub.cells S_sub.graph.m e + 1]'hi1).edges := by
       rw [(rim.hR_rim_cells ⟨_, hci_lt⟩ hi1).2.2]
       have hce : (⟨lcEdgeCellFn R_sub.cells S_sub.graph.m e, hci_lt⟩ : Fin R_sub.cells.length) =
@@ -122,7 +122,7 @@ theorem bandRect_trace_eq {S_sub : Society} (hS_sub : S_sub.IsValid) {R_sub : Re
   have hlast_node := hsite_node _ hlast
   have hm_pos : 0 < S_sub.graph.m := by
     have hE := hP.2.2.1
-    have he0 : 0 < P.edges.length := by omega
+    have he0 : 0 < P.edges.length := by wr_omega
     obtain ⟨hlt, -⟩ := hP.2.2.2.2 ⟨0, he0⟩
     exact lt_of_le_of_lt (Nat.zero_le _) hlt
   -- Compare the reads.
@@ -131,15 +131,15 @@ theorem bandRect_trace_eq {S_sub : Society} (hS_sub : S_sub.IsValid) {R_sub : Re
   obtain ⟨hc, hne, hu, hv, huv⟩ := bandRect_trace_query rim.T_st rim.hR_rim rim.hR_rim_cyl hP hP_len
     hfirst_node hlast_node (fun _ _ h => List.not_mem_nil (hR_rim_c_empty ▸ h)) hisNode_spec
     hedgeCell k hk
-  set e := P.edges.getD (ns.getD k 0) 0 with he_def
-  set u := P.verts.getD (ns.getD k 0) 0
-  set v := P.verts.getD (ns.getD (k + 1) 0) 0
+  wr_set e := P.edges.getD (ns.getD k 0) 0 with he_def
+  wr_set u := P.verts.getD (ns.getD k 0) 0
+  wr_set v := P.verts.getD (ns.getD (k + 1) 0) 0
   have he_lt : e < S_sub.graph.m := by
     by_cases hin : ns.getD k 0 < P.edges.length
     · rw [he_def, List.getD_eq_getElem _ _ hin]
       exact (hP.2.2.2.2 ⟨_, hin⟩).1
-    · rw [he_def, List.getD_eq_default _ _ (by omega)]; exact hm_pos
-  set c := (lcEdgeCellTabDet cells_tr S_sub.graph.m).getD e 0 with hc_def
+    · rw [he_def, List.getD_eq_default _ _ (by wr_omega)]; exact hm_pos
+  wr_set c := (lcEdgeCellTabDet cells_tr S_sub.graph.m).getD e 0 with hc_def
   have hc_eq : c = lcEdgeCellFn R_sub.cells S_sub.graph.m e + 1 := by
     rw [hc_def, lcEdgeCellTabEq, ← hRc]; exact hec e he_lt
   rw [← hc_eq]
@@ -149,8 +149,8 @@ theorem bandRect_trace_eq {S_sub : Society} (hS_sub : S_sub.IsValid) {R_sub : Re
     rw [List.getD_eq_getElem _ _ hc_lt]; congr 1
   rw [hget] at hu hv
   -- The cell `c` is cell `c - 1` of the drawing.
-  have hi : c - 1 < R_sub.cells.length := by omega
-  have hc1 : c - 1 + 1 = c := by omega
+  have hi : c - 1 < R_sub.cells.length := by wr_omega
+  have hc1 : c - 1 + 1 = c := by wr_omega
   have hports : (cells_tr.getD c emptyCell).ports = (R_sub.cells[c - 1]'hi).ports := by
     rw [List.getD_eq_getElem _ _ hc_lt]
     have hgen : ∀ (j : ℕ) (hj : j < cells_tr.length), j = c - 1 + 1 →

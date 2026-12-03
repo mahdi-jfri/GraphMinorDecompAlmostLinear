@@ -75,7 +75,7 @@ public theorem bandStripRectMod_meets {w : ℕ} {p : Program} {idx : String → 
       ((lcFilterRectCellsSpec w).withCost fun x _ => lcFilterRectCellsCost x)) :
     Meets w p (idx "bandStripRect")
       ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- The procedures of `bandRectMod`.
   have hPer := pcPeriod_meets (w := w) (hRect.get (n := "br.pcPeriod") (by simp [bandRectMod]; rfl))
   have hKey := pcKey_meets (w := w) (hRect.get (n := "br.pcKey") (by simp [bandRectMod]; rfl))

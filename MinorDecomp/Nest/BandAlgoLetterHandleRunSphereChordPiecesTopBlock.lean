@@ -35,12 +35,12 @@ attribute [local irreducible] letterHandleCropDet letterHandleRectDet letterRefi
 public theorem lhRunChordTop_encode_len (l : List Path) :
     l.length < (Transaction.mk l).encode.length := by
   simp only [Transaction.encode, List.length_cons]
-  suffices h : l.length ≤ (l.flatMap Path.encode).length by omega
+  suffices h : l.length ≤ (l.flatMap Path.encode).length by wr_omega
   induction l with
   | nil => simp
   | cons P l ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Path.encode, encList]
-    omega
+    wr_omega
 
 /-- The offsets of `24` lists are `25` words. -/
 public theorem lhRunChordTop_offs_len (E : List (List ℕ)) (hE : E.length = 24) :
@@ -51,7 +51,7 @@ public theorem lhRunChordTop_offs_len (E : List (List ℕ)) (hE : E.length = 24)
 public theorem lhRunChordTop_offs_24 (E : List (List ℕ)) (hE : E.length = 24)
     (h : 24 < (csrListOffs E).length) : (csrListOffs E)[24] = E.flatten.length := by
   simp only [csrListOffs, List.getElem_ofFn]
-  rw [List.take_of_length_le (by omega)]
+  rw [List.take_of_length_le (by wr_omega)]
 
 /-! ## 2. The tables of the run -/
 
@@ -152,15 +152,15 @@ private theorem block_cut (hp B h2 U h3 E h4 ret : ℕ) (e2 : hp + 145 + B ≤ h
       Assn.block (hp + 145) B * Assn.block (hp + 145 + B) (h2 - (hp + 145 + B)) *
       Assn.block h2 U * Assn.block h3 E * Assn.block h4 (ret - h4) := by
   rw [show ret - hp = 48 + (8 + (8 + (8 + (8 + (16 + (25 + (12 + (12 + (B +
-      (h2 - (hp + 145 + B) + (U + (E + (ret - h4))))))))))))) by omega,
-    block_step hp 48 _ (hp + 48) rfl, block_step (hp + 48) 8 _ (hp + 56) (by omega),
-    block_step (hp + 56) 8 _ (hp + 64) (by omega), block_step (hp + 64) 8 _ (hp + 72) (by omega),
-    block_step (hp + 72) 8 _ (hp + 80) (by omega), block_step (hp + 80) 16 _ (hp + 96) (by omega),
-    block_step (hp + 96) 25 _ (hp + 121) (by omega),
-    block_step (hp + 121) 12 _ (hp + 133) (by omega),
-    block_step (hp + 133) 12 _ (hp + 145) (by omega),
+      (h2 - (hp + 145 + B) + (U + (E + (ret - h4))))))))))))) by wr_omega,
+    block_step hp 48 _ (hp + 48) rfl, block_step (hp + 48) 8 _ (hp + 56) (by wr_omega),
+    block_step (hp + 56) 8 _ (hp + 64) (by wr_omega), block_step (hp + 64) 8 _ (hp + 72) (by wr_omega),
+    block_step (hp + 72) 8 _ (hp + 80) (by wr_omega), block_step (hp + 80) 16 _ (hp + 96) (by wr_omega),
+    block_step (hp + 96) 25 _ (hp + 121) (by wr_omega),
+    block_step (hp + 121) 12 _ (hp + 133) (by wr_omega),
+    block_step (hp + 133) 12 _ (hp + 145) (by wr_omega),
     block_step (hp + 145) B _ (hp + 145 + B) rfl,
-    block_step (hp + 145 + B) _ _ h2 (by omega), block_step h2 U _ h3 e3,
+    block_step (hp + 145 + B) _ _ h2 (by wr_omega), block_step h2 U _ h3 e3,
     block_step h3 E _ h4 e4]
   simp only [mul_assoc]
 

@@ -63,7 +63,7 @@ private lemma initFreeStepList_set {cap m0 k : ℕ} (hk : k < cap) :
     · subst hjk; simp [initFreeStepList]
     · rw [List.getElem_set_ne (Ne.symm hjk)]
       simp only [initFreeStepList, List.getElem_map, List.getElem_range]
-      have : (j < k) ↔ (j < k + 1) := by omega
+      have : (j < k) ↔ (j < k + 1) := by wr_omega
       simp [this]
 
 private lemma initFreeStepList_full (cap n : ℕ) :
@@ -74,7 +74,7 @@ theorem dynInitFreeStack_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((dynInitFreeStackSpec ws).withCost fun (cap, _) _ => 40 * cap + 30) := by
   sep_enter ⟨cap, n⟩ with hm_cap hws
   sep_words
-  set m0 := max n 1
+  wr_set m0 := max n 1
   sep_step -- nFree := cap - m0
   sep_step -- i := 0
   sep_apply (show Assn.list pFree (List.replicate cap 0) =
@@ -86,13 +86,13 @@ theorem dynInitFreeStack_meets {ws : ℕ} {prog : Program} {f : ℕ}
       [Assn.list pFree (initFreeStepList cap m0 k)]⟩ : SInv))
     (fun k => cap - m0 - k)
     from 0 with k
-  · have hk_cap : k < cap := by omega
+  · have hk_cap : k < cap := by wr_omega
     have hlen : (initFreeStepList cap m0 k).length = cap := initFreeStepList_len cap m0 k
     sep_step -- mem[pFree + i] := m0 + i
     sep_apply (show Assn.list pFree ((initFreeStepList cap m0 k).set k (m0 + k)) =
       Assn.list pFree (initFreeStepList cap m0 (k + 1)) by rw [initFreeStepList_set hk_cap])
     sep_step -- i := i + 1
-  · have hk_eq : k = cap - m0 := by omega
+  · have hk_eq : k = cap - m0 := by wr_omega
     subst hk_eq
     sep_apply (show Assn.list pFree (initFreeStepList cap m0 (cap - m0)) =
       Assn.list pFree (initFreeList cap n) by rw [initFreeStepList_full])
@@ -135,20 +135,20 @@ theorem dynInitRevOrder_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from 0 with k
   · have hsplit : Assn.block (pOrder + k) (m0 - k) =
         (⨆ v : ℕ, pOrder + k ↦ v) * Assn.block (pOrder + (k + 1)) (m0 - (k + 1)) := by
-      have h1 : m0 - k = 1 + (m0 - (k + 1)) := by omega
-      rw [h1, Assn.block_add, block_one_lb, show pOrder + k + 1 = pOrder + (k + 1) by omega]
+      have h1 : m0 - k = 1 + (m0 - (k + 1)) := by wr_omega
+      rw [h1, Assn.block_add, block_one_lb, show pOrder + k + 1 = pOrder + (k + 1) by wr_omega]
     sep_apply hsplit
     sep_step -- mem[pOrder + i] := m0 - 1 - i
     have htake : (initRevOrder m0).take (k + 1) = (initRevOrder m0).take k ++ [m0 - 1 - k] := by
       rw [List.take_succ_eq_append_getElem (by rw [initRevOrder_len]; exact hcond)]
       simp [initRevOrder]
     have hlen_tk : ((initRevOrder m0).take k).length = k := by
-      rw [List.length_take, initRevOrder_len, Nat.min_eq_left (by omega)]
+      rw [List.length_take, initRevOrder_len, Nat.min_eq_left (by wr_omega)]
     sep_apply (show Assn.list pOrder ((initRevOrder m0).take k) * (pOrder + k ↦ m0 - 1 - k) =
       Assn.list pOrder ((initRevOrder m0).take (k + 1)) by
       rw [htake, Assn.list_append, hlen_tk]; simp [Assn.list])
     sep_step -- i := i + 1
-  · have hk_eq : k = m0 := by omega
+  · have hk_eq : k = m0 := by wr_omega
     subst k
     sep_apply (show Assn.list pOrder ((initRevOrder m0).take m0) * Assn.block (pOrder + m0) (m0 - m0) =
       Assn.list pOrder (initRevOrder m0) by

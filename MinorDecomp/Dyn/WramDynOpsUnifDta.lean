@@ -47,10 +47,10 @@ def dynFillCost (x : ℕ) : ℕ := 14 * x + 10
 def dynCopyCost (x : ℕ) : ℕ := 17 * x + 10
 
 lemma dynFillCost_le (x : ℕ) : dynFillCost x ≤ 17 * (x + 1) := by
-  unfold dynFillCost; omega
+  unfold dynFillCost; wr_omega
 
 lemma dynCopyCost_le (x : ℕ) : dynCopyCost x ≤ 17 * (x + 1) := by
-  unfold dynCopyCost; omega
+  unfold dynCopyCost; wr_omega
 
 /-- Uniform verification of `"compileWitnessDTA"` whenever `arrayMod` and `dtaCompileCoreMod` are
 placed in `prog` via `idx`. -/
@@ -128,7 +128,7 @@ theorem dtaCompile_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
   have haAnd := dtaAllocAnd_meets
     (hd "dtaAllocAnd" (fun i => dtaAllocAnd (i "dtaBuildAndAccFlat") (i "dtaBuildAndDelta"))
       (by simp [dtaCompileCoreMod, dtaCompileMod])) handAcc
-    (handDel.withCost_mono fun ⟨_, _, _, _⟩ _ => by dsimp only; omega)
+    (handDel.withCost_mono fun ⟨_, _, _, _⟩ _ => by dsimp only; wr_omega)
   have haProj := dtaAllocProject_meets
     (hd "dtaAllocProject" (fun i => dtaAllocProject (i "dtaPow") (i "dtaBuildProjAcc") (i "dtaBuildProjDelta"))
       (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hprojAcc hprojDel

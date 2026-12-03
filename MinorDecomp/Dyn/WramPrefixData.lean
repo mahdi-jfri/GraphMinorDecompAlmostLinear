@@ -70,7 +70,7 @@ theorem topNode_iff_not_mem_parent_bag {V : Type*} [Fintype V] [DecidableEq V]
     refine ⟨D.topNode_mem_bag hD hv, fun p hp hvp => ?_⟩
     have h1 := D.topNode_depth_le hD hv hvp
     have h2 := D.tree.depth_eq_succ_of_parent hp
-    omega
+    wr_omega
   · rintro ⟨hvt, hnotp⟩
     by_contra hne
     have hanc : D.tree.Ancestor (D.topNode hD hv) t := D.topNode_ancestor_of_mem_bag hD hv hvt
@@ -123,8 +123,8 @@ lemma mem_sortedInter_iff {as bs : List ℕ}
         rcases List.mem_cons.mp hx1 with hxEq | hx1'
         · rw [hxEq] at hx2
           rcases List.mem_cons.mp hx2 with hEq | hx2'
-          · omega
-          · have := hb.1 _ hx2'; omega
+          · wr_omega
+          · have := hb.1 _ hx2'; wr_omega
         · exact ⟨hx1', hx2⟩
     · rw [mem_sortedInter_iff (List.pairwise_cons.mpr ha) hb.2]
       constructor
@@ -133,10 +133,10 @@ lemma mem_sortedInter_iff {as bs : List ℕ}
         rcases List.mem_cons.mp hx2 with hxEq | hx2'
         · rw [hxEq] at hx1
           rcases List.mem_cons.mp hx1 with hEq | hx1'
-          · omega
-          · have := ha.1 _ hx1'; omega
+          · wr_omega
+          · have := ha.1 _ hx1'; wr_omega
         · exact ⟨hx1, hx2'⟩
-    · have hab : b = a := by omega
+    · have hab : b = a := by wr_omega
       rw [hab]
       simp only [List.mem_cons, mem_sortedInter_iff ha.2 hb.2]
       constructor
@@ -194,7 +194,7 @@ lemma flatRow_length {xs : List ℕ} {cap stride x : ℕ}
   rw [List.length_take, List.length_drop, hlen]
   have hmul : (x + 1) * stride ≤ cap * stride := Nat.mul_le_mul_right stride hx
   have hadd : x * stride + stride = (x + 1) * stride := by ring
-  omega
+  wr_omega
 
 lemma flatSetRow_length {xs row : List ℕ} {cap stride x : ℕ}
     (hlen : xs.length = cap * stride) (hrow : row.length = stride) (hx : x < cap) :
@@ -203,7 +203,7 @@ lemma flatSetRow_length {xs row : List ℕ} {cap stride x : ℕ}
   simp only [List.length_append, List.length_take, List.length_drop, hlen, hrow]
   have hmul : (x + 1) * stride ≤ cap * stride := Nat.mul_le_mul_right stride hx
   have hadd : x * stride + stride = (x + 1) * stride := by ring
-  omega
+  wr_omega
 
 lemma flatRow_flatSetRow_self {xs row : List ℕ} {cap stride x : ℕ}
     (hlen : xs.length = cap * stride) (hrow : row.length = stride) (hx : x < cap) :
@@ -212,11 +212,11 @@ lemma flatRow_flatSetRow_self {xs row : List ℕ} {cap stride x : ℕ}
   have htake_len : (xs.take (x * stride)).length = x * stride := by
     rw [List.length_take, hlen]
     have : x * stride ≤ cap * stride := Nat.mul_le_mul_right stride (le_of_lt hx)
-    omega
+    wr_omega
   rw [List.append_assoc, List.drop_append]
-  have h1 : (xs.take (x * stride)).drop (x * stride) = [] := List.drop_eq_nil_of_le (by omega)
+  have h1 : (xs.take (x * stride)).drop (x * stride) = [] := List.drop_eq_nil_of_le (by wr_omega)
   rw [h1, List.nil_append, htake_len, Nat.sub_self, List.drop_zero,
-    List.take_append_of_le_length (by omega), ← hrow, List.take_length]
+    List.take_append_of_le_length (by wr_omega), ← hrow, List.take_length]
 
 lemma flatRow_flatSetRow_ne {xs row : List ℕ} {cap stride x y : ℕ}
     (hlen : xs.length = cap * stride) (hrow : row.length = stride)
@@ -225,7 +225,7 @@ lemma flatRow_flatSetRow_ne {xs row : List ℕ} {cap stride x y : ℕ}
   have htake_len : (xs.take (x * stride)).length = x * stride := by
     rw [List.length_take, hlen]
     have : x * stride ≤ cap * stride := Nat.mul_le_mul_right stride (le_of_lt hx)
-    omega
+    wr_omega
   apply List.ext_getElem
   · rw [flatRow_length (flatSetRow_length hlen hrow hx) hy, flatRow_length hlen hy]
   · intro i hi1 hi2
@@ -234,8 +234,8 @@ lemma flatRow_flatSetRow_ne {xs row : List ℕ} {cap stride x y : ℕ}
     have hidx_lt : y * stride + i < cap * stride := by
       have : (y + 1) * stride ≤ cap * stride := Nat.mul_le_mul_right stride hy
       have : y * stride + stride = (y + 1) * stride := by ring
-      omega
-    have hget_rhs : (flatRow xs stride y)[i]'hi2 = xs[y * stride + i]'(by omega) := by
+      wr_omega
+    have hget_rhs : (flatRow xs stride y)[i]'hi2 = xs[y * stride + i]'(by wr_omega) := by
       simp [flatRow]
     have hget_lhs : (flatRow (flatSetRow xs stride x row) stride y)[i]'hi1 =
         (flatSetRow xs stride x row)[y * stride + i]'(by
@@ -249,15 +249,15 @@ lemma flatRow_flatSetRow_ne {xs row : List ℕ} {cap stride x y : ℕ}
     · have hylt : y * stride + i < x * stride := by
         have : (y + 1) * stride ≤ x * stride := Nat.mul_le_mul_right stride hlt
         have : y * stride + stride = (y + 1) * stride := by ring
-        omega
+        wr_omega
       have hylt2 : y * stride + i < (xs.take (x * stride) ++ row).length := by
-        rw [hpref_len]; have : x * stride ≤ (x + 1) * stride := Nat.mul_le_mul_right stride (by omega); omega
-      rw [List.getElem_append_left hylt2, List.getElem_append_left (by omega), List.getElem_take]
+        rw [hpref_len]; have : x * stride ≤ (x + 1) * stride := Nat.mul_le_mul_right stride (by wr_omega); wr_omega
+      rw [List.getElem_append_left hylt2, List.getElem_append_left (by wr_omega), List.getElem_take]
     · have hyge : (x + 1) * stride ≤ y * stride + i := by
         have : (x + 1) * stride ≤ y * stride := Nat.mul_le_mul_right stride hgt
-        omega
-      rw [List.getElem_append_right (by omega), List.getElem_drop]
-      congr 1; omega
+        wr_omega
+      rw [List.getElem_append_right (by wr_omega), List.getElem_drop]
+      congr 1; wr_omega
 
 /-- Split a flat 2D array `Assn.list p xs` around row `x < cap`. -/
 lemma assn_flat_split_row (p : ℕ) {xs : List ℕ} {cap stride x : ℕ}
@@ -278,7 +278,7 @@ lemma assn_flat_split_row (p : ℕ) {xs : List ℕ} {cap stride x : ℕ}
     rw [List.drop_drop, hadd]
   conv_lhs => rw [hxs]
   rw [Assn.list_append, Assn.list_append]
-  have ht1 : (xs.take (x * stride)).length = x * stride := by rw [List.length_take, hlen]; omega
+  have ht1 : (xs.take (x * stride)).length = x * stride := by rw [List.length_take, hlen]; wr_omega
   have ht2 : (flatRow xs stride x).length = stride := flatRow_length hlen hx
   rw [List.length_append, ht1, ht2, hadd]
 
@@ -292,7 +292,7 @@ lemma assn_flat_set_row (p : ℕ) {xs row : List ℕ} {cap stride x : ℕ}
   unfold flatSetRow
   rw [Assn.list_append, Assn.list_append]
   have h1 : x * stride ≤ cap * stride := Nat.mul_le_mul_right stride (le_of_lt hx)
-  have ht1 : (xs.take (x * stride)).length = x * stride := by rw [List.length_take, hlen]; omega
+  have ht1 : (xs.take (x * stride)).length = x * stride := by rw [List.length_take, hlen]; wr_omega
   have hadd : x * stride + stride = (x + 1) * stride := by ring
   rw [List.length_append, ht1, hrow, hadd]
 
@@ -307,29 +307,29 @@ lemma assn_flat_split_two_lt (p : ℕ) {xs : List ℕ} {cap stride a b : ℕ}
       Assn.list (p + (b + 1) * stride) (xs.drop ((b + 1) * stride)) := by
   have ha : a < cap := lt_trans hab hb
   rw [assn_flat_split_row p hlen ha]
-  set tail := xs.drop ((a + 1) * stride)
+  wr_set tail := xs.drop ((a + 1) * stride)
   have htail_len : tail.length = (cap - (a + 1)) * stride := by
     rw [List.length_drop, hlen, Nat.sub_mul]
-  have hb' : b - (a + 1) < cap - (a + 1) := by omega
+  have hb' : b - (a + 1) < cap - (a + 1) := by wr_omega
   have hsplit := assn_flat_split_row (p + (a + 1) * stride) htail_len hb'
   have hrow_b : flatRow tail stride (b - (a + 1)) = flatRow xs stride b := by
     unfold flatRow
     rw [List.drop_drop]
     congr 2
-    have : (a + 1) + (b - (a + 1)) = b := by omega
+    have : (a + 1) + (b - (a + 1)) = b := by wr_omega
     rw [← Nat.add_mul, this]
   have hdrop_b : tail.drop ((b - (a + 1) + 1) * stride) = xs.drop ((b + 1) * stride) := by
     rw [List.drop_drop]
     congr 1
-    have : (a + 1) + (b - (a + 1) + 1) = b + 1 := by omega
+    have : (a + 1) + (b - (a + 1) + 1) = b + 1 := by wr_omega
     rw [← Nat.add_mul, this]
   have haddr1 : p + (a + 1) * stride + (b - (a + 1)) * stride = p + b * stride := by
     rw [Nat.add_assoc, ← Nat.add_mul]
-    have : a + 1 + (b - (a + 1)) = b := by omega
+    have : a + 1 + (b - (a + 1)) = b := by wr_omega
     rw [this]
   have haddr2 : p + (a + 1) * stride + (b - (a + 1) + 1) * stride = p + (b + 1) * stride := by
     rw [Nat.add_assoc, ← Nat.add_mul]
-    have : a + 1 + (b - (a + 1) + 1) = b + 1 := by omega
+    have : a + 1 + (b - (a + 1) + 1) = b + 1 := by wr_omega
     rw [this]
   rw [hrow_b, hdrop_b, haddr1, haddr2] at hsplit
   rw [hsplit]
@@ -372,12 +372,12 @@ lemma exists_frame_flat_three_rows (p : ℕ) {xs : List ℕ} {cap stride x y z :
             Assn.list (p + z * stride) (flatRow xs stride z)) := by
   -- Split `xs` at `x` first; `y` and `z` lie strictly inside `xs.take (x*stride)` or `xs.drop ((x+1)*stride)`.
   have h1 := assn_flat_split_row p hlen hx
-  set pref := xs.take (x * stride)
-  set suff := xs.drop ((x + 1) * stride)
+  wr_set pref := xs.take (x * stride)
+  wr_set suff := xs.drop ((x + 1) * stride)
   have hpref_len : pref.length = x * stride := by
     rw [List.length_take, hlen]
     have : x * stride ≤ cap * stride := Nat.mul_le_mul_right stride (le_of_lt hx)
-    omega
+    wr_omega
   have hsuff_len : suff.length = (cap - (x + 1)) * stride := by
     rw [List.length_drop, hlen, Nat.sub_mul]
   -- Extract a row `u ≠ x` from `pref` or `suff`.
@@ -390,7 +390,7 @@ lemma exists_frame_flat_three_rows (p : ℕ) {xs : List ℕ} {cap stride x y z :
       have hidx : u * stride + i < x * stride := by
         have : (u + 1) * stride ≤ x * stride := Nat.mul_le_mul_right stride hu
         have : u * stride + stride = (u + 1) * stride := by ring
-        omega
+        wr_omega
       simp [flatRow, pref]
   have hrow_suff : ∀ u, x < u → u < cap →
       flatRow suff stride (u - (x + 1)) = flatRow xs stride u := by
@@ -398,20 +398,20 @@ lemma exists_frame_flat_three_rows (p : ℕ) {xs : List ℕ} {cap stride x y z :
     unfold flatRow
     rw [List.drop_drop]
     congr 2
-    have : x + 1 + (u - (x + 1)) = u := by omega
+    have : x + 1 + (u - (x + 1)) = u := by wr_omega
     rw [← Nat.add_mul, this]
   have haddr_suff : ∀ u, x < u → p + (x + 1) * stride + (u - (x + 1)) * stride = p + u * stride := by
     intro u hxu
     rw [Nat.add_assoc, ← Nat.add_mul]
-    have : x + 1 + (u - (x + 1)) = u := by omega
+    have : x + 1 + (u - (x + 1)) = u := by wr_omega
     rw [this]
   -- Case split on whether `y` and `z` lie below or above `x`.
   rcases Nat.lt_or_gt_of_ne hxy with hxy_lt | hxy_gt <;>
     rcases Nat.lt_or_gt_of_ne hxz with hxz_lt | hxz_gt
   · -- Both `y > x` and `z > x`: both in `suff`
     obtain ⟨G, hG⟩ := exists_frame_flat_two_rows (p + (x + 1) * stride) hsuff_len
-      (show y - (x + 1) < cap - (x + 1) by omega) (show z - (x + 1) < cap - (x + 1) by omega)
-      (by omega)
+      (show y - (x + 1) < cap - (x + 1) by wr_omega) (show z - (x + 1) < cap - (x + 1) by wr_omega)
+      (by wr_omega)
     rw [hrow_suff y hxy_lt hy, hrow_suff z hxz_lt hz,
       haddr_suff y hxy_lt, haddr_suff z hxz_lt] at hG
     refine ⟨Assn.list p pref * flatFrameAtom G, ?_, fun row hrow => ?_⟩
@@ -423,7 +423,7 @@ lemma exists_frame_flat_three_rows (p : ℕ) {xs : List ℕ} {cap stride x y z :
     have hsp := assn_flat_split_row p hpref_len hxz_gt
     rw [hrow_pref z hxz_gt] at hsp
     have hss := assn_flat_split_row (p + (x + 1) * stride) hsuff_len
-      (show y - (x + 1) < cap - (x + 1) by omega)
+      (show y - (x + 1) < cap - (x + 1) by wr_omega)
     rw [hrow_suff y hxy_lt hy, haddr_suff y hxy_lt] at hss
     refine ⟨Assn.list p (pref.take (z * stride)) *
       Assn.list (p + (z + 1) * stride) (pref.drop ((z + 1) * stride)) *
@@ -438,7 +438,7 @@ lemma exists_frame_flat_three_rows (p : ℕ) {xs : List ℕ} {cap stride x y z :
     have hsp := assn_flat_split_row p hpref_len hxy_gt
     rw [hrow_pref y hxy_gt] at hsp
     have hss := assn_flat_split_row (p + (x + 1) * stride) hsuff_len
-      (show z - (x + 1) < cap - (x + 1) by omega)
+      (show z - (x + 1) < cap - (x + 1) by wr_omega)
     rw [hrow_suff z hxz_lt hz, haddr_suff z hxz_lt] at hss
     refine ⟨Assn.list p (pref.take (y * stride)) *
       Assn.list (p + (y + 1) * stride) (pref.drop ((y + 1) * stride)) *
@@ -471,24 +471,24 @@ lemma exists_frame_flat_two_rows_rw (p : ℕ) {xs : List ℕ} {cap stride x y : 
           flatFrameAtom F * Assn.list (p + x * stride) row *
             Assn.list (p + y * stride) (flatRow xs stride y)) := by
   have h1 := assn_flat_split_row p hlen hx
-  set pref := xs.take (x * stride)
-  set suff := xs.drop ((x + 1) * stride)
+  wr_set pref := xs.take (x * stride)
+  wr_set suff := xs.drop ((x + 1) * stride)
   have hpref_len : pref.length = x * stride := by
     rw [List.length_take, hlen]
     have : x * stride ≤ cap * stride := Nat.mul_le_mul_right stride (le_of_lt hx)
-    omega
+    wr_omega
   have hsuff_len : suff.length = (cap - (x + 1)) * stride := by
     rw [List.length_drop, hlen, Nat.sub_mul]
   rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
   · have hss := assn_flat_split_row (p + (x + 1) * stride) hsuff_len
-      (show y - (x + 1) < cap - (x + 1) by omega)
+      (show y - (x + 1) < cap - (x + 1) by wr_omega)
     have hrow_y : flatRow suff stride (y - (x + 1)) = flatRow xs stride y := by
       unfold flatRow; rw [List.drop_drop]; congr 2
-      have : x + 1 + (y - (x + 1)) = y := by omega
+      have : x + 1 + (y - (x + 1)) = y := by wr_omega
       rw [← Nat.add_mul, this]
     have haddr_y : p + (x + 1) * stride + (y - (x + 1)) * stride = p + y * stride := by
       rw [Nat.add_assoc, ← Nat.add_mul]
-      have : x + 1 + (y - (x + 1)) = y := by omega
+      have : x + 1 + (y - (x + 1)) = y := by wr_omega
       rw [this]
     rw [hrow_y, haddr_y] at hss
     refine ⟨Assn.list p pref *
@@ -508,7 +508,7 @@ lemma exists_frame_flat_two_rows_rw (p : ℕ) {xs : List ℕ} {cap stride x y : 
         have hidx : y * stride + i < x * stride := by
           have : (y + 1) * stride ≤ x * stride := Nat.mul_le_mul_right stride hgt
           have : y * stride + stride = (y + 1) * stride := by ring
-          omega
+          wr_omega
         simp [flatRow, pref]
     rw [hrow_y] at hsp
     refine ⟨Assn.list p (pref.take (y * stride)) *
@@ -528,7 +528,7 @@ lemma encodeBagRow_length {B : ℕ} {S : Finset ℕ} (hcard : S.card ≤ B) :
     (encodeBagRow B S).length = B := by
   unfold encodeBagRow
   rw [List.length_append, Finset.length_sort, List.length_replicate]
-  omega
+  wr_omega
 
 lemma assn_encodeBagRow_split (p : ℕ) {B : ℕ} {S : Finset ℕ} :
     Assn.list p (encodeBagRow B S) =
@@ -627,7 +627,7 @@ section PrefixDataProcs
 
 private lemma block_pop_one_pd (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -647,7 +647,7 @@ private lemma block_pop_one_pd (p k : ℕ) (h : 0 < k) :
 private lemma list_block_le_block_pd {p k cap : ℕ} {l : List ℕ}
     (hlen : l.length = k) (hk : k ≤ cap) :
     Assn.list p l * Assn.block (p + k) (cap - k) ≤ Assn.block p cap := by
-  conv_rhs => rw [show cap = k + (cap - k) by omega, Assn.block_add]
+  conv_rhs => rw [show cap = k + (cap - k) by wr_omega, Assn.block_add]
   rw [Assn.le_def]
   rintro s c ⟨s1, s2, c1, c2, hdisj, hunion, hsum, h1, h2⟩
   exact ⟨s1, s2, c1, c2, hdisj, hunion, hsum, Assn.list_le_block hlen s1 c1 h1, h2⟩
@@ -706,15 +706,15 @@ private lemma tdSortedInter_step_gt {as bs : List ℕ} {i j : ℕ}
     (hi : i < as.length) (hj : j < bs.length) (hgt : bs[j]'hj < as[i]'hi) :
     sortedInter (as.drop i) (bs.drop j) = sortedInter (as.drop i) (bs.drop (j + 1)) := by
   conv_lhs => rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons hj, sortedInter]
-  have hnot : ¬ as[i]'hi < bs[j]'hj := by omega
+  have hnot : ¬ as[i]'hi < bs[j]'hj := by wr_omega
   simp only [hnot, hgt, ↓reduceIte, ← List.drop_eq_getElem_cons hi]
 
 private lemma tdSortedInter_step_eq {as bs : List ℕ} {i j : ℕ}
     (hi : i < as.length) (hj : j < bs.length) (heq : as[i]'hi = bs[j]'hj) :
     sortedInter (as.drop i) (bs.drop j) = as[i]'hi :: sortedInter (as.drop (i + 1)) (bs.drop (j + 1)) := by
   conv_lhs => rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons hj, sortedInter]
-  have h1 : ¬ as[i]'hi < bs[j]'hj := by omega
-  have h2 : ¬ bs[j]'hj < as[i]'hi := by omega
+  have h1 : ¬ as[i]'hi < bs[j]'hj := by wr_omega
+  have h2 : ¬ bs[j]'hj < as[i]'hi := by wr_omega
   simp only [h1, h2, ↓reduceIte]
 
 theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -725,7 +725,7 @@ theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initO : List ℕ, ⌜initO.length = cap⌝ * Assn.list pout initO from rfl)
   sep_words
   have hcap_end : cap > 0 → pout + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pout) h)
   sep_apply (show Assn.block pout cap =
     Assn.list pout ([] : List ℕ) * Assn.block (pout + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
@@ -745,31 +745,31 @@ theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rw [TdSortedInterInv_def] at hinv
     rcases hinv with ⟨hi_le, hj_le, hacc_le, hacc_eq⟩
     have hi_lt : i < as.length := by
-      by_contra hnot; simp only [hnot, ↓reduceIte, zero_mul] at hcond; omega
+      by_contra hnot; simp only [hnot, ↓reduceIte, zero_mul] at hcond; wr_omega
     have hj_lt : j < bs.length := by
-      by_contra hnot; simp only [hnot, ↓reduceIte, mul_zero] at hcond; omega
-    have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hj1_ws : j + 1 < 2 ^ ws := by omega
+      by_contra hnot; simp only [hnot, ↓reduceIte, mul_zero] at hcond; wr_omega
+    have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hj1_ws : j + 1 < 2 ^ ws := by wr_omega
     sep_step -- va := mem[pa + i]
     sep_step -- vb := mem[pb + j]
     sep_step -- if va < vb
     · have hinv' : TdSortedInterInv as bs (i + 1) j acc := by
         rw [TdSortedInterInv_def]
-        refine ⟨by omega, hj_le, by omega, ?_⟩
+        refine ⟨by wr_omega, hj_le, by wr_omega, ?_⟩
         rw [← tdSortedInter_step_lt hi_lt hj_lt hcond_1]; exact hacc_eq
       sep_step -- i := i + 1
     · sep_step -- if vb < va
       · have hinv' : TdSortedInterInv as bs i (j + 1) acc := by
           rw [TdSortedInterInv_def]
-          refine ⟨hi_le, by omega, hacc_le, ?_⟩
+          refine ⟨hi_le, by wr_omega, hacc_le, ?_⟩
           rw [← tdSortedInter_step_gt hi_lt hj_lt hcond_2]; exact hacc_eq
         sep_step -- j := j + 1
-      · have hval_eq : as[i]'hi_lt = bs[j]'hj_lt := by omega
-        have hpout_k : pout + acc.length < 2 ^ ws := by have := hcap_end (by omega); omega
-        have hk1_ws : acc.length + 1 < 2 ^ ws := by omega
-        sep_apply (block_pop_one_pd (pout + acc.length) (cap - acc.length) (by omega))
+      · have hval_eq : as[i]'hi_lt = bs[j]'hj_lt := by wr_omega
+        have hpout_k : pout + acc.length < 2 ^ ws := by have := hcap_end (by wr_omega); wr_omega
+        have hk1_ws : acc.length + 1 < 2 ^ ws := by wr_omega
+        sep_apply (block_pop_one_pd (pout + acc.length) (cap - acc.length) (by wr_omega))
         sep_step -- mem[pout + k] := va
         sep_apply (show Assn.list pout acc * Assn.list (pout + acc.length) [as[i]'hi_lt] =
           Assn.list pout (acc ++ [as[i]'hi_lt]) from (Assn.list_append _ _ _).symm)
@@ -780,7 +780,7 @@ theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- i := i + 1
         have hinv' : TdSortedInterInv as bs (i + 1) (j + 1) (acc ++ [as[i]'hi_lt]) := by
           rw [TdSortedInterInv_def]
-          refine ⟨by omega, by omega, by simp; omega, ?_⟩
+          refine ⟨by wr_omega, by wr_omega, by simp; wr_omega, ?_⟩
           rw [List.append_assoc, List.singleton_append, ← tdSortedInter_step_eq hi_lt hj_lt hval_eq]
           exact hacc_eq
         sep_step -- j := j + 1
@@ -789,9 +789,9 @@ theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hdone : i = as.length ∨ j = bs.length := by
       by_contra hnot
       push Not at hnot
-      have h1 : i < as.length := by omega
-      have h2 : j < bs.length := by omega
-      simp only [h1, h2, ↓reduceIte] at hcond; omega
+      have h1 : i < as.length := by wr_omega
+      have h2 : j < bs.length := by wr_omega
+      simp only [h1, h2, ↓reduceIte] at hcond; wr_omega
     have hrem : sortedInter (as.drop i) (bs.drop j) = [] := by
       rcases hdone with rfl | rfl
       · rw [List.drop_length, sortedInter_nil_left]
@@ -799,7 +799,7 @@ theorem tdSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
     rw [hrem, List.append_nil] at hacc_eq
     subst hacc_eq
     sep_step -- return k
-  · split_ifs <;> omega
+  · split_ifs <;> wr_omega
 
 /-! ### 2. `tdAdhesion`: extract sorted `adhesion(x)` from flat TD (`O(B + 1)`) -/
 
@@ -851,9 +851,9 @@ theorem tdAdhesion_meets {ws : ℕ} {prog : Program} {f interP : ℕ}
   sep_enter ⟨cap, B, x, parList, blList, bagFlat, bx, bp⟩ with hx hplen hbllen hbaglen hpar_le hpar_data hws
   sep_words
   have hpPar_x : pPar + x < 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hx_get : parList[x]'(by omega) = parList.getD x cap := by
-    simp [List.getD, show x < parList.length by omega]
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hx_get : parList[x]'(by wr_omega) = parList.getD x cap := by
+    simp [List.getD, show x < parList.length by wr_omega]
   sep_step -- par := mem[pPar + x]
   sep_step -- if par == cap
   · have hpar_eq : parList.getD x cap = cap := by rw [← hx_get]; exact hcond
@@ -867,39 +867,39 @@ theorem tdAdhesion_meets {ws : ℕ} {prog : Program} {f interP : ℕ}
         (B - (if parList.getD x cap = cap then (∅ : Finset ℕ) else bx ∩ bp).card) from by
       rw [hsort0, hcard0]; simp)
     sep_step -- return 0
-  · set par := parList.getD x cap with hpar_def
-    have hpar_eq_get : parList[x]'(by omega) = par := hx_get
-    have hpar_lt : par < cap := by omega
+  · wr_set par := parList.getD x cap with hpar_def
+    have hpar_eq_get : parList[x]'(by wr_omega) = par := hx_get
+    have hpar_lt : par < cap := by wr_omega
     obtain ⟨hne_px, hbl_x, hbx_B, hrow_x, hbl_p, hbp_B, hrow_p⟩ := hpar_data hpar_lt
     have hpBL_x : pBagLen + x < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+      have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hpBL_p : pBagLen + par < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+      have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hxB_le : x * B ≤ cap * B := Nat.mul_le_mul_right B (le_of_lt hx)
     have hparB_le : par * B ≤ cap * B := Nat.mul_le_mul_right B (le_of_lt hpar_lt)
     have hbag_end : bagFlat ≠ [] → pBag + cap * B ≤ 2 ^ ws := fun hne => by
-      have := hwords_3 hne; omega
+      have := hwords_3 hne; wr_omega
     have hpx_ws : pBag + x * B < 2 ^ ws := by
       by_cases hB0 : B = 0
       · subst hB0; simp; exact hwords_6
-      · have hne : bagFlat ≠ [] := List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) (by omega))
-        have hxB_lt : x * B < cap * B := Nat.mul_lt_mul_of_pos_right hx (by omega)
-        have := hbag_end hne; omega
+      · have hne : bagFlat ≠ [] := List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) (by wr_omega))
+        have hxB_lt : x * B < cap * B := Nat.mul_lt_mul_of_pos_right hx (by wr_omega)
+        have := hbag_end hne; wr_omega
     have hpp_ws : pBag + par * B < 2 ^ ws := by
       by_cases hB0 : B = 0
       · subst hB0; simp; exact hwords_6
-      · have hne : bagFlat ≠ [] := List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) (by omega))
-        have hparB_lt : par * B < cap * B := Nat.mul_lt_mul_of_pos_right hpar_lt (by omega)
-        have := hbag_end hne; omega
-    have hpp_ws' : pBag + parList[x]'(by omega) * B < 2 ^ ws := by rw [hpar_eq_get]; exact hpp_ws
-    have hparB_ws : parList[x]'(by omega) * B < 2 ^ ws := by rw [hpar_eq_get]; omega
-    have hbl_x' : blList[x]'(by omega) = bx.card := by
-      simpa [List.getD, show x < blList.length by omega] using hbl_x
-    have hbl_p' : blList[par]'(by omega) = bp.card := by
-      simpa [List.getD, show par < blList.length by omega] using hbl_p
+      · have hne : bagFlat ≠ [] := List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) (by wr_omega))
+        have hparB_lt : par * B < cap * B := Nat.mul_lt_mul_of_pos_right hpar_lt (by wr_omega)
+        have := hbag_end hne; wr_omega
+    have hpp_ws' : pBag + parList[x]'(by wr_omega) * B < 2 ^ ws := by rw [hpar_eq_get]; exact hpp_ws
+    have hparB_ws : parList[x]'(by wr_omega) * B < 2 ^ ws := by rw [hpar_eq_get]; wr_omega
+    have hbl_x' : blList[x]'(by wr_omega) = bx.card := by
+      simpa [List.getD, show x < blList.length by wr_omega] using hbl_x
+    have hbl_p' : blList[par]'(by wr_omega) = bp.card := by
+      simpa [List.getD, show par < blList.length by wr_omega] using hbl_p
     sep_step -- lx := mem[pBagLen + x]
     sep_step -- lp := mem[pBagLen + par]
-    have hblx_len : blList[x]'(by omega) = (bx.sort (· ≤ ·)).length := by
+    have hblx_len : blList[x]'(by wr_omega) = (bx.sort (· ≤ ·)).length := by
       rw [Finset.length_sort]; exact hbl_x'
     have hlp_len : lp = (bp.sort (· ≤ ·)).length := by
       rw [hlp, Finset.length_sort, ← hbl_p']; simp [hpar_eq_get]
@@ -918,7 +918,7 @@ theorem tdAdhesion_meets {ws : ℕ} {prog : Program} {f interP : ℕ}
       Assn.list (pBag + par * B + bp.card) (List.replicate (B - bp.card) 0) from by
       rw [hrow_p, assn_encodeBagRow_split, hpp_addr])
     have hbx_len : (bx.sort (· ≤ ·)).length ≤ B := by rw [Finset.length_sort]; exact hbx_B
-    have hws_inter : B + (bp.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; omega
+    have hws_inter : B + (bp.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; wr_omega
     sep_step from (bx.sort (· ≤ ·), bp.sort (· ≤ ·), B)
     -- Re-pack `bagFlat`
     sep_apply (show Assn.list (pBag + x * B) (bx.sort (· ≤ ·)) *
@@ -930,7 +930,7 @@ theorem tdAdhesion_meets {ws : ℕ} {prog : Program} {f interP : ℕ}
       Assn.list (pBag + par * B) (flatRow bagFlat B par) from by
       rw [hrow_p, assn_encodeBagRow_split, hpp_addr])
     sep_apply hFbag.symm
-    have hpar_ne : par ≠ cap := by omega
+    have hpar_ne : par ≠ cap := by wr_omega
     have hres_eq : sortedInter (bx.sort (· ≤ ·)) (bp.sort (· ≤ ·)) =
         (if par = cap then (∅ : Finset ℕ) else bx ∩ bp).sort (· ≤ ·) := by
       simp only [hpar_ne, ↓reduceIte]; exact sortedInter_eq_finset_inter bx bp
@@ -977,11 +977,11 @@ theorem tdGetOrZero_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_words
   sep_step -- v := 0
   sep_step -- if idx < cap
-  · have hp_i : pArr + idx < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+  · have hp_i : pArr + idx < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hret : xs[idx]'hcond = if idx < xs.length then xs.getD idx 0 else 0 := by simp [List.getD, hcond]
     sep_step -- v := mem[pArr + idx]
     sep_step -- return v
-  · have hret : (0 : ℕ) = if idx < xs.length then xs.getD idx 0 else 0 := by simp [show ¬ idx < xs.length by omega]
+  · have hret : (0 : ℕ) = if idx < xs.length then xs.getD idx 0 else 0 := by simp [show ¬ idx < xs.length by wr_omega]
     sep_step -- skip
     sep_step -- return 0
 
@@ -1007,9 +1007,9 @@ theorem tdWriteCmp_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((tdWriteCmpSpec ws).withCost fun _ _ => 20) := by
   sep_enter ⟨cList, x, lc, rc, lx, kAdh⟩ with hx hws h1
   sep_words
-  have hpx : pCmp + x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have h1ws : lc + rc < 2 ^ ws := by omega
-  have h2ws : lc + rc + (lx - kAdh) < 2 ^ ws := by omega
+  have hpx : pCmp + x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have h1ws : lc + rc < 2 ^ ws := by wr_omega
+  have h2ws : lc + rc + (lx - kAdh) < 2 ^ ws := by wr_omega
   sep_step -- mem[pCmp + x] := ...
   sep_step -- return 0
 
@@ -1113,21 +1113,21 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
     Meets ws prog f ((tdRecomputeStatsSpec ws).withCost fun d _ => 6 * Tget + Tadh d.B + Twcmp + 130) := by
   sep_enter d with hx hplen hllen hrlen hbllen hbaglen hhlen hslen hclen hpar_le hblx hbxB hpar_data hws_h hws_s hws_c hws
   sep_words
-  set l := d.leftList.getD d.x d.cap
-  set r := d.rightList.getD d.x d.cap
-  have hl_get : d.leftList[d.x]'(by omega) = l := by
-    simp [l, show d.x < d.leftList.length by omega]
-  have hr_get : d.rightList[d.x]'(by omega) = r := by
-    simp [r, show d.x < d.rightList.length by omega]
-  have hpL_x : pLeft + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpR_x : pRight + d.x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpH_x : pHeight + d.x < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpS_x : pSize + d.x < 2 ^ ws := by have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpC_x : pCmp + d.x < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
-  have hbl_x' : d.blList[d.x]'(by omega) = d.bx.card := by
-    simpa [List.getD, show d.x < d.blList.length by omega] using hblx
-  have hcap_ws : d.cap + 8 < 2 ^ ws := by omega
+  wr_set l := d.leftList.getD d.x d.cap
+  wr_set r := d.rightList.getD d.x d.cap
+  have hl_get : d.leftList[d.x]'(by wr_omega) = l := by
+    simp [l, show d.x < d.leftList.length by wr_omega]
+  have hr_get : d.rightList[d.x]'(by wr_omega) = r := by
+    simp [r, show d.x < d.rightList.length by wr_omega]
+  have hpL_x : pLeft + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpR_x : pRight + d.x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpH_x : pHeight + d.x < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpS_x : pSize + d.x < 2 ^ ws := by have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpC_x : pCmp + d.x < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hbl_x' : d.blList[d.x]'(by wr_omega) = d.bx.card := by
+    simpa [List.getD, show d.x < d.blList.length by wr_omega] using hblx
+  have hcap_ws : d.cap + 8 < 2 ^ ws := by wr_omega
   have hpar_data' : d.parList.getD d.x d.cap < d.cap →
       d.parList.getD d.x d.cap ≠ d.x ∧
       d.blList.getD d.x 0 = d.bx.card ∧ d.bx.card ≤ d.B ∧
@@ -1136,12 +1136,12 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
       flatRow d.bagFlat d.B (d.parList.getD d.x d.cap) = encodeBagRow d.B d.bp := fun h => by
     obtain ⟨h1, h2, h3, h4, h5⟩ := hpar_data h
     exact ⟨h1, hblx, hbxB, h2, h3, h4, h5⟩
-  set lh := if l < d.cap then d.hList.getD l 0 else 0
-  set rh := if r < d.cap then d.hList.getD r 0 else 0
-  set ls := if l < d.cap then d.sList.getD l 0 else 0
-  set rs := if r < d.cap then d.sList.getD r 0 else 0
-  set lc := if l < d.cap then d.cList.getD l 0 else 0
-  set rc := if r < d.cap then d.cList.getD r 0 else 0
+  wr_set lh := if l < d.cap then d.hList.getD l 0 else 0
+  wr_set rh := if r < d.cap then d.hList.getD r 0 else 0
+  wr_set ls := if l < d.cap then d.sList.getD l 0 else 0
+  wr_set rs := if r < d.cap then d.sList.getD r 0 else 0
+  wr_set lc := if l < d.cap then d.cList.getD l 0 else 0
+  wr_set rc := if r < d.cap then d.cList.getD r 0 else 0
   have hlh_eq : (if l < d.hList.length then d.hList.getD l 0 else 0) = lh := by simp only [lh, hhlen]
   have hls_eq : (if l < d.sList.length then d.sList.getD l 0 else 0) = ls := by simp only [ls, hslen]
   have hlc_eq : (if l < d.cList.length then d.cList.getD l 0 else 0) = lc := by simp only [lc, hclen]
@@ -1157,11 +1157,11 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
   sep_step from (d.sList, r)
   sep_step from (d.cList, r)
   sep_step -- mh := lh
-  have h1ls_ws : 1 + ls < 2 ^ ws := by omega
-  have hlcrc_ws : lc + rc + d.bx.card < 2 ^ ws := by omega
+  have h1ls_ws : 1 + ls < 2 ^ ws := by wr_omega
+  have hlcrc_ws : lc + rc + d.bx.card < 2 ^ ws := by wr_omega
   sep_step -- if mh < rh
-  · have hmax : max lh rh = rh := by omega
-    have h1rh_ws : 1 + rh < 2 ^ ws := by omega
+  · have hmax : max lh rh = rh := by wr_omega
+    have h1rh_ws : 1 + rh < 2 ^ ws := by wr_omega
     sep_step -- mh := rh
     sep_step -- mem[pHeight + x] := 1 + mh
     sep_step -- mem[pSize + x] := 1 + ls + rs
@@ -1175,8 +1175,8 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
         (if r < d.sList.length then d.sList.getD r 0 else 0))) =
       Assn.list pSize (d.sList.set d.x (1 + ls + rs)) from by rw [hls_eq, hrs_eq])
     sep_step -- return kAdh
-  · have hmax : max lh rh = lh := by omega
-    have h1lh_ws : 1 + lh < 2 ^ ws := by omega
+  · have hmax : max lh rh = lh := by wr_omega
+    have h1lh_ws : 1 + lh < 2 ^ ws := by wr_omega
     sep_step -- skip
     sep_step -- mem[pHeight + x] := 1 + mh
     sep_step -- mem[pSize + x] := 1 + ls + rs
@@ -1457,9 +1457,9 @@ def tdEvalLeafSpec {Q : Type*} (ws : ℕ)
 private lemma tdEval_rest_split (pRest B scrWords : ℕ) :
     Assn.block pRest (2 * B + scrWords) =
       Assn.block pRest B * Assn.block (pRest + B) B * Assn.block (pRest + 2 * B) scrWords := by
-  have h1 : 2 * B + scrWords = B + (B + scrWords) := by omega
+  have h1 : 2 * B + scrWords = B + (B + scrWords) := by wr_omega
   rw [h1, Assn.block_add, Assn.block_add]
-  have ha : pRest + B + B = pRest + 2 * B := by omega
+  have ha : pRest + B + B = pRest + 2 * B := by wr_omega
   rw [ha]; ac_rfl
 
 theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
@@ -1475,32 +1475,32 @@ theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
-  set B := d.ev.ell + 1
+  wr_set B := d.ev.ell + 1
   have hB_pos : 0 < B := Nat.succ_pos _
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cap * B ≤ d.cap * (B * B) := Nat.mul_le_mul_left d.cap hB_le_BB
   have hrest_end : pRest + (2 * B + d.ev.scrWords) ≤ 2 ^ ws := by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pRest) h)
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords)
-  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
-  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by omega); omega
-  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
-  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); omega
+  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
+  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by wr_omega); wr_omega
+  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
+  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); wr_omega
   have hpBag_x : pBag + d.x * B < 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) hB_pos))
-    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) hB_pos))
+    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
   have hpEdg_x : pEdges + d.x * (B * B) < 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos)))
-    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos)))
+    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
   have hpSt_x : pState + d.x * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_11
-    · have := hwords_4 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by omega); omega
-  have hbl_x' : d.blList[d.x]'(by omega) = d.ev.HB.verts.card := by
-    simpa [List.getD, show d.x < d.blList.length by omega] using hblx
+    · have := hwords_4 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by wr_omega); wr_omega
+  have hbl_x' : d.blList[d.x]'(by wr_omega) = d.ev.HB.verts.card := by
+    simpa [List.getD, show d.x < d.blList.length by wr_omega] using hblx
   sep_step -- B := ell + 1
   try subst B_1
   sep_step -- pAdhY := pRest
@@ -1531,8 +1531,8 @@ theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
     (if d.ev.arity = 2 then Assn.list pState d.ev.sz else 1) from by simp [har])
   have hY_sub : d.ev.Y_adh ⊆ d.ev.HB.verts := by simp [hY0]
   have hZ_sub : d.ev.Z_adh ⊆ d.ev.HB.verts := by simp [hZ0]
-  have hsy_pre : d.ev.arity ≥ 1 → d.ev.sy.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Y_adh d.ev.qy d.ev.sy := fun h => by omega
-  have hsz_pre : d.ev.arity = 2 → d.ev.sz.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Z_adh d.ev.qz d.ev.sz := fun h => by omega
+  have hsy_pre : d.ev.arity ≥ 1 → d.ev.sy.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Y_adh d.ev.qy d.ev.sy := fun h => by wr_omega
+  have hsz_pre : d.ev.arity = 2 → d.ev.sz.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Z_adh d.ev.qz d.ev.sz := fun h => by wr_omega
   sep_step from d.ev
   have hsOut_len : sOut.length = d.ev.S := by assumption
   sep_apply (show Assn.list pAdhX (d.ev.X.sort (· ≤ ·)) *
@@ -1618,40 +1618,40 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
-  set B := d.ev.ell + 1
+  wr_set B := d.ev.ell + 1
   have hB_pos : 0 < B := Nat.succ_pos _
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cap * B ≤ d.cap * (B * B) := Nat.mul_le_mul_left d.cap hB_le_BB
   have hrest_end : pRest + (2 * B + d.ev.scrWords) ≤ 2 ^ ws := by
-    have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pRest) h)
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords)
-  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
-  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by omega); omega
-  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
-  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); omega
-  have hyS_ws : d.y * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hy); omega
+  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
+  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by wr_omega); wr_omega
+  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
+  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); wr_omega
+  have hyS_ws : d.y * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hy); wr_omega
   have hpBag_x : pBag + d.x * B < 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) hB_pos))
-    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) hB_pos))
+    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
   have hpEdg_x : pEdges + d.x * (B * B) < 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos)))
-    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos)))
+    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
   have hpSt_x : pState + d.x * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_13
-    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by omega); omega
+    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by wr_omega); wr_omega
   have hpSt_y : pState + d.y * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_13
-    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.y * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hy (by omega); omega
-  have hbl_x' : d.blList[d.x]'(by omega) = d.ev.HB.verts.card := by
-    simpa [List.getD, show d.x < d.blList.length by omega] using hblx
+    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.y * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hy (by wr_omega); wr_omega
+  have hbl_x' : d.blList[d.x]'(by wr_omega) = d.ev.HB.verts.card := by
+    simpa [List.getD, show d.x < d.blList.length by wr_omega] using hblx
   have hy_par_le : d.parList.getD d.y d.cap ≤ d.cap := by rw [hy_par]; exact le_of_lt hx
-  have hy_par_ne : d.parList.getD d.y d.cap ≠ d.cap := by rw [hy_par]; omega
+  have hy_par_ne : d.parList.getD d.y d.cap ≠ d.cap := by rw [hy_par]; wr_omega
   have hy_pdat : d.parList.getD d.y d.cap < d.cap →
       d.parList.getD d.y d.cap ≠ d.y ∧ d.blList.getD d.y 0 = d.by_.card ∧ d.by_.card ≤ B ∧
       flatRow d.bagFlat B d.y = encodeBagRow B d.by_ ∧
@@ -1698,7 +1698,7 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
   have hZ_sub : d.ev.Z_adh ⊆ d.ev.HB.verts := by simp [hZ0]
   have hsy_len : d.ev.sy.length = d.ev.S := by rw [hsy]; exact flatRow_length hstatelen hy
   have hsy_pre : d.ev.arity ≥ 1 → d.ev.sy.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Y_adh d.ev.qy d.ev.sy := fun _ => ⟨hsy_len, hsty⟩
-  have hsz_pre : d.ev.arity = 2 → d.ev.sz.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Z_adh d.ev.qz d.ev.sz := fun h => by omega
+  have hsz_pre : d.ev.arity = 2 → d.ev.sz.length = d.ev.S ∧ StateRep d.ev.ell d.ev.Z_adh d.ev.qz d.ev.sz := fun h => by wr_omega
   have hkAdhY_eq : kAdhY = d.ev.Y_adh.card := by rw [hkAdhY, hY_if]
   sep_step from d.ev
   have hsOut_len : sOut.length = d.ev.S := by assumption
@@ -1796,48 +1796,48 @@ theorem tdEvalBinary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
-  set B := d.ev.ell + 1
+  wr_set B := d.ev.ell + 1
   have hB_pos : 0 < B := Nat.succ_pos _
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cap * B ≤ d.cap * (B * B) := Nat.mul_le_mul_left d.cap hB_le_BB
   have hrest_end : pRest + (2 * B + d.ev.scrWords) ≤ 2 ^ ws := by
-    have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pRest) h)
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords)
-  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
-  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by omega); omega
-  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
-  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); omega
-  have hyS_ws : d.y * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hy); omega
-  have hzS_ws : d.z * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hz); omega
+  have hpBL_x : pBagLen + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hxB_ws : d.x * B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
+  have hBB_ws : B * B < 2 ^ ws := by have : 1 * (B * B) ≤ d.cap * (B * B) := Nat.mul_le_mul_right _ (by wr_omega); wr_omega
+  have hxBB_ws : d.x * (B * B) < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
+  have hxS_ws : d.x * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hx); wr_omega
+  have hyS_ws : d.y * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hy); wr_omega
+  have hzS_ws : d.z * d.ev.S < 2 ^ ws := by have := Nat.mul_le_mul_right d.ev.S (le_of_lt hz); wr_omega
   have hpBag_x : pBag + d.x * B < 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) hB_pos))
-    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) hB_pos))
+    have : d.x * B < d.cap * B := Nat.mul_lt_mul_of_pos_right hx hB_pos; wr_omega
   have hpEdg_x : pEdges + d.x * (B * B) < 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos)))
-    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos)))
+    have : d.x * (B * B) < d.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx (Nat.mul_pos hB_pos hB_pos); wr_omega
   have hpSt_x : pState + d.x * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_13
-    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by omega); omega
+    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.x * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hx (by wr_omega); wr_omega
   have hpSt_y : pState + d.y * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_13
-    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.y * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hy (by omega); omega
+    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.y * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hy (by wr_omega); wr_omega
   have hpSt_z : pState + d.z * d.ev.S < 2 ^ ws := by
     by_cases hS0 : d.ev.S = 0
     · simp [hS0]; exact hwords_13
-    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by omega) (by omega)))
-      have : d.z * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hz (by omega); omega
-  have hbl_x' : d.blList[d.x]'(by omega) = d.ev.HB.verts.card := by
-    simpa [List.getD, show d.x < d.blList.length by omega] using hblx
+    · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hstatelen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have : d.z * d.ev.S < d.cap * d.ev.S := Nat.mul_lt_mul_of_pos_right hz (by wr_omega); wr_omega
+  have hbl_x' : d.blList[d.x]'(by wr_omega) = d.ev.HB.verts.card := by
+    simpa [List.getD, show d.x < d.blList.length by wr_omega] using hblx
   have hy_par_le : d.parList.getD d.y d.cap ≤ d.cap := by rw [hy_par]; exact le_of_lt hx
   have hz_par_le : d.parList.getD d.z d.cap ≤ d.cap := by rw [hz_par]; exact le_of_lt hx
-  have hy_par_ne : d.parList.getD d.y d.cap ≠ d.cap := by rw [hy_par]; omega
-  have hz_par_ne : d.parList.getD d.z d.cap ≠ d.cap := by rw [hz_par]; omega
+  have hy_par_ne : d.parList.getD d.y d.cap ≠ d.cap := by rw [hy_par]; wr_omega
+  have hz_par_ne : d.parList.getD d.z d.cap ≠ d.cap := by rw [hz_par]; wr_omega
   have hy_pdat : d.parList.getD d.y d.cap < d.cap →
       d.parList.getD d.y d.cap ≠ d.y ∧ d.blList.getD d.y 0 = d.by_.card ∧ d.by_.card ≤ B ∧
       flatRow d.bagFlat B d.y = encodeBagRow B d.by_ ∧
@@ -2061,7 +2061,7 @@ def tdRecomputeNodeSpec {Q : Type*} (ws : ℕ)
 private lemma tdRecomputeNode_scr_split2 (pScr B scrWords : ℕ) :
     Assn.block pScr (3 * B + scrWords) =
       Assn.block pScr B * Assn.block (pScr + B) (2 * B + scrWords) := by
-  have h1 : 3 * B + scrWords = B + (2 * B + scrWords) := by omega
+  have h1 : 3 * B + scrWords = B + (2 * B + scrWords) := by wr_omega
   rw [h1, Assn.block_add]
 
 set_option maxHeartbeats 800000 in
@@ -2084,23 +2084,23 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
   sep_apply (show Assn.block pScr (3 * (d.ell + 1) + d.scrWords) =
     ⨆ initScr : List ℕ, ⌜initScr.length = 3 * (d.ell + 1) + d.scrWords⌝ * Assn.list pScr initScr from rfl)
   sep_words
-  set B := d.ell + 1
+  wr_set B := d.ell + 1
   have hB_pos : 0 < B := Nat.succ_pos d.ell
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cap * B ≤ d.cap * (B * B) := Nat.mul_le_mul_left d.cap hB_le_BB
   have hscr_end : pScr + (3 * B + d.scrWords) ≤ 2 ^ ws := by
-    have := hwords_12 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_12 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pScr) h)
   sep_apply (tdRecomputeNode_scr_split2 pScr B d.scrWords)
-  have hpL_x : pLeft + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpR_x : pRight + d.x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+  have hpL_x : pLeft + d.x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpR_x : pRight + d.x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- B := ell + 1
   try subst B_1
   sep_step -- pAdhX := pScr
   try subst pAdhX
   sep_step -- pRest := pScr + B
   try subst pRest
-  have hws_stats : d.cap + d.cap * B + 2 * B + 32 < 2 ^ ws := by omega
+  have hws_stats : d.cap + d.cap * B + 2 * B + 32 < 2 ^ ws := by wr_omega
   have hpar_data' : d.parList.getD d.x d.cap < d.cap →
       d.parList.getD d.x d.cap ≠ d.x ∧
       flatRow d.bagFlat B d.x = encodeBagRow B d.HB.verts ∧
@@ -2109,11 +2109,11 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
     let ⟨h1, h2, h3, h4⟩ := hpar_data h; ⟨h1, hbagx, h2, h3, h4⟩
   sep_step from (TdStatsIn.mk d.cap B d.x d.parList d.leftList d.rightList d.blList d.bagFlat
     d.hList d.sList d.cList d.HB.verts d.bp)
-  set l := d.leftList.getD d.x d.cap with hl_def
-  set r := d.rightList.getD d.x d.cap with hr_def
-  have hl_get : d.leftList[d.x]'(by omega) = l := by simp [l, show d.x < d.leftList.length by omega]
-  have hr_get : d.rightList[d.x]'(by omega) = r := by simp [r, show d.x < d.rightList.length by omega]
-  set adhX : Finset ℕ := if d.parList.getD d.x d.cap = d.cap then ∅ else d.HB.verts ∩ d.bp
+  wr_set l := d.leftList.getD d.x d.cap with hl_def
+  wr_set r := d.rightList.getD d.x d.cap with hr_def
+  have hl_get : d.leftList[d.x]'(by wr_omega) = l := by simp [l, show d.x < d.leftList.length by wr_omega]
+  have hr_get : d.rightList[d.x]'(by wr_omega) = r := by simp [r, show d.x < d.rightList.length by wr_omega]
+  wr_set adhX : Finset ℕ := if d.parList.getD d.x d.cap = d.cap then ∅ else d.HB.verts ∩ d.bp
   have hadhX_sub : adhX ⊆ d.HB.verts := by
     dsimp only [adhX]; split_ifs
     · exact Finset.empty_subset _
@@ -2189,7 +2189,7 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
         rw [← hev, ← hev_ell, ← hev_X]; assumption
       sep_step -- return 0
     · -- Unary left: `(1, l, cap)`
-      have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; omega
+      have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; wr_omega
       have hord : tdChildOrder d.cap l r = (1, l, d.cap) := by simp [tdChildOrder, hl_lt, hr_nlt]
       obtain ⟨hy_lt, hy_ne, hy_par, hbly, hbyB, hbagy, hsty⟩ := hy_data (by simp [hord])
       simp only [hord] at hy_lt hy_ne hy_par hbly hbyB hbagy hsty
@@ -2213,7 +2213,7 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
       have hsOut_rep' : StateRep d.ell adhX (tdAutEvalResult A d.toEvalIn) sOut := by
         rw [← hev, ← hev_ell, ← hev_X]; assumption
       sep_step -- return 0
-  · have hl_nlt : ¬ l < d.cap := by rw [← hl_get]; omega
+  · have hl_nlt : ¬ l < d.cap := by rw [← hl_get]; wr_omega
     sep_step -- if r < cap
     · -- Unary right: `(1, r, cap)`
       have hr_lt : r < d.cap := by rw [← hr_get]; exact hcond_1
@@ -2241,7 +2241,7 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
         rw [← hev, ← hev_ell, ← hev_X]; assumption
       sep_step -- return 0
     · -- Leaf: `(0, cap, cap)`
-      have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; omega
+      have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; wr_omega
       have hord : tdChildOrder d.cap l r = (0, d.cap, d.cap) := by simp [tdChildOrder, hl_nlt, hr_nlt]
       have hev_0 : ev.arity = 0 ∧ ev.Y_adh = ∅ ∧ ev.Z_adh = ∅ := by
         rw [hev]; dsimp only [TdRecomputeNodeIn.toEvalIn]; rw [← hl_def, ← hr_def, hord]; simp

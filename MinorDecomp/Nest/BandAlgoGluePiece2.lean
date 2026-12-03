@@ -116,13 +116,13 @@ public theorem lcPeelNearMap_meets {w : ℕ} {p : Program} {fn peelCycle : ℕ}
     hpNT0 hpNT1 hpNT2 hpNLab hpBdry hw
   rcases x with ⟨A_sph, Γ_top, fOut, hfOut, rTank⟩
   dsimp only [lcPeelNearMapCost] at *
-  set C := lcFlagsFin A_sph Γ_top with hCdef
+  wr_set C := lcFlagsFin A_sph Γ_top with hCdef
   have hCL : C.length = Γ_top.length := glue_lcFlagsFin_length A_sph Γ_top hΓF
   have hCv : C.map Fin.val = Γ_top := glue_lcFlagsFin_map_val A_sph Γ_top hΓF
   sep_apply (show Assn.list pCyc Γ_top = Assn.list pCyc (C.map Fin.val) by rw [hCv])
   sep_apply (show Assn.free pCycA Γ_top.length = Assn.free pCycA C.length by rw [hCL])
-  have hpCyc' : pCyc + C.length < 2 ^ w := by omega
-  have hpCycA' : pCycA + C.length < 2 ^ w := by omega
+  have hpCyc' : pCyc + C.length < 2 ^ w := by wr_omega
+  have hpCycA' : pCycA + C.length < 2 ^ w := by wr_omega
   rw [← hCL]
   sep_step from (⟨A_sph, C, ⟨fOut, hfOut⟩, rTank⟩ : PeelMapInput)
   rw [hCv, hCL]
@@ -151,9 +151,9 @@ theorem lcMapChordRowDet_lookup (tb srcCh mp : List ℕ) (j k a b : ℕ)
     (hrow : ∀ s < 10, tb.getD (10 * j + s) 0 = (lcMapChordRowDet srcCh mp k).getD s 0) :
     chordLookup10 tb j a b = mp.getD (chordLookup10 srcCh k a b) 0 := by
   unfold chordLookup10
-  simp only [hrow 1 (by omega), hrow 2 (by omega), hrow 3 (by omega),
-    hrow 4 (by omega), hrow 5 (by omega), hrow 6 (by omega),
-    hrow 7 (by omega), hrow 8 (by omega), hrow 9 (by omega)]
+  simp only [hrow 1 (by wr_omega), hrow 2 (by wr_omega), hrow 3 (by wr_omega),
+    hrow 4 (by wr_omega), hrow 5 (by wr_omega), hrow 6 (by wr_omega),
+    hrow 7 (by wr_omega), hrow 8 (by wr_omega), hrow 9 (by wr_omega)]
   unfold lcMapChordRowDet
   dsimp only
   simp only [List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ,
@@ -225,35 +225,35 @@ public theorem lcMapChordRow10_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
   sep_enter x with hsrc hm hmpB hpS hpM hpD hw10_w
   rcases x with ⟨srcCh, i, mp, A, m⟩
   dsimp only [lcMapChordRow10Cost] at *
-  have hget : ∀ s (hs : s < 10), srcCh[10 * i + s]'(by omega) = srcCh.getD (10 * i + s) 0 :=
-    fun s hs => (List.getD_eq_getElem _ _ (by omega)).symm
+  have hget : ∀ s (hs : s < 10), srcCh[10 * i + s]'(by wr_omega) = srcCh.getD (10 * i + s) 0 :=
+    fun s hs => (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hmp : ∀ s (h4 : 4 ≤ s) (hs : s < 10),
       mp[srcCh.getD (10 * i + s) 0]'(hmpB s h4 hs) = mp.getD (srcCh.getD (10 * i + s) 0) 0 :=
     fun s h4 hs => (List.getD_eq_getElem _ _ (hmpB s h4 hs)).symm
   sep_words
   sep_step
-  sep_step; rw [hget 0 (by omega)] at hw0; subst hw0
-  sep_step; rw [hget 1 (by omega)] at hw1; subst hw1
-  sep_step; rw [hget 2 (by omega)] at hw2; subst hw2
-  sep_step; rw [hget 3 (by omega)] at hw3; subst hw3
-  sep_step; rw [hget 4 (by omega)] at hr4; subst hr4
-  have h4b := hmpB 4 (by omega) (by omega)
-  sep_step; rw [hmp 4 (by omega) (by omega)] at hw4; subst hw4
-  sep_step; rw [hget 5 (by omega)] at hr5; subst hr5
-  have h5b := hmpB 5 (by omega) (by omega)
-  sep_step; rw [hmp 5 (by omega) (by omega)] at hw5; subst hw5
-  sep_step; rw [hget 6 (by omega)] at hr6; subst hr6
-  have h6b := hmpB 6 (by omega) (by omega)
-  sep_step; rw [hmp 6 (by omega) (by omega)] at hw6; subst hw6
-  sep_step; rw [hget 7 (by omega)] at hr7; subst hr7
-  have h7b := hmpB 7 (by omega) (by omega)
-  sep_step; rw [hmp 7 (by omega) (by omega)] at hw7; subst hw7
-  sep_step; rw [hget 8 (by omega)] at hr8; subst hr8
-  have h8b := hmpB 8 (by omega) (by omega)
-  sep_step; rw [hmp 8 (by omega) (by omega)] at hw8; subst hw8
-  sep_step; rw [hget 9 (by omega)] at hr9; subst hr9
-  have h9b := hmpB 9 (by omega) (by omega)
-  sep_step; rw [hmp 9 (by omega) (by omega)] at hw9; subst hw9
+  sep_step; rw [hget 0 (by wr_omega)] at hw0; subst hw0
+  sep_step; rw [hget 1 (by wr_omega)] at hw1; subst hw1
+  sep_step; rw [hget 2 (by wr_omega)] at hw2; subst hw2
+  sep_step; rw [hget 3 (by wr_omega)] at hw3; subst hw3
+  sep_step; rw [hget 4 (by wr_omega)] at hr4; subst hr4
+  have h4b := hmpB 4 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 4 (by wr_omega) (by wr_omega)] at hw4; subst hw4
+  sep_step; rw [hget 5 (by wr_omega)] at hr5; subst hr5
+  have h5b := hmpB 5 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 5 (by wr_omega) (by wr_omega)] at hw5; subst hw5
+  sep_step; rw [hget 6 (by wr_omega)] at hr6; subst hr6
+  have h6b := hmpB 6 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 6 (by wr_omega) (by wr_omega)] at hw6; subst hw6
+  sep_step; rw [hget 7 (by wr_omega)] at hr7; subst hr7
+  have h7b := hmpB 7 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 7 (by wr_omega) (by wr_omega)] at hw7; subst hw7
+  sep_step; rw [hget 8 (by wr_omega)] at hr8; subst hr8
+  have h8b := hmpB 8 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 8 (by wr_omega) (by wr_omega)] at hw8; subst hw8
+  sep_step; rw [hget 9 (by wr_omega)] at hr9; subst hr9
+  have h9b := hmpB 9 (by wr_omega) (by wr_omega)
+  sep_step; rw [hmp 9 (by wr_omega) (by wr_omega)] at hw9; subst hw9
   sep_step from (⟨A, m, srcCh.getD (10 * i + 0) 0, srcCh.getD (10 * i + 1) 0,
     srcCh.getD (10 * i + 2) 0, srcCh.getD (10 * i + 3) 0,
     mp.getD (srcCh.getD (10 * i + 4) 0) 0, mp.getD (srcCh.getD (10 * i + 5) 0) 0,
@@ -332,7 +332,7 @@ theorem lcPieceRecPref_length_le (O0 : List (Cell × ℕ × ℕ × List ℕ))
   | zero => simp [lcPieceRecPref]
   | succ k ih =>
     rw [lcPieceRecPref_succ]
-    cases lcPieceCellRec cells fAs fBs side mp srcCh k <;> simp <;> omega
+    cases lcPieceCellRec cells fAs fBs side mp srcCh k <;> simp <;> wr_omega
 
 theorem lcPieceRecPref_flat_le (O0 : List (Cell × ℕ × ℕ × List ℕ))
     (cells : List Cell) (fAs fBs side mp srcCh : List ℕ)
@@ -342,15 +342,15 @@ theorem lcPieceRecPref_flat_le (O0 : List (Cell × ℕ × ℕ × List ℕ))
   induction k with
   | zero => simp [lcPieceRecPref]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < cells.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < cells.length := by wr_omega
     have hsucc : ((cells.map f).take (k + 1)).flatten.length =
         ((cells.map f).take k).flatten.length + (f cells[k]).length := by
       rw [glueFlat_take_succ (cells.map f) (by simpa using hk'), List.length_append,
         List.getElem_map]
     rw [lcPieceRecPref_succ, hsucc]
     cases hc : lcPieceCellRec cells fAs fBs side mp srcCh k with
-    | none => simp only [Option.toList_none, List.append_nil]; omega
+    | none => simp only [Option.toList_none, List.append_nil]; wr_omega
     | some r =>
       have hr1 : r.1 = cells[k] := by
         unfold lcPieceCellRec at hc; split_ifs at hc; cases hc
@@ -358,7 +358,7 @@ theorem lcPieceRecPref_flat_le (O0 : List (Cell × ℕ × ℕ × List ℕ))
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, hr1]
-      omega
+      wr_omega
 
 theorem lcPieceRecPref_chords_len (O0 : List (Cell × ℕ × ℕ × List ℕ))
     (hO0 : ∀ r ∈ O0, r.2.2.2.length = 10)
@@ -383,7 +383,7 @@ theorem lcPieceRecPref_chords_len (O0 : List (Cell × ℕ × ℕ × List ℕ))
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, List.length_singleton, ih, hr]
-      omega
+      wr_omega
 
 end
 
@@ -557,10 +557,10 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
     hqFc hqNp hqFA hqFB hqCh hqPF hqPO hqVF hqVO hqEF hqEO hw
   rcases x with ⟨O0, cells, fAs, fBs, side, mp, srcCh, capN, capP, capV, capE⟩
   dsimp only [lcPieceCellsCost] at *
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   have hO0eq : lcPieceRecPref O0 cells fAs fBs side mp srcCh 0 = O0 := by simp [lcPieceRecPref]
   sep_step; sep_step; sep_step; sep_step
   sep_for (fun i (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -596,8 +596,8 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
       Assn.list qEF (oes.flatten ++ List.replicate (capE - oes.flatten.length) 0),
       Assn.list qEO (lcOffsPref oes ++ List.replicate (capN + 1 - oes.length) 0)]⟩)
     with ⟨fa0, fb0, s10, s20, fc0, mA0, mB0, r00, np0, nv0, ne0⟩
-  · have hi : i < cells.length := by omega
-    set O := lcPieceRecPref O0 cells fAs fBs side mp srcCh i with hOdef
+  · have hi : i < cells.length := by wr_omega
+    wr_set O := lcPieceRecPref O0 cells fAs fBs side mp srcCh i with hOdef
     obtain ⟨hfaS, hfbS, hfaM, hfbM⟩ := hfB i hi
     have hOL : O.length ≤ O0.length + i := lcPieceRecPref_length_le O0 cells fAs fBs side mp srcCh i
     have hOchL : (O.map (·.2.2.2)).flatten.length = 10 * O.length :=
@@ -613,35 +613,35 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
       lcPieceRecPref_flat_le O0 cells fAs fBs side mp srcCh Cell.edges i hinv
     have hpS : ((ps.take (i + 1)).flatten).length =
         (ps.take i).flatten.length + cells[i].ports.length := by
-      rw [glueFlat_take_succ ps (by simp [ps]; omega), List.length_append]; simp [ps]
+      rw [glueFlat_take_succ ps (by simp [ps]; wr_omega), List.length_append]; simp [ps]
     have hvS : ((vs.take (i + 1)).flatten).length =
         (vs.take i).flatten.length + cells[i].verts.length := by
-      rw [glueFlat_take_succ vs (by simp [vs]; omega), List.length_append]; simp [vs]
+      rw [glueFlat_take_succ vs (by simp [vs]; wr_omega), List.length_append]; simp [vs]
     have heS : ((es.take (i + 1)).flatten).length =
         (es.take i).flatten.length + cells[i].edges.length := by
-      rw [glueFlat_take_succ es (by simp [es]; omega), List.length_append]; simp [es]
+      rw [glueFlat_take_succ es (by simp [es]; wr_omega), List.length_append]; simp [es]
     have hpL := glueFlat_take_length_le ps (i + 1)
     have hvL := glueFlat_take_length_le vs (i + 1)
     have heL := glueFlat_take_length_le es (i + 1)
-    have hgfa : fAs.getD i 0 = fAs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    have hgfb : fBs.getD i 0 = fBs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hgfa : fAs.getD i 0 = fAs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    have hgfb : fBs.getD i 0 = fBs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hgc : cells.getD i emptyCell = cells[i] := List.getD_eq_getElem _ _ hi
     have hpi : ps.getD i [] = cells[i].ports := by
-      rw [List.getD_eq_getElem _ _ (by simp [ps]; omega)]; simp [ps]
+      rw [List.getD_eq_getElem _ _ (by simp [ps]; wr_omega)]; simp [ps]
     have hvi : vs.getD i [] = cells[i].verts := by
-      rw [List.getD_eq_getElem _ _ (by simp [vs]; omega)]; simp [vs]
+      rw [List.getD_eq_getElem _ _ (by simp [vs]; wr_omega)]; simp [vs]
     have hei : es.getD i [] = cells[i].edges := by
-      rw [List.getD_eq_getElem _ _ (by simp [es]; omega)]; simp [es]
+      rw [List.getD_eq_getElem _ _ (by simp [es]; wr_omega)]; simp [es]
     have hpS' : ((ps.take (i + 1)).flatten).length = (ps.take i).flatten.length + (ps.getD i []).length := by
       rw [hpi]; exact hpS
     have hvS' : ((vs.take (i + 1)).flatten).length = (vs.take i).flatten.length + (vs.getD i []).length := by
       rw [hvi]; exact hvS
     have heS' : ((es.take (i + 1)).flatten).length = (es.take i).flatten.length + (es.getD i []).length := by
       rw [hei]; exact heS
-    have hfaS' : fAs[i]'(by omega) < side.length := by rw [← hgfa]; exact hfaS
-    have hfbS' : fBs[i]'(by omega) < side.length := by rw [← hgfb]; exact hfbS
-    have hfaM' : fAs[i]'(by omega) < mp.length := by rw [← hgfa]; exact hfaM
-    have hfbM' : fBs[i]'(by omega) < mp.length := by rw [← hgfb]; exact hfbM
+    have hfaS' : fAs[i]'(by wr_omega) < side.length := by rw [← hgfa]; exact hfaS
+    have hfbS' : fBs[i]'(by wr_omega) < side.length := by rw [← hgfb]; exact hfbS
+    have hfaM' : fAs[i]'(by wr_omega) < mp.length := by rw [← hgfa]; exact hfaM
+    have hfbM' : fBs[i]'(by wr_omega) < mp.length := by rw [← hgfb]; exact hfbM
     sep_step
     sep_step
     sep_step
@@ -649,10 +649,10 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
     sep_step
     · sep_step
       · have hs1' : side.getD (fAs.getD i 0) 0 = 1 := by
-          rw [hgfa, List.getD_eq_getElem _ _ hfaS']; omega
+          rw [hgfa, List.getD_eq_getElem _ _ hfaS']; wr_omega
         have hs2' : side.getD (fBs.getD i 0) 0 = 1 := by
-          rw [hgfb, List.getD_eq_getElem _ _ hfbS']; omega
-        set rec : Cell × ℕ × ℕ × List ℕ :=
+          rw [hgfb, List.getD_eq_getElem _ _ hfbS']; wr_omega
+        wr_set rec : Cell × ℕ × ℕ × List ℕ :=
           (cells[i], mp.getD (fAs.getD i 0) 0, mp.getD (fBs.getD i 0) 0,
             lcMapChordRowDet srcCh mp i) with hrec
         have hsome : lcPieceCellRec cells fAs fBs side mp srcCh i = some rec := by
@@ -676,11 +676,11 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
         have hTe : ((lcPieceRecPref O0 cells fAs fBs side mp srcCh (i + 1)).map (fun r => r.1.edges)).flatten.length =
             (O.map (fun r => r.1.edges)).flatten.length + (es.getD i []).length := by rw [hBe]; simp
         have hpk : (ps.getD i []).length ≤ capP - (O.map (fun r => r.1.ports)).flatten.length := by
-          rw [hpi]; omega
+          rw [hpi]; wr_omega
         have hvk : (vs.getD i []).length ≤ capV - (O.map (fun r => r.1.verts)).flatten.length := by
-          rw [hvi]; omega
+          rw [hvi]; wr_omega
         have hek : (es.getD i []).length ≤ capE - (O.map (fun r => r.1.edges)).flatten.length := by
-          rw [hei]; omega
+          rw [hei]; wr_omega
         have hpsL : ps.length = nc := by simp [ps, nc]
         have hvsL : vs.length = nc := by simp [vs, nc]
         have hesL : es.length = nc := by simp [es, nc]
@@ -689,22 +689,22 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
         have hfc' : fc = rec.1.face := by rw [hfc, List.getElem_map]
         sep_step
         rw [glue_set_after (m := capN - O.length) (o := O.length) (O.map fun r => r.1.face) _
-          (by omega) (by simp)]
+          (by wr_omega) (by simp)]
         sep_step
         have hmA' : mA = rec.2.1 := by rw [hmA, ← List.getD_eq_getElem _ 0 hfaM', ← hgfa]
         sep_step
         rw [glue_set_after (m := capN - O.length) (o := O.length) (O.map (·.2.1)) _
-          (by omega) (by simp)]
+          (by wr_omega) (by simp)]
         sep_step
         have hmB' : mB = rec.2.2.1 := by rw [hmB, ← List.getD_eq_getElem _ 0 hfbM', ← hgfb]
         sep_step
         rw [glue_set_after (m := capN - O.length) (o := O.length) (O.map (·.2.2.1)) _
-          (by omega) (by simp)]
+          (by wr_omega) (by simp)]
         sep_step from (⟨srcCh, i, mp, (O.map (·.2.2.2)).flatten,
           10 * capN - (O.map (·.2.2.2)).flatten.length⟩ : MapChordRow10Input)
         rw [← hBch, show 10 * capN - (O.map (·.2.2.2)).flatten.length - 10 =
           10 * capN - ((lcPieceRecPref O0 cells fAs fBs side mp srcCh (i + 1)).map (·.2.2.2)).flatten.length by
-            rw [hBch, List.length_append, lcMapChordRowDet_length]; omega]
+            rw [hBch, List.length_append, lcMapChordRowDet_length]; wr_omega]
         sep_apply (show Assn.list pPF ps.flatten = Assn.list pPF (ps.flatten ++ []) by simp)
         sep_step from (⟨ps, [], i, O.map (fun r => r.1.ports),
           capP - (O.map (fun r => r.1.ports)).flatten.length,
@@ -714,9 +714,15 @@ public theorem lcPieceCells_meets {w : ℕ} {p : Program} {fn copyCsr mapRow10 :
         have hnp' : np = rec.1.ports.length := by rw [hnp, hpi]
         sep_step
         rw [glue_set_after (m := capN - O.length) (o := O.length) (O.map fun r => r.1.ports.length) _
-          (by omega) (by simp)]
+          (by wr_omega) (by simp)]
         sep_step
         sep_apply (show Assn.list pVF vs.flatten = Assn.list pVF (vs.flatten ++ []) by simp)
+        have hOlenV : (O.map (fun r => r.1.verts)).length = O.length := List.length_map _
+        have hOlenE : (O.map (fun r => r.1.edges)).length = O.length := List.length_map _
+        have hqVO_fit : qVO + (O.map (fun r => r.1.verts)).length +
+            (capN + 1 - (O.map (fun r => r.1.verts)).length) < 2 ^ w := by wr_omega
+        have hqEO_fit : qEO + (O.map (fun r => r.1.edges)).length +
+            (capN + 1 - (O.map (fun r => r.1.edges)).length) < 2 ^ w := by wr_omega
         sep_step from (⟨vs, [], i, O.map (fun r => r.1.verts),
           capV - (O.map (fun r => r.1.verts)).flatten.length,
           capN + 1 - (O.map (fun r => r.1.verts)).length⟩ : CsrItemInput)

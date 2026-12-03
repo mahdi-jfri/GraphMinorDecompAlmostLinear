@@ -76,7 +76,7 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
     let e : Fin (BTree.leaf B).size ≃ { u : V // u ∈ ({r} : Finset V) } :=
       { toFun := fun _ => ⟨r, Finset.mem_singleton_self r⟩
         invFun := fun _ => ⟨0, by simp [BTree.size]⟩
-        left_inv := fun i => Fin.ext (by have := i.2; simp only [BTree.size] at this; dsimp only; omega)
+        left_inv := fun i => Fin.ext (by have := i.2; simp only [BTree.size] at this; dsimp only; wr_omega)
         right_inv := fun u => Subtype.ext (Finset.mem_singleton.mp u.2).symm }
     refine ⟨e, rfl, fun _ => hb, fun _ => hp⟩
   | unary B c r rc p Sc hp hb hrnot hc ih =>
@@ -84,13 +84,13 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
     let toF : Fin (BTree.unary B c).size → { u : V // u ∈ insert r Sc } := fun i =>
       if h0 : i.1 = 0 then ⟨r, Finset.mem_insert_self r Sc⟩
       else
-        let j : Fin c.size := ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩
+        let j : Fin c.size := ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩
         ⟨(ec j).1, Finset.mem_insert_of_mem (ec j).2⟩
     let invF : { u : V // u ∈ insert r Sc } → Fin (BTree.unary B c).size := fun u =>
       if hr : u.1 = r then ⟨0, by simp [BTree.size]⟩
       else
         let j := ec.symm ⟨u.1, (Finset.mem_insert.mp u.2).resolve_left hr⟩
-        ⟨j.1 + 1, by have := j.2; simp only [BTree.size]; omega⟩
+        ⟨j.1 + 1, by have := j.2; simp only [BTree.size]; wr_omega⟩
     let e : Fin (BTree.unary B c).size ≃ { u : V // u ∈ insert r Sc } :=
       { toFun := toF
         invFun := invF
@@ -99,13 +99,13 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
           by_cases h0 : i.1 = 0
           · simp only [h0, ↓reduceDIte]; exact Fin.ext h0.symm
           · simp only [h0, ↓reduceDIte]
-            have hne : (ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩).1 ≠ r :=
+            have hne : (ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).1 ≠ r :=
               fun he => hrnot (he ▸ (ec _).2)
             simp only [hne, ↓reduceDIte]
-            have hsym : ec.symm ⟨(ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩).1,
-                (ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩).2⟩ =
-                ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩ := ec.symm_apply_apply _
-            exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; omega)
+            have hsym : ec.symm ⟨(ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).1,
+                (ec ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).2⟩ =
+                ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩ := ec.symm_apply_apply _
+            exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; wr_omega)
         right_inv := fun u => by
           dsimp only [toF, invF]
           by_cases hr : u.1 = r
@@ -125,8 +125,8 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
       by_cases h0 : i.1 = 0
       · simp only [h0, ↓reduceDIte]; exact hp
       · simp only [h0, ↓reduceDIte]
-        have hpi := hecP ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩
-        cases hq : c.parentAt ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; omega⟩ with
+        have hpi := hecP ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩
+        cases hq : c.parentAt ⟨i.1 - 1, by have := i.2; simp only [BTree.size] at this; wr_omega⟩ with
         | none => rw [hq] at hpi; exact hpi
         | some q =>
           rw [hq] at hpi
@@ -140,17 +140,17 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
       else if hlt : i.1 - 1 < l.size then
         ⟨(el ⟨i.1 - 1, hlt⟩).1, Finset.mem_insert_of_mem (Finset.mem_union_left Sr (el _).2)⟩
       else
-        let j : Fin rT.size := ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩
+        let j : Fin rT.size := ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩
         ⟨(er j).1, Finset.mem_insert_of_mem (Finset.mem_union_right Sl (er j).2)⟩
     let invF : { u : V // u ∈ insert r (Sl ∪ Sr) } → Fin (BTree.binary B l rT).size := fun u =>
       if hr : u.1 = r then ⟨0, by simp [BTree.size]⟩
       else if huL : u.1 ∈ Sl then
         let j := el.symm ⟨u.1, huL⟩
-        ⟨j.1 + 1, by have := j.2; simp only [BTree.size]; omega⟩
+        ⟨j.1 + 1, by have := j.2; simp only [BTree.size]; wr_omega⟩
       else
         have huR : u.1 ∈ Sr := (Finset.mem_union.mp ((Finset.mem_insert.mp u.2).resolve_left hr)).resolve_left huL
         let j := er.symm ⟨u.1, huR⟩
-        ⟨j.1 + 1 + l.size, by have := j.2; simp only [BTree.size]; omega⟩
+        ⟨j.1 + 1 + l.size, by have := j.2; simp only [BTree.size]; wr_omega⟩
     let e : Fin (BTree.binary B l rT).size ≃ { u : V // u ∈ insert r (Sl ∪ Sr) } :=
       { toFun := toF
         invFun := invF
@@ -165,17 +165,17 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
               have hmemL : (el ⟨i.1 - 1, hlt⟩).1 ∈ Sl := (el _).2
               simp only [hne, hmemL, ↓reduceDIte]
               have hsym : el.symm ⟨(el ⟨i.1 - 1, hlt⟩).1, hmemL⟩ = ⟨i.1 - 1, hlt⟩ := el.symm_apply_apply _
-              exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; omega)
+              exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; wr_omega)
             · simp only [hlt, ↓reduceDIte]
-              have hne : (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩).1 ≠ r :=
+              have hne : (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).1 ≠ r :=
                 fun he => hrR (he ▸ (er _).2)
-              have hnotL : (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩).1 ∉ Sl :=
+              have hnotL : (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).1 ∉ Sl :=
                 fun hm => Finset.disjoint_left.mp hdisj hm (er _).2
               simp only [hne, hnotL, ↓reduceDIte]
-              have hsym : er.symm ⟨(er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩).1,
-                  (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩).2⟩ =
-                  ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩ := er.symm_apply_apply _
-              exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; omega)
+              have hsym : er.symm ⟨(er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).1,
+                  (er ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩).2⟩ =
+                  ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩ := er.symm_apply_apply _
+              exact Fin.ext (by dsimp only; rw [hsym]; dsimp only; wr_omega)
         right_inv := fun u => by
           dsimp only [toF, invF]
           by_cases hr : u.1 = r
@@ -187,12 +187,12 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
               apply Subtype.ext; dsimp only
               exact congrArg Subtype.val (el.apply_symm_apply ⟨u.1, huL⟩)
             · simp only [huL, ↓reduceDIte]
-              set j := er.symm ⟨u.1, (Finset.mem_union.mp ((Finset.mem_insert.mp u.2).resolve_left hr)).resolve_left huL⟩
-              have hne0 : j.1 + 1 + l.size ≠ 0 := by omega
-              have hnotlt : ¬ (j.1 + 1 + l.size - 1 < l.size) := by omega
+              wr_set j := er.symm ⟨u.1, (Finset.mem_union.mp ((Finset.mem_insert.mp u.2).resolve_left hr)).resolve_left huL⟩
+              have hne0 : j.1 + 1 + l.size ≠ 0 := by wr_omega
+              have hnotlt : ¬ (j.1 + 1 + l.size - 1 < l.size) := by wr_omega
               rw [dite_eq_right hne0, dite_eq_right hnotlt]
-              have hidx : (⟨j.1 + 1 + l.size - 1 - l.size, by have := j.2; omega⟩ : Fin rT.size) = j :=
-                Fin.ext (by dsimp only; omega)
+              have hidx : (⟨j.1 + 1 + l.size - 1 - l.size, by have := j.2; wr_omega⟩ : Fin rT.size) = j :=
+                Fin.ext (by dsimp only; wr_omega)
               apply Subtype.ext
               dsimp only
               rw [hidx]
@@ -222,17 +222,17 @@ lemma exists_equiv {t : BTree} {r : V} {p : Option V} {S : Finset V}
               Nat.add_sub_cancel, Fin.is_lt]
             exact hpi
         · simp only [hlt, ↓reduceDIte]
-          let j : Fin rT.size := ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩
+          let j : Fin rT.size := ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩
           have hpi := herP j
           cases hq : rT.parentAt j with
           | none => rw [hq] at hpi; exact hpi
           | some q =>
             rw [hq] at hpi
-            have hne0 : q.1 + 1 + l.size ≠ 0 := by omega
-            have hnotlt : ¬ (q.1 + 1 + l.size - 1 < l.size) := by omega
+            have hne0 : q.1 + 1 + l.size ≠ 0 := by wr_omega
+            have hnotlt : ¬ (q.1 + 1 + l.size - 1 < l.size) := by wr_omega
             simp only [hne0, hnotlt, ↓reduceDIte]
-            have hidx : (⟨q.1 + 1 + l.size - 1 - l.size, by have := q.2; omega⟩ : Fin rT.size) = q :=
-              Fin.ext (by dsimp only; omega)
+            have hidx : (⟨q.1 + 1 + l.size - 1 - l.size, by have := q.2; wr_omega⟩ : Fin rT.size) = q :=
+              Fin.ext (by dsimp only; wr_omega)
             rw [hidx]; exact hpi
 
 /-- When `RefGraftBTreeReal par bag t r none Finset.univ` holds on a finite type `V`, builds
@@ -368,7 +368,7 @@ lemma of_rootedTDToBTree {W : Type*} [Fintype W] [DecidableEq W]
         have hc0 : c ∈ D.tree.subtree u₀ := hsub_trans hu0 (D.tree.mem_subtree_iff.mpr (D.tree.ancestor_of_parent hc_par))
         have hhc_lt : D.tree.height c < h := by
           rw [← hn, D.tree.height_eq_succ_sup_children ⟨c, hc_mem⟩]
-          have := Finset.le_sup (f := D.tree.height) hc_mem; omega
+          have := Finset.le_sup (f := D.tree.height) hc_mem; wr_omega
         have hdef : rootedTDToBTree D hbin graft u =
             BTree.unary (D.bag u) (rootedTDToBTree D hbin graft c) := by
           conv_lhs => rw [rootedTDToBTree.eq_def]
@@ -378,7 +378,7 @@ lemma of_rootedTDToBTree {W : Type*} [Fintype W] [DecidableEq W]
         have hu_not_c : u ∉ D.tree.subtree c := by
           intro hm; have hanc := D.tree.mem_subtree_iff.mp hm
           have hdep_u := D.tree.depth_le_of_ancestor hanc
-          have hdep_c := D.tree.depth_eq_succ_of_parent hc_par; omega
+          have hdep_c := D.tree.depth_eq_succ_of_parent hc_par; wr_omega
         have hS : (D.tree.subtree u).image f ∪ (D.tree.subtree u).biUnion SG =
             insert (f u) ((D.tree.subtree c).image f ∪ (D.tree.subtree c).biUnion SG) := by
           rw [hsub_eq, Finset.image_insert, Finset.biUnion_insert,
@@ -395,7 +395,7 @@ lemma of_rootedTDToBTree {W : Type*} [Fintype W] [DecidableEq W]
           have hc := hbin u
           rcases Nat.le_iff_lt_or_eq.mp hc with hlt | heq2
           · rcases Nat.le_iff_lt_or_eq.mp (Nat.lt_succ_iff.mp hlt) with hz | ho
-            · exact absurd (Finset.card_eq_zero.mp (by omega)) h0
+            · exact absurd (Finset.card_eq_zero.mp (by wr_omega)) h0
             · exact absurd (Finset.card_eq_one.mp ho) h1
           · exact Finset.card_eq_two.mp heq2
         let c₁ := h2.choose
@@ -410,10 +410,10 @@ lemma of_rootedTDToBTree {W : Type*} [Fintype W] [DecidableEq W]
         have hc20 : c₂ ∈ D.tree.subtree u₀ := hsub_trans hu0 (D.tree.mem_subtree_iff.mpr (D.tree.ancestor_of_parent hc2_par))
         have hh1_lt : D.tree.height c₁ < h := by
           rw [← hn, D.tree.height_eq_succ_sup_children ⟨c₁, hc1_mem⟩]
-          have := Finset.le_sup (f := D.tree.height) hc1_mem; omega
+          have := Finset.le_sup (f := D.tree.height) hc1_mem; wr_omega
         have hh2_lt : D.tree.height c₂ < h := by
           rw [← hn, D.tree.height_eq_succ_sup_children ⟨c₂, hc2_mem⟩]
-          have := Finset.le_sup (f := D.tree.height) hc2_mem; omega
+          have := Finset.le_sup (f := D.tree.height) hc2_mem; wr_omega
         have hdef : rootedTDToBTree D hbin graft u =
             BTree.binary (D.bag u) (rootedTDToBTree D hbin graft c₁) (rootedTDToBTree D hbin graft c₂) := by
           rw [rootedTDToBTree.eq_def]; simp only [h0, h1, ↓reduceDIte]; rfl
@@ -423,10 +423,10 @@ lemma of_rootedTDToBTree {W : Type*} [Fintype W] [DecidableEq W]
           D.tree.children_subtree_disjoint hc1_mem hc2_mem hc12_ne
         have hu_not_1 : u ∉ D.tree.subtree c₁ := fun hm => by
           have := D.tree.depth_le_of_ancestor (D.tree.mem_subtree_iff.mp hm)
-          have := D.tree.depth_eq_succ_of_parent hc1_par; omega
+          have := D.tree.depth_eq_succ_of_parent hc1_par; wr_omega
         have hu_not_2 : u ∉ D.tree.subtree c₂ := fun hm => by
           have := D.tree.depth_le_of_ancestor (D.tree.mem_subtree_iff.mp hm)
-          have := D.tree.depth_eq_succ_of_parent hc2_par; omega
+          have := D.tree.depth_eq_succ_of_parent hc2_par; wr_omega
         have hfu_not1 : f u ∉ (D.tree.subtree c₁).image f ∪ (D.tree.subtree c₁).biUnion SG := by
           rw [Finset.mem_union, Finset.mem_image, Finset.mem_biUnion]
           rintro (⟨x, hx, hfx⟩ | ⟨w, hw, hfw⟩)

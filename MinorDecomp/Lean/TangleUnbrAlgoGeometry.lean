@@ -103,9 +103,9 @@ theorem connChipGeometry_meets {w : ℕ} {p : Program} {f bdP sizesP connectedP 
         (S.toHGraph.edgeVerts A.toFinset).card ≤ s) := by
       intro hnum
       have := h_10.mpr (by simpa only [hcard] using hnum)
-      omega
+      wr_omega
     sep_run
-  · have hnum := h_10.mp (show ok = 1 by omega)
+  · have hnum := h_10.mp (show ok = 1 by wr_omega)
     sep_step
     sep_step from (L, S, A, vOut', bdOut', bipEs)
     sep_run

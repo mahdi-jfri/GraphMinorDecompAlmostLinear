@@ -31,23 +31,23 @@ namespace MinorDecomp
 theorem letterSteps_of_lt {L i₁ i₂ : ℕ} (h : i₂ < i₁) (h₁ : i₁ < L) :
     letterSteps L i₁ i₂ = i₁ - i₂ := by
   unfold letterSteps
-  rw [show i₁ + L - i₂ = (i₁ - i₂) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+  rw [show i₁ + L - i₂ = (i₁ - i₂) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
 
 /-- The number of corners forward from `i₂` to an earlier corner `i₁`. -/
 theorem letterSteps_of_gt {L i₁ i₂ : ℕ} (h : i₁ < i₂) (h₂ : i₂ < L) :
     letterSteps L i₁ i₂ = i₁ + L - i₂ := by
   unfold letterSteps
-  rw [Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.mod_eq_of_lt (by wr_omega)]
 
 /-- **The labels of an arc are a piece of the turned list.** -/
 theorem letterArcLabs_eq {Ω : List ℕ} {i₂ steps : ℕ} (hsteps : steps ≤ Ω.length) :
     letterArcLabs Ω i₂ steps = (Ω.rotate i₂).take steps := by
   unfold letterArcLabs
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro d h1 h2
     simp only [List.getElem_map, List.getElem_range, List.getElem_take]
-    have hpos : 0 < Ω.length := by simp at h2; omega
+    have hpos : 0 < Ω.length := by simp at h2; wr_omega
     rw [List.getElem_rotate, List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)]
     congr 1
     rw [Nat.add_comm]
@@ -67,11 +67,11 @@ theorem letterIdxOf_mid {a b v : ℕ} {l : List ℕ} (hnd : ([a] ++ l ++ [b]).No
 /-- The place of `l[p]` in the reversed list. -/
 theorem letterIdxOf_reverse {l : List ℕ} (hnd : l.Nodup) {p : ℕ} (hp : p < l.length) :
     l.reverse.idxOf l[p] = l.length - 1 - p := by
-  have hlt : l.length - 1 - p < l.reverse.length := by simp; omega
+  have hlt : l.length - 1 - p < l.reverse.length := by simp; wr_omega
   have h : l.reverse[l.length - 1 - p]'hlt = l[p] := by
     rw [List.getElem_reverse]
     congr 1
-    omega
+    wr_omega
   rw [← h]
   exact List.Nodup.idxOf_getElem (List.nodup_reverse.mpr hnd) _ hlt
 
@@ -107,7 +107,7 @@ theorem letterChord_onCells {G : Graph} {M : NodeMap} (hM : M.IsValid) (hχ : M.
   obtain ⟨i, -, ha, hb, hΦ⟩ := h5 k
   refine ⟨i, _, ha, _, hb, fun h => ?_, hΦ⟩
   have := (List.Nodup.getElem_inj_iff ch.hnd).mp h
-  omega
+  wr_omega
 
 namespace LetterCrossSetup
 
@@ -154,7 +154,7 @@ theorem Xb_pos {v : ℕ} (hv : v ∈ su.inX') :
   have h : su.Xb.idxOf v = su.inX'.idxOf v + 1 ∧ su.inX'.idxOf v < su.inX'.length :=
     letterIdxOf_mid su.Xb_nodup hv
   rw [Xb_length]
-  omega
+  wr_omega
 
 theorem Yb_pos {v : ℕ} (hv : v ∈ su.inY') :
     1 ≤ su.Yb.idxOf v ∧ su.Yb.idxOf v + 2 ≤ su.Yb.length := by
@@ -166,7 +166,7 @@ theorem Yb_pos {v : ℕ} (hv : v ∈ su.inY') :
     letterIdxOf_mid su.Yb_nodup hv'
   have hl : (su.prep.rect.inY.reverse.map su.ext.rc.emb.vEmb).length = su.inY'.length := by simp
   rw [Yb_length]
-  omega
+  wr_omega
 
 theorem mem_Xb_of_inX {v : ℕ} (hv : v ∈ su.inX') : v ∈ su.Xb := by
   simp only [Xb, List.mem_append]; exact Or.inl (Or.inr hv)
@@ -175,12 +175,12 @@ theorem mem_Yb_of_inY {v : ℕ} (hv : v ∈ su.inY') : v ∈ su.Yb := by
   simp only [Yb, List.mem_append, List.map_reverse, List.mem_reverse]; exact Or.inl (Or.inr hv)
 
 /-- The path `a*` is an inner path. -/
-theorem aS_inner : 2 ≤ su.aS.1 ∧ su.aS.1 ≤ 8 * n - 3 := by rw [aS_val]; omega
+theorem aS_inner : 2 ≤ su.aS.1 ∧ su.aS.1 ≤ 8 * n - 3 := by rw [aS_val]; wr_omega
 
 /-- The path `b*` is an inner path. -/
-theorem bS_inner : 2 ≤ su.bS.1 ∧ su.bS.1 ≤ 8 * n - 3 := by rw [bS_val]; omega
+theorem bS_inner : 2 ≤ su.bS.1 ∧ su.bS.1 ≤ 8 * n - 3 := by rw [bS_val]; wr_omega
 
-theorem aS_lt_bS : su.aS < su.bS := by rw [Fin.lt_def, aS_val, bS_val]; omega
+theorem aS_lt_bS : su.aS < su.bS := by rw [Fin.lt_def, aS_val, bS_val]; wr_omega
 
 theorem wX_inX {k : Fin (8 * n)} (hk : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3) : su.wX k ∈ su.inX' :=
   su.mem_inX hk.1 hk.2 (su.wX_mem_pre k) (su.wX_Ω k)
@@ -326,42 +326,42 @@ theorem chords_exist : Nonempty su.Chords := by
   have hW1 := su.pathW1_props
   have hmY := su.mem_Yb_of_inY (su.wY_inY ha)
   have hmX := su.mem_Xb_of_inX (su.wX_inX hb)
-  have hi₁ : su.Ωc.idxOf (su.wY su.aS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY]; omega
-  have hi₂ : su.Ωc.idxOf (su.wX su.bS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX]; omega
+  have hi₁ : su.Ωc.idxOf (su.wY su.aS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY]; wr_omega
+  have hi₂ : su.Ωc.idxOf (su.wX su.bS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX]; wr_omega
   obtain ⟨W1, h1, h2, h3, h4, h5⟩ := su.annChord hW1.1 hW1.2.1 hW1.2.2.2.2.2.1 hi₁ hi₂
     (by rw [List.getElem_idxOf]; exact hW1.2.2.1) (by rw [List.getElem_idxOf]; exact hW1.2.2.2.1)
     hW1.2.2.2.2.2.2
-    (by rw [letterSteps_of_lt (by rw [su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; omega) hi₁,
-      su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; omega)
+    (by rw [letterSteps_of_lt (by rw [su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; wr_omega) hi₁,
+      su.Ωc_idx_Y hmY, su.Ωc_idx_X hmX]; wr_omega)
   -- `W2`.
   have hW2 := su.pathW2_props
   have hmX' := su.mem_Xb_of_inX (su.wX_inX ha)
   have hmY' := su.mem_Yb_of_inY (su.wY_inY hb)
-  have hj₁ : su.Ωc.idxOf (su.wX su.aS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX']; omega
-  have hj₂ : su.Ωc.idxOf (su.wY su.bS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY']; omega
+  have hj₁ : su.Ωc.idxOf (su.wX su.aS) < su.Ωc.length := by rw [su.Ωc_idx_X hmX']; wr_omega
+  have hj₂ : su.Ωc.idxOf (su.wY su.bS) < su.Ωc.length := by rw [su.Ωc_idx_Y hmY']; wr_omega
   obtain ⟨W2, k1, k2, k3, k4, k5⟩ := su.annChord hW2.1 hW2.2.1 hW2.2.2.2.2.2.1 hj₁ hj₂
     (by rw [List.getElem_idxOf]; exact hW2.2.2.1) (by rw [List.getElem_idxOf]; exact hW2.2.2.2.1)
     hW2.2.2.2.2.2.2
-    (by rw [letterSteps_of_gt (by rw [su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; omega) hj₂,
-      su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; omega)
+    (by rw [letterSteps_of_gt (by rw [su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; wr_omega) hj₂,
+      su.Ωc_idx_Y hmY', su.Ωc_idx_X hmX']; wr_omega)
   -- `S1`.
   have hS1 := su.rail_props su.aS ha.1 ha.2
   have hcX := su.mem_Xb_of_inX (su.cX_inX ha)
   have hcY := su.mem_Yb_of_inY (su.cY_inY ha)
-  have hl₁ : su.Λ.idxOf (su.cX su.aS) < su.Λ.length := by rw [su.Λ_idx_X hcX]; omega
-  have hl₂ : su.Λ.idxOf (su.cY su.aS) < su.Λ.length := by rw [su.Λ_idx_Y hcY]; omega
+  have hl₁ : su.Λ.idxOf (su.cX su.aS) < su.Λ.length := by rw [su.Λ_idx_X hcX]; wr_omega
+  have hl₂ : su.Λ.idxOf (su.cY su.aS) < su.Λ.length := by rw [su.Λ_idx_Y hcY]; wr_omega
   obtain ⟨S1, l1, l2, l3, l4, l5⟩ := su.rectChord hS1.1 hS1.2.1 hS1.2.2.2.2.1 hl₁ hl₂
     (by rw [List.getElem_idxOf]; exact hS1.2.2.1) (by rw [List.getElem_idxOf]; exact hS1.2.2.2.1)
     hS1.2.2.2.2.2
-    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega) hl₂,
-      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega)
+    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega) hl₂,
+      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega)
   -- `S2`.
   have hS2 := su.rail_props su.bS hb.1 hb.2
   have hne : (su.ext.rc.emb.pushPath (su.ext.st.rails su.bS)).verts ≠ [] := hS2.1.1
   have hcX' := su.mem_Xb_of_inX (su.cX_inX hb)
   have hcY' := su.mem_Yb_of_inY (su.cY_inY hb)
-  have hm₁ : su.Λ.idxOf (su.cY su.bS) < su.Λ.length := by rw [su.Λ_idx_Y hcY']; omega
-  have hm₂ : su.Λ.idxOf (su.cX su.bS) < su.Λ.length := by rw [su.Λ_idx_X hcX']; omega
+  have hm₁ : su.Λ.idxOf (su.cY su.bS) < su.Λ.length := by rw [su.Λ_idx_Y hcY']; wr_omega
+  have hm₂ : su.Λ.idxOf (su.cX su.bS) < su.Λ.length := by rw [su.Λ_idx_X hcX']; wr_omega
   obtain ⟨S2, m1, m2, m3, m4, m5⟩ := su.rectChord (Q := su.pathS2)
     (Path.reverse_isPathIn hS2.1) (by simpa [pathS2, Path.reverse] using hS2.2.1)
     (fun e he => hS2.2.2.2.2.1 e (by simpa [pathS2, Path.reverse] using he)) hm₁ hm₂
@@ -370,8 +370,8 @@ theorem chords_exist : Nonempty su.Chords := by
     (fun v hv hvΛ => by
       rw [pathS2, Path.reverse_first hne, Path.reverse_last hne]
       exact (hS2.2.2.2.2.2 v (by simpa [pathS2, Path.reverse] using hv) hvΛ).symm)
-    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega) hm₁,
-      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega)
+    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega) hm₁,
+      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega)
   exact ⟨⟨W1, S1, W2, S2, h1, h2, l1, l2, k1, k2, m1, m2, h3, l3, k3, m3, h4, l4, k4, m4, h5, l5,
     k5, m5⟩⟩
 

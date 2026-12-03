@@ -71,7 +71,7 @@ theorem traverseGrowAt_meets {w capacity : ℕ} {p : Program} {f traverseP : ℕ
       cp + growCompSpace J.n J.m + (J.n + J.n) + (count + 1 + 1 + J.n) +
         (J.m + J.m) + count + 2 < 2 ^ w := by
     unfold bucketSpace at hspace
-    omega
+    wr_omega
   have hpack : growBucketArrays cp J count L N =
       Assn.adj (cp + J.n) (cp + J.n + J.n + 1) count N *
       Assn.adj (cp + growCompSpace J.n J.m + (J.n + J.n))

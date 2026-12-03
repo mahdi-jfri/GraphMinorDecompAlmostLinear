@@ -71,20 +71,20 @@ private lemma hornerBaseB_div_pow (B : ℕ) (hB : 0 < B) (pi : List ℕ)
       (hornerBaseB B pi k / B ^ (k - 1 - i)) % B = pi.getD i 0 := by
   intro k hk
   induction k with
-  | zero => intro i hi; omega
+  | zero => intro i hi; wr_omega
   | succ k ih =>
     intro i hi
     rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hik | rfl
-    · have hexp : k + 1 - 1 - i = (k - 1 - i) + 1 := by omega
+    · have hexp : k + 1 - 1 - i = (k - 1 - i) + 1 := by wr_omega
       rw [hexp, Nat.pow_succ', ← Nat.div_div_eq_div_mul]
       dsimp only [hornerBaseB]
-      have hdk : pi.getD k 0 < B := hpi k (by omega)
+      have hdk : pi.getD k 0 < B := hpi k (by wr_omega)
       rw [Nat.mul_comm _ B, Nat.mul_add_div hB, Nat.div_eq_of_lt hdk, Nat.add_zero]
-      exact ih (by omega) i hik
-    · have hexp : i + 1 - 1 - i = 0 := by omega
+      exact ih (by wr_omega) i hik
+    · have hexp : i + 1 - 1 - i = 0 := by wr_omega
       rw [hexp, Nat.pow_zero, Nat.div_one]
       dsimp only [hornerBaseB]
-      have hdk : pi.getD i 0 < B := hpi i (by omega)
+      have hdk : pi.getD i 0 < B := hpi i (by wr_omega)
       rw [Nat.mul_comm _ B, Nat.mul_add_mod, Nat.mod_eq_of_lt hdk]
 
 theorem hornerDecode_hornerEncode (ℓ : ℕ) (π : LocalCol ℓ) :
@@ -98,7 +98,7 @@ theorem hornerDecode_hornerEncode (ℓ : ℕ) (π : LocalCol ℓ) :
       rw [localColDigits_getD ℓ π ⟨j, hj⟩]
       exact (π ⟨j, hj⟩).2)
     (ℓ + 1) (by rw [localColDigits_length]) i.1 i.2
-  have heq : ℓ + 1 - 1 - i.1 = ℓ - i.1 := by omega
+  have heq : ℓ + 1 - 1 - i.1 = ℓ - i.1 := by wr_omega
   rw [heq] at h
   rw [h, localColDigits_getD]
 
@@ -173,7 +173,7 @@ lemma hornerChildKey_injective {ℓ numStates : ℕ} :
         | cons s ss ihs =>
           simp only [List.flatMap_cons, List.length_append, List.length_cons, ihs]
           have : (optNatKey (q.wit π s)).length = 2 := by cases q.wit π s <;> rfl
-          omega
+          wr_omega
       rw [h2, List.length_finRange]
     have hper_pi := hflat_inj (hornerLocalCols ℓ)
       (fun π => (List.finRange numStates).flatMap fun s => optNatKey (q₁.wit π s))
@@ -277,12 +277,12 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
   induction h with
   | zero =>
     intro x _ hx
-    have := BT.tree.one_le_height x; omega
+    have := BT.tree.one_le_height x; wr_omega
   | succ h ih =>
     intro x π hx
     have hch_lt : ∀ y ∈ BT.tree.children x, BT.tree.height y < BT.tree.height x := fun y hy => by
       have hle := Finset.le_sup (f := BT.tree.height) hy
-      rw [BT.tree.height_eq_succ_sup_children ⟨y, hy⟩]; omega
+      rw [BT.tree.height_eq_succ_sup_children ⟨y, hy⟩]; wr_omega
     have hspec := orderedChildren_spec hbin hasymm x
     have hpart := bComponent_partition hBT x
     have hst_unfold : st x π = encodeSubTD BT ℓ numColors vcol lt (h + 1) x π :=
@@ -299,18 +299,18 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
           (fun _ p => decide (p = List.replicate (natIdxOf a ((BT.bag x \ BT.bAdhesion x).sort (· ≤ ·))) false))) =
         runChainMark A a items := by
       intro a ha
-      set born := (BT.bag x \ BT.bAdhesion x).sort (· ≤ ·) with hborn_def
+      wr_set born := (BT.bag x \ BT.bAdhesion x).sort (· ≤ ·) with hborn_def
       have ha_born : a ∈ born := (Finset.mem_sort _).mpr ha
       have hk_born : natIdxOf a born < born.length := natIdxOf_lt ha_born
       have hlen_items : items.length = born.length + (sortedEdgePairs (BT.edges x)).length := by
         simp [items, localAttachCodes, hborn_def]
-      refine runChainMark_eq_run A a items (natIdxOf a born) (by omega) fun i hi => ?_
+      refine runChainMark_eq_run A a items (natIdxOf a born) (by wr_omega) fun i hi => ?_
       have hi' : i < (born.map (fun v => (some v, codeVert (colMap v) (vcol v))) ++
           (sortedEdgePairs (BT.edges x)).map
-            (fun p : ℕ × ℕ => (none, codeEdge (colMap p.1) (colMap p.2) (⟨0, by omega⟩ : Fin 1)))).length := hi
+            (fun p : ℕ × ℕ => (none, codeEdge (colMap p.1) (colMap p.2) (⟨0, by wr_omega⟩ : Fin 1)))).length := hi
       change ((born.map (fun v => (some v, codeVert (colMap v) (vcol v))) ++
           (sortedEdgePairs (BT.edges x)).map
-            (fun p : ℕ × ℕ => (none, codeEdge (colMap p.1) (colMap p.2) (⟨0, by omega⟩ : Fin 1))))[i]'hi').1 = some a ↔ _
+            (fun p : ℕ × ℕ => (none, codeEdge (colMap p.1) (colMap p.2) (⟨0, by wr_omega⟩ : Fin 1))))[i]'hi').1 = some a ↔ _
       by_cases hib : i < born.length
       · have hleft : i < (born.map fun v => (some v, codeVert (le := 1) (colMap v) (vcol v))).length := by
           simp [hib]
@@ -324,10 +324,10 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
           exact (List.Nodup.getElem_inj_iff hnd).mp heq
         · rintro rfl; exact getElem_natIdxOf ha_born
       · have hright : (born.map fun v => (some v, codeVert (le := 1) (colMap v) (vcol v))).length ≤ i := by
-          simp; omega
+          simp; wr_omega
         rw [List.getElem_append_right hright, List.getElem_map]
         simp only [reduceCtorEq, false_iff]
-        omega
+        wr_omega
     rcases BT.tree.binary_children_cases hbin x with hemp | ⟨y, hy⟩ | ⟨y, z, hne, hyz⟩
     · have hρx : ρ x = witnessInitOf ℓ numColors vcol A (BT.inducedBG hBT x) := hrun.1 x hemp
       have hverts : (BT.inducedBG hBT x).verts = BT.bag x := leaf_inducedBG_verts_eq hBT hemp
@@ -384,7 +384,7 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
           exact hmin b' hb' ((hrun_born b' hb').trans hqb)
         · rw [if_neg hqb] at hite; cases hite
     · have hy_ch : y ∈ BT.tree.children x := by rw [hy]; simp
-      have hy_lt : BT.tree.height y ≤ h := by have := hch_lt y hy_ch; omega
+      have hy_lt : BT.tree.height y ≤ h := by have := hch_lt y hy_ch; wr_omega
       have hρx : ρ x = witnessTransOrderedOf ℓ numColors vcol A (BT.bag x) (BT.bAdhesion x)
           (BT.bAdhesion y) ∅ (BT.edges x) (ρ y) none := hrun.2.1 x y hy
       let πy := restrictLocalCol ℓ (BT.bAdhesion y) colMap
@@ -479,7 +479,7 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
         · rw [hrun_born b hb] at hbq
           exact hmin b (Or.inl ⟨b, hb, by rw [if_pos hbq]⟩)
         · rw [hrun_y b hb] at hbq
-          set s₁ := A.run ((st y πy).tag (fun _ p => decide (p = vp y b)))
+          wr_set s₁ := A.run ((st y πy).tag (fun _ p => decide (p = vp y b)))
           cases hwy : (ρ y).wit πy s₁ with
           | none =>
             exfalso
@@ -497,7 +497,7 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
             have hc_spec := (hihy.2 s₁ c).mp hwy
             have hub : u ≤ c := hmin c (Or.inr ⟨s₁, by rw [if_pos hbq, hwy]⟩)
             have hcb : c ≤ b := hc_spec.2.2 b hb rfl
-            omega
+            wr_omega
       constructor
       · rintro ⟨hmem, hmin⟩
         obtain ⟨ha_comp, ha_run⟩ := hcand_iff a hmem
@@ -509,7 +509,7 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
         · left; rw [hrun_born a ha] at ha_run; exact ⟨a, ha, by rw [if_pos ha_run]⟩
         · right
           rw [hrun_y a ha] at ha_run
-          set s₁ := A.run ((st y πy).tag (fun _ p => decide (p = vp y a)))
+          wr_set s₁ := A.run ((st y πy).tag (fun _ p => decide (p = vp y a)))
           have hw_a : (ρ y).wit πy s₁ = some a := (hihy.2 s₁ a).mpr
             ⟨ha, rfl, fun c hc hcs => ha_min c (hcomp_eq ▸ Finset.mem_union_right _ hc)
               (by rw [hrun_y c hc, hcs]; exact ha_run)⟩
@@ -522,8 +522,8 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
       obtain ⟨c₁, c₂, hne12, hch12, hord12, hlt21⟩ := hord
       have hc1_ch : c₁ ∈ BT.tree.children x := by rw [hch12]; simp
       have hc2_ch : c₂ ∈ BT.tree.children x := by rw [hch12]; simp
-      have hc1_lt : BT.tree.height c₁ ≤ h := by have := hch_lt c₁ hc1_ch; omega
-      have hc2_lt : BT.tree.height c₂ ≤ h := by have := hch_lt c₂ hc2_ch; omega
+      have hc1_lt : BT.tree.height c₁ ≤ h := by have := hch_lt c₁ hc1_ch; wr_omega
+      have hc2_lt : BT.tree.height c₂ ≤ h := by have := hch_lt c₂ hc2_ch; wr_omega
       have hρx : ρ x = witnessTransOrderedOf ℓ numColors vcol A (BT.bag x) (BT.bAdhesion x)
           (BT.bAdhesion c₁) (BT.bAdhesion c₂) (BT.edges x) (ρ c₁) (some (ρ c₂)) := by
         have hrun2 : ρ x = (hornerWitnessAutomatonOf ℓ numColors vcol A).trans (BT.bag x) (BT.bAdhesion x)
@@ -684,7 +684,7 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
           (b : ℕ) (hb : b ∈ BT.bComponent c),
           ∃ u, (ρ c).wit πc (A.run ((st c πc).tag (fun _ p => decide (p = vp c b)))) = some u ∧ u ≤ b := by
         intro c πc hihc b hb
-        set sc := A.run ((st c πc).tag (fun _ p => decide (p = vp c b)))
+        wr_set sc := A.run ((st c πc).tag (fun _ p => decide (p = vp c b)))
         let S := (BT.bComponent c).filter fun m =>
           A.run ((st c πc).tag (fun _ p => decide (p = vp c m))) = sc
         have hSne : S.Nonempty := ⟨b, Finset.mem_filter.mpr ⟨hb, rfl⟩⟩
@@ -705,12 +705,12 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
           obtain ⟨u, hwu, hub⟩ := hmin_of_comp c₁ π₁ hih1.2 b hb
           have hau := hmin u (Or.inl (Or.inr ⟨A.run ((st c₁ π₁).tag (fun _ p => decide (p = vp c₁ b))),
             by rw [if_pos hbq, hwu]⟩))
-          omega
+          wr_omega
         · rw [hrun_2 b hb] at hbq
           obtain ⟨u, hwu, hub⟩ := hmin_of_comp c₂ π₂ hih2.2 b hb
           have hau := hmin u (Or.inr ⟨A.run ((st c₂ π₂).tag (fun _ p => decide (p = vp c₂ b))),
             by rw [if_pos hbq, hwu]⟩)
-          omega
+          wr_omega
       · rintro ⟨ha, ha_run, ha_min⟩
         refine ⟨?_, fun b hb => ha_min b (hcand_iff b hb).1 (hcand_iff b hb).2⟩
         rw [hcomp_eq, Finset.mem_union, Finset.mem_union] at ha
@@ -718,14 +718,14 @@ theorem hornerWitnessAutomatonOf_run_spec {V : Type*} [Fintype V] [DecidableEq V
         · left; left; rw [hrun_born a ha] at ha_run; exact ⟨a, ha, by rw [if_pos ha_run]⟩
         · left; right
           rw [hrun_1 a ha] at ha_run
-          set s₁ := A.run ((st c₁ π₁).tag (fun _ p => decide (p = vp c₁ a)))
+          wr_set s₁ := A.run ((st c₁ π₁).tag (fun _ p => decide (p = vp c₁ a)))
           have hw_a : (ρ c₁).wit π₁ s₁ = some a := (hih1.2 s₁ a).mpr
             ⟨ha, rfl, fun d hd hds => ha_min d (hcomp_eq ▸ Finset.mem_union_left _ (Finset.mem_union_right _ hd))
               (by rw [hrun_1 d hd, hds]; exact ha_run)⟩
           exact ⟨s₁, by rw [if_pos ha_run, hw_a]⟩
         · right
           rw [hrun_2 a ha] at ha_run
-          set s₂ := A.run ((st c₂ π₂).tag (fun _ p => decide (p = vp c₂ a)))
+          wr_set s₂ := A.run ((st c₂ π₂).tag (fun _ p => decide (p = vp c₂ a)))
           have hw_a : (ρ c₂).wit π₂ s₂ = some a := (hih2.2 s₂ a).mpr
             ⟨ha, rfl, fun d hd hds => ha_min d (hcomp_eq ▸ Finset.mem_union_right _ hd)
               (by rw [hrun_2 d hd, hds]; exact ha_run)⟩
@@ -748,7 +748,7 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
   let A := witnessDTA ℓ numColors φ
   let lt : V → V → Bool := fun y z => hornerChildLt (BT.bAdhesion y, ρ y) (BT.bAdhesion z, ρ z)
   have hasymm : ∀ a b, lt a b = true → lt b a = false := fun a b h => hornerChildLt_asymm h
-  let π0 : LocalCol ℓ := fun _ => ⟨0, by omega⟩
+  let π0 : LocalCol ℓ := fun _ => ⟨0, by wr_omega⟩
   obtain ⟨E, hE_tree, hE_pos⟩ := subTree_validTreeEncoding G hBG_V hBG_G hBG_bnd hBT hbin hW hasymm
   have hrun_root := hornerWitnessAutomatonOf_run_spec A hBT hbin hrun BT.tree.root π0
   have hcomp_root : BT.bComponent BT.tree.root = Finset.range G.n := by
@@ -773,10 +773,10 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
       rw [← hE_tree]
       apply Mso.BTree.tag_congr
       intro i p _
-      have hi0 : i = ⟨0, by omega⟩ := Fin.ext (by omega)
+      have hi0 : i = ⟨0, by wr_omega⟩ := Fin.ext (by wr_omega)
       subst hi0
       apply Bool.eq_iff_iff.mpr
-      simp only [decide_eq_true_eq, Mso.ValidTreeEncoding.encodeAssign, show (0 : ℕ) < 1 by omega,
+      simp only [decide_eq_true_eq, Mso.ValidTreeEncoding.encodeAssign, show (0 : ℕ) < 1 by wr_omega,
         ↓reduceDIte, Mso.ValidTreeEncoding.encodeVSet_eq_true, Asg, Finset.mem_singleton]
       constructor
       · intro hp; refine ⟨⟨a, ha⟩, ?_, rfl⟩; rw [hE_pos ⟨a, ha⟩, hp]
@@ -794,8 +794,8 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
         have hmem : b ∈ (E.decodeAssign (E.encodeAssign Asg)).vSets 0 := by rw [hb_eq]; simp
         rw [Mso.ValidTreeEncoding.decodeAssign] at hmem
         have hmem' := (E.mem_decodeVSet_iff _ ⟨b, hb⟩).mp hmem
-        change E.encodeAssign Asg ⟨0, by omega⟩ (E.vertPos ⟨b, hb⟩) = true at hmem'
-        simp only [Mso.ValidTreeEncoding.encodeAssign, show (0 : ℕ) < 1 by omega, ↓reduceDIte,
+        change E.encodeAssign Asg ⟨0, by wr_omega⟩ (E.vertPos ⟨b, hb⟩) = true at hmem'
+        simp only [Mso.ValidTreeEncoding.encodeAssign, show (0 : ℕ) < 1 by wr_omega, ↓reduceDIte,
           Mso.ValidTreeEncoding.encodeVSet_eq_true, Asg, Finset.mem_singleton] at hmem'
         rcases hmem' with ⟨v, hvpos, hvin⟩
         exact (congrArg Fin.val (E.vertPos_inj hvpos)).symm.trans hvin
@@ -817,7 +817,7 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
         refine ⟨ha_lt, ha_holds, fun b hba hb_holds => ?_⟩
         have hb_lt : b < G.n := lt_trans hba ha_lt
         have hb_acc := (hacc_iff b hb_lt).mpr hb_holds
-        set sb := A.run ((subTree BT ℓ numColors G.colorMask lt BT.tree.root π0).tag
+        wr_set sb := A.run ((subTree BT ℓ numColors G.colorMask lt BT.tree.root π0).tag
           (fun _ p => decide (p = subVertPos BT lt BT.tree.root b)))
         let S := (BT.bComponent BT.tree.root).filter fun m =>
           A.run ((subTree BT ℓ numColors G.colorMask lt BT.tree.root π0).tag
@@ -829,10 +829,10 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
           fun c hc hcs => Finset.min'_le S c (Finset.mem_filter.mpr ⟨hc, hcs⟩)⟩
         have ham : a ≤ m := hmin m ⟨sb, by rw [if_pos hb_acc, hwm]⟩
         have hmb : m ≤ b := Finset.min'_le S b (Finset.mem_filter.mpr ⟨hcomp_root ▸ Finset.mem_range.mpr hb_lt, rfl⟩)
-        omega
+        wr_omega
       · rw [if_neg hs] at hite; cases hite
     · rintro ⟨ha_lt, ha_holds, hmin⟩
-      set sa := A.run ((subTree BT ℓ numColors G.colorMask lt BT.tree.root π0).tag
+      wr_set sa := A.run ((subTree BT ℓ numColors G.colorMask lt BT.tree.root π0).tag
         (fun _ p => decide (p = subVertPos BT lt BT.tree.root a)))
       have hsa_acc : A.accept sa = true := (hacc_iff a ha_lt).mpr ha_holds
       have hwa : (ρ BT.tree.root).wit π0 sa = some a := (hrun_root.2 sa a).mpr
@@ -859,7 +859,7 @@ theorem horner_claim_B_2 {V : Type*} [Fintype V] [DecidableEq V]
     have hm_some := (hsome_iff m).mpr ⟨Finset.mem_range.mp (Finset.mem_filter.mp hmS).1,
       (Finset.mem_filter.mp hmS).2, fun b hbm hbh => by
         have hle := Finset.min'_le S b (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (lt_trans hbm (Finset.mem_range.mp (Finset.mem_filter.mp hmS).1)), hbh⟩)
-        omega⟩
+        wr_omega⟩
     rw [hnone] at hm_some; cases hm_some
   · intro hno
     cases hex : extractWitness (ρ BT.tree.root) with

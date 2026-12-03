@@ -29,17 +29,17 @@ namespace SplitInput
 variable {p B x M : ℕ} {I : SplitInput p B x M} {D : ℕ → ℕ}
 
 /-- The level `x` of the cycle `D_{x+1}`. -/
-def lx1 (I : SplitInput p B x M) : Fin (3 * x + 2) := ⟨x, by have := I.x_pos; omega⟩
+def lx1 (I : SplitInput p B x M) : Fin (3 * x + 2) := ⟨x, by have := I.x_pos; wr_omega⟩
 
 theorem lvx_lt_lx1 : I.lvx < I.lx1 := by
   show x - 1 < x
   have := I.x_pos
-  omega
+  wr_omega
 
 theorem lx1_le_lv2 : I.lx1 ≤ I.lv2 := by
   show x ≤ 2 * x - 1
   have := I.x_pos
-  omega
+  wr_omega
 
 namespace Drawn
 
@@ -52,7 +52,7 @@ theorem entry_ring (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o))
     (i : Fin (3 * x + 2)) :
     (dr.gray o k).verts.getD (dr.pic.entry o k i) 0 ∈
       (I.cyl.C ⟨dr.pic.g + i.1 + 1, by
-        have := dr.pic.g_lt; have := i.2; have := I.t_def; omega⟩).verts := by
+        have := dr.pic.g_lt; have := i.2; have := I.t_def; wr_omega⟩).verts := by
   obtain ⟨hc, hD, -⟩ := dr.pic.entry_spec o k i
   exact ((dr.pic.contacts o k i).1 _ hc).mp hD
 
@@ -74,7 +74,7 @@ theorem lt_entry_of_outer (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG 
   have hc := entry_ring o k i
   rw [List.getD_eq_getElem _ _ hlt] at hc
   exact (TracedMap.ray_off_outer I.cyl.hCyl (I.rotRay_isRays dr.pc.shift) (dr.pc.gap o k)
-    (k := ⟨dr.pic.g + i.1 + 1, by have := dr.pic.g_lt; have := i.2; have := I.t_def; omega⟩)
+    (k := ⟨dr.pic.g + i.1 + 1, by have := dr.pic.g_lt; have := i.2; have := I.t_def; wr_omega⟩)
     (j := j) hj hlt hc).1 q hq hle hO
 
 /-- An edge of an outer graph joins two vertices of it. -/
@@ -131,7 +131,7 @@ theorem suf_getD {m : ℕ} (hm : m ≤ dr.fc (dr.pc.gap V.ob V.kb)) :
       V.gp.verts.getD (V.gp.verts.length - 1 - m) 0 = (dr.gray V.ob V.kb).verts.getD m 0 := by
   obtain ⟨h, e⟩ := V.suf m hm
   refine ⟨h, ?_⟩
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _
     (show m < (dr.gray V.ob V.kb).verts.length from lt_of_le_of_lt hm (dr.fc_lt _))]
   exact e
 
@@ -152,13 +152,13 @@ theorem add_entry_le {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)}
   have hec := (dr.pic.entry_spec o k i).1
   have hcf := cut_lt_fc (dr := dr) o k
   rw [hk] at hcf
-  obtain ⟨-, e⟩ := V.suf_getD (m := V.gp.verts.length - 1 - j) (by omega)
-  have hjm : V.gp.verts.length - 1 - (V.gp.verts.length - 1 - j) = j := by omega
+  obtain ⟨-, e⟩ := V.suf_getD (m := V.gp.verts.length - 1 - j) (by wr_omega)
+  have hjm : V.gp.verts.length - 1 - (V.gp.verts.length - 1 - j) = j := by wr_omega
   rw [hjm, ← gray_eq hk] at e
   rw [e] at hreg
-  have := (dr.pic.ray_regionV (k := k) (show V.gp.verts.length - 1 - j ≤ dr.pic.cut o k by omega)
+  have := (dr.pic.ray_regionV (k := k) (show V.gp.verts.length - 1 - j ≤ dr.pic.cut o k by wr_omega)
     hreg).1
-  omega
+  wr_omega
 
 /-- **A vertex of the path in the region at level `i + 1` comes after the prefix of the first radial
 path up to its entry at level `i`.** -/
@@ -170,11 +170,11 @@ theorem entry_le {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)}
   have hec := (dr.pic.entry_spec o k i).1
   have hcf := cut_lt_fc (dr := dr) o k
   rw [hk] at hcf
-  obtain ⟨-, e⟩ := V.pre_getD (m := j) (by omega)
+  obtain ⟨-, e⟩ := V.pre_getD (m := j) (by wr_omega)
   rw [← gray_eq hk] at e
   rw [e] at hreg
-  have := (dr.pic.ray_regionV (k := k) (show j ≤ dr.pic.cut o k by omega) hreg).1
-  omega
+  have := (dr.pic.ray_regionV (k := k) (show j ≤ dr.pic.cut o k by wr_omega) hreg).1
+  wr_omega
 
 /-- The path agrees with its two radial paths outside the restriction cycle, in the form of
 `off_pair`. -/
@@ -213,7 +213,7 @@ theorem zpos_spec : ad.zpos < ad.V.gp.verts.length ∧
 
 open Classical in
 theorem not_reach {j : ℕ} (hj : j < ad.zpos) : ¬ ReachX sp v (ad.V.gp.verts.getD j 0) :=
-  fun h => Nat.find_min ad.hit hj ⟨by have := ad.zpos_spec.1; omega, h⟩
+  fun h => Nat.find_min ad.hit hj ⟨by have := ad.zpos_spec.1; wr_omega, h⟩
 
 /-- The first vertex of the path in `J_v`. -/
 noncomputable def z : ℕ := ad.V.gp.verts.getD ad.zpos 0
@@ -237,23 +237,23 @@ theorem ne_gap_v {j : ℕ} (hj : j ≤ ad.zpos) {k : Fin (dr.pc.nG v)} {m : ℕ}
   have hzl := ad.zpos_spec.1
   have hec := (dr.pic.entry_spec v k I.lvx).1
   have hcf := cut_lt_fc (dr := dr) v k
-  have hml : m < (dr.gray v k).verts.length := by have := dr.cut_lt v k; unfold gray; omega
+  have hml : m < (dr.gray v k).verts.length := by have := dr.cut_lt v k; unfold gray; wr_omega
   by_cases ha : dr.pc.gap v k = dr.pc.gap ad.V.oa ad.V.ka
   · exact ad.hoa (dr.pic.gap_eq_opening ha).symm
   by_cases hb : dr.pc.gap v k = dr.pc.gap ad.V.ob ad.V.kb
   · have hcf' := hcf
     rw [hb] at hcf'
-    obtain ⟨-, e⟩ := ad.V.suf_getD (m := m) (by omega)
+    obtain ⟨-, e⟩ := ad.V.suf_getD (m := m) (by wr_omega)
     rw [← GView.gray_eq hb, ← heq] at e
-    have hjm := ad.V.getD_inj (by omega) (by omega) e
+    have hjm := ad.V.getD_inj (by wr_omega) (by wr_omega) e
     have h1 := ad.V.add_entry_le hb (i := I.lvx) hzl ad.z_regionV'
-    omega
+    wr_omega
   · have hoff := off_pair (dr := dr) (H := ad.V.gp.toSubgraph) ad.V.agree' ha hb
-      (j := m) (by omega)
+      (j := m) (by wr_omega)
     apply hoff
     show (dr.gray v k).verts[m]'hml ∈ ad.V.gp.verts
     rw [← List.getD_eq_getElem _ _ hml, ← heq]
-    exact ad.V.getD_mem (by omega)
+    exact ad.V.getD_mem (by wr_omega)
 
 /-- **Up to `z`, a vertex of the path in a closed inside of `v` is in the region at level `x`**: the
 guards miss the rectangles, so such a vertex is outstanding, or on the second radial path of the
@@ -262,7 +262,7 @@ theorem inside_reg {j : ℕ} (hj : j ≤ ad.zpos) {i : Fin (3 * x + 2)}
     (hin : ad.V.gp.verts.getD j 0 ∈ (dr.pic.inside v i).verts) :
     ad.V.gp.verts.getD j 0 ∈ dr.pic.regionV x := by
   have hzl := ad.zpos_spec.1
-  rcases ad.V.meets v i _ (ad.V.getD_mem (by omega)) hin with hV | ⟨k, hk, ⟨m, hmc, hm⟩ | h0⟩
+  rcases ad.V.meets v i _ (ad.V.getD_mem (by wr_omega)) hin with hV | ⟨k, hk, ⟨m, hmc, hm⟩ | h0⟩
   · exact (dr.mem_regionV_x).mpr (Or.inl hV)
   swap
   · exact (dr.mem_regionV_x).mpr (Or.inr ⟨v, dr.pic.inside_le (Nat.zero_le I.lvx.1) h0⟩)
@@ -272,7 +272,7 @@ theorem inside_reg {j : ℕ} (hj : j ≤ ad.zpos) {i : Fin (3 * x + 2)}
     · rw [← hm]
       exact (dr.mem_regionV_x).mpr
         (Or.inr ⟨v, (dr.pic.entry_spec v k I.lvx).2.2.2 m hme hmc⟩)
-    · exact absurd hm.symm (ad.ne_gap_v hj (by omega))
+    · exact absurd hm.symm (ad.ne_gap_v hj (by wr_omega))
 
 /-- **Before `z`, the path has no side `v` before the fans.** -/
 theorem preSide_ne {j : ℕ} (hj : j < ad.zpos) :
@@ -286,7 +286,7 @@ theorem preSide_ne {j : ℕ} (hj : j < ad.zpos) :
 theorem s_lt_zpos : dr.pic.entry ad.V.oa ad.V.ka I.lx1 < ad.zpos := by
   have h1 := ad.V.entry_le (o := ad.V.oa) (k := ad.V.ka) rfl (i := I.lvx) ad.z_regionV'
   have h2 := dr.pic.entry_lt (o := ad.V.oa) (k := ad.V.ka) (lvx_lt_lx1 (I := I))
-  omega
+  wr_omega
 
 /-- **From the entry of its first radial path at level `x` up to `z`, the path misses `O_{t-1}`**.
 Outside the restriction cycle it is on its two radial paths. The first radial path is off `O_{t-1}`
@@ -294,40 +294,40 @@ from its entry at level `x` on. On the second radial path, its part in `O_{t-1}`
 theorem off_outer {j : ℕ} (h1 : dr.pic.entry ad.V.oa ad.V.ka I.lx1 ≤ j) (h2 : j ≤ ad.zpos) :
     ad.V.gp.verts.getD j 0 ∉
       (I.cyl.T.ringOuter I.cyl.hR I.cyl.arcChoice I.cyl.hN ⟨I.t - 2, by
-        have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩).verts := by
+        have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩).verts := by
   intro hO
   have hzl := ad.zpos_spec.1
   have hgt := dr.pic.g_lt
   have hx := I.x_pos
   have ht := I.t_def
   have hO' := (TracedMap.ringOuter_anti I.cyl.arcChoice I.cyl.hN (i := I.cropC)
-    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
-    (by show 6 * I.u + 13 ≤ I.t - 2; have := I.t_eq; have := I.u_ge; have := I.x_ge; omega)).1 hO
-  rcases ad.V.agree _ (ad.V.getD_mem (by omega)) hO' with ha | hb
+    (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
+    (by show 6 * I.u + 13 ≤ I.t - 2; have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega)).1 hO
+  rcases ad.V.agree _ (ad.V.getD_mem (by wr_omega)) hO' with ha | hb
   · obtain ⟨q, hq, hqe⟩ := List.mem_iff_getElem.mp ha
     rw [← hqe] at hO
     have hqs := lt_entry_of_outer ad.V.oa ad.V.ka I.lx1 (j := ⟨I.t - 2, by
-      have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
-      (by show dr.pic.g + x + 1 < I.t - 2; omega) hq hO
+      have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
+      (by show dr.pic.g + x + 1 < I.t - 2; wr_omega) hq hO
     have hec := (dr.pic.entry_spec ad.V.oa ad.V.ka I.lx1).1
     have hcf := cut_lt_fc (dr := dr) ad.V.oa ad.V.ka
-    obtain ⟨-, e⟩ := ad.V.pre_getD (m := q) (by omega)
+    obtain ⟨-, e⟩ := ad.V.pre_getD (m := q) (by wr_omega)
     rw [List.getD_eq_getElem _ _ hq, hqe] at e
-    have := ad.V.getD_inj (by omega) (by omega) e
-    omega
+    have := ad.V.getD_inj (by wr_omega) (by wr_omega) e
+    wr_omega
   · obtain ⟨q, hq, hqe⟩ := List.mem_iff_getElem.mp hb
     rw [← hqe] at hO
     have hqs := lt_entry_of_outer ad.V.ob ad.V.kb I.lvx (j := ⟨I.t - 2, by
-      have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
-      (by show dr.pic.g + (x - 1) + 1 < I.t - 2; omega) hq hO
+      have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
+      (by show dr.pic.g + (x - 1) + 1 < I.t - 2; wr_omega) hq hO
     have hec := (dr.pic.entry_spec ad.V.ob ad.V.kb I.lvx).1
     have hcf := cut_lt_fc (dr := dr) ad.V.ob ad.V.kb
-    obtain ⟨-, e⟩ := ad.V.suf_getD (m := q) (by omega)
+    obtain ⟨-, e⟩ := ad.V.suf_getD (m := q) (by wr_omega)
     rw [List.getD_eq_getElem _ _ hq, hqe] at e
-    have := ad.V.getD_inj (by omega) (by omega) e
+    have := ad.V.getD_inj (by wr_omega) (by wr_omega) e
     have h3 := ad.V.add_entry_le (o := ad.V.ob) (k := ad.V.kb) rfl (i := I.lvx) hzl
       ad.z_regionV'
-    omega
+    wr_omega
 
 end ArmData
 

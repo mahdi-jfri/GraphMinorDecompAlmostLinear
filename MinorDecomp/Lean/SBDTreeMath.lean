@@ -163,8 +163,8 @@ theorem isTree_of_contract [Fintype V] [Fintype V'] [DecidableEq V] [DecidableEq
       have h2 : Fintype.card {x : V // x ≠ u} + 1 = Fintype.card V := by
         rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
         have : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨u⟩
-        omega
-      omega
+        wr_omega
+      wr_omega
     have huv_mem : s(u, v) ∈ T.edgeFinset := SimpleGraph.mem_edgeFinset.mpr h.adj_uv
     have himg : (T.edgeFinset.erase s(u, v)).image (Sym2.map π) = T'.edgeFinset := by
       ext e'
@@ -223,12 +223,12 @@ theorem isTree_of_contract [Fintype V] [Fintype V'] [DecidableEq V] [DecidableEq
     have hcardE : T'.edgeFinset.card + 1 = T.edgeFinset.card := by
       rw [← himg, Finset.card_image_of_injOn hinj, Finset.card_erase_of_mem huv_mem]
       have : 1 ≤ T.edgeFinset.card := Finset.card_pos.mpr ⟨s(u, v), huv_mem⟩
-      omega
+      wr_omega
     have hTcard := hT.card_edgeFinset
     have hncV : Nat.card V' = Fintype.card V' := Nat.card_eq_fintype_card
     have hncE : Nat.card T'.edgeSet = T'.edgeFinset.card := by
       rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-    omega
+    wr_omega
 
 /-- Lift a walk in `T'` avoiding `s(π x, π y)` back to a walk in `T` avoiding `s(x, y)`. -/
 lemma walk_avoid_lift (h : IsContractedGraph T T' u v w π) {x y : V}
@@ -416,8 +416,8 @@ theorem isTree_of_split [Fintype V] [Fintype V'] [DecidableEq V] [DecidableEq V'
       have h2 : Fintype.card {x : V' // x ≠ tC} + 1 = Fintype.card V' := by
         rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
         have : 1 ≤ Fintype.card V' := Fintype.card_pos_iff.mpr ⟨tC⟩
-        omega
-      omega
+        wr_omega
+      wr_omega
     have htc_mem : s(tC, tR) ∈ T'.edgeFinset := SimpleGraph.mem_edgeFinset.mpr hc.adj_uv
     have himg : (T'.edgeFinset.erase s(tC, tR)).image (Sym2.map π) = T.edgeFinset := by
       ext e
@@ -483,12 +483,12 @@ theorem isTree_of_split [Fintype V] [Fintype V'] [DecidableEq V] [DecidableEq V'
     have hcardE : T.edgeFinset.card + 1 = T'.edgeFinset.card := by
       rw [← himg, Finset.card_image_of_injOn hinj, Finset.card_erase_of_mem htc_mem]
       have : 1 ≤ T'.edgeFinset.card := Finset.card_pos.mpr ⟨s(tC, tR), htc_mem⟩
-      omega
+      wr_omega
     have hTcard := hT.card_edgeFinset
     have hncV : Nat.card V' = Fintype.card V' := Nat.card_eq_fintype_card
     have hncE : Nat.card T'.edgeSet = T'.edgeFinset.card := by
       rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-    omega
+    wr_omega
 
 /-- Branch characterization for the new split edge `tC ~ tR`: a node `z ≠ tC, tR` lies on `tC`'s
 side of `(tR, tC)` iff `π z` lies in `treeBranch T t s` for some neighbor `s ∈ C` of `t`. -/

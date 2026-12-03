@@ -45,7 +45,7 @@ private lemma lhFarCells_same_eq (cells : List Cell) (fAs : List ℕ) (side otn 
   · congr 1; funext k; simp
 
 private lemma chord_nds_pos {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω) :
-    0 < ch.nds.length := by have := ch.hlen; omega
+    0 < ch.nds.length := by have := ch.hlen; wr_omega
 
 private lemma chord_nds_getD0 {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω) :
     ch.nds.getD 0 0 = ch.startLab := by
@@ -65,9 +65,9 @@ private lemma getLastD_eq_getElem_last {l : List ℕ} (h : 0 < l.length) :
 private lemma chord_nds_getLastD {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     (ch : LetterChord M f Ω) : ch.nds.getLastD 0 = ch.endLab := by
   rw [getLastD_eq_getElem_last (chord_nds_pos ch)]
-  have hidx : ch.nds.length - 1 = ch.Φ.length := by have := ch.hlen; omega
-  have h1 : ch.nds[ch.nds.length - 1]'(by have := ch.hlen; omega) =
-      ch.nds[ch.Φ.length]'(by have := ch.hlen; omega) := by congr 1
+  have hidx : ch.nds.length - 1 = ch.Φ.length := by have := ch.hlen; wr_omega
+  have h1 : ch.nds[ch.nds.length - 1]'(by have := ch.hlen; wr_omega) =
+      ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega) := by congr 1
   exact h1.trans ch.hlast
 
 private lemma lhRunPastePref_succ (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ)) (i : ℕ)
@@ -666,7 +666,7 @@ private theorem lhRunHostFacts_of_match {idx : Lemma107Idx} {st : LetterHandleSt
     refine ⟨hfa, ?_⟩
     have hpb := lcPeelDet_bounds (farA I).side (farA I).hM (farA I).hχ (farA I).isCycle
     have hΩpos : 0 < I.Ωa.length := by
-      have := I.W1.hi₁; omega
+      have := I.W1.hi₁; wr_omega
     have hfa_ch : ∀ c ∈ lhRunHostFarAChs sp,
         c.1 < sp.Ωc.length ∧ c.2.1 < sp.Ωc.length ∧ ∀ z ∈ c.2.2, z < rfA.M.F := by
       intro c hc
@@ -700,12 +700,12 @@ private theorem lhRunHostFacts_of_match {idx : Lemma107Idx} {st : LetterHandleSt
       rw [hm.hMa]; exact (I.Ma.refs k).faceB.2
   · -- hFarR
     intro φ
-    rcases (show φ = 0 ∨ φ = 1 by omega) with rfl | rfl
+    rcases (show φ = 0 ∨ φ = 1 by wr_omega) with rfl | rfl
     · dsimp only
       have hfr : (rc 0).f_rect < (rfR 0).M.F := by rw [hm.hMA, hm.hfA]; exact I.fA.2
       refine ⟨hfr, ?_⟩
       have hpb := lcPeelDet_bounds (farRA I).side (farRA I).hM (farRA I).hχ (farRA I).isCycle
-      have hΛpos : 0 < I.ΩA.length := by have := I.SA1.hi₁; omega
+      have hΛpos : 0 < I.ΩA.length := by have := I.SA1.hi₁; wr_omega
       have hfr_ch : ∀ c ∈ lhRunHostFarRChs sp 0,
           c.1 < (sp.Λ 0).length ∧ c.2.1 < (sp.Λ 0).length ∧ ∀ z ∈ c.2.2, z < (rfR 0).M.F := by
         intro c hc
@@ -735,7 +735,7 @@ private theorem lhRunHostFacts_of_match {idx : Lemma107Idx} {st : LetterHandleSt
       have hfr : (rc 1).f_rect < (rfR 1).M.F := by rw [hm.hMB, hm.hfB]; exact I.fB.2
       refine ⟨hfr, ?_⟩
       have hpb := lcPeelDet_bounds (farRB I).side (farRB I).hM (farRB I).hχ (farRB I).isCycle
-      have hΛpos : 0 < I.ΩB.length := by have := I.SB1.hi₁; omega
+      have hΛpos : 0 < I.ΩB.length := by have := I.SB1.hi₁; wr_omega
       have hfr_ch : ∀ c ∈ lhRunHostFarRChs sp 1,
           c.1 < (sp.Λ 1).length ∧ c.2.1 < (sp.Λ 1).length ∧ ∀ z ∈ c.2.2, z < (rfR 1).M.F := by
         intro c hc
@@ -770,7 +770,7 @@ private theorem lhRunHostFacts_of_match {idx : Lemma107Idx} {st : LetterHandleSt
       lcPeelDet_otn_getD_lt sph.valid sph.sphere
         (sph.Γ_cyc (BandSphere.top idx.n)) _
     refine ⟨hSphF.hfOut_lt, hSphF.hA_valid, hSphF.hA_chi, hSphF.hΓ_len,
-      hSphF.hΓ_lt (3 * idx.n + 1) (by omega), hSphF.hΓ_cyc (3 * idx.n + 1) (by omega),
+      hSphF.hΓ_lt (3 * idx.n + 1) (by wr_omega), hSphF.hΓ_cyc (3 * idx.n + 1) (by wr_omega),
       ?_, ?_, ?_, ?_, ?_, ?_, hSphF.hsphFaceAs_len, hSphF.hsphFaceAs_lt⟩
     · rw [hNear_eq, hm.hsM]; exact hpb.1
     · rw [hNear_eq, hm.hfOut]; exact hfOut_near_lt
@@ -783,7 +783,7 @@ private theorem lhRunHostFacts_of_match {idx : Lemma107Idx} {st : LetterHandleSt
     have hVal := lhRunHost_pasteValid I
     have hH_det := letterHandleHostDet_H I hm
     have hTop_eq : lhRunHostTopNodes idx st = sph.topList := by
-      have htop : 3 * idx.n + 1 = sp.lv.Γ.length - 1 := by rw [hSphF.hΓ_len]; omega
+      have htop : 3 * idx.n + 1 = sp.lv.Γ.length - 1 := by rw [hSphF.hΓ_len]; wr_omega
       have hΓ' : sp.lv.Γ.getD (3 * idx.n + 1) [] =
           (sph.Γ (BandSphere.top idx.n)).map Fin.val := by
         rw [htop]; exact hm.hΓ

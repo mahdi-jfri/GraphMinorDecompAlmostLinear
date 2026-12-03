@@ -38,10 +38,10 @@ private theorem split_source_degree {G : HGraph ℕ ℕ} {S S' : SBDState} {t : 
     {C mapOut : List ℕ} (hV : S.Valid G) (hSp : IsSplitState S S' t C mapOut) :
     2 ≤ S.activeTree.degree ⟨t,hSp.t_lt,hSp.t_act⟩ := by
   by_contra hlt
-  have hl := (hV.leaf_flag ⟨t,hSp.t_lt,hSp.t_act⟩).1.mpr (by omega)
+  have hl := (hV.leaf_flag ⟨t,hSp.t_lt,hSp.t_act⟩).1.mpr (by wr_omega)
   have hi := hSp.t_int
   change S.nIsLeaf.getD t 0 = 1 at hl
-  omega
+  wr_omega
 
 /-- Surviving parent-side edges keep their original global incidence
 labels, even though the stored split may alter other arena arrays. -/

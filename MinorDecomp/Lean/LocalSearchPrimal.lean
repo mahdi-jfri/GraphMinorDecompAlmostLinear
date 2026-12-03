@@ -35,7 +35,7 @@ lemma sum_map_add_one (f : ℕ → ℕ) (A : List ℕ) :
     (A.map fun e => f e + 1).sum = (A.map f).sum + A.length := by
   induction A with
   | nil => simp
-  | cons e A ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; omega
+  | cons e A ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; wr_omega
 
 lemma sum_map_lsSq_add_one (f : ℕ → ℕ) (A : List ℕ) :
     (A.map fun e => lsSq (f e + 1)).sum =
@@ -57,12 +57,12 @@ lemma lsCliqWork_le_rank (G : HGraph ℕ ℕ) (A : List ℕ) {r : ℕ}
     | cons e A ih =>
       have h1 := hr e List.mem_cons_self
       have h2 := ih fun x hx => hr x (List.mem_cons_of_mem e hx)
-      have h3 : lsSq ((G.inc e).card + 1) ≤ (r + 1) * (r + 1) := Nat.mul_le_mul (by omega) (by omega)
+      have h3 : lsSq ((G.inc e).card + 1) ≤ (r + 1) * (r + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
       have h4 : (r + 1) * (r + 1) * (A.length + 1) = (r + 1) * (r + 1) * A.length + (r + 1) * (r + 1) := by
         ring
       simp only [List.map_cons, List.sum_cons, List.length_cons]
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 /-- Build the primal graph of the hyperedges `aPtr[0..aLen)`. Writes `|V(A)|, λ(A)` at `outHdr`,
 the graph at `gBuf` and its incidence arrays at `tankP`. Returns the next free tank address. -/
@@ -153,7 +153,7 @@ lemma sum_lsEmitCliqueCost (f : ℕ → ℕ) (A : List ℕ) :
   induction A with
   | nil => simp
   | cons e A ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons, lsEmitCliqueCost] at ih ⊢; omega
+    simp only [List.map_cons, List.sum_cons, List.length_cons, lsEmitCliqueCost] at ih ⊢; wr_omega
 
 theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP cliqueP incBuildP : ℕ}
     (hp : p.procs[f]? = some (lsPrimal computeBdP markCompactP cliqueP incBuildP))
@@ -167,8 +167,8 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
     Meets w p f ((lsPrimalSpec w).withCost fun x _ => 350 * lsCliqWork x.2.1.toHGraph x.2.2.1 + 800) := by
   sep_enter ⟨L, S, A, vOut, bdOut, gEsBuf, remTank⟩ with hV hndA hAsub hcapVOut hcapBOut hcapG hfitA hdesc
     hvD hvM heH hiV heiN haP hvOutP hbdOutP hhdrP hgP htankP
-  set sumInc := (A.map fun e => (S.toHGraph.inc e).card).sum
-  set sumSq := (A.map fun e => lsSq (S.toHGraph.inc e).card).sum
+  wr_set sumInc := (A.map fun e => (S.toHGraph.inc e).card).sum
+  wr_set sumSq := (A.map fun e => lsSq (S.toHGraph.inc e).card).sum
   have hsum_split : ∀ i ≤ A.length,
       ((A.take i).map fun e => lsSq (S.toHGraph.inc e).card).sum +
       ((A.drop i).map fun e => lsSq (S.toHGraph.inc e).card).sum = sumSq := fun i _ => by
@@ -195,12 +195,12 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
     by_cases hin : v ∈ vOut'.take vLen
     · rw [List.mem_iff_getElem] at hin
       obtain ⟨i, hi, rfl⟩ := hin
-      have hi' : i < vLen := by simp at hi; omega
+      have hi' : i < vLen := by simp at hi; wr_omega
       have := hmark_at i hi'
-      rw [List.getD_eq_getElem vOut' 0 (by omega)] at this
+      rw [List.getD_eq_getElem vOut' 0 (by wr_omega)] at this
       simp only [List.getElem_take]
-      omega
-    · rw [hmark_out v hv hin]; omega
+      wr_omega
+    · rw [hmark_out v hv hin]; wr_omega
   sep_step; sep_step
   -- Registers: [descP, aPtr, aLen, vOut, bdOut, outHdr, gBuf, tankP, bdLen, vLen, x, m, i, e, h2]
   sep_while (fun (q : ℕ × List (ℕ × ℕ) × List ℕ × ℕ) =>
@@ -216,7 +216,7 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
     (fun q => A.length - q.1)
     from (0, [], gEsBuf, 0)
     with ⟨i, es, buf, e_r⟩
-  · set e₀ := A[i]'hcond
+  · wr_set e₀ := A[i]'hcond
     have he₀ : e₀ ∈ S.toHGraph.edges := hAsub e₀ (List.getElem_mem hcond)
     have hdrop_eq : A.drop i = e₀ :: A.drop (i + 1) := List.drop_eq_getElem_cons hcond
     have htake_eq : A.take (i + 1) = A.take i ++ [e₀] := by
@@ -235,13 +235,13 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
     sep_step
     sep_step from (L, S, vMark, e₀, es, buf)
     sep_step
-    set newEs := es ++ clqPairs (lsSlotIdx S.incV vMark) (S.eSlots e₀)
+    wr_set newEs := es ++ clqPairs (lsSlotIdx S.incV vMark) (S.eSlots e₀)
     sep_exists (i + 1, newEs, buf', e₀)
-    refine ⟨by omega, by rw [‹buf'.length = buf.length›]; exact hlen_b, ?_, by assumption⟩
+    refine ⟨by wr_omega, by rw [‹buf'.length = buf.length›]; exact hlen_b, ?_, by assumption⟩
     simp only [newEs]
     rw [htake_eq, hinv.es_eq]
     simp [lsPrimalEdges, List.flatMap_append]
-  · have hieq : i = A.length := by have := hinv.hi; omega
+  · have hieq : i = A.length := by have := hinv.hi; wr_omega
     subst i
     have hes : es = lsPrimalEdges S vMark A := by rw [hinv.es_eq, List.take_length]
     have hpref := hinv.pref
@@ -249,7 +249,7 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
     subst hes
     have hm_le : (lsPrimalGraph S vMark A vLen).m ≤ sumSq := length_lsPrimalEdges_le hV hAsub
     have hmH : (lsPrimalEdges S vMark A).length = (lsPrimalGraph S vMark A vLen).m := rfl
-    have hP := primalGraphOf_lsPrimalGraph hV hAsub hvOut'_set (by omega) hmark_at
+    have hP := primalGraphOf_lsPrimalGraph hV hAsub hvOut'_set (by wr_omega) hmark_at
     have hHvalid : (lsPrimalGraph S vMark A vLen).IsValid := hP.valid
     rw [hmH] at hpref ⊢
     sep_step; sep_step
@@ -264,7 +264,7 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
       rw [hflat_eq]
       unfold Graph.encode encPairs
       simp only [Graph.m, Assn.list_cons]
-      have h2 : gBuf + 1 + 1 = gBuf + 2 := by omega
+      have h2 : gBuf + 1 + 1 = gBuf + 2 := by wr_omega
       rw [h2, mul_assoc]; rfl
     have hbuf_split_assn : Assn.list (gBuf + 2) buf =
         Assn.list (gBuf + 2) (hgFlatPairs (lsPrimalEdges S vMark A)) *
@@ -282,14 +282,14 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
         (sumInc + 1 + 4 * sumSq - (vLen + 1 +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m)) + remTank) := by
-      rw [hnH]; omega
+      rw [hnH]; wr_omega
     rw [htank_split]
     sep_step from (lsPrimalGraph S vMark A vLen, sumInc + 1 + 4 * sumSq - (vLen + 1 +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m)) + remTank)
     have hcost_mono : MinorDecomp.Wram.incBuildCost (lsPrimalGraph S vMark A vLen).n
         (lsPrimalGraph S vMark A vLen).m ≤ MinorDecomp.Wram.incBuildCost vLen sumSq := by
-      rw [hnH]; dsimp only [MinorDecomp.Wram.incBuildCost]; omega
+      rw [hnH]; dsimp only [MinorDecomp.Wram.incBuildCost]; wr_omega
     have hout : LsPrimalOut S A vOut vOut' bdOut bdOut' vMark vLen bdLen :=
       ⟨hlen_vOut', by assumption, hvl_le, by rwa [hbdLen], hvOut'_nd, hvOut'_set,
         by rwa [hbdLen], by rwa [hbdLen], hvLen_eq, hbdLen, hlen_vMark,
@@ -299,14 +299,14 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
       have : (lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m ≤ buf.length := by
         have := congrArg List.length hsplit_buf
         rw [List.length_append, length_hgFlatPairs, hmH] at this
-        omega
-      simp only [List.length_drop]; omega
+        wr_omega
+      simp only [List.length_drop]; wr_omega
     rw [show tankP + ((lsPrimalGraph S vMark A vLen).n + 1 +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m)) =
         tankP + (lsPrimalGraph S vMark A vLen).n + 1 +
           ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) +
-          ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) by omega]
+          ((lsPrimalGraph S vMark A vLen).m + (lsPrimalGraph S vMark A vLen).m) by wr_omega]
     sep_run
   · have hsum_le := hgOps_sum_inc_le_edgeSetWork S.toHGraph A
     have hsq := sum_map_lsSq_add_one (fun e => (S.toHGraph.inc e).card) A
@@ -315,7 +315,7 @@ theorem lsPrimal_meets {w : ℕ} {p : Program} {f computeBdP markCompactP clique
       exact sum_lsEmitCliqueCost _ A
     simp only [lsCliqWork, edgeSetWork, List.drop_zero, MinorDecomp.Wram.incBuildCost] at hsum_le hcc ⊢
     have hlen := sum_map_add_one (fun e => (S.toHGraph.inc e).card) A
-    omega
+    wr_omega
   · refine ⟨Nat.zero_le _, rfl, by simp [lsPrimalEdges], by simp [hgFlatPairs]⟩
 
 end MinorDecomp

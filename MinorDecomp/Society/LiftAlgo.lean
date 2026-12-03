@@ -81,8 +81,8 @@ private lemma cells_length_le_flatMap_encode (cells : List Cell) :
     simp only [List.length_cons, List.flatMap_cons, List.length_append]
     have hc : 1 ≤ c.encode.length := by
       unfold Cell.encode encList
-      simp only [List.length_append, List.length_cons]; omega
-    omega
+      simp only [List.length_append, List.length_cons]; wr_omega
+    wr_omega
 
 private lemma cH_encode_length_le_RJ (D : LiftInputData) (hD : D.IsValid) :
     D.cH.encode.length ≤ D.R_J.encode.length := by
@@ -93,9 +93,9 @@ private lemma cH_encode_length_le_RJ (D : LiftInputData) (hD : D.IsValid) :
   obtain ⟨l1, l2, hsplit⟩ := List.append_of_mem hcH_mem
   have h1 : D.cH.encode.length ≤ (D.R_J.cells.flatMap Cell.encode).length := by
     rw [hsplit, List.flatMap_append, List.flatMap_cons]
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   have h2 := rendition_encode_length_eq D.R_J
-  omega
+  wr_omega
 
 private lemma rj_encode_split_cH (D : LiftInputData) (hD : D.IsValid) :
     ∃ pre post : List ℕ,
@@ -119,7 +119,7 @@ private lemma rj_encode_split_cH (D : LiftInputData) (hD : D.IsValid) :
     simp only [pre, post, hdr, LiftInputData.C, Cell.encode, List.append_assoc]
   · simp only [pre, hdr, List.length_append, List.length_cons, List.length_nil,
       rendT0_length, rendT1_length, rendT2_length, rendLab_length]
-    omega
+    wr_omega
 
 private lemma rcap_list_split (p : ℕ) (R : Rendition) :
     Assn.list p R.encode =
@@ -137,16 +137,16 @@ private lemma rcap_list_split (p : ℕ) (R : Rendition) :
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one,
     List.length_append, List.length_cons, List.length_nil,
     rendT0_length, rendT1_length, rendT2_length, rendLab_length]
-  have h0 : p + (0 + 1) = p + 1 := by omega
-  have h1 : p + (1 + R.map.F) = p + 1 + R.map.F := by omega
-  have h2 : p + (1 + R.map.F + R.map.F) = p + 1 + 2 * R.map.F := by omega
-  have h3 : p + (1 + R.map.F + R.map.F + R.map.F) = p + 1 + 3 * R.map.F := by omega
-  have h4 : p + (1 + R.map.F + R.map.F + R.map.F + R.map.F) = p + 1 + 4 * R.map.F := by omega
-  have h5 : p + 1 + 4 * R.map.F + 1 = p + 2 + 4 * R.map.F := by omega
-  have h6 : p + (1 + R.map.F + R.map.F + R.map.F + R.map.F + 1 + 1) = p + 3 + 4 * R.map.F := by omega
+  have h0 : p + (0 + 1) = p + 1 := by wr_omega
+  have h1 : p + (1 + R.map.F) = p + 1 + R.map.F := by wr_omega
+  have h2 : p + (1 + R.map.F + R.map.F) = p + 1 + 2 * R.map.F := by wr_omega
+  have h3 : p + (1 + R.map.F + R.map.F + R.map.F) = p + 1 + 3 * R.map.F := by wr_omega
+  have h4 : p + (1 + R.map.F + R.map.F + R.map.F + R.map.F) = p + 1 + 4 * R.map.F := by wr_omega
+  have h5 : p + 1 + 4 * R.map.F + 1 = p + 2 + 4 * R.map.F := by wr_omega
+  have h6 : p + (1 + R.map.F + R.map.F + R.map.F + R.map.F + 1 + 1) = p + 3 + 4 * R.map.F := by wr_omega
   have h7 : p + (1 + R.map.F + R.map.F + R.map.F + R.map.F + 1 + 1 +
       (R.cells.flatMap Cell.encode).length) =
-      p + 3 + 4 * R.map.F + (R.cells.flatMap Cell.encode).length := by omega
+      p + 3 + 4 * R.map.F + (R.cells.flatMap Cell.encode).length := by wr_omega
   simp only [h0, h1, h2, h3, h4, h5, h6, h7, mul_assoc]
 
 private lemma rcap_parts_le_block (p : ℕ) (R : Rendition) :
@@ -186,15 +186,15 @@ private lemma lift_size_bounds (D : LiftInputData) (hD : D.IsValid) (C_disk : �
   have hcH := cH_encode_length_le_RJ D hD
   have hRJlen := rendition_encode_length_eq D.R_J
   have hRJcells : D.R_J.cells.length ≤ D.R_J.encode.length := by
-    have := cells_length_le_flatMap_encode D.R_J.cells; omega
+    have := cells_length_le_flatMap_encode D.R_J.cells; wr_omega
   have hports : (encLists D.portsList).length ≤ (D.s + 1) * (D.inputSize + 1) := by
     have h1 := D.encLists_portsList_length_le hD
-    have hk : D.k ≤ D.inputSize := by unfold LiftInputData.inputSize; omega
-    nlinarith
+    have hk : D.k ≤ D.inputSize := by unfold LiftInputData.inputSize; wr_omega
+    wr_nlinarith
   have hm := D.G_cap_algo_m_le
   have hS := D.S_cap_algo_size_le hD
   have hDisk : C_disk * (D.S_cap_algo.size + 1) ≤ 7 * (C_disk * (D.inputSize + 1)) := by
-    have h1 : D.S_cap_algo.size + 1 ≤ 7 * (D.inputSize + 1) := by omega
+    have h1 : D.S_cap_algo.size + 1 ≤ 7 * (D.inputSize + 1) := by wr_omega
     calc C_disk * (D.S_cap_algo.size + 1)
         ≤ C_disk * (7 * (D.inputSize + 1)) := Nat.mul_le_mul_left C_disk h1
       _ = 7 * (C_disk * (D.inputSize + 1)) := by ring
@@ -205,7 +205,7 @@ private lemma lift_size_bounds (D : LiftInputData) (hD : D.IsValid) (C_disk : �
   have hN : D.inputSize = (D.G.n + D.G.m) + (D.J.n + D.J.m) + D.R_J.encode.length + D.k := rfl
   have hnCap : D.nCap = D.J.n + D.mC + D.G.n := rfl
   have hbase : D.baseG = D.J.n + D.mC := rfl
-  refine ⟨hT, hmC, hΩ, hRJcells, hcH, hports, hm, hDisk, ?_, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨hT, hmC, hΩ, hRJcells, hcH, hports, hm, hDisk, ?_, ?_, ?_, ?_⟩ <;> wr_omega
 
 /-! ## Stage 1 wrapper: `lift_run_phase1_disk` (Phases 1a, 1b, and `Disk`) -/
 
@@ -309,15 +309,15 @@ private lemma stage1_free_split (hp1 heap1a heap1b diskBud rDisk : ℕ) :
     Assn.free (hp1 + 7 + heap1a) heap1b *
     Assn.free (hp1 + 7 + heap1a + heap1b) (diskBud + rDisk) := by
   have h0 : 7 + heap1a + heap1b + diskBud + rDisk =
-      (3 + 4 + heap1a + heap1b) + (diskBud + rDisk) := by omega
+      (3 + 4 + heap1a + heap1b) + (diskBud + rDisk) := by wr_omega
   rw [h0,
     lift_free_split hp1 (3 + 4 + heap1a + heap1b) (diskBud + rDisk),
     lift_free_split hp1 (3 + 4 + heap1a) heap1b,
     lift_free_split hp1 (3 + 4) heap1a,
     lift_free_split hp1 3 4]
-  have h1 : hp1 + (3 + 4) = hp1 + 7 := by omega
-  have h2 : hp1 + (3 + 4 + heap1a) = hp1 + 7 + heap1a := by omega
-  have h3 : hp1 + (3 + 4 + heap1a + heap1b) = hp1 + 7 + heap1a + heap1b := by omega
+  have h1 : hp1 + (3 + 4) = hp1 + 7 := by wr_omega
+  have h2 : hp1 + (3 + 4 + heap1a) = hp1 + 7 + heap1a := by wr_omega
+  have h3 : hp1 + (3 + 4 + heap1a + heap1b) = hp1 + 7 + heap1a + heap1b := by wr_omega
   rw [h1, h2, h3]; rfl
 
 private lemma stage1_collapse_before_ext {hp1 nJ mJ : ℕ} {l1a l1b inHE : List ℕ}
@@ -332,8 +332,8 @@ private lemma stage1_collapse_before_ext {hp1 nJ mJ : ℕ} {l1a l1b inHE : List 
         Assn.block (hp1 + 7) (nJ + nJ) * Assn.block (hp1 + 7 + nJ + nJ) mJ :=
         mul_le_mul' (mul_le_mul' (mul_le_mul' b1 b2) (le_refl _)) b3
     _ = Assn.block hp1 (hp1 + 7 + nJ + nJ + mJ - hp1) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma stage1_collapse_scap {a len ckPtr : ℕ} {l : List ℕ}
     (hl : l.length = len) (hle : a + len ≤ ckPtr) :
@@ -343,7 +343,7 @@ private lemma stage1_collapse_scap {a len ckPtr : ℕ} {l : List ℕ}
   calc _ ≤ Assn.block a len * Assn.block (a + len) (ckPtr - (a + len)) :=
         mul_le_mul' b1 (le_refl _)
     _ = Assn.block a (ckPtr - a) := by
-        rw [lift_block_merge rfl]; congr 1; omega
+        rw [lift_block_merge rfl]; congr 1; wr_omega
 
 private lemma stage1_collapse_after_co {coPtr coLen maxM bPtr pRcap v0 rLen : ℕ} {M_B : List ℕ}
     (hco : coLen ≤ maxM) (h1 : coPtr + maxM + 4 ≤ bPtr) (h2 : bPtr + M_B.length ≤ pRcap) :
@@ -368,10 +368,10 @@ private lemma stage1_collapse_after_co {coPtr coLen maxM bPtr pRcap v0 rLen : �
         mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
           (mul_le_mul' (le_refl _) b0) b1) b2) b3) (le_refl _)) bMB) (le_refl _)
     _ = Assn.block (coPtr + coLen) (pRcap - (coPtr + coLen)) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b diskP : ℕ}
@@ -388,10 +388,10 @@ theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b 
       115 * x.1.Ω.length + 365 * x.1.mC + C_disk * (x.1.S_cap_algo.size + 1) + 1100) := by
   sep_enter ⟨D, out6_0, rDisk⟩ with hD hout6l hfitG hfitJ hfitΩ hfitPorts hfitOVG hfitOVJ
     hfitOEG hfitOEJ hfitBase hfitRJ hfithp hfitOut6 hnCapFit hw3
-  set maxM := D.J.m + D.G.m + D.Ω.length + 4 * D.mC
-  set heap1a := D.J.n + D.J.n + D.J.m + D.k
-  set heap1b := 3 + D.Ω.length + 4 * maxM
-  set diskBud := C_disk * (D.S_cap_algo.size + 1)
+  wr_set maxM := D.J.m + D.G.m + D.Ω.length + 4 * D.mC
+  wr_set heap1a := D.J.n + D.J.n + D.J.m + D.k
+  wr_set heap1b := 3 + D.Ω.length + 4 * maxM
+  wr_set diskBud := C_disk * (D.S_cap_algo.size + 1)
   sep_apply (stage1_free_split hp1 heap1a heap1b diskBud rDisk)
   sep_step -- outP1a := hp1
   sep_step -- outP1b := hp1 + 3
@@ -406,8 +406,8 @@ theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b 
     obtain ⟨rjPre, rjPost, hRJ_split, hrjPre_len⟩ := rj_encode_split_cH D hD
     have hRJ_cH_fit : pRJ + rjPre.length + (encList D.C).length < 2 ^ w := by
       have hlen : D.R_J.encode.length = rjPre.length + (encList D.C).length + rjPost.length := by
-        rw [hRJ_split]; simp [List.length_append]; omega
-      omega
+        rw [hRJ_split]; simp [List.length_append]; wr_omega
+      wr_omega
     sep_apply (congrArg (Assn.list pRJ) hRJ_split)
     sep_apply Assn.list_append pRJ (rjPre ++ encList D.C) rjPost
     sep_apply Assn.list_append pRJ rjPre (encList D.C)
@@ -434,7 +434,7 @@ theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b 
       sep_step from (D.S_cap_algo, rDisk)
         with hbPtr_lo hbPtr_hi hout_hi hhp2a_hi hMB_len hMB_set hBG hDiskRes
       focus
-        have hdw_le : (diskWords res).length ≤ diskBud := by omega
+        have hdw_le : (diskWords res).length ≤ diskBud := by wr_omega
         obtain ⟨R_cap, rfl, hdw_eq, hR_rend, _hR_ord, hDCS, hDM, hRcap_le⟩ :=
           disk_result_extract D hD hDiskRes hdw_le
         have hRcap_pos : 0 < R_cap.encode.length := by
@@ -443,19 +443,19 @@ theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b 
         sep_step -- pRcap := mem[diskHdr + 2]
         sep_step; subst hrCapLen -- rCapLen := mem[diskHdr + 3]
         -- Collapse intermediate scratch around `extArr`, `capKind`, `capOrig`, `R_cap`:
-        set hp1b_a := hp1 + 7 + D.J.n + D.J.n + D.J.m + D.k
-        set ckPtr := hp1b_a + 3 + D.Ω.length + 2 * maxM
-        set coPtr := ckPtr + maxM
+        wr_set hp1b_a := hp1 + 7 + D.J.n + D.J.n + D.J.m + D.k
+        wr_set ckPtr := hp1b_a + 3 + D.Ω.length + 2 * maxM
+        wr_set coPtr := ckPtr + maxM
         sep_apply stage1_collapse_before_ext (hp1 := hp1) (nJ := D.J.n) (mJ := D.J.m)
           rfl rfl (by rw [markListFun_length, List.length_replicate])
         sep_apply stage1_collapse_scap (a := hp1b_a) (len := D.S_cap_algo.encode.length)
-          (ckPtr := ckPtr) (l := D.S_cap_algo.encode) rfl (by omega)
+          (ckPtr := ckPtr) (l := D.S_cap_algo.encode) rfl (by wr_omega)
         sep_apply stage1_collapse_after_co (coPtr := coPtr) (coLen := D.capOrig.length)
           (maxM := maxM) (bPtr := bPtr) (pRcap := outPtr) (v0 := diskFlag (some R_cap))
-          (rLen := R_cap.encode.length) (M_B := M_B) (by omega) hbPtr_lo hbPtr_hi
+          (rLen := R_cap.encode.length) (M_B := M_B) (by wr_omega) hbPtr_lo hbPtr_hi
         sep_apply (show Assn.block (ckPtr + D.capKind.length) (maxM - D.capKind.length) =
             Assn.block (ckPtr + D.capKind.length) (coPtr - (ckPtr + D.capKind.length)) from by
-          congr 1; omega)
+          congr 1; wr_omega)
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
         have hout6_set :
             ((((((out6_0.set 0 (pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length))).set 1
@@ -463,13 +463,13 @@ theorem lift_run_phase1_disk_meets {w C_disk : ℕ} {prog : Program} {f p1a p1b 
             [pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length),
               hp1 + 7 + D.J.n + D.J.n + D.J.m, ckPtr, coPtr, outPtr, R_cap.encode.length] := by
           rcases out6_0 with _ | ⟨a0, _ | ⟨a1, _ | ⟨a2, _ | ⟨a3, _ | ⟨a4, _ | ⟨a5, _ | _⟩⟩⟩⟩⟩⟩ <;>
-            simp only [List.length_nil, List.length_cons] at hout6l <;> try omega
+            simp only [List.length_nil, List.length_cons] at hout6l <;> try wr_omega
           rfl
         rw [hout6_set]
         sep_step
         sep_exists pG, pJ, pΩ, pPorts, pOVG, pOVJ, pOEG, pOEJ, pBase, pRJ, hp1, out6, B, R_cap, outPtr
-        · simp only [List.cons.injEq, true_and, and_true]; exact ⟨by omega, by omega⟩
-        · dsimp only [diskBud]; push_cast; omega
+        · simp only [List.cons.injEq, true_and, and_true]; exact ⟨by wr_omega, by wr_omega⟩
+        · dsimp only [diskBud]; push_cast; wr_omega
       all_goals exact D.S_cap_algo_isValid hD
 
 /-! ## Stage 2 wrapper: `lift_run_phase23` (Phases 2a, 2b, and 3) -/
@@ -565,7 +565,7 @@ private lemma stage23_free_split (hp2a nJ nCap F : ℕ) :
   rw [lift_free_split hp2a ((nJ + nCap + nCap) + (6 * F + nCap)) (4 * F + 5 * nCap + 5),
     lift_free_split hp2a (nJ + nCap + nCap) (6 * F + nCap)]
   have h : hp2a + ((nJ + nCap + nCap) + (6 * F + nCap)) =
-      hp2a + (nJ + nCap + nCap) + (6 * F + nCap) := by omega
+      hp2a + (nJ + nCap + nCap) + (6 * F + nCap) := by wr_omega
   rw [h]
 
 private lemma stage23_collapse_pre_stk {hp2a nJ nCap F : ℕ} {isMark isCompE t1Comp : List ℕ}
@@ -590,9 +590,9 @@ private lemma stage23_collapse_pre_stk {hp2a nJ nCap F : ℕ} {isMark isCompE t1
         mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (le_refl _) bm)
           (le_refl _)) bce) bt1) (le_refl _)
     _ = Assn.block hp2a (hp2a + (nJ + nCap + nCap) + (6 * F + nCap) + 2 * F + 5 * nCap + 5 - hp2a) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem lift_run_phase23_meets {w : ℕ} {prog : Program} {f p2a p2b p3 : ℕ}
@@ -611,13 +611,13 @@ theorem lift_run_phase23_meets {w : ℕ} {prog : Program} {f p2a p2b p3 : ℕ}
   sep_enter ⟨D, B_cap, R_cap, out3_0⟩ with hD hBG hR hDCS hDM hout3l
     hfitG hfitJ hfitΩ hfitPorts hfitOVJ hfitC hfitExt hfitCK hfitRc hfithp hfitOut3
     hFfit hclFit hnCapFit hw1
-  set F := R_cap.map.F
+  wr_set F := R_cap.map.F
   have hGenc : D.G.encode = [D.G.n, D.G.m] ++ liftFlatPairs D.G.edges := graph_encode_eq_liftFlatPairs D.G
   have hJenc : D.J.encode = [D.J.n, D.J.m] ++ liftFlatPairs D.J.edges := graph_encode_eq_liftFlatPairs D.J
   have hGlen : 2 ≤ D.G.encode.length := by rw [hGenc]; simp
   have hJlen : 2 ≤ D.J.encode.length := by rw [hJenc]; simp
-  have hG0 : D.G.encode[0]'(by omega) = D.G.n := by simp [hGenc]
-  have hJ0 : D.J.encode[0]'(by omega) = D.J.n := by simp [hJenc]
+  have hG0 : D.G.encode[0]'(by wr_omega) = D.G.n := by simp [hGenc]
+  have hJ0 : D.J.encode[0]'(by wr_omega) = D.J.n := by simp [hJenc]
   have hClen : 0 < (encList D.C).length := by simp [encList]
   have hC0 : (encList D.C)[0]'hClen = D.mC := rfl
   have hbase_eq : D.baseG = D.J.n + D.mC := rfl
@@ -650,7 +650,7 @@ theorem lift_run_phase23_meets {w : ℕ} {prog : Program} {f p2a p2b p3 : ℕ}
           hisMark_len hCEl ht1Cl
         sep_step
         sep_exists pG, pJ, pΩ, pPorts, pOVJ, cHPtr, extPtr, pCK, pRcap, hp2a, out3, f_in, C_D, D_algo
-        simp only [List.cons.injEq, and_true]; exact ⟨by omega, by omega⟩
+        simp only [List.cons.injEq, and_true]; exact ⟨by wr_omega, by wr_omega⟩
     all_goals
       exact fun v hv => (hisMark_iff v hv).2
 
@@ -754,9 +754,9 @@ theorem lift_run_phase4_wrap_meets {w : ℕ} {prog : Program} {f p4 : ℕ}
     graph_encode_eq_liftFlatPairs x.D.J
   have hGlen : 2 ≤ x.D.G.encode.length := by rw [hGenc]; simp
   have hJlen : 2 ≤ x.D.J.encode.length := by rw [hJenc]; simp
-  have hG0 : x.D.G.encode[0]'(by omega) = x.D.G.n := by simp [hGenc]
-  have hG1 : x.D.G.encode[1]'(by omega) = x.D.G.m := by simp [hGenc]
-  have hJ0 : x.D.J.encode[0]'(by omega) = x.D.J.n := by simp [hJenc]
+  have hG0 : x.D.G.encode[0]'(by wr_omega) = x.D.G.n := by simp [hGenc]
+  have hG1 : x.D.G.encode[1]'(by wr_omega) = x.D.G.m := by simp [hGenc]
+  have hJ0 : x.D.J.encode[0]'(by wr_omega) = x.D.J.n := by simp [hJenc]
   have hClen : 0 < (encList x.D.C).length := by simp [encList]
   have hC0 : (encList x.D.C)[0]'hClen = x.D.mC := rfl
   sep_step; simp only [List.getElem_cons_zero] at hstkF; subst hstkF
@@ -879,9 +879,9 @@ private lemma post_disk_collapse_hp2a {hp2a stkF lenC F hp4 nG mG : ℕ}
         mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
           (le_refl _) bSF) (le_refl _)) bSV) (le_refl _)) (le_refl _)
     _ = Assn.block hp2a (hp4 + (6 * F + nG + mG + 2) - hp2a) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem lift_run_post_disk_meets {w : ℕ} {prog : Program} {f pRun23 p4wrap : ℕ}
@@ -902,12 +902,12 @@ theorem lift_run_post_disk_meets {w : ℕ} {prog : Program} {f pRun23 p4wrap : �
     with hD hBG hR hDCS hDM hout3l hout2l
     hfitG hfitJ hfitΩ hfitPorts hfitOVJ hfitC hfitExt hfitCK hfitCO hfitRc
     hfitOut6 hfitOut3 hfitOut2 hfithp hFfit hclFit hnCapFit hw1
-  set F := R_cap.map.F
+  wr_set F := R_cap.map.F
   have hbase_le : D.baseG ≤ D.nCap := Nat.le_add_right _ _
   have hJn_le : D.J.n ≤ D.baseG := Nat.le_add_right _ _
-  set heap23 := (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + (4 * F + 5 * D.nCap + 5)
-  set outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
-  set heap4 := 6 * F + D.G.n + D.G.m + 2 + outCap
+  wr_set heap23 := (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + (4 * F + 5 * D.nCap + 5)
+  wr_set outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
+  wr_set heap4 := 6 * F + D.G.n + D.G.m + 2 + outCap
   sep_apply lift_free_split hp2a heap23 heap4
   sep_apply rcap_list_split pRcap R_cap
   sep_step; simp only [List.getElem_cons_zero] at hrCH; subst rCH
@@ -921,7 +921,7 @@ theorem lift_run_post_disk_meets {w : ℕ} {prog : Program} {f pRun23 p4wrap : �
   focus
     subst hhp4
     -- Call 2: `lift_run_phase4_wrap`
-    set stkFPtr := hp2a + (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + 2 * F + 5 * D.nCap + 5
+    wr_set stkFPtr := hp2a + (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + 2 * F + 5 * D.nCap + 5
     sep_step from ((⟨D, B_cap, R_cap, f_in, C_D, D_algo, out2_0⟩ : Phase4Input), stkFPtr, stkFPtr + F)
       with hRG_len_le hRG_rend hRG_cyl hRG_depth
     focus
@@ -929,7 +929,7 @@ theorem lift_run_post_disk_meets {w : ℕ} {prog : Program} {f pRun23 p4wrap : �
       sep_apply rcap_parts_le_block pRcap R_cap
       sep_apply post_disk_collapse_hp2a (hp2a := hp2a) (stkF := stkFPtr) (lenC := C_D.length)
         (F := F) (hp4 := hp2a + heap23) (nG := D.G.n) (mG := D.G.m)
-        (by simp) hD_len (by omega) hCD_le (by omega)
+        (by simp) hD_len (by wr_omega) hCD_le (by wr_omega)
       sep_apply lift_list_le_block_eq (a := out3)
         (l := [stkFPtr, stkFPtr + F, C_D.length]) (n := 3) rfl
       sep_step
@@ -965,13 +965,13 @@ private lemma main_init_free_split (hp T r total1 rDisk : ℕ) (h : T + r = 11 +
     Assn.list (hp + 2) (List.replicate 6 0) *
     Assn.list (hp + 8) (List.replicate 3 0) *
     Assn.free (hp + 11) (total1 + rDisk) := by
-  have h0 : T + r = (2 + 6 + 3) + (total1 + rDisk) := by omega
+  have h0 : T + r = (2 + 6 + 3) + (total1 + rDisk) := by wr_omega
   rw [h0,
     lift_free_split hp (2 + 6 + 3) (total1 + rDisk),
     lift_free_split hp (2 + 6) 3,
     lift_free_split hp 2 6]
-  have h1 : hp + (2 + 6) = hp + 8 := by omega
-  have h2 : hp + (2 + 6 + 3) = hp + 11 := by omega
+  have h1 : hp + (2 + 6) = hp + 8 := by wr_omega
+  have h2 : hp + (2 + 6 + 3) = hp + 11 := by wr_omega
   rw [h1, h2]; rfl
 
 private lemma main_post_free_split (hp2a rDisk heapTail r : ℕ)
@@ -980,7 +980,7 @@ private lemma main_post_free_split (hp2a rDisk heapTail r : ℕ)
     Assn.free hp2a heapTail *
     Assn.free (hp2a + heapTail) r *
     Assn.free (hp2a + heapTail + r) (rDisk - (heapTail + r)) := by
-  have h0 : rDisk = (heapTail + r) + (rDisk - (heapTail + r)) := by omega
+  have h0 : rDisk = (heapTail + r) + (rDisk - (heapTail + r)) := by wr_omega
   conv_lhs => rw [h0]
   rw [lift_free_split hp2a (heapTail + r) (rDisk - (heapTail + r)),
     lift_free_split hp2a heapTail r, Nat.add_assoc]
@@ -1006,9 +1006,9 @@ private lemma main_collapse_a {hp extPtr k ckPtr : ℕ}
         mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' b6 (le_refl _))
           (le_refl _)) bext) (le_refl _)) bck
     _ = Assn.block (hp + 2) (ckPtr + ck.length - (hp + 2)) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma main_collapse_b {hp ckEnd coPtr pRcap rLen hp2a outBuf : ℕ}
     {co : List ℕ}
@@ -1033,9 +1033,9 @@ private lemma main_collapse_b {hp ckEnd coPtr pRcap rLen hp2a outBuf : ℕ}
         mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
           (le_refl _) (le_refl _)) bco) (le_refl _)) (le_refl _)) (le_refl _)) (le_refl _)
     _ = Assn.block (hp + 2) (outBuf - (hp + 2)) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma lift_heap_tail_le {N C_disk s T r total1 nJ nCap nG mG F rLen
     heap1a heap1b diskBud : ℕ}
@@ -1051,7 +1051,7 @@ private lemma lift_heap_tail_le {N C_disk s T r total1 nJ nCap nG mG F rLen
     ((nJ + nCap + nCap) + (6 * F + nCap) + (4 * F + 5 * nCap + 5)) +
       (6 * F + nG + mG + 2 + (2 * rLen + nG + mG + 10)) + r ≤
     T + r - (11 + total1) := by
-  omega
+  wr_omega
 
 private lemma lift_main_cost_le {N C_disk s T : ℕ}
     {rjc k cHl portsL mJ mG lenΩ mC diskBud nJ cellEnc cellsL F nCap nG : ℕ}
@@ -1068,7 +1068,7 @@ private lemma lift_main_cost_le {N C_disk s T : ℕ}
       115 * lenΩ + 365 * mC + diskBud + 1100) +
     (75 * nJ + 75 * portsL + 35 * mC + 335 * cellEnc + 140 * cellsL +
       2100 * F + 105 * nCap + 120 * lenΩ + 70 * nG + 70 * mG + 2700) + 500 ≤ T := by
-  omega
+  wr_omega
 
 private lemma lift_main_fits {w hp T r total1 heap1a heap1b diskBud maxM
     nJ mJ k lenΩ kLen oLen pRcap rLen hp2a heap23 heap4 F cellEnc clLen nCap N : ℕ}
@@ -1100,7 +1100,7 @@ private lemma lift_main_fits {w hp T r total1 heap1a heap1b diskBud maxM
       (hp + 11 + 7 + heap1a + 3 + lenΩ + 2 * maxM + maxM) ∧
     (hp + 11 + 7 + heap1a + 3 + lenΩ + 2 * maxM + maxM) + oLen ≤ pRcap ∧
     hp + 2 + 6 < 2 ^ w ∧ hp + 8 + 3 < 2 ^ w ∧ hp + 2 < 2 ^ w ∧ 1 < 2 ^ w := by
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk : ℕ}
@@ -1118,12 +1118,12 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
   sep_enter ⟨D, ptrs, inPtr, hp, r⟩ with hD hsFit hdFit hFits hHeapFit
   rcases hFits with ⟨hNfit, hInFit, hfitG, hfitJ, hfitΩ, hfitPorts, hfitOVG, hfitOVJ,
     hfitOEG, hfitOEJ, hfitBase, hfitRJ⟩
-  set N := D.inputSize
-  set T := liftTimeConst C_disk D.s * (N + 1)
-  set maxM := D.J.m + D.G.m + D.Ω.length + 4 * D.mC
-  set heap1a := D.J.n + D.J.n + D.J.m + D.k
-  set heap1b := 3 + D.Ω.length + 4 * maxM
-  set diskBud := C_disk * (D.S_cap_algo.size + 1)
+  wr_set N := D.inputSize
+  wr_set T := liftTimeConst C_disk D.s * (N + 1)
+  wr_set maxM := D.J.m + D.G.m + D.Ω.length + 4 * D.mC
+  wr_set heap1a := D.J.n + D.J.n + D.J.m + D.k
+  wr_set heap1b := 3 + D.Ω.length + 4 * maxM
+  wr_set diskBud := C_disk * (D.S_cap_algo.size + 1)
   obtain ⟨hT_eq, hmC_le, hΩ_le, hRJcells_le, hcH_le, hports_le, hm_le, hDisk_le,
     hnCap_le, hbase_le, hmaxM_le, hHeap_pref⟩ := lift_size_bounds D hD C_disk
   change T = 200 * ((D.s + 1) * (N + 1)) + 12000 * (C_disk * (N + 1)) + 6000 * (N + 1) at hT_eq
@@ -1133,8 +1133,8 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
   change maxM ≤ 4 * N at hmaxM_le
   change 18 + heap1a + heap1b + diskBud ≤ T at hHeap_pref
   have hN_def : N = (D.G.n + D.G.m) + (D.J.n + D.J.m) + D.R_J.encode.length + D.k := rfl
-  have hSN_pos : 1 ≤ (D.s + 1) * (N + 1) := by nlinarith
-  have hw_big : 6000 < 2 ^ w := by omega
+  have hSN_pos : 1 ≤ (D.s + 1) * (N + 1) := by wr_nlinarith
+  have hw_big : 6000 < 2 ^ w := by wr_omega
   have hInputUnpack : liftInputAssn inPtr ptrs D =
       Assn.list inPtr [ptrs.pG, ptrs.pJ, ptrs.pΩ, ptrs.pPorts, ptrs.pOVG, ptrs.pOVJ,
         ptrs.pOEG, ptrs.pOEJ, ptrs.pBase, ptrs.pRJ] *
@@ -1144,9 +1144,9 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
       Assn.list ptrs.pOEG D.ownerEG * Assn.list ptrs.pOEJ D.ownerEJ *
       Assn.list ptrs.pBase D.baseJtoG * Assn.list ptrs.pRJ D.R_J.encode := rfl
   sep_apply hInputUnpack
-  set total1 := 7 + heap1a + heap1b + diskBud
-  set rDisk := T + r - (11 + total1)
-  sep_apply main_init_free_split hp T r total1 rDisk (by omega)
+  wr_set total1 := 7 + heap1a + heap1b + diskBud
+  wr_set rDisk := T + r - (11 + total1)
+  sep_apply main_init_free_split hp T r total1 rDisk (by wr_omega)
   sep_step; simp only [List.getElem_cons_zero] at hpG; subst hpG
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpJ; subst hpJ
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpΩ; subst hpΩ
@@ -1165,7 +1165,7 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
   sep_step from (D, List.replicate 6 0, rDisk)
     with hpRcap_lo hpRcap_hi hhp2a_hi hBG hR_rend hDCS hDM hRcap_le
   focus
-    set F := R_cap.map.F
+    wr_set F := R_cap.map.F
     have hRcap_len_eq := rendition_encode_length_eq R_cap
     have hRcap_cells_le : R_cap.cells.length ≤ (R_cap.cells.flatMap Cell.encode).length :=
       cells_length_le_flatMap_encode R_cap.cells
@@ -1175,22 +1175,22 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
       rw [← (phase1_S_cap_encode D).2.1, List.length_map, (phase1_S_cap_encode D).2.2.2.1]
     have hOlen : D.capOrig.length = D.G_cap_algo.m := by
       rw [← (phase1_S_cap_encode D).2.2.1, List.length_map, (phase1_S_cap_encode D).2.2.2.1]
-    set heap23 := (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + (4 * F + 5 * D.nCap + 5)
-    set outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
-    set heap4 := 6 * F + D.G.n + D.G.m + 2 + outCap
-    have hF_le : 4 * F ≤ 7 * (C_disk * (N + 1)) := by omega
-    have hCellEnc_le : (R_cap.cells.flatMap Cell.encode).length ≤ 7 * (C_disk * (N + 1)) := by omega
+    wr_set heap23 := (D.J.n + D.nCap + D.nCap) + (6 * F + D.nCap) + (4 * F + 5 * D.nCap + 5)
+    wr_set outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
+    wr_set heap4 := 6 * F + D.G.n + D.G.m + 2 + outCap
+    have hF_le : 4 * F ≤ 7 * (C_disk * (N + 1)) := by wr_omega
+    have hCellEnc_le : (R_cap.cells.flatMap Cell.encode).length ≤ 7 * (C_disk * (N + 1)) := by wr_omega
     have hHeap_tail : (heap23 + heap4) + r ≤ rDisk :=
-      lift_heap_tail_le hT_eq rfl hHeap_pref (by omega) (by omega) hDisk_le
-        (by omega) hnCap_le (by omega) hF_le hRcap_le'
+      lift_heap_tail_le hT_eq rfl hHeap_pref (by wr_omega) (by wr_omega) hDisk_le
+        (by wr_omega) hnCap_le (by wr_omega) hF_le hRcap_le'
     have hCost_le := lift_main_cost_le (rjc := D.R_J.cells.length) (k := D.k)
       (cHl := D.cH.encode.length) (portsL := (encLists D.portsList).length)
       (mJ := D.J.m) (mG := D.G.m) (lenΩ := D.Ω.length) (mC := D.mC)
       (diskBud := diskBud) (nJ := D.J.n) (cellEnc := (R_cap.cells.flatMap Cell.encode).length)
       (cellsL := R_cap.cells.length) (F := F) (nCap := D.nCap) (nG := D.G.n)
-      hT_eq (le_trans hRJcells_le (by omega)) (by omega) (le_trans hcH_le (by omega))
-      hports_le (by omega) (by omega) (le_trans hΩ_le (by omega)) (le_trans hmC_le (by omega))
-      hDisk_le (by omega) hCellEnc_le hRcap_cells_le hF_le hnCap_le (by omega)
+      hT_eq (le_trans hRJcells_le (by wr_omega)) (by wr_omega) (le_trans hcH_le (by wr_omega))
+      hports_le (by wr_omega) (by wr_omega) (le_trans hΩ_le (by wr_omega)) (le_trans hmC_le (by wr_omega))
+      hDisk_le (by wr_omega) hCellEnc_le hRcap_cells_le hF_le hnCap_le (by wr_omega)
     have hEnd_le_T : hp2a + (heap23 + heap4) ≤ hp + T ∧
         hp + 2 ≤ hp2a ∧
         hp2a + (heap23 + heap4) < 2 ^ w ∧
@@ -1205,7 +1205,7 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
           (hp + 11 + 7 + heap1a + 3 + D.Ω.length + 2 * maxM + maxM) ∧
         (hp + 11 + 7 + heap1a + 3 + D.Ω.length + 2 * maxM + maxM) + D.capOrig.length ≤ pRcap ∧
         hp + 2 + 6 < 2 ^ w ∧ hp + 8 + 3 < 2 ^ w ∧ hp + 2 < 2 ^ w ∧ 1 < 2 ^ w :=
-      lift_main_fits hHeapFit hNfit hnCap_le rfl hHeap_pref rfl rfl (by omega) (by omega)
+      lift_main_fits hHeapFit hNfit hnCap_le rfl hHeap_pref rfl rfl (by wr_omega) (by wr_omega)
         hpRcap_lo hpRcap_hi hhp2a_hi hHeap_tail hRcap_len_eq hRcap_cells_le
     rcases hEnd_le_T with ⟨hEnd_le_T, hHp2_le_hp2a, hHp2a_tail_fit, hF_fit, hcl_fit, hnCap_fit,
       hExt_fit, hCK_fit, hCO_fit, hRcap_fit, hCK_le_co, hCO_le_rc,
@@ -1215,8 +1215,8 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
     have hRJ_cH_fit : ptrs.pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length) +
         (encList D.C).length < 2 ^ w := by
       have hlen : D.R_J.encode.length = rjPre.length + (encList D.C).length + rjPost.length := by
-        rw [hRJ_split]; simp [List.length_append]; omega
-      omega
+        rw [hRJ_split]; simp [List.length_append]; wr_omega
+      wr_omega
     sep_apply (congrArg (Assn.list ptrs.pRJ) hRJ_split)
     sep_apply Assn.list_append ptrs.pRJ (rjPre ++ encList D.C) rjPost
     sep_apply Assn.list_append ptrs.pRJ rjPre (encList D.C)
@@ -1230,11 +1230,11 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
       hF_le hCellEnc_le hHeap_tail hKlen hOlen hpRcap_lo hhp2a_hi hNfit hsFit hdFit hInFit
       hfitOVG hfitOEG hfitOEJ hfitBase hfitRJ hHeapFit
     -- Call 2: `lift_run_post_disk`
-    set cHPtr := ptrs.pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length)
-    set extPtr := hp + 11 + 7 + D.J.n + D.J.n + D.J.m
-    set hp1b_a := hp + 11 + 7 + heap1a
-    set ckPtr := hp1b_a + 3 + D.Ω.length + 2 * maxM
-    set coPtr := ckPtr + maxM
+    wr_set cHPtr := ptrs.pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length)
+    wr_set extPtr := hp + 11 + 7 + D.J.n + D.J.n + D.J.m
+    wr_set hp1b_a := hp + 11 + 7 + heap1a
+    wr_set ckPtr := hp1b_a + 3 + D.Ω.length + 2 * maxM
+    wr_set coPtr := ckPtr + maxM
     sep_step from (⟨D, B_cap, R_cap, List.replicate 3 0, List.replicate 2 0,
         cHPtr, extPtr, ckPtr, coPtr, pRcap⟩ : PostDiskInput)
       with hRG_len_le hRG_rend hRG_cyl hRG_depth
@@ -1245,18 +1245,18 @@ theorem lift_main_meets {w C_disk : ℕ} {prog : Program} {f pRun1Disk pPostDisk
       sep_apply (Assn.list_append ptrs.pRJ rjPre (encList D.C)).symm
       sep_apply (Assn.list_append ptrs.pRJ (rjPre ++ encList D.C) rjPost).symm
       sep_apply (congrArg (Assn.list ptrs.pRJ) hRJ_split.symm)
-      set outBuf := hp2a + heap23 + (6 * F + D.G.n + D.G.m + 2)
+      wr_set outBuf := hp2a + heap23 + (6 * F + D.G.n + D.G.m + 2)
       sep_apply (Assn.list_cons hp outBuf [R_G.encode.length])
       sep_apply (Assn.list_cons (hp + 1) R_G.encode.length [])
       sep_apply main_collapse_a (hp := hp) (extPtr := extPtr) (k := D.k)
-        (ckPtr := ckPtr) rfl (by simp) (by omega) (by omega)
+        (ckPtr := ckPtr) rfl (by simp) (by wr_omega) (by wr_omega)
       sep_apply main_collapse_b (hp := hp) (ckEnd := ckPtr + D.capKind.length)
         (coPtr := coPtr) (pRcap := pRcap) (rLen := R_cap.encode.length)
         (hp2a := hp2a) (outBuf := outBuf)
-        (by omega) hCK_le_co hCO_le_rc hpRcap_hi (by omega)
+        (by wr_omega) hCK_le_co hCO_le_rc hpRcap_hi (by wr_omega)
       sep_apply (show Assn.block (outBuf + R_G.encode.length) (outCap - R_G.encode.length) =
           Assn.block (outBuf + R_G.encode.length) (hp2a + (heap23 + heap4) - (outBuf + R_G.encode.length)) from by
-        congr 1; omega)
+        congr 1; wr_omega)
       dsimp only [liftSpec, liftInputAssn, LiftPtrs.toList]
       sep_step
 

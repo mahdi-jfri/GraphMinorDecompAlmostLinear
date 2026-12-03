@@ -48,10 +48,10 @@ private lemma lhRunSphStep_scr_split (a c1 c2 N L capCi capMid capD F L2 : ℕ)
   have hsum : lhRunSphLevelStepScratch c1 c2 capMid capD capCi N F =
       79 + (c1 + (12 + (c2 + (N + (lhRunSphOneCycleScratch L capMid + (8 * (capCi - L) +
         (lhRunSphTraceScratch L2 F + (capD - L2)))))))) := by
-    simp only [lhRunSphLevelStepScratch, lhRunSphOneCycleScratch, lhRunSphTraceScratch]; omega
+    simp only [lhRunSphLevelStepScratch, lhRunSphOneCycleScratch, lhRunSphTraceScratch]; wr_omega
   have hTr : a + 79 + c1 + 12 + c2 + N + 70 + 4 * (2 * capCi + 1) + capMid =
       a + 79 + c1 + 12 + c2 + N + lhRunSphOneCycleScratch L capMid + 8 * (capCi - L) := by
-    simp only [lhRunSphOneCycleScratch]; omega
+    simp only [lhRunSphOneCycleScratch]; wr_omega
   rw [hsum, hTr, Assn.free_add' a 79, Assn.free_add' (a + 79) c1,
     Assn.free_add' (a + 79 + c1) 12, Assn.free_add' (a + 79 + c1 + 12) c2,
     Assn.free_add' (a + 79 + c1 + 12 + c2) N,
@@ -77,10 +77,10 @@ private lemma lhRunSphStep_scr_glue (a c1 c2 N L capCi capMid capD F L2 : ℕ)
   have hsum : lhRunSphLevelStepScratch c1 c2 capMid capD capCi N F =
       79 + (c1 + (12 + (c2 + (N + (lhRunSphOneCycleScratch L capMid + (8 * (capCi - L) +
         (lhRunSphTraceScratch L2 F + (capD - L2)))))))) := by
-    simp only [lhRunSphLevelStepScratch, lhRunSphOneCycleScratch, lhRunSphTraceScratch]; omega
+    simp only [lhRunSphLevelStepScratch, lhRunSphOneCycleScratch, lhRunSphTraceScratch]; wr_omega
   have hTr : a + 79 + c1 + 12 + c2 + N + 70 + 4 * (2 * capCi + 1) + capMid =
       a + 79 + c1 + 12 + c2 + N + lhRunSphOneCycleScratch L capMid + 8 * (capCi - L) := by
-    simp only [lhRunSphOneCycleScratch]; omega
+    simp only [lhRunSphOneCycleScratch]; wr_omega
   rw [hsum, hTr, Assn.block_add a 79, Assn.block_add (a + 79) c1,
     Assn.block_add (a + 79 + c1) 12, Assn.block_add (a + 79 + c1 + 12) c2,
     Assn.block_add (a + 79 + c1 + 12 + c2) N,
@@ -118,10 +118,10 @@ private lemma lhRunSphStep_paths_le_block (Ps : List Path) (b : ℕ) (f g : ℕ 
     have ih' := ih (b + (P.verts.length + P.edges.length)) (fun k => f (k + 1))
       (fun k => g (k + 1))
       (fun k hk => by
-        rw [hf (k + 1) (by simp only [List.length_cons]; omega), hoff]; omega)
+        rw [hf (k + 1) (by simp only [List.length_cons]; wr_omega), hoff]; wr_omega)
       (fun k hk => by
-        rw [hg (k + 1) (by simp only [List.length_cons]; omega), hoff]
-        simp only [List.getD_cons_succ]; omega)
+        rw [hg (k + 1) (by simp only [List.length_cons]; wr_omega), hoff]
+        simp only [List.getD_cons_succ]; wr_omega)
     rw [List.length_cons, List.range_succ_eq_map]
     simp only [List.map_cons, List.map_map, lhRunListArrAssn]
     rw [hoff, h0, g0, Nat.add_assoc, Assn.block_add, Assn.block_add]
@@ -148,8 +148,8 @@ private lemma lhRunSphStep_rays_fold (rIn : LhRunSphPrepRaysInput) (b : ℕ)
     lhRunListArrAssn (lhRunSphPrepRadEPtrs rIn b) ((lhRunSphPrepRads rIn).map Path.edges) *
     Assn.free (b + lhRunSphPrepRayOff rIn 8) (rIn.cap - lhRunSphPrepRayOff rIn 8) ≤
     Assn.block b rIn.cap := by
-  set Ci := lhRunSphPrepRing rIn
-  set rads := lhRunSphPrepRads rIn
+  wr_set Ci := lhRunSphPrepRing rIn
+  wr_set rads := lhRunSphPrepRads rIn
   have hR8 : rads.length = 8 := by
     simp only [rads, lhRunSphPrepRads, List.length_map]; rfl
   have hOff : ∀ k, lhRunSphPrepRayOff rIn k =
@@ -157,11 +157,11 @@ private lemma lhRunSphStep_rays_fold (rIn : LhRunSphPrepRaysInput) (b : ℕ)
   have hArr := lhRunSphStep_paths_le_block rads (b + (Ci.verts.length + Ci.edges.length))
     (fun k => b + lhRunSphPrepRayOff rIn k)
     (fun k => b + lhRunSphPrepRayOff rIn k + (rads.getD k ⟨[], []⟩).verts.length)
-    (fun k _ => by rw [hOff]; omega) (fun k _ => by rw [hOff]; omega)
+    (fun k _ => by rw [hOff]; wr_omega) (fun k _ => by rw [hOff]; wr_omega)
   rw [hR8] at hArr
   have hcap : rIn.cap = Ci.verts.length + (Ci.edges.length +
       (lhRunSphPrepRailOff rads 8 + (rIn.cap - lhRunSphPrepRayOff rIn 8))) := by
-    rw [hOff] at hCap ⊢; omega
+    rw [hOff] at hCap ⊢; wr_omega
   conv_rhs => rw [hcap, Assn.block_add, Assn.block_add, Assn.block_add]
   calc _ = Assn.list b Ci.verts * (Assn.list (b + Ci.verts.length) Ci.edges *
         ((lhRunListArrAssn (lhRunSphPrepRadVPtrs rIn b) (rads.map Path.verts) *
@@ -172,10 +172,10 @@ private lemma lhRunSphStep_rays_fold (rIn : LhRunSphPrepRaysInput) (b : ℕ)
       refine mul_le_mul' (Assn.list_le_block rfl) (mul_le_mul' (Assn.list_le_block rfl)
         (mul_le_mul' ?_ ?_))
       · rw [show b + Ci.verts.length + Ci.edges.length =
-          b + (Ci.verts.length + Ci.edges.length) by omega]
+          b + (Ci.verts.length + Ci.edges.length) by wr_omega]
         exact hArr
       · rw [show b + Ci.verts.length + Ci.edges.length + lhRunSphPrepRailOff rads 8 =
-          b + lhRunSphPrepRayOff rIn 8 by rw [hOff]; omega]
+          b + lhRunSphPrepRayOff rIn 8 by rw [hOff]; wr_omega]
         exact Assn.free_le_block _ _
 
 /-- The output buffer of `lhRunSphPrepRails` (the 4 paths, then the unused tail) fills its
@@ -192,7 +192,7 @@ private lemma lhRunSphStep_rails_fold (rails : List Path) (b cap : ℕ) (h4 : ra
     (fun _ _ => rfl) (fun _ _ => rfl)
   rw [h4] at hArr
   conv_rhs => rw [show cap = lhRunSphPrepRailOff rails 4 + (cap - lhRunSphPrepRailOff rails 4) by
-    omega, Assn.block_add]
+    wr_omega, Assn.block_add]
   exact mul_le_mul' hArr (Assn.free_le_block _ _)
 
 /-- The 79 metadata words written by `lhRunSphPrepRays` fill their block. -/
@@ -368,7 +368,7 @@ public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
         lhRunSphOneCycleScratch x.capCi x.capMid =
         pStepScr + 79 + x.capRayBuf + 12 + x.capRailBuf + x.N + 70 + 4 * (2 * x.capCi + 1) +
           x.capMid := by
-      simp only [lhRunSphOneCycleScratch]; omega
+      simp only [lhRunSphOneCycleScratch]; wr_omega
     rw [← e]; exact hTrV
   have hRayCap := hRaysV.hCap
   have hScr := hpStepScr

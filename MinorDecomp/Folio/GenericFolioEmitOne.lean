@@ -109,9 +109,9 @@ lemma encodeFlat_len_eq {k δ : ℕ} (spec : RowSpec k δ) :
   have hflat_len : ∀ es : List (ℕ × ℕ), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
     intro es; induction es with
     | nil => simp
-    | cons a t ih => simp [ih]; omega
+    | cons a t ih => simp [ih]; wr_omega
   simp only [RowSpec.encodeFlat, List.length_append, List.length_cons, hflat_len]
-  omega
+  wr_omega
 
 private lemma list_splice_twice {α : Type*} (l a b : List α) (p : ℕ)
     (hp : p + a.length + b.length ≤ l.length) :
@@ -120,13 +120,13 @@ private lemma list_splice_twice {α : Type*} (l a b : List α) (p : ℕ)
       l.take p ++ (a ++ b) ++ l.drop (p + a.length + b.length) := by
   intro l1
   have hlen1 : (l.take p ++ a).length = p + a.length := by
-    rw [List.length_append, List.length_take_of_le (by omega)]
+    rw [List.length_append, List.length_take_of_le (by wr_omega)]
   have htake : l1.take (p + a.length) = l.take p ++ a := by
     dsimp only [l1]
     rw [← hlen1, List.take_append_of_le_length (le_refl _), List.take_length]
   have hdrop : l1.drop (p + a.length + b.length) = l.drop (p + a.length + b.length) := by
     dsimp only [l1]
-    rw [List.drop_append, hlen1, List.drop_eq_nil_of_le (by rw [hlen1]; omega), List.nil_append,
+    rw [List.drop_append, hlen1, List.drop_eq_nil_of_le (by rw [hlen1]; wr_omega), List.nil_append,
       Nat.add_sub_cancel_left, List.drop_drop, Nat.add_comm]
   rw [htake, hdrop]; simp [List.append_assoc]
 
@@ -143,14 +143,14 @@ theorem gfEmitOneRow_meets {w k δ : ℕ} {p : Program} {f emitVP emitTP emitJP 
       gfEmitOneRowCost k δ x) := by
   sep_enter inp with hdrop_ex htbl_le hout_le hhead_len hom_len hjm_len
     hspec_v_w hspec_t_w hcV_w hcT_w hsV_w hsT_w htbl_w hout_w hKK_w hjm_fit houtMeta_w hw1
-  set K := k + δ
-  set emV := encLists (emitRowVerts inp.cV inp.spec)
-  set emT := encLists (emitRowTrees inp.cT inp.joinMat inp.spec)
-  set emJ := encList (emitRowJEdges inp.joinMat inp.spec)
+  wr_set K := k + δ
+  wr_set emV := encLists (emitRowVerts inp.cV inp.spec)
+  wr_set emT := encLists (emitRowTrees inp.cT inp.joinMat inp.spec)
+  wr_set emJ := encList (emitRowJEdges inp.joinMat inp.spec)
   have hrow_eq : emitRowWords inp.cV inp.cT inp.joinMat inp.spec = emV ++ emT ++ emJ := rfl
   have hrow_len : (emitRowWords inp.cV inp.cT inp.joinMat inp.spec).length = emV.length + emT.length + emJ.length := by
-    simp [hrow_eq]; omega
-  have hemJ_len : emJ.length = 1 + inp.spec.rEdges.length := by simp [emJ, encList, emitRowJEdges]; omega
+    simp [hrow_eq]; wr_omega
+  have hemJ_len : emJ.length = 1 + inp.spec.rEdges.length := by simp [emJ, encList, emitRowJEdges]; wr_omega
   have hflat_len := encodeFlat_len_eq inp.spec
   rcases hdrop_ex with ⟨tblTail, hdrop_row⟩
   have hdrop_const_ex : ∃ t, inp.tbl.drop inp.tblPos = encLists inp.spec.constituents ++ t := by
@@ -161,42 +161,48 @@ theorem gfEmitOneRow_meets {w k δ : ℕ} {p : Program} {f emitVP emitTP emitJP 
     refine ⟨tblTail, ?_⟩
     rw [list_drop_add, hdrop_row, RowSpec.encodeFlat, List.append_assoc,
       List.drop_append_of_le_length (le_refl _), List.drop_length, List.nil_append]
-  have htbl_c : inp.tblPos + (encLists inp.spec.constituents).length ≤ inp.tbl.length := by omega
-  have htbl_j : inp.tblPos + (encLists inp.spec.constituents).length + 1 + 2 * inp.spec.rEdges.length ≤ inp.tbl.length := by omega
+  have htbl_c : inp.tblPos + (encLists inp.spec.constituents).length ≤ inp.tbl.length := by wr_omega
+  have htbl_j : inp.tblPos + (encLists inp.spec.constituents).length + 1 + 2 * inp.spec.rEdges.length ≤ inp.tbl.length := by wr_omega
   have hout_v : inp.outPos + (encLists (emitRowVerts inp.cV inp.spec)).length ≤ inp.outArr.length := by
-    change inp.outPos + emV.length ≤ inp.outArr.length; omega
+    change inp.outPos + emV.length ≤ inp.outArr.length; wr_omega
   generalize hPost : (fun (o : Outcome) (_ : Regs) =>
       ((gfEmitOneRowSpec w k δ).withCost fun x _ => gfEmitOneRowCost k δ x).post inp
         [K, tblA, inp.tblPos, cVOffA, cVBufA, cTOffA, cTBufA, joinMatA, headA, outA, inp.outPos, outMeta] o.value) = postFn
   -- Step 1: `emitVP`
   sep_step from (inp.tbl, inp.tblPos, inp.spec, inp.cV, inp.cVTail, inp.outArr, inp.outPos, inp.headArr, inp.omArr)
   clear heV
-  sep_step -- outPos := mem[outMeta + 1]
+  sep_step with houtPos_r -- outPos := mem[outMeta + 1]
+  -- simplify loaded outPos
+  have houtPos_eq : outPos = inp.outPos + emV.length := by
+    simpa only [List.getElem_cons_succ, List.getElem_cons_zero] using houtPos_r
   obtain ⟨outArr1, houtArr1_def⟩ :
       ∃ b, inp.outArr.take inp.outPos ++ emV ++ inp.outArr.drop (inp.outPos + emV.length) = b := ⟨_, rfl⟩
   sep_apply (congrArg (Assn.list outA) houtArr1_def)
   have houtArr1_len : outArr1.length = inp.outArr.length := by
-    rw [← houtArr1_def, List.length_append, List.length_append, List.length_take_of_le (by omega), List.length_drop]; omega
+    rw [← houtArr1_def, List.length_append, List.length_append, List.length_take_of_le (by wr_omega), List.length_drop]; wr_omega
   -- Step 2: `emitTP`
   have hout_t : inp.outPos + emV.length + (encLists (emitRowTrees inp.cT inp.joinMat inp.spec)).length ≤ outArr1.length := by
-    change inp.outPos + emV.length + emT.length ≤ outArr1.length; omega
+    change inp.outPos + emV.length + emT.length ≤ outArr1.length; wr_omega
   sep_step from (inp.tbl, inp.tblPos, inp.spec, inp.cT, inp.cTTail, inp.joinMat, outArr1, inp.outPos + emV.length,
     [inp.tblPos + (encLists inp.spec.constituents).length, inp.outPos + emV.length])
   clear heT
   sep_step -- tblPos := mem[outMeta]
-  sep_step -- outPos := mem[outMeta + 1]
+  sep_step with houtPos1_r -- outPos := mem[outMeta + 1]
+  -- simplify loaded outPos_1
+  have houtPos1_eq : outPos_1 = inp.outPos + emV.length + emT.length := by
+    simpa only [List.getElem_cons_succ, List.getElem_cons_zero] using houtPos1_r
   obtain ⟨outArr2, houtArr2_def⟩ :
       ∃ b, inp.outArr.take inp.outPos ++ (emV ++ emT) ++ inp.outArr.drop (inp.outPos + emV.length + emT.length) = b := ⟨_, rfl⟩
   have houtArr2_from :
       outArr1.take (inp.outPos + emV.length) ++ emT ++ outArr1.drop (inp.outPos + emV.length + emT.length) = outArr2 := by
     rw [← houtArr2_def, ← houtArr1_def]
-    exact list_splice_twice inp.outArr emV emT inp.outPos (by omega)
+    exact list_splice_twice inp.outArr emV emT inp.outPos (by wr_omega)
   sep_apply (congrArg (Assn.list outA) houtArr2_from)
   have houtArr2_len : outArr2.length = inp.outArr.length := by
     rw [← houtArr2_def, List.length_append, List.length_append, List.length_append,
-      List.length_take_of_le (by omega), List.length_drop]; omega
+      List.length_take_of_le (by wr_omega), List.length_drop]; wr_omega
   -- Step 3: `emitJP`
-  have hout_j : inp.outPos + emV.length + emT.length + 1 + inp.spec.rEdges.length ≤ outArr2.length := by omega
+  have hout_j : inp.outPos + emV.length + emT.length + 1 + inp.spec.rEdges.length ≤ outArr2.length := by wr_omega
   sep_step from (inp.tbl, inp.tblPos + (encLists inp.spec.constituents).length, inp.spec,
     inp.headArr.drop inp.spec.rN, inp.joinMat, outArr2, inp.outPos + emV.length + emT.length,
     [inp.tblPos + (encLists inp.spec.constituents).length, inp.outPos + emV.length + emT.length])
@@ -207,7 +213,7 @@ theorem gfEmitOneRow_meets {w k δ : ℕ} {p : Program} {f emitVP emitTP emitJP 
         outArr2.drop (inp.outPos + emV.length + emT.length + emJ.length) =
       inp.outArr.take inp.outPos ++ emitRowWords inp.cV inp.cT inp.joinMat inp.spec ++
         inp.outArr.drop (inp.outPos + (emitRowWords inp.cV inp.cT inp.joinMat inp.spec).length) := by
-    have hsp := list_splice_twice inp.outArr (emV ++ emT) emJ inp.outPos (by simp; omega)
+    have hsp := list_splice_twice inp.outArr (emV ++ emT) emJ inp.outPos (by simp; wr_omega)
     rw [List.length_append, ← Nat.add_assoc] at hsp
     rw [houtArr2_def] at hsp
     rw [hrow_len, hrow_eq, ← List.append_assoc]
@@ -217,17 +223,17 @@ theorem gfEmitOneRow_meets {w k δ : ℕ} {p : Program} {f emitVP emitTP emitJP 
        inp.outPos + emV.length + emT.length + emJ.length] =
       [inp.tblPos + inp.spec.encodeFlat.length,
        inp.outPos + (emitRowWords inp.cV inp.cT inp.joinMat inp.spec).length] := by
-    rw [hflat_len, hrow_len]; simp; exact ⟨by omega, by omega⟩
+    rw [hflat_len, hrow_len]; simp; exact ⟨by wr_omega, by wr_omega⟩
   sep_apply (congrArg (Assn.list outA) houtArr3_eq)
   sep_apply (congrArg (Assn.list outMeta) hom_eq)
-  refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   rw [← hPost]
   unfold gfEmitOneRowSpec; dsimp only [Spec.withCost]
   sep_exists tblA, cVOffA, cVBufA, cTOffA, cTBufA, joinMatA, headA, outA, outMeta,
     inp.spec.constituents.map (fun cs => cs.headD 0) ++ inp.headArr.drop inp.spec.rN
-  · unfold gfEmitOneRowCost; push_cast; omega
+  · unfold gfEmitOneRowCost; push_cast; wr_omega
   · simp only [List.length_append, List.length_map, inp.spec.constituents_len, List.length_drop, hhead_len]
-    have := inp.spec.rN_le; omega
+    have := inp.spec.rN_le; wr_omega
 
 end
 

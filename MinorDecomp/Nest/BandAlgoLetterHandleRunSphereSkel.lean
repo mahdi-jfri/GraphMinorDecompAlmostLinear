@@ -65,8 +65,8 @@ structure LhRunSphSkelValid (w : ℕ) (x : LhRunSphSkelInput)
   hSlotLens : x.slots.map List.length = [x.srcFA, x.srcFR1, x.srcFA, x.srcFR0,
     x.srcFA, x.srcFR1, x.srcFA, x.srcFR0]
   hPasteVal : LhRunPasteRingValid (lhRunSphSkelMap x.corners x.edges) x.pcs
-  hSlotLe : ∀ i (hi : i < 8), ∀ z ∈ x.slots.getD i [], z ≤ (x.pcs[i]'(by omega)).2.1.F
-  hPPFit : ∀ i (hi : i < 8), x.piecePtrs.getD i 0 + 1 + 4 * (x.pcs[i]'(by omega)).2.1.F < 2 ^ w
+  hSlotLe : ∀ i (hi : i < 8), ∀ z ∈ x.slots.getD i [], z ≤ (x.pcs[i]'(by wr_omega)).2.1.F
+  hPPFit : ∀ i (hi : i < 8), x.piecePtrs.getD i 0 + 1 + 4 * (x.pcs[i]'(by wr_omega)).2.1.F < 2 ^ w
   hOFit : ∀ i < 8, x.otnPtrs.getD i 0 + (x.slots.getD i []).length < 2 ^ w
   hpP : pPieces + 8 < 2 ^ w
   hpX : pXs + 8 < 2 ^ w
@@ -162,21 +162,21 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
   obtain ⟨hC16, hE24, hCLt, hELt, hpC, hpO, hpFl, hP8, hS8, hPP8, hOP8, hPcsFst, hSlotLens,
     hPasteVal, hSlotLe, hPPFit, hOFit, hpP, hpX, hpOt, hhpFit, hpOut, hTotFit, hw128⟩ := hVal
   dsimp only [lhRunSphSkelCost, lhRunSphSkelSpace] at *
-  set B := lhRunSphSkelMap corners edges
-  set spA := lhRunSphSkelASpace edges.flatten.length
-  set spB := lhRunSphSkelBSpace B pcs srcFA srcFR0 srcFR1
-  set space := 1 + spA + spB
+  wr_set B := lhRunSphSkelMap corners edges
+  wr_set spA := lhRunSphSkelASpace edges.flatten.length
+  wr_set spB := lhRunSphSkelBSpace B pcs srcFA srcFR0 srcFR1
+  wr_set space := 1 + spA + spB
   have hBF : B.F = 96 + 4 * edges.flatten.length := lhRunSphSkelMap_F corners edges hE24
   have hspSplit : Assn.free hp (space + rem) =
       Assn.free hp 1 * Assn.free (hp + 1) (spA + (spB + rem)) := by
     calc Assn.free hp (space + rem)
-        = Assn.free hp (1 + (spA + (spB + rem))) := by congr 1; dsimp only [space]; omega
+        = Assn.free hp (1 + (spA + (spB + rem))) := by congr 1; dsimp only [space]; wr_omega
       _ = Assn.free hp 1 * Assn.free (hp + 1) (spA + (spB + rem)) := lhRunSph_free_peel hp 1 _
   sep_apply hspSplit
   sep_step; sep_step
   have hAVal : LhRunSphSkelAValid w ⟨corners, edges, spB + rem⟩ pCorners pOffs pFlat (hp + 1) hp :=
-    ⟨hC16, hE24, hCLt, hELt, hpC, hpO, hpFl, by dsimp only [space, spA, spB] at hhpFit ⊢; omega,
-     by dsimp only [space, spA, spB] at hhpFit; omega, hw128⟩
+    ⟨hC16, hE24, hCLt, hELt, hpC, hpO, hpFl, by dsimp only [space, spA, spB] at hhpFit ⊢; wr_omega,
+     by dsimp only [space, spA, spB] at hhpFit; wr_omega, hw128⟩
   sep_step from (⟨corners, edges, spB + rem⟩ : LhRunSphSkelAInput)
   have hhp2Eq : hp2 = hp + 1 + spA := by dsimp only [spA]; exact hhp2
   have hpSkelLo : hp + 1 ≤ pSkelEnc := h_1
@@ -190,19 +190,19 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
   rw [hpSkelEq] at *
   have hBFit : pSkelEnc + 1 + 4 * B.F < 2 ^ w := by
     have hel : B.encode.length = 1 + 4 * B.F := nodeMap_encode_length B
-    dsimp only [space, spA, spB] at hhpFit; omega
-  have hB32 : 32 ≤ B.F := by rw [hBF]; omega
+    dsimp only [space, spA, spB] at hhpFit; wr_omega
+  have hB32 : 32 ≤ B.F := by rw [hBF]; wr_omega
   have hBVal : LhRunSphSkelBValid w
       ⟨B, pcs, slots, srcFA, srcFR0, srcFR1, piecePtrs, otnPtrs, rem⟩
       pSkelEnc pPieces pXs pOtns hp2 pOut :=
     ⟨hP8, hS8, hPP8, hOP8, hPcsFst, hSlotLens, hPasteVal, hB32,
      hSlotLe, hPPFit, hOFit, hBFit, hpP, hpX, hpOt,
-     by dsimp only [space, spA, spB] at hhpFit ⊢; omega, hpOut, hTotFit, by omega⟩
+     by dsimp only [space, spA, spB] at hhpFit ⊢; wr_omega, hpOut, hTotFit, by wr_omega⟩
   sep_step from (⟨B, pcs, slots, srcFA, srcFR0, srcFR1, piecePtrs, otnPtrs, rem⟩ : LhRunSphSkelBInput)
-  set res := letterPasteRingDet B pcs
-  set totSlots := 4 * srcFA + 2 * srcFR0 + 2 * srcFR1
-  set lifted := (List.range 8).map fun j => (slots.getD j []).map (res.2.2.getD j id)
-  set liftedPtrs := (List.range 8).map fun j => hp2 + 26 + (slots.take j).flatten.length
+  wr_set res := letterPasteRingDet B pcs
+  wr_set totSlots := 4 * srcFA + 2 * srcFR0 + 2 * srcFR1
+  wr_set lifted := (List.range 8).map fun j => (slots.getD j []).map (res.2.2.getD j id)
+  wr_set liftedPtrs := (List.range 8).map fun j => hp2 + 26 + (slots.take j).flatten.length
   have hhp3Lo : hp2 ≤ hp3 := by assumption
   have hhp3Hi : hp3 ≤ hp2 + spB := by assumption
   have hBBlk : Assn.list pSphEnc res.1.encode * Assn.list (hp2 + 8) liftedPtrs *
@@ -215,8 +215,8 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
     have h0 : Assn.list hp [pSkelEnc] ≤ Assn.block hp 1 := Assn.list_le_block rfl
     have hall : Assn.block hp 1 * Assn.block (hp + 1) (hp2 - (hp + 1)) * Assn.block hp2 8 =
         Assn.block hp (hp2 - hp + 8) := by
-      rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega)]
-      congr 1; omega
+      rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega)]
+      congr 1; wr_omega
     rw [← hall]
     calc _ = Assn.list hp [pSkelEnc] *
           (Assn.block (hp + 1) (pSkelEnc - (hp + 1)) * Assn.list pSkelEnc B.encode) *
@@ -227,9 +227,9 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
       (Assn.block hp (hp2 - hp + 8) * Assn.block (hp2 + 16) 10 *
         Assn.block (hp2 + 26 + totSlots) 1 * pasteJunk) ≤ Assn.block hp (hp3 - hp) := by
     have hsp : Assn.block hp (hp2 - hp + 8) = Assn.block hp (hp2 - hp) * Assn.block hp2 8 :=
-      (lhRunSph_block_add_eq (by omega)).symm
+      (lhRunSph_block_add_eq (by wr_omega)).symm
     have hcomb : Assn.block hp (hp2 - hp) * Assn.block hp2 (hp3 - hp2) = Assn.block hp (hp3 - hp) := by
-      rw [lhRunSph_block_add_eq (by omega)]; congr 1; omega
+      rw [lhRunSph_block_add_eq (by wr_omega)]; congr 1; wr_omega
     rw [hsp, ← hcomb]
     calc _ = Assn.block hp (hp2 - hp) *
           (Assn.list pSphEnc res.1.encode * Assn.list (hp2 + 8) liftedPtrs *
@@ -240,7 +240,7 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
   have hRemEq : hp2 + spB + rem - hp3 =
       hp + lhRunSphSkelSpace ⟨corners, edges, pcs, slots, srcFA, srcFR0, srcFR1,
         piecePtrs, otnPtrs, rem⟩ + rem - hp3 := by
-    dsimp only [lhRunSphSkelSpace, spA, spB, B]; omega
+    dsimp only [lhRunSphSkelSpace, spA, spB, B]; wr_omega
   sep_apply hPreCollapse
   sep_apply (show Assn.free hp3 (hp2 + spB + rem - hp3) =
       Assn.free hp3 (hp + lhRunSphSkelSpace ⟨corners, edges, pcs, slots, srcFA, srcFR0, srcFR1,
@@ -268,6 +268,6 @@ public theorem lhRunSphereSkelPaste_meets {w : ℕ} {p : Program} {fn skelAP ske
       Assn.list pOut [pSphEnc, res.2.1 0, res.2.1 32,
         hp + 1 + lhRunSphSkelASpace edges.flatten.length + 8] by rw [hhp2Sub])
   sep_step
-  dsimp only [lhRunSphSkelSpace, spA, spB, space, B] at *; omega
+  dsimp only [lhRunSphSkelSpace, spA, spB, space, B] at *; wr_omega
 
 end MinorDecomp

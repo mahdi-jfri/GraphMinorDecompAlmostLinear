@@ -144,7 +144,7 @@ private lemma scatterIdx_getElem_of_nodup (N : ℕ) (vs : List ℕ) (hnd : vs.No
   | zero => intro u hu; simp [scatterIdx]
   | succ k ih =>
     intro u hu
-    have hkLt : k < vs.length := by omega
+    have hkLt : k < vs.length := by wr_omega
     have hvkEq : vs.getD k 0 = vs[k]'hkLt := List.getD_eq_getElem vs 0 hkLt
     have hvkLt : vs[k]'hkLt < N := hlt _ (List.getElem_mem hkLt)
     have htake : vs.take (k + 1) = vs.take k ++ [vs[k]'hkLt] :=
@@ -155,7 +155,7 @@ private lemma scatterIdx_getElem_of_nodup (N : ℕ) (vs : List ℕ) (hnd : vs.No
       simp only [List.getElem_set_self, htake, List.mem_append, List.mem_singleton, or_true,
         ↓reduceIte, hnd.idxOf_getElem k hkLt]
     · have hne : u ≠ vs[k]'hkLt := Ne.symm heq
-      simp only [List.getElem_set_ne heq, ih (by omega) u hu, htake, List.mem_append,
+      simp only [List.getElem_set_ne heq, ih (by wr_omega) u hu, htake, List.mem_append,
         List.mem_singleton, hne, or_false]
 
 private lemma clearIdx_succ (m vs : List ℕ) (k : ℕ) :
@@ -182,7 +182,7 @@ private lemma clearIdx_full_eq_replicate (N : ℕ) (vs : List ℕ) (hnd : vs.Nod
         scatterIdx_getElem_of_nodup N vs hnd hlt vs.length le_rfl u hu
     | succ k ih =>
       intro u hu
-      have hkLt : k < vs.length := by omega
+      have hkLt : k < vs.length := by wr_omega
       have hvkEq : vs.getD k 0 = vs[k]'hkLt := List.getD_eq_getElem vs 0 hkLt
       have htake : vs.take (k + 1) = vs.take k ++ [vs[k]'hkLt] :=
         List.take_succ_eq_append_getElem hkLt
@@ -192,7 +192,7 @@ private lemma clearIdx_full_eq_replicate (N : ℕ) (vs : List ℕ) (hnd : vs.Nod
         simp only [List.getElem_set_self, htake, List.mem_append, List.mem_singleton, or_true,
           ↓reduceIte]
       · have hne : u ≠ vs[k]'hkLt := Ne.symm heq
-        simp only [List.getElem_set_ne heq, ih (by omega) u hu, htake, List.mem_append,
+        simp only [List.getElem_set_ne heq, ih (by wr_omega) u hu, htake, List.mem_append,
           List.mem_singleton, hne, or_false]
   apply List.ext_getElem
   · rw [clearIdx_length, scatterIdx_length, List.length_replicate]
@@ -216,11 +216,11 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
   rcases hV with ⟨hNodup, hCiLt, hR8, hRP8, hC8, hCMem, hRadOmLt,
     hpCV, hpMask, hpOmM, hpRVP, hpRVL, hRadFit, hpCont, hpOutF, hpOutPos, hw8⟩
   dsimp only [lhRunSphChordPathsWCutsPosCost] at *
-  set L := ciVerts.length with hL
-  set radVs := rads.map Path.verts
+  wr_set L := ciVerts.length with hL
+  wr_set radVs := rads.map Path.verts
   have hRV8 : radVs.length = 8 := by simp [radVs, hR8]
-  set fs := rads.map fun P => bandCutDet P omMask
-  set pos := conts.map fun u => ciVerts.idxOf u
+  wr_set fs := rads.map fun P => bandCutDet P omMask
+  wr_set pos := conts.map fun u => ciVerts.idxOf u
   let prefF (j : ℕ) : List ℕ := fs.take j ++ List.replicate (8 - j) 0
   let prefP (j : ℕ) : List ℕ := pos.take j ++ List.replicate (8 - j) 0
   sep_apply (show Assn.free pOutF 8 = Assn.list pOutF (prefF 0) from rfl)
@@ -238,43 +238,43 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
       lhRunListArrAssn radVP radVs, Assn.list pCont conts,
       Assn.list pOutF (prefF j), Assn.list pOutPos (prefP 0)]⟩)
     with ⟨pV0, lV0, fj0⟩
-  · have hj : j < 8 := by omega
-    have hSplit := lhRunListArrAssn_split radVP radVs (i := j) (by omega) (by omega)
+  · have hj : j < 8 := by wr_omega
+    have hSplit := lhRunListArrAssn_split radVP radVs (i := j) (by wr_omega) (by wr_omega)
     sep_apply hSplit
     sep_step; sep_step
-    have hPeq : rads[j]'(by omega) = rads.getD j ⟨[], []⟩ :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hVeq : radVs[j]'(by omega) = (rads[j]'(by omega)).verts := by simp [radVs]
-    have hpVeq : radVP[j]'(by omega) = radVP.getD j 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hRadOmJ : ∀ v ∈ (rads[j]'(by omega)).verts, v < omMask.length := by
+    have hPeq : rads[j]'(by wr_omega) = rads.getD j ⟨[], []⟩ :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hVeq : radVs[j]'(by wr_omega) = (rads[j]'(by wr_omega)).verts := by simp [radVs]
+    have hpVeq : radVP[j]'(by wr_omega) = radVP.getD j 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hRadOmJ : ∀ v ∈ (rads[j]'(by wr_omega)).verts, v < omMask.length := by
       rw [hPeq]; exact hRadOmLt j hj
-    have hRadFitJ : radVP[j]'(by omega) + (rads[j]'(by omega)).verts.length < 2 ^ w := by
+    have hRadFitJ : radVP[j]'(by wr_omega) + (rads[j]'(by wr_omega)).verts.length < 2 ^ w := by
       rw [hpVeq, hPeq]; exact hRadFit j hj
-    sep_apply (show Assn.list (radVP.getD j 0) (radVs[j]'(by omega)) =
-        Assn.list (radVP[j]'(by omega)) (rads[j]'(by omega)).verts by rw [hpVeq, hVeq])
-    have hlVeq : lV = (rads[j]'(by omega)).verts.length := by rw [hlV]; simp [radVs]
-    have hpfL : (prefF j).length = 8 := by simp [prefF, fs, hR8]; omega
-    sep_step from (rads[j]'(by omega), omMask)
+    sep_apply (show Assn.list (radVP.getD j 0) (radVs[j]'(by wr_omega)) =
+        Assn.list (radVP[j]'(by wr_omega)) (rads[j]'(by wr_omega)).verts by rw [hpVeq, hVeq])
+    have hlVeq : lV = (rads[j]'(by wr_omega)).verts.length := by rw [hlV]; simp [radVs]
+    have hpfL : (prefF j).length = 8 := by simp [prefF, fs, hR8]; wr_omega
+    sep_step from (rads[j]'(by wr_omega), omMask)
     subst hfj
-    sep_apply (show Assn.list (radVP[j]'(by omega)) (rads[j]'(by omega)).verts =
-        Assn.list (radVP.getD j 0) (radVs[j]'(by omega)) by rw [hpVeq, hVeq])
+    sep_apply (show Assn.list (radVP[j]'(by wr_omega)) (rads[j]'(by wr_omega)).verts =
+        Assn.list (radVP.getD j 0) (radVs[j]'(by wr_omega)) by rw [hpVeq, hVeq])
     sep_apply hSplit.symm
-    have hSetF : (prefF j).set j (bandCutDet (rads[j]'(by omega)) omMask) = prefF (j + 1) := by
+    have hSetF : (prefF j).set j (bandCutDet (rads[j]'(by wr_omega)) omMask) = prefF (j + 1) := by
       dsimp only [prefF]
-      have hsub : 8 - j = 1 + (8 - (j + 1)) := by omega
-      have htlen : (fs.take j).length = j := by simp [fs, hR8]; omega
+      have hsub : 8 - j = 1 + (8 - (j + 1)) := by wr_omega
+      have htlen : (fs.take j).length = j := by simp [fs, hR8]; wr_omega
       rw [hsub, List.replicate_add, List.replicate_one, List.set_append]
       simp only [htlen, lt_self_iff_false, ↓reduceIte, Nat.sub_self, List.cons_append,
         List.nil_append, List.set_cons_zero]
-      rw [List.take_succ_eq_append_getElem (by simp [fs, hR8]; omega)]
+      rw [List.take_succ_eq_append_getElem (by simp [fs, hR8]; wr_omega)]
       simp [fs, List.append_assoc]
     have hDrop : (radVs.drop j).flatten.length =
-        (rads[j]'(by omega)).verts.length + (radVs.drop (j + 1)).flatten.length := by
-      rw [List.drop_eq_getElem_cons (by omega), List.flatten_cons, List.length_append]
+        (rads[j]'(by wr_omega)).verts.length + (radVs.drop (j + 1)).flatten.length := by
+      rw [List.drop_eq_getElem_cons (by wr_omega), List.flatten_cons, List.length_append]
       simp [radVs]
     sep_step
-    dsimp only [rem1]; omega
+    dsimp only [rem1]; wr_omega
   · have hpf8 : prefF 8 = fs := by simp [prefF, fs, hR8]
     rw [hpf8]
     -- Loop 2: scatter cycle indices into pMask
@@ -289,7 +289,7 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
         lhRunListArrAssn radVP radVs, Assn.list pCont conts,
         Assn.list pOutF fs, Assn.list pOutPos (prefP 0)]⟩)
       with v0
-    · have hd : d < L := by omega
+    · have hd : d < L := by wr_omega
       have hvdLt : ciVerts[d]'hd < N := hCiLt _ (List.getElem_mem hd)
       have hScL : (scatterIdx N ciVerts d).length = N := scatterIdx_length N ciVerts d
       sep_step; sep_step
@@ -308,26 +308,26 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
           lhRunListArrAssn radVP radVs, Assn.list pCont conts,
           Assn.list pOutF fs, Assn.list pOutPos (prefP j)]⟩)
         with ⟨u0, k0⟩
-      · have hj : j < 8 := by omega
-        have huMem : conts[j]'(by omega) ∈ ciVerts := by
-          rw [← List.getD_eq_getElem conts 0 (by omega)]; exact hCMem j hj
-        have huLt : conts[j]'(by omega) < N := hCiLt _ huMem
+      · have hj : j < 8 := by wr_omega
+        have huMem : conts[j]'(by wr_omega) ∈ ciVerts := by
+          rw [← List.getD_eq_getElem conts 0 (by wr_omega)]; exact hCMem j hj
+        have huLt : conts[j]'(by wr_omega) < N := hCiLt _ huMem
         have hScL : (scatterIdx N ciVerts L).length = N := scatterIdx_length N ciVerts L
-        have hScU : (scatterIdx N ciVerts L)[conts[j]'(by omega)]'(by omega) =
-            ciVerts.idxOf (conts[j]'(by omega)) := by
+        have hScU : (scatterIdx N ciVerts L)[conts[j]'(by wr_omega)]'(by wr_omega) =
+            ciVerts.idxOf (conts[j]'(by wr_omega)) := by
           have h := scatterIdx_getElem_of_nodup N ciVerts hNodup hCiLt L le_rfl
-            (conts[j]'(by omega)) huLt
+            (conts[j]'(by wr_omega)) huLt
           simpa [L, List.take_length, huMem] using h
-        have hppL : (prefP j).length = 8 := by simp [prefP, pos, hC8]; omega
+        have hppL : (prefP j).length = 8 := by simp [prefP, pos, hC8]; wr_omega
         sep_step; sep_step; sep_step
-        have hSetP : (prefP j).set j (ciVerts.idxOf (conts[j]'(by omega))) = prefP (j + 1) := by
+        have hSetP : (prefP j).set j (ciVerts.idxOf (conts[j]'(by wr_omega))) = prefP (j + 1) := by
           dsimp only [prefP]
-          have hsub : 8 - j = 1 + (8 - (j + 1)) := by omega
-          have htlen : (pos.take j).length = j := by simp [pos, hC8]; omega
+          have hsub : 8 - j = 1 + (8 - (j + 1)) := by wr_omega
+          have htlen : (pos.take j).length = j := by simp [pos, hC8]; wr_omega
           rw [hsub, List.replicate_add, List.replicate_one, List.set_append]
           simp only [htlen, lt_self_iff_false, ↓reduceIte, Nat.sub_self, List.cons_append,
             List.nil_append, List.set_cons_zero]
-          rw [List.take_succ_eq_append_getElem (by simp [pos, hC8]; omega)]
+          rw [List.take_succ_eq_append_getElem (by simp [pos, hC8]; wr_omega)]
           simp [pos, List.append_assoc]
         rw [hk, hScU, hSetP]
       · have hpp8 : prefP 8 = pos := by simp [prefP, pos, hC8]
@@ -345,7 +345,7 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
             lhRunListArrAssn radVP radVs, Assn.list pCont conts,
             Assn.list pOutF fs, Assn.list pOutPos pos]⟩)
           with v1
-        · have hd : d < L := by omega
+        · have hd : d < L := by wr_omega
           have hvdLt : ciVerts[d]'hd < N := hCiLt _ (List.getElem_mem hd)
           have hClL : (clearIdx (scatterIdx N ciVerts L) ciVerts d).length = N := by
             rw [clearIdx_length, scatterIdx_length]
@@ -358,8 +358,8 @@ theorem lhRunSphChordPathsWCutsPos_meets {w : ℕ} {p : Program} {fn findCutP : 
             clearIdx_full_eq_replicate N ciVerts hNodup hCiLt
           rw [hClr]
           sep_step
-    · dsimp only [rem1]; omega
-  · dsimp only [rem1]; simp only [List.drop_zero]; omega
+    · dsimp only [rem1]; wr_omega
+  · dsimp only [rem1]; simp only [List.drop_zero]; wr_omega
 
 end
 

@@ -92,10 +92,10 @@ lemma KwKey.lcCond {s k : ℕ} {A X Z B : Finset ℕ} (h : KwKey G s k A X Z B) 
     have h1 := Finset.card_sdiff_add_card_eq_card h.zb
     unfold HGraph.lam
     have := h.lam
-    omega
-  refine ⟨h.inc, h.cand.subset_edges, ?_, h.zb, by omega, h.comp⟩
+    wr_omega
+  refine ⟨h.inc, h.cand.subset_edges, ?_, h.zb, by wr_omega, h.comp⟩
   have := h.cand.2
-  omega
+  wr_omega
 
 /-- **Every key comes from a guess**, for `G` unbreakable on a closed set `R` that contains `A`.
 When `Ā` is not `k`-well-linked, some list of digits for the list `bdl` of `bd(A)` gives the pair

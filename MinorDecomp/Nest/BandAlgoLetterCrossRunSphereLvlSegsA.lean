@@ -283,25 +283,25 @@ public lemma lcRunLvlSegs_encParts_split4 (p : ℕ) (ls : List (List ℕ)) {i j 
       Assn.list (p + s4) P4 *
       Assn.list (p + s4 + P4.length) (E.drop (s4 + P4.length)) := by
   intro E s1 P1 s2 P2 s3 P3 s4 P4
-  have h12 := lcRun_encParts_split2 p ls hij (by omega)
+  have h12 := lcRun_encParts_split2 p ls hij (by wr_omega)
   have h23 : s2 + P2.length ≤ s3 := by
-    have h1 : s2 + P2.length = partStart ls (j + 1) := (partStart_succ ls (by omega)).symm
-    rw [h1]; exact partStart_mono ls (by omega)
+    have h1 : s2 + P2.length = partStart ls (j + 1) := (partStart_succ ls (by wr_omega)).symm
+    rw [h1]; exact partStart_mono ls (by wr_omega)
   have h34le : s3 + P3.length ≤ s4 := by
-    have h1 : s3 + P3.length = partStart ls (k + 1) := (partStart_succ ls (by omega)).symm
-    rw [h1]; exact partStart_mono ls (by omega)
+    have h1 : s3 + P3.length = partStart ls (k + 1) := (partStart_succ ls (by wr_omega)).symm
+    rw [h1]; exact partStart_mono ls (by wr_omega)
   have h4E : s4 + P4.length ≤ E.length := partStart_add_le ls hl
-  have hSl3 : (E.drop s3).take P3.length = P3 := encParts_drop_take ls (by omega)
+  have hSl3 : (E.drop s3).take P3.length = P3 := encParts_drop_take ls (by wr_omega)
   have hSl4 : (E.drop s4).take P4.length = P4 := encParts_drop_take ls hl
   have hTail : E.drop (s2 + P2.length) =
       (E.drop (s2 + P2.length)).take (s3 - (s2 + P2.length)) ++ P3 ++
       (E.drop (s3 + P3.length)).take (s4 - (s3 + P3.length)) ++ P4 ++ E.drop (s4 + P4.length) := by
     have ha := (List.take_append_drop (s3 - (s2 + P2.length)) (E.drop (s2 + P2.length))).symm
-    rw [List.drop_drop, show s2 + P2.length + (s3 - (s2 + P2.length)) = s3 by omega] at ha
+    rw [List.drop_drop, show s2 + P2.length + (s3 - (s2 + P2.length)) = s3 by wr_omega] at ha
     have hb := (List.take_append_drop P3.length (E.drop s3)).symm
     rw [hSl3, List.drop_drop] at hb
     have hc := (List.take_append_drop (s4 - (s3 + P3.length)) (E.drop (s3 + P3.length))).symm
-    rw [List.drop_drop, show s3 + P3.length + (s4 - (s3 + P3.length)) = s4 by omega] at hc
+    rw [List.drop_drop, show s3 + P3.length + (s4 - (s3 + P3.length)) = s4 by wr_omega] at hc
     have hd := (List.take_append_drop P4.length (E.drop s4)).symm
     rw [hSl4, List.drop_drop] at hd
     calc E.drop (s2 + P2.length)
@@ -325,13 +325,13 @@ public lemma lcRunLvlSegs_encParts_split4 (p : ℕ) (ls : List (List ℕ)) {i j 
     conv_lhs => rw [hTail]
     rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append]
     simp only [List.length_append, List.length_take, List.length_drop]
-    rw [show min (s3 - (s2 + P2.length)) (E.length - (s2 + P2.length)) = s3 - (s2 + P2.length) by omega,
-      show min (s4 - (s3 + P3.length)) (E.length - (s3 + P3.length)) = s4 - (s3 + P3.length) by omega,
-      show p + s2 + P2.length + (s3 - (s2 + P2.length)) = p + s3 by omega,
-      show p + s2 + P2.length + (s3 - (s2 + P2.length) + P3.length) = p + s3 + P3.length by omega,
-      show p + s2 + P2.length + (s3 - (s2 + P2.length) + P3.length + (s4 - (s3 + P3.length))) = p + s4 by omega,
+    rw [show min (s3 - (s2 + P2.length)) (E.length - (s2 + P2.length)) = s3 - (s2 + P2.length) by wr_omega,
+      show min (s4 - (s3 + P3.length)) (E.length - (s3 + P3.length)) = s4 - (s3 + P3.length) by wr_omega,
+      show p + s2 + P2.length + (s3 - (s2 + P2.length)) = p + s3 by wr_omega,
+      show p + s2 + P2.length + (s3 - (s2 + P2.length) + P3.length) = p + s3 + P3.length by wr_omega,
+      show p + s2 + P2.length + (s3 - (s2 + P2.length) + P3.length + (s4 - (s3 + P3.length))) = p + s4 by wr_omega,
       show p + s2 + P2.length + (s3 - (s2 + P2.length) + P3.length + (s4 - (s3 + P3.length)) + P4.length) =
-        p + s4 + P4.length by omega]
+        p + s4 + P4.length by wr_omega]
   rw [h12]
   change Assn.list p (E.take s1) * Assn.list (p + s1) P1 *
       Assn.list (p + s1 + P1.length) ((E.drop (s1 + P1.length)).take (s2 - (s1 + P1.length))) *
@@ -353,7 +353,7 @@ public lemma lcRunLvlSegs_tx_split_path (p : ℕ) (Ps : List Path) {k : ℕ} (hk
         (E.drop (off + 2 + P.verts.length + P.edges.length)) := by
   intro E off P
   have hoff : off = 1 + ((Ps.take k).flatMap Path.encode).length := by
-    have hlt : k < (lcRunTxPathOffs Ps).length := by simp [lcRunTxPathOffs]; omega
+    have hlt : k < (lcRunTxPathOffs Ps).length := by simp [lcRunTxPathOffs]; wr_omega
     rw [show off = (lcRunTxPathOffs Ps).getD k 0 from rfl, List.getD_eq_getElem _ 0 hlt]
     simp [lcRunTxPathOffs]
   have hP : P = Ps[k]'hk := List.getD_eq_getElem _ _ hk
@@ -370,7 +370,7 @@ public lemma lcRunLvlSegs_tx_split_path (p : ℕ) (Ps : List Path) {k : ℕ} (hk
     simp only [List.flatMap_append, List.flatMap_cons, ← hP, Path.encode, encList,
       List.cons_append, List.nil_append, List.append_assoc]
   have hpreL : (Ps.length :: (Ps.take k).flatMap Path.encode).length = off := by
-    simp only [List.length_cons, hoff]; omega
+    simp only [List.length_cons, hoff]; wr_omega
   have htake : E.take off = Ps.length :: (Ps.take k).flatMap Path.encode := by
     rw [hEeq, List.append_assoc, List.take_left' hpreL]
   have hdrop : E.drop (off + 2 + P.verts.length + P.edges.length) =
@@ -378,28 +378,28 @@ public lemma lcRunLvlSegs_tx_split_path (p : ℕ) (Ps : List Path) {k : ℕ} (hk
     have hmidL : ((Ps.length :: (Ps.take k).flatMap Path.encode) ++
         ([P.verts.length] ++ P.verts ++ [P.edges.length] ++ P.edges)).length =
         off + 2 + P.verts.length + P.edges.length := by
-      simp only [List.length_append, List.length_singleton, hpreL]; omega
+      simp only [List.length_append, List.length_singleton, hpreL]; wr_omega
     rw [hEeq, List.drop_left' hmidL]
   rw [htake, hdrop]
   conv_lhs => rw [hEeq]
   rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append]
   simp only [List.length_append, List.length_singleton, hpreL]
   rw [show p + (off + (1 + P.verts.length + 1 + P.edges.length)) =
-      p + off + 2 + P.verts.length + P.edges.length by omega,
-    show p + off + (1 + P.verts.length) = p + off + 1 + P.verts.length by omega,
-    show p + off + (1 + P.verts.length + 1) = p + off + 2 + P.verts.length by omega]
+      p + off + 2 + P.verts.length + P.edges.length by wr_omega,
+    show p + off + (1 + P.verts.length) = p + off + 1 + P.verts.length by wr_omega,
+    show p + off + (1 + P.verts.length + 1) = p + off + 2 + P.verts.length by wr_omega]
   ac_rfl
 
 public lemma lcRunLvlSegs_encParts_start (ls : List (List ℕ)) {q : ℕ} (hq : q < ls.length) :
-    (encParts ls)[1 + q]'(by have := encParts_length ls; omega) = partStart ls q := by
-  rw [← List.getD_eq_getElem _ 0, show 1 + q = q + 1 by omega]
-  exact encParts_getD_start ls (by omega)
+    (encParts ls)[1 + q]'(by have := encParts_length ls; wr_omega) = partStart ls q := by
+  rw [← List.getD_eq_getElem _ 0, show 1 + q = q + 1 by wr_omega]
+  exact encParts_getD_start ls (by wr_omega)
 
 public lemma lcRunLvlSegs_encParts_end (ls : List (List ℕ)) {q : ℕ} (hq : q < ls.length) :
-    (encParts ls)[2 + q]'(by have := encParts_length ls; omega) =
+    (encParts ls)[2 + q]'(by have := encParts_length ls; wr_omega) =
       partStart ls q + (ls.getD q []).length := by
-  rw [← List.getD_eq_getElem _ 0, show 2 + q = (q + 1) + 1 by omega,
-    encParts_getD_start ls (by omega)]
+  rw [← List.getD_eq_getElem _ 0, show 2 + q = (q + 1) + 1 by wr_omega,
+    encParts_getD_start ls (by wr_omega)]
   exact partStart_succ ls hq
 
 public lemma lcRunLvlSegs_tx_off_le (Ps : List Path) {k : ℕ} (hk : k < Ps.length) :
@@ -407,12 +407,12 @@ public lemma lcRunLvlSegs_tx_off_le (Ps : List Path) {k : ℕ} (hk : k < Ps.leng
       (Ps.getD k ⟨[], []⟩).edges.length ≤ (Transaction.mk Ps).encode.length := by
   obtain ⟨rest, hrest⟩ := glue_path_prefix (Ps := Ps) (k := k) hk
   have hoff : (lcRunTxPathOffs Ps).getD k 0 = 1 + ((Ps.take k).flatMap Path.encode).length := by
-    have hlt : k < (lcRunTxPathOffs Ps).length := by simp [lcRunTxPathOffs]; omega
+    have hlt : k < (lcRunTxPathOffs Ps).length := by simp [lcRunTxPathOffs]; wr_omega
     rw [List.getD_eq_getElem _ 0 hlt]; simp [lcRunTxPathOffs]
   have hdrop := congrArg List.length hrest
   simp only [List.length_drop, Path.encode, encList, List.length_cons, List.length_append] at hdrop
   have hP : Ps.getD k ⟨[], []⟩ = Ps[k]'hk := List.getD_eq_getElem _ _ hk
-  rw [← hP] at hdrop; omega
+  rw [← hP] at hdrop; wr_omega
 
 public lemma lcRunLvlSegs_midA_lengths (u : LcRunLvlSegsInput)
     (hRaEL : (u.rails_S.getD (2 + u.i) ⟨[], []⟩).edges.length + 1 =
@@ -438,7 +438,7 @@ public lemma lcRunLvlSegs_midA_lengths (u : LcRunLvlSegsInput)
   · simp only [LcRunLvlSegsInput.midA, lcMidPath, Path.append, Path.reverse,
       Path.subpath_verts_length, Path.subpath_edges_length, List.length_append,
       List.length_reverse, List.length_tail]
-    omega
+    wr_omega
 
 public lemma lcRunLvlSegs_arcG_lengths (u : LcRunLvlSegsInput)
     (huB : u.uB ∈ u.ls.getD (9 + u.g + 1 + u.i) [])
@@ -457,17 +457,17 @@ private lemma peel_segbuf (pSegBuf S : ℕ) :
       Assn.free (pSegBuf + 18 * S + 5) 5 *
       Assn.free (pSegBuf + 18 * S + 10) 5 := by
   unfold lcRunLvlSegsSpace
-  rw [show 18 * S + 15 = (S + 1) + (S + ((8 * S + 4) + (8 * S + (5 + 5)))) by omega,
+  rw [show 18 * S + 15 = (S + 1) + (S + ((8 * S + 4) + (8 * S + (5 + 5)))) by wr_omega,
     lcRunLvlSegs_free_peel pSegBuf (S + 1),
-    show pSegBuf + (S + 1) = pSegBuf + S + 1 by omega,
+    show pSegBuf + (S + 1) = pSegBuf + S + 1 by wr_omega,
     lcRunLvlSegs_free_peel (pSegBuf + S + 1) S,
-    show pSegBuf + S + 1 + S = pSegBuf + 2 * S + 1 by omega,
+    show pSegBuf + S + 1 + S = pSegBuf + 2 * S + 1 by wr_omega,
     lcRunLvlSegs_free_peel (pSegBuf + 2 * S + 1) (8 * S + 4),
-    show pSegBuf + 2 * S + 1 + (8 * S + 4) = pSegBuf + 10 * S + 5 by omega,
+    show pSegBuf + 2 * S + 1 + (8 * S + 4) = pSegBuf + 10 * S + 5 by wr_omega,
     lcRunLvlSegs_free_peel (pSegBuf + 10 * S + 5) (8 * S),
-    show pSegBuf + 10 * S + 5 + 8 * S = pSegBuf + 18 * S + 5 by omega,
+    show pSegBuf + 10 * S + 5 + 8 * S = pSegBuf + 18 * S + 5 by wr_omega,
     lcRunLvlSegs_free_peel (pSegBuf + 18 * S + 5) 5,
-    show pSegBuf + 18 * S + 5 + 5 = pSegBuf + 18 * S + 10 by omega]
+    show pSegBuf + 18 * S + 5 + 5 = pSegBuf + 18 * S + 10 by wr_omega]
   ac_rfl
 
 private lemma collapse_arcG_scratch (pSegBuf S cLen : ℕ) (aV aE : List ℕ)
@@ -488,7 +488,7 @@ private lemma collapse_arcG_scratch (pSegBuf S cLen : ℕ) (aV aE : List ℕ)
       Assn.block pSegBuf (S + 1) := by
     refine (Assn.mul_le_mul_of_le le_rfl (lcRunLvlSegs_free_le_block _ _)).trans ?_
     have hb := lcRunLvlSegs_block_merge pSegBuf (cLen + 1) (S + 1 - (cLen + 1))
-    rwa [Nat.add_sub_cancel' (by omega)] at hb
+    rwa [Nat.add_sub_cancel' (by wr_omega)] at hb
   have h3 : Assn.list (pSegBuf + S + 1) aE * Assn.block (pSegBuf + S + 1 + aE.length) (cLen - aE.length) ≤
       Assn.block (pSegBuf + S + 1) cLen := by
     refine (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl).trans ?_
@@ -500,7 +500,7 @@ private lemma collapse_arcG_scratch (pSegBuf S cLen : ℕ) (aV aE : List ℕ)
     have hb := lcRunLvlSegs_block_merge (pSegBuf + S + 1) cLen (S - cLen)
     rwa [Nat.add_sub_cancel' hcS] at hb
   have h5 := lcRunLvlSegs_block_merge pSegBuf (S + 1) S
-  rw [show pSegBuf + (S + 1) = pSegBuf + S + 1 by omega, show S + 1 + S = 2 * S + 1 by omega] at h5
+  rw [show pSegBuf + (S + 1) = pSegBuf + S + 1 by wr_omega, show S + 1 + S = 2 * S + 1 by wr_omega] at h5
   exact (by ac_rfl : _ = ((_ * _) * _) * ((_ * _) * _)).trans_le
     ((Assn.mul_le_mul_of_le ((Assn.mul_le_mul_of_le h1 le_rfl).trans h2)
       ((Assn.mul_le_mul_of_le h3 le_rfl).trans h4)).trans h5)
@@ -512,7 +512,7 @@ private lemma merge_copyRev_pair (p : ℕ) (xs ys : List ℕ) :
           (if 1 = 0 then (ys.drop 0).take ys.length else ((ys.drop 0).take ys.length).reverse) ++
           List.drop (0 + ys.length) (List.replicate ys.length 0)) =
       Assn.list p (xs ++ ys.reverse) := by
-  simp only [List.take_zero, List.drop_zero, List.take_length, show (1 : ℕ) ≠ 0 by omega,
+  simp only [List.take_zero, List.drop_zero, List.take_length, show (1 : ℕ) ≠ 0 by wr_omega,
     ite_false, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
     List.replicate_zero, List.append_nil]
   rw [Assn.list_append]
@@ -596,22 +596,22 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   obtain ⟨hMidAE, hMidAV⟩ := lcRunLvlSegs_midA_lengths u hRaEL haxA hbxAV hbxAE hayA hbyAV hbyAE
   obtain ⟨harcGEV, harcGE⟩ := lcRunLvlSegs_arcG_lengths u huBIn hvAIn
   have harcGE_S : u.arcG.edges.length ≤ u.S := harcGE.trans hCiS
-  have harcGV_S : u.arcG.verts.length ≤ u.S + 1 := by omega
+  have harcGV_S : u.arcG.verts.length ≤ u.S + 1 := by wr_omega
   have hEL : (encParts u.ls).length = 2 + u.ls.length + u.ls.flatten.length := by
-    rw [encParts_length, List.length_flatten]; omega
-  set rA := 2 + u.i
-  set jA := u.selAll.getD rA 0
-  set Ci : Cycle := ⟨u.ls.getD (9 + u.g + 1 + u.i) [], u.ls.getD (9 + u.s + u.g + 1 + u.i) []⟩
-  set radXa : Path := ⟨u.ls.getD (9 + 2 * u.s + jA) [], u.ls.getD (9 + 2 * u.s + u.K + jA) []⟩
-  set radYa : Path := ⟨u.ls.getD (9 + 2 * u.s + u.r + jA) [], u.ls.getD (9 + 2 * u.s + u.K + u.r + jA) []⟩
-  set railA := u.rails_S.getD rA ⟨[], []⟩
-  set bxA := u.bX0.getD jA 0; set byA := u.bY0.getD jA 0
+    rw [encParts_length, List.length_flatten]; wr_omega
+  wr_set rA := 2 + u.i
+  wr_set jA := u.selAll.getD rA 0
+  wr_set Ci : Cycle := ⟨u.ls.getD (9 + u.g + 1 + u.i) [], u.ls.getD (9 + u.s + u.g + 1 + u.i) []⟩
+  wr_set radXa : Path := ⟨u.ls.getD (9 + 2 * u.s + jA) [], u.ls.getD (9 + 2 * u.s + u.K + jA) []⟩
+  wr_set radYa : Path := ⟨u.ls.getD (9 + 2 * u.s + u.r + jA) [], u.ls.getD (9 + 2 * u.s + u.K + u.r + jA) []⟩
+  wr_set railA := u.rails_S.getD rA ⟨[], []⟩
+  wr_set bxA := u.bX0.getD jA 0; wr_set byA := u.bY0.getD jA 0
   have hMidA_eq : u.midA = lcMidPath radXa u.axA bxA railA radYa u.ayA byA := by
     unfold LcRunLvlSegsInput.midA; rfl
   have harcG_eq : u.arcG = lcCycleArcAvoiding Ci u.uB u.vA [u.uA, u.vB] := by
     unfold LcRunLvlSegsInput.arcG; rfl
-  have hMidA_le : u.midA.edges.length ≤ 3 * u.S := by omega
-  have hMidAV_le : u.midA.verts.length ≤ 3 * u.S + 1 := by omega
+  have hMidA_le : u.midA.edges.length ≤ 3 * u.S := by wr_omega
+  have hMidAV_le : u.midA.verts.length ≤ 3 * u.S + 1 := by wr_omega
   have hUnfRO : lcRunLvlSegsRO u pCyl pCropDesc pRectDesc pPrepBuf pCutOut =
       Assn.list pCyl (encParts u.ls) * Assn.list pCropDesc u.dCrop * Assn.list pRectDesc u.dRect *
       Assn.list u.pBX0 u.bX0 * Assn.list u.pBY0 u.bY0 * Assn.list u.pSelAll u.selAll *
@@ -621,11 +621,11 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
     unfold lcRunLvlSegsRO; rfl
   sep_apply hUnfRO
   sep_apply peel_segbuf pSegBuf u.S
-  have hCr26' : u.dCrop[26]'(by omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by omega)]; exact hCr26
-  have hCr20' : u.dCrop[20]'(by omega) = u.pBX0 := by rw [← getElem!_pos u.dCrop 20 (by omega)]; exact hCr20
-  have hCr21' : u.dCrop[21]'(by omega) = u.pBY0 := by rw [← getElem!_pos u.dCrop 21 (by omega)]; exact hCr21
-  have hRc2' : u.dRect[2]'(by omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by omega)]; exact hRc2
-  have hRc3' : u.dRect[3]'(by omega) = u.pRailsS := by rw [← getElem!_pos u.dRect 3 (by omega)]; exact hRc3
+  have hCr26' : u.dCrop[26]'(by wr_omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by wr_omega)]; exact hCr26
+  have hCr20' : u.dCrop[20]'(by wr_omega) = u.pBX0 := by rw [← getElem!_pos u.dCrop 20 (by wr_omega)]; exact hCr20
+  have hCr21' : u.dCrop[21]'(by wr_omega) = u.pBY0 := by rw [← getElem!_pos u.dCrop 21 (by wr_omega)]; exact hCr21
+  have hRc2' : u.dRect[2]'(by wr_omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by wr_omega)]; exact hRc2
+  have hRc3' : u.dRect[3]'(by wr_omega) = u.pRailsS := by rw [← getElem!_pos u.dRect 3 (by wr_omega)]; exact hRc3
   sep_step; rw [hCr26'] at hg; subst g
   sep_step; rw [hCr20'] at hpBX0; subst pBX0
   sep_step; rw [hCr21'] at hpBY0; subst pBY0
@@ -634,7 +634,7 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   sep_step; subst pRailOffs
   sep_step; subst rA_1
   sep_step; have hjA_e : jA_1 = jA := by
-    rw [hjA_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+    rw [hjA_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hjA_e
   sep_step; simp only [List.getElem_cons_zero] at haxA_1; subst axA
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hayA_1; subst ayA
@@ -642,9 +642,9 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hvA; subst vA
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at huB; subst uB
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hvB; subst vB
-  sep_step; have hbxA_e : bxA_1 = bxA := by rw [hbxA_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  sep_step; have hbxA_e : bxA_1 = bxA := by rw [hbxA_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hbxA_e
-  sep_step; have hbyA_e : byA_1 = byA := by rw [hbyA_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  sep_step; have hbyA_e : byA_1 = byA := by rw [hbyA_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hbyA_e
   clear hCr26' hCr20' hCr21' hRc2' hRc3'
   have hBox := (lcSepBox_eq (Assn.list pCropDesc u.dCrop * Assn.list pRectDesc u.dRect *
@@ -653,22 +653,22 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   sep_apply hBox
   sep_step; subst cVIdx
   sep_step; subst cEIdx
-  have hstCV_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
-  have henCV_g := lcRunLvlSegs_encParts_end u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
-  have hstCE_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+  have hstCV_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
+  have henCV_g := lcRunLvlSegs_encParts_end u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
+  have hstCE_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   have hCV_le : partStart u.ls (9 + u.g + 1 + u.i) + Ci.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
   have hCE_le : partStart u.ls (9 + u.s + u.g + 1 + u.i) + Ci.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   sep_step; have hstCV' : stCV = partStart u.ls (9 + u.g + 1 + u.i) := by
-    rw [hstCV]; convert hstCV_g using 2; omega
+    rw [hstCV]; convert hstCV_g using 2; wr_omega
   subst hstCV'
   sep_step; have henCV' : enCV = partStart u.ls (9 + u.g + 1 + u.i) + Ci.verts.length := by
-    rw [henCV]; convert henCV_g using 2; omega
+    rw [henCV]; convert henCV_g using 2; wr_omega
   subst henCV'
   sep_step; subst lenC
   sep_step; have hstCE' : stCE = partStart u.ls (9 + u.s + u.g + 1 + u.i) := by
-    rw [hstCE]; convert hstCE_g using 2; omega
+    rw [hstCE]; convert hstCE_g using 2; wr_omega
   subst hstCE'
   sep_step
   sep_step; subst pArcGE
@@ -678,17 +678,17 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   sep_step; subst pSegEO
   -- Call 1: arcG via `lcCycleArcAvoiding`
   have hSpCi := lcRun_encParts_split2 pCyl u.ls
-    (show 9 + u.g + 1 + u.i < 9 + u.s + u.g + 1 + u.i by omega)
-    (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+    (show 9 + u.g + 1 + u.i < 9 + u.s + u.g + 1 + u.i by wr_omega)
+    (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   sep_apply hSpCi
   have hPeelGV : Assn.free pSegBuf (u.S + 1) =
       Assn.free pSegBuf (Ci.verts.length + 1) *
       Assn.free (pSegBuf + (Ci.verts.length + 1)) (u.S + 1 - (Ci.verts.length + 1)) := by
-    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by omega)]
+    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by wr_omega)]
   have hPeelGE : Assn.free (pSegBuf + u.S + 1) u.S =
       Assn.free (pSegBuf + u.S + 1) Ci.verts.length *
       Assn.free (pSegBuf + u.S + 1 + Ci.verts.length) (u.S - Ci.verts.length) := by
-    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by omega)]
+    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by wr_omega)]
   sep_apply hPeelGV
   sep_apply hPeelGE
   sep_step from (⟨Ci, u.uB, u.vA, u.uA, u.vB⟩ : CycleArcInput)
@@ -708,56 +708,56 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
   sep_apply hArcGV_rw; sep_apply hArcGE_rw; sep_apply hArcGBV_rw; sep_apply hArcGBE_rw
   -- Call 2: midA via `lcRunMidPath`
   have hXaV_le : partStart u.ls (9 + 2 * u.s + jA) + radXa.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + jA < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + jA < u.ls.length by wr_omega)
   have hYaV_le : partStart u.ls (9 + 2 * u.s + u.r + jA) + radYa.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.r + jA < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.r + jA < u.ls.length by wr_omega)
   have hXaE_le : partStart u.ls (9 + 2 * u.s + u.K + jA) + radXa.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + jA < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + jA < u.ls.length by wr_omega)
   have hYaE_le : partStart u.ls (9 + 2 * u.s + u.K + u.r + jA) + radYa.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by wr_omega)
   sep_step; have hstXaV' : stXaV = partStart u.ls (9 + 2 * u.s + jA) := by
-    rw [hstXaV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + jA < u.ls.length by omega) using 2; omega
+    rw [hstXaV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + jA < u.ls.length by wr_omega) using 2; wr_omega
   subst hstXaV'
   sep_step; have hstYaV' : stYaV = partStart u.ls (9 + 2 * u.s + u.r + jA) := by
-    rw [hstYaV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.r + jA < u.ls.length by omega) using 2; omega
+    rw [hstYaV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.r + jA < u.ls.length by wr_omega) using 2; wr_omega
   subst hstYaV'
   sep_step; have hstXaE' : stXaE = partStart u.ls (9 + 2 * u.s + u.K + jA) := by
-    rw [hstXaE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + jA < u.ls.length by omega) using 2; omega
+    rw [hstXaE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + jA < u.ls.length by wr_omega) using 2; wr_omega
   subst hstXaE'
   sep_step; have hstYaE' : stYaE = partStart u.ls (9 + 2 * u.s + u.K + u.r + jA) := by
-    rw [hstYaE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by omega) using 2; omega
+    rw [hstYaE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by wr_omega) using 2; wr_omega
   subst hstYaE'
   have hOffsL : (lcRunTxPathOffs u.rails_S).length = 8 * u.n := by simp [lcRunTxPathOffs, hRlL]
-  have hTxA := lcRunLvlSegs_tx_split_path u.pRailsS u.rails_S (k := rA) (by omega)
-  have hoffA_le := lcRunLvlSegs_tx_off_le u.rails_S (k := rA) (by omega)
-  set offAv := (lcRunTxPathOffs u.rails_S).getD rA 0
+  have hTxA := lcRunLvlSegs_tx_split_path u.pRailsS u.rails_S (k := rA) (by wr_omega)
+  have hoffA_le := lcRunLvlSegs_tx_off_le u.rails_S (k := rA) (by wr_omega)
+  wr_set offAv := (lcRunTxPathOffs u.rails_S).getD rA 0
   sep_step; have hoffA' : offA = offAv := by
-    rw [hoffA]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+    rw [hoffA]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hoffA'
   sep_apply hTxA
   sep_step; subst vLA
   sep_step; subst eLA
   have hSpA := lcRunLvlSegs_encParts_split4 pCyl u.ls
-    (show 9 + 2 * u.s + jA < 9 + 2 * u.s + u.r + jA by omega)
-    (show 9 + 2 * u.s + u.r + jA < 9 + 2 * u.s + u.K + jA by omega)
-    (show 9 + 2 * u.s + u.K + jA < 9 + 2 * u.s + u.K + u.r + jA by omega)
-    (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by omega)
+    (show 9 + 2 * u.s + jA < 9 + 2 * u.s + u.r + jA by wr_omega)
+    (show 9 + 2 * u.s + u.r + jA < 9 + 2 * u.s + u.K + jA by wr_omega)
+    (show 9 + 2 * u.s + u.K + jA < 9 + 2 * u.s + u.K + u.r + jA by wr_omega)
+    (show 9 + 2 * u.s + u.K + u.r + jA < u.ls.length by wr_omega)
   sep_apply hSpA
   have hPeelVF1 : Assn.free (pSegBuf + 2 * u.S + 1) (8 * u.S + 4) =
       Assn.free (pSegBuf + 2 * u.S + 1) u.midA.verts.length *
       Assn.free (pSegBuf + 2 * u.S + 1 + u.midA.verts.length) (8 * u.S + 4 - u.midA.verts.length) := by
-    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by omega)]
+    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by wr_omega)]
   have hPeelEF1 : Assn.free (pSegBuf + 10 * u.S + 5) (8 * u.S) =
       Assn.free (pSegBuf + 10 * u.S + 5) u.midA.edges.length *
       Assn.free (pSegBuf + 10 * u.S + 5 + u.midA.edges.length) (8 * u.S - u.midA.edges.length) := by
-    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by omega)]
+    rw [← lcRunLvlSegs_free_peel, Nat.add_sub_cancel' (by wr_omega)]
   sep_apply hPeelVF1
   sep_apply hPeelEF1
   have hMidA_V_lt : u.pRailsS + offAv + 1 + railA.verts.length < 2 ^ w := by
-    change u.pRailsS + offAv + 1 + (u.rails_S.getD rA ⟨[], []⟩).verts.length < 2 ^ w; omega
+    change u.pRailsS + offAv + 1 + (u.rails_S.getD rA ⟨[], []⟩).verts.length < 2 ^ w; wr_omega
   have hMidA_E_lt : u.pRailsS + offAv + 2 + (u.rails_S.getD rA ⟨[], []⟩).verts.length + railA.edges.length < 2 ^ w := by
     change u.pRailsS + offAv + 2 + (u.rails_S.getD rA ⟨[], []⟩).verts.length +
-      (u.rails_S.getD rA ⟨[], []⟩).edges.length < 2 ^ w; omega
+      (u.rails_S.getD rA ⟨[], []⟩).edges.length < 2 ^ w; wr_omega
   sep_step from (⟨radXa, u.axA, bxA, railA, radYa, u.ayA, byA, u.midA.verts.length, u.midA.edges.length⟩ : LcRunMidPathInput)
   sep_apply hSpA.symm
   sep_apply hTxA.symm
@@ -781,7 +781,7 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
     rw [show Assn.list (pSegBuf + 2 * u.S + 1 + u.midA.verts.length) (List.replicate u.arcG.verts.length 0) =
       Assn.free (pSegBuf + 2 * u.S + 1 + u.midA.verts.length) u.arcG.verts.length from rfl,
       ← lcRunLvlSegs_free_peel]
-    congr 1; omega
+    congr 1; wr_omega
   have hPeelEF2 : Assn.free (pSegBuf + 10 * u.S + 5 + u.midA.edges.length) (8 * u.S - u.midA.edges.length) =
       Assn.list (pSegBuf + 10 * u.S + 5 + u.midA.edges.length) (List.replicate u.arcG.edges.length 0) *
       Assn.free (pSegBuf + 10 * u.S + 5 + u.midA.edges.length + u.arcG.edges.length)
@@ -789,14 +789,14 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
     rw [show Assn.list (pSegBuf + 10 * u.S + 5 + u.midA.edges.length) (List.replicate u.arcG.edges.length 0) =
       Assn.free (pSegBuf + 10 * u.S + 5 + u.midA.edges.length) u.arcG.edges.length from rfl,
       ← lcRunLvlSegs_free_peel]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hPeelVF2
   sep_apply hPeelEF2
   sep_step from (⟨u.arcG.verts, 0, u.arcG.verts.length, List.replicate u.arcG.verts.length 0, 0, 1⟩ : CopyRevSliceInput)
   sep_step from (⟨u.arcG.edges, 0, u.arcG.edges.length, List.replicate u.arcG.edges.length 0, 0, 1⟩ : CopyRevSliceInput)
   -- Collapse `pArcGV, pArcGE`, write `pSegVO[0..2]` & `pSegEO[0..2]`, pack `lcRunLvlSegsMidOut`
   sep_apply collapse_arcG_scratch pSegBuf u.S Ci.verts.length u.arcG.verts u.arcG.edges
-    (by dsimp only [Ci]; omega) harcGE hCiS
+    (by dsimp only [Ci]; wr_omega) harcGE hCiS
   sep_apply merge_copyRev_pair (pSegBuf + 2 * u.S + 1) u.midA.verts u.arcG.verts
   sep_apply merge_copyRev_pair (pSegBuf + 10 * u.S + 5) u.midA.edges u.arcG.edges
   sep_step; sep_step; sep_step
@@ -822,15 +822,15 @@ public theorem lcRunSphereLvlSegsA_meets {w : ℕ} {p : Program}
     unfold lcRunLvlSegsMidOut
     simp only [Path.reverse, List.length_append, List.length_reverse]
     rw [hMidAV, show u.midA.edges.length + 1 + u.arcG.edges.length + 1 =
-        (u.midA.edges.length + 1) + u.arcG.verts.length by omega,
+        (u.midA.edges.length + 1) + u.arcG.verts.length by wr_omega,
       show pSegBuf + 2 * u.S + 1 + (u.midA.edges.length + 1) + u.arcG.verts.length =
-        pSegBuf + 2 * u.S + 1 + (u.midA.edges.length + 1 + u.arcG.verts.length) by omega,
+        pSegBuf + 2 * u.S + 1 + (u.midA.edges.length + 1 + u.arcG.verts.length) by wr_omega,
       show 8 * u.S + 4 - (u.midA.edges.length + 1) - u.arcG.verts.length =
-        8 * u.S + 4 - (u.midA.edges.length + 1 + u.arcG.verts.length) by omega,
+        8 * u.S + 4 - (u.midA.edges.length + 1 + u.arcG.verts.length) by wr_omega,
       show pSegBuf + 10 * u.S + 5 + u.midA.edges.length + u.arcG.edges.length =
-        pSegBuf + 10 * u.S + 5 + (u.midA.edges.length + u.arcG.edges.length) by omega,
+        pSegBuf + 10 * u.S + 5 + (u.midA.edges.length + u.arcG.edges.length) by wr_omega,
       show 8 * u.S - u.midA.edges.length - u.arcG.edges.length =
-        8 * u.S - (u.midA.edges.length + u.arcG.edges.length) by omega]
+        8 * u.S - (u.midA.edges.length + u.arcG.edges.length) by wr_omega]
   sep_apply hPackMid
   dsimp only [lcCycleArcAvoidingCost, lcRunMidPathCost, lcCopyRevSliceCost]
   sep_step

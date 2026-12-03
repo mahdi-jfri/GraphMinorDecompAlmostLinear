@@ -24,8 +24,8 @@ def ConnChipStarInitIn.center (x : ConnChipStarInitIn) (q : ConnChipStarLoopStat
   refine ⟨0,?_,?_⟩
   · rw [x.result_eq h]
     change 0 < x.loop.S.capN
-    omega
-  · rw [x.result_active h hlabels hzeroA (by omega)]
+    wr_omega
+  · rw [x.result_active h hlabels hzeroA (by wr_omega)]
     exact ite_eq_left (Nat.zero_le _)
 
 /-- Every noncenter node has a parent edge to the root, and that edge's
@@ -46,7 +46,7 @@ theorem ConnChipStarInitIn.result_parent_facts {x : ConnChipStarInitIn} {q : Con
     c ∈ treeBranch R.activeTree z c := by
   dsimp only
   have hb := x.result_active_le h hlabels hzeroA z
-  obtain ⟨e,he,hze⟩ : ∃ e < x.loop.m, z.1 = e+1 := ⟨z.1-1,by omega,by omega⟩
+  obtain ⟨e,he,hze⟩ : ∃ e < x.loop.m, z.1 = e+1 := ⟨z.1-1,by wr_omega,by wr_omega⟩
   have hpar : (x.result q).nParEdge.getD z.1 0 = e+1 := by
     rw [hze]
     exact x.result_leafParent h hS hlabels hN he
@@ -54,7 +54,7 @@ theorem ConnChipStarInitIn.result_parent_facts {x : ConnChipStarInitIn} {q : Con
   have hc : (x.center q h hlabels hN hzeroA).1 = 0 := rfl
   have hadj : (x.result q).activeTree.Adj z (x.center q h hlabels hN hzeroA) :=
     (x.result_adj_iff h hS hlabels hTE hzeroA hzeroN _ _).mpr (Or.inr ⟨hz,hc⟩)
-  refine ⟨(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by omega,by omega⟩,hadj,
+  refine ⟨(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by wr_omega,by wr_omega⟩,hadj,
     Or.inr ⟨?_,?_⟩,adj_mem_treeBranch (x.result_isTree h hS hlabels hN hTE hzeroA hzeroN) hadj⟩
   · rw [x.result_centerEndpoint h hzeroN,hc]
   · rw [x.result_leafEndpoint h hS hlabels hTE he,hze]

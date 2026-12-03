@@ -95,12 +95,12 @@ lemma RefActiveRep.child_links (hr : RefActiveRep n k G h a D nid) (x : Fin m) :
   · rcases Nat.lt_or_ge (a.right.getD (nid x) h.cap) h.cap with hrt | hrt
     · obtain ⟨y, z, -, hy, -, hyz⟩ := h11 hlt hrt
       exact ⟨y, hy, (hch y).mpr (by rw [hyz]; simp)⟩
-    · obtain ⟨y, hy, hyz⟩ := h10 hlt (by omega)
+    · obtain ⟨y, hy, hyz⟩ := h10 hlt (by wr_omega)
       exact ⟨y, hy, (hch y).mpr (by rw [hyz]; simp)⟩
   · rcases Nat.lt_or_ge (a.left.getD (nid x) h.cap) h.cap with hlt | hlt
     · obtain ⟨y, z, -, -, hz, hyz⟩ := h11 hlt hrt
       exact ⟨z, hz, (hch z).mpr (by rw [hyz]; simp)⟩
-    · obtain ⟨z, hz, hyz⟩ := h01 (by omega) hrt
+    · obtain ⟨z, hz, hyz⟩ := h01 (by wr_omega) hrt
       exact ⟨z, hz, (hch z).mpr (by rw [hyz]; simp)⟩
   · obtain ⟨y, z, hne, hy, hz, -⟩ := h11 hlt hrt
     rw [← hy, ← hz]
@@ -113,13 +113,13 @@ lemma RefActiveRep.child_links (hr : RefActiveRep n k G h a D nid) (x : Fin m) :
       rcases Finset.mem_insert.mp hcm with rfl | hcz
       · exact Or.inl hy
       · rw [Finset.mem_singleton.mp hcz]; exact Or.inr hz
-    · obtain ⟨y, hy, hyz⟩ := h10 hlt (by omega)
+    · obtain ⟨y, hy, hyz⟩ := h10 hlt (by wr_omega)
       rw [hyz, Finset.mem_singleton] at hcm
       exact Or.inl (hcm ▸ hy)
-    · obtain ⟨z, hz, hyz⟩ := h01 (by omega) hrt
+    · obtain ⟨z, hz, hyz⟩ := h01 (by wr_omega) hrt
       rw [hyz, Finset.mem_singleton] at hcm
       exact Or.inr (hcm ▸ hz)
-    · rw [h00 (by omega) (by omega)] at hcm
+    · rw [h00 (by wr_omega) (by wr_omega)] at hcm
       simp at hcm
 
 /-- **From the predicate of the spec to the predicate of the graft.** If the arrays hold `D` in the
@@ -129,7 +129,7 @@ theorem RefActiveRep.toRefGraftActiveTD (hr : RefActiveRep n k G h a D nid)
     (hAT : D.IsAnnotatedTD G (Finset.range n)) (hbin : D.tree.IsBinary) :
     RefGraftActiveTD G (Finset.range n) n (dynBagCap k) h.cap h.mLive h.root h.nFree a.toGeom
       a.dep a.height a.top a.freeStack D nid := by
-  refine ⟨hAT, hbin, by unfold dynBagCap; omega, by rw [Fintype.card_fin]; exact hr.mLive_eq,
+  refine ⟨hAT, hbin, by unfold dynBagCap; wr_omega, by rw [Fintype.card_fin]; exact hr.mLive_eq,
     hr.free_sum, hr.root_eq, hr.par_len, hr.left_len, hr.right_len, hr.bagLen_len, hr.bag_len,
     hr.edges_len, hr.dep_len, hr.height_len, hr.top_len, hr.free_len, hr.nid_inj, hr.nid_lt,
     fun v hv => Finset.mem_range.mp hv, fun x => ?_, fun hD v hv => ?_, hr.free_nodup,
@@ -181,16 +181,16 @@ theorem RefGraftActiveTD.toActiveRep
       fun c hc => hall c ((hch x c).mpr hc)
     refine ⟨fun hl hr' => ?_, fun hl hr' => ?_, fun hl hr' => ?_, fun hl hr' => ?_, hlx, hrx⟩
     · refine Finset.eq_empty_of_forall_notMem fun c hc => ?_
-      rcases hchild c hc with he | he <;> have := hlt c <;> omega
+      rcases hchild c hc with he | he <;> have := hlt c <;> wr_omega
     · obtain ⟨y, hy, hpy⟩ := hL hl
       refine ⟨y, hy, Finset.eq_singleton_iff_unique_mem.mpr ⟨(hch x y).mp hpy, fun c hc => ?_⟩⟩
       rcases hchild c hc with he | he
       · exact hinj (he.trans hy.symm)
-      · have := hlt c; omega
+      · have := hlt c; wr_omega
     · obtain ⟨z, hz, hpz⟩ := hR hr'
       refine ⟨z, hz, Finset.eq_singleton_iff_unique_mem.mpr ⟨(hch x z).mp hpz, fun c hc => ?_⟩⟩
       rcases hchild c hc with he | he
-      · have := hlt c; omega
+      · have := hlt c; wr_omega
       · exact hinj (he.trans hz.symm)
     · obtain ⟨y, hy, hpy⟩ := hL hl
       obtain ⟨z, hz, hpz⟩ := hR hr'

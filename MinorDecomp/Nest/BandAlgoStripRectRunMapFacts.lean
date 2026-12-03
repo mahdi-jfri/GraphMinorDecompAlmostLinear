@@ -39,7 +39,7 @@ open WordRAM WordRAM.Sep MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
 theorem bandRect_cell_encode_length (c : Cell) :
     c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 := by
   simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- The cells take their flat lists and four words for each cell. -/
 theorem bandRect_cells_encode_length (cs : List Cell) :
@@ -65,14 +65,14 @@ theorem bandRect_rend_get_zero (R : Rendition) (h : 0 < R.encode.length) :
   have hl := glueNodeMap_encode_length R.map
   have h0 := glueNodeMap_encode_getD_zero R.map
   simp only [bandRect_rend_encode_eq] at h ⊢
-  rw [List.getElem_append_left (by omega), ← h0, List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getElem_append_left (by wr_omega), ← h0, List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-- The outer flag comes right after the map. -/
 theorem bandRect_rend_get_outer (R : Rendition) (h : 4 * R.map.F + 1 < R.encode.length) :
     R.encode[4 * R.map.F + 1] = R.outer := by
   have hl := glueNodeMap_encode_length R.map
   simp only [bandRect_rend_encode_eq] at h ⊢
-  rw [List.getElem_append_right (by omega)]
+  rw [List.getElem_append_right (by wr_omega)]
   simp [hl]
 
 /-- The number of cells comes after the outer flag. -/
@@ -80,16 +80,16 @@ theorem bandRect_rend_get_nc (R : Rendition) (h : 4 * R.map.F + 2 < R.encode.len
     R.encode[4 * R.map.F + 2] = R.cells.length := by
   have hl := glueNodeMap_encode_length R.map
   simp only [bandRect_rend_encode_eq] at h ⊢
-  rw [List.getElem_append_right (by omega)]
-  simp only [hl, show 4 * R.map.F + 2 - (1 + 4 * R.map.F) = 1 by omega]
+  rw [List.getElem_append_right (by wr_omega)]
+  simp only [hl, show 4 * R.map.F + 2 - (1 + 4 * R.map.F) = 1 by wr_omega]
   rfl
 
 /-- The cells start at word `3 + 4 F`. -/
 theorem bandRect_rend_cells_prefix (R : Rendition) :
     R.cells.flatMap Cell.encode <+: R.encode.drop (3 + 4 * R.map.F) := by
   have hl := glueNodeMap_encode_length R.map
-  rw [bandRect_rend_encode_eq, show 3 + 4 * R.map.F = R.map.encode.length + 2 by omega,
-    List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
+  rw [bandRect_rend_encode_eq, show 3 + 4 * R.map.F = R.map.encode.length + 2 by wr_omega,
+    List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
     Nat.add_sub_cancel_left]
   exact List.prefix_append _ _
 
@@ -150,7 +150,7 @@ theorem R_words : x.sp.R_st.encode.length - 1 = 3 + 4 * x.sp.R_st.map.F +
     (x.sp.R_st.cells.map Cell.verts).flatten.length +
     (x.sp.R_st.cells.map Cell.edges).flatten.length := by
   rw [bandRect_rend_encode_length, bandRect_cells_encode_length]
-  omega
+  wr_omega
 
 /-! ### The refined map -/
 

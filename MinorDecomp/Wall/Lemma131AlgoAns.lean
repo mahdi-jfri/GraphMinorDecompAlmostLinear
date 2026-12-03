@@ -31,11 +31,11 @@ public theorem c1e_take_nodup {l : List ℕ} {k : ℕ} (hk : k ≤ l.length)
     (hinj : Function.Injective fun i : Fin k => l.getD i.1 0) : (l.take k).Nodup := by
   rw [List.nodup_iff_injective_get]
   intro i j hij
-  have hi : i.1 < k := by have := i.2; simp only [List.length_take] at this; omega
-  have hj : j.1 < k := by have := j.2; simp only [List.length_take] at this; omega
+  have hi : i.1 < k := by have := i.2; simp only [List.length_take] at this; wr_omega
+  have hj : j.1 < k := by have := j.2; simp only [List.length_take] at this; wr_omega
   simp only [List.get_eq_getElem, List.getElem_take] at hij
   have hij' : l.getD (⟨i.1, hi⟩ : Fin k).1 0 = l.getD (⟨j.1, hj⟩ : Fin k).1 0 := by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     exact hij
   have := congrArg Fin.val (hinj hij')
   exact Fin.ext this
@@ -48,13 +48,13 @@ public theorem c1e_take_toFinset {x : L131TopInput} (r : L131TopRes x)
     intro v hv
     rw [List.mem_toFinset, List.mem_iff_getElem] at hv
     obtain ⟨i, hi, rfl⟩ := hv
-    have hik : i < r.zCnt := by simp only [List.length_take] at hi; omega
+    have hik : i < r.zCnt := by simp only [List.length_take] at hi; wr_omega
     have hm := r.hzList_mem ⟨i, hik⟩
-    rw [List.getD_eq_getElem _ _ (by omega)] at hm
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at hm
     simpa only [List.getElem_take] using hm
   refine Finset.eq_of_subset_of_card_le hsub ?_
   rw [List.toFinset_card_of_nodup hnd, List.length_take, r.hZ_card]
-  omega
+  wr_omega
 
 /-- **The output words are a correct output of Lemma 13.1.** Take the outputs `r` of the top,
 a collapse `(R_coll, Γ_coll, f_e', f_ext', i₀)` of their working disk (`L131CollapsePost`), and a
@@ -69,7 +69,7 @@ public theorem c1e_answer {x : L131TopInput} (r : L131TopRes x) (rem : ℕ)
       r.edges_work, rem⟩ R_coll Γ_coll f_e' f_ext' i₀)
     {hR : r.R_work.IsRendition r.S_work} {hCyl : r.R_work.IsCylindrical}
     (hN : ∀ T : TracedMap r.S_work r.R_work, T.IsNest hR r.C_work)
-    (hT : ∀ T : TracedMap r.S_work r.R_work, L131WallOutT (by have := x.hσ; omega) x.W r.Z
+    (hT : ∀ T : TracedMap r.S_work r.R_work, L131WallOutT (by have := x.hσ; wr_omega) x.W r.Z
       r.R_sph r.Γ_work_sph r.f_e r.f_ext r.S_work r.R_work hR hCyl T r.vs_work r.edges_work
       r.C_work (hN T) r.P_work r.rows)
     (T : TracedMap r.S_work r.R_work) :
@@ -83,7 +83,7 @@ public theorem c1e_answer {x : L131TopInput} (r : L131TopRes x) (rem : ℕ)
   have hsites' : r.S_work.sites =
       (Γ_coll.filterMap R_coll.map.lab).map r.vs_work.idxOf := by
     rw [hΩ]; exact hsites
-  refine ⟨by have := x.hσ; omega, r.Z, R_coll, Γ_coll, f_e', f_ext', r.S_work, r.R_work, hR,
+  refine ⟨by have := x.hσ; wr_omega, r.Z, R_coll, Γ_coll, f_e', f_ext', r.S_work, r.R_work, hR,
     hCyl, T, r.vs_work, r.edges_work, r.C_work, hN T, r.P_work, r.rows, i₀,
     r.zList.take r.zCnt, ⟨r.hZ_lt, r.hZ_card.trans_le r.hzCnt, hR', hχ', hcyc', hsep', hord',
       hcen, hvnd, hvmem, hn, hend, hedg, hsites', hPdisj, hPorth, hPport, hPint, hPord, hrinj,

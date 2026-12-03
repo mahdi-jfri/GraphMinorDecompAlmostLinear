@@ -50,7 +50,7 @@ lemma length_lsPrimalEdges_le {S : HGState} (hV : S.Valid) {vMark A : List ℕ}
     have h2 := ih fun x hx => hA x (List.mem_cons_of_mem e hx)
     simp only [lsPrimalEdges, List.flatMap_cons, List.length_append, List.map_cons,
       List.sum_cons] at h2 ⊢
-    omega
+    wr_omega
 
 /-- The graph written by `lsPrimal` is the primal graph of `A`, with vertex `i` standing for
 `vOut[i]` and vertex `v` of `V(A)` numbered `vMark[v] - 1`. -/
@@ -62,26 +62,26 @@ theorem primalGraphOf_lsPrimalGraph {S : HGState} (hV : S.Valid) {A vOut vMark :
     HGraph.PrimalGraphOf S.toHGraph A.toFinset (lsPrimalGraph S vMark A vLen)
       (fun i => vOut.getD i 0) (fun v => vMark.getD v 0 - 1) := by
   have hvert : ∀ i < vLen, vOut.getD i 0 ∈ S.toHGraph.edgeVerts A.toFinset := fun i hi => by
-    rw [← hset, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+    rw [← hset, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
     rw [List.mem_iff_getElem]
-    exact ⟨i, by simp; omega, by simp⟩
+    exact ⟨i, by simp; wr_omega, by simp⟩
   have hmemV : ∀ v ∈ S.toHGraph.edgeVerts A.toFinset, ∃ i < vLen, vOut.getD i 0 = v :=
     fun v hv => by
       rw [← hset, List.mem_toFinset, List.mem_iff_getElem] at hv
       obtain ⟨i, hi, rfl⟩ := hv
-      have hi' : i < vLen := by simp at hi; omega
-      exact ⟨i, hi', by rw [List.getD_eq_getElem _ _ (by omega)]; simp⟩
+      have hi' : i < vLen := by simp at hi; wr_omega
+      exact ⟨i, hi', by rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp⟩
   have hidx : ∀ v ∈ S.toHGraph.edgeVerts A.toFinset,
       vMark.getD v 0 - 1 < vLen ∧ vOut.getD (vMark.getD v 0 - 1) 0 = v := fun v hv => by
     obtain ⟨i, hi, rfl⟩ := hmemV v hv
     rw [hat i hi]
-    exact ⟨by omega, by simp⟩
+    exact ⟨by wr_omega, by simp⟩
   have hslot : ∀ e ∈ A, ∀ s ∈ S.eSlots e,
       S.incV.getD s 0 ∈ S.toHGraph.edgeVerts A.toFinset := fun e he s hs =>
     HGraph.mem_edgeVerts.mpr ⟨e, List.mem_toFinset.mpr he,
       ((lsEdge_facts hV (hA e he)).2.2.2 _).mpr ⟨s, hs, rfl⟩⟩
   refine ⟨?_, hvert, fun v hv => (hidx v hv).1, fun v hv => (hidx v hv).2,
-    fun i hi => by simp only [hat i hi]; omega, ?_⟩
+    fun i hi => by simp only [hat i hi]; wr_omega, ?_⟩
   · intro p hp
     simp only [lsPrimalGraph, lsPrimalEdges, List.mem_flatMap] at hp
     obtain ⟨e, he, hpe⟩ := hp
@@ -108,9 +108,9 @@ theorem primalGraphOf_lsPrimalGraph {S : HGState} (hV : S.Valid) {A vOut vMark :
       obtain ⟨a, ha, hav⟩ := (hinc _).mp hie
       obtain ⟨b, hb, hbv⟩ := (hinc _).mp hje
       have hga : lsSlotIdx S.incV vMark a = i := by
-        simp only [lsSlotIdx, hav, hat i hi]; omega
+        simp only [lsSlotIdx, hav, hat i hi]; wr_omega
       have hgb : lsSlotIdx S.incV vMark b = j := by
-        simp only [lsSlotIdx, hbv, hat j hj]; omega
+        simp only [lsSlotIdx, hbv, hat j hj]; wr_omega
       have hab : a ≠ b := fun h => hij (by rw [← hga, ← hgb, h])
       obtain ⟨p, hp, hjp⟩ := (exists_joins_clqPairs_iff (lsEdge_facts hV (hA e he)).1).mpr
         ⟨a, ha, b, hb, hab, Or.inl ⟨hga, hgb⟩⟩

@@ -105,17 +105,17 @@ private theorem cylMain_hit_branch {w C_disk u a h vD bPtr outPtr r : ℕ}
   generalize hPost :
     (fun (o : Outcome) (_ : Regs) =>
       (cylinderSpec w T).post (u, S, r) [u, a, S.encode.length, h] o.value) = postFn
-  set Btot := T u S.size
-  set tDisk := C_disk * (S.size + 1)
+  wr_set Btot := T u S.size
+  wr_set tDisk := C_disk * (S.size + 1)
   have h100 : 100 * tDisk = 100 * C_disk * (S.size + 1) := by dsimp only [tDisk]; ring
-  have hRG_len_le : R_G.encode.length ≤ tDisk := by omega
-  have h1 : h + 12 + 2 < 2 ^ w := by omega
-  have h2 : h + 12 + 3 < 2 ^ w := by omega
+  have hRG_len_le : R_G.encode.length ≤ tDisk := by wr_omega
+  have h1 : h + 12 + 2 < 2 ^ w := by wr_omega
+  have h2 : h + 12 + 3 < 2 ^ w := by wr_omega
   sep_step; sep_step -- rPtr, rLen
   subst hrLen
   have hrem_hit : Btot - 12 - tDisk + r =
       (R_G.encode.length + 20) + ((Btot - 12 - tDisk - (R_G.encode.length + 20)) + r) := by
-    omega
+    wr_omega
   sep_apply (congrArg (Assn.free vD) hrem_hit)
   sep_step from (S, R_G, (Btot - 12 - tDisk - (R_G.encode.length + 20)) + r)
     with hRdist_len hRdist_rend hRdist_cyl hRdist_dep -- vEnd := hitP(...)
@@ -166,7 +166,7 @@ private theorem cylMain_miss_A1 {w C'_lean u a h vD remA1 : ℕ}
   sep_step from (u, S, remA1) with hhp1_lo hhpA1_lo hhpA1_hi hMR_len hMR_set hLinked_R
   exact SE.credits_le (SE.conseq_atoms
     (hcont hpA1 hp1 M_R R hhp1_lo hhpA1_lo hhpA1_hi hMR_len hMR_set hLinked_R)
-    (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]))) (by omega)
+    (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]))) (by wr_omega)
 
 /-- Miss Stage A2 step of `cylMain`: runs `missA2P` and passes the updated state to `hcont`. -/
 private theorem cylMain_miss_A2 {w C_disk u a h vD hp1 hpA1 remA2 : ℕ}
@@ -218,7 +218,7 @@ private theorem cylMain_miss_A2 {w C_disk u a h vD hp1 hpA1 remA2 : ℕ}
   sep_step from (u, S, M_R, vD, hp1, remA2) with houtA2_val hhpA2_hi
   · exact SE.credits_le (SE.conseq_atoms
       (hcont hpA2 out houtA2_val hhpA2_hi)
-      (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]))) (by omega)
+      (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]))) (by wr_omega)
   · exact hMR_set
   · exact hLinked_R
 
@@ -279,10 +279,10 @@ private theorem cylMain_miss_B1 {w u a h vD hp1 hpA1 hpA2 remB1 : ℕ}
        Assn.free hpA2 (cylMissB1Space (cylM m_rm u) S.size + remB1)]
       (Stmt.seq (Stmt.call 17 missB1P [.reg 13, .reg 14, .reg 4, .reg 16]) rest) Q := by
   intro π
-  set Ω1 := S.sites.map π
-  set G1 := relabelGraph π S.graph
-  set nR := buildPermCount M_R S.graph.n
-  set M := cylM m_rm u
+  wr_set Ω1 := S.sites.map π
+  wr_set G1 := relabelGraph π S.graph
+  wr_set nR := buildPermCount M_R S.graph.n
+  wr_set M := cylM m_rm u
   obtain ⟨hΩ1_4, hΩ1_gSz, hSJ, hJsz_le, hMB2_len, hMB2_set, hLinked_B,
       hjFit_B1, hom1Fit_B1, hbFit_B1⟩ :=
     cylMain_stageB1_math hS hM3 hΩ4 hΩ_le hMR_len hMR_set hLinked_R hhpA1_lo hA2 hfit_B1
@@ -305,7 +305,7 @@ private theorem cylMain_miss_B1 {w u a h vD hp1 hpA1 hpA2 remB1 : ℕ}
       (hp1 + S.graph.n + S.graph.n + S.graph.encode.length) G1 nR M outA2).symm
     exact SE.credits_le (SE.conseq_atoms
       (hcont hpB1 out houtB1_val hhpB1_hi)
-      (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))) (by omega)
+      (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))) (by wr_omega)
   · exact hMB2_set
   · exact hLinked_B
 
@@ -382,12 +382,12 @@ private theorem cylMain_miss_B2 {w u a h vD hpA1 hpA2 hpB1 spC tail0 r : ℕ}
   obtain ⟨hST, hJn_le, hJm_le, hTn_le, hTm_le, h4n_T, hRimH, hTrim_le⟩ :=
     cylMain_stageB2_math (T_rim := T_rim) hu hS hnoCr hΩ4 hΩ_le hM3 hMR_len hMR_set hLinked_R
       hA2 hB1
-  set σ : ℕ → ℕ := fun x => (buildPermArr outA2.M_B outA2.J.n).getD x 0
-  set Ω2 := Ω1.map σ
+  wr_set σ : ℕ → ℕ := fun x => (buildPermArr outA2.M_B outA2.J.n).getD x 0
+  wr_set Ω2 := Ω1.map σ
   have hΩ2len : Ω2.length = S.sites.length := by simp [Ω2, Ω1]
-  have hΩ2_4 : 4 ≤ Ω2.length := by omega
-  have hΩ2_Gn : Ω2.length ≤ S.graph.n := by omega
-  have hΩ2enc : (encList Ω2).length = 1 + Ω1.length := by simp [encList, Ω2]; omega
+  have hΩ2_4 : 4 ≤ Ω2.length := by wr_omega
+  have hΩ2_Gn : Ω2.length ≤ S.graph.n := by wr_omega
+  have hΩ2enc : (encList Ω2).length = 1 + Ω1.length := by simp [encList, Ω2]; wr_omega
   have hspRel2_def : cylRelabelSocSpace outA2.J.n outA2.J.m Ω1.length =
       outA2.J.n + outA2.J.n + outA2.J.encode.length + (1 + Ω1.length) := by
     unfold cylRelabelSocSpace; rw [graph_encode_length]
@@ -408,6 +408,8 @@ private theorem cylMain_miss_B2 {w u a h vD hpA1 hpA2 hpB1 spC tail0 r : ℕ}
   let oejPtr_b := ovjPtr_b + C_B_b.n
   let hpEnd_b := oejPtr_b + capE_b
   let pLen_b := 1 + outB1.numC + start outB1.N outB1.numC
+  have hfit_B2' : hpB1 + cylMissB2Space R_rim (cylM m_rm u) S.graph.size + 10 +
+      (spC + (tail0 + r)) < 2 ^ w := hfit_B2
   sep_step from (u, S.graph, outA2.J, outB1.T, Ω2, pad, R_rim,
       hpA2 + cylRelabelSocSpace outA2.J.n outA2.J.m Ω1.length, outB1.hpT,
       hpA2 + outA2.J.n + outA2.J.n, outB1.hBk + 3,
@@ -422,7 +424,7 @@ private theorem cylMain_miss_B2 {w u a h vD hpA1 hpA2 hpB1 spC tail0 r : ℕ}
   exact SE.credits_le (SE.conseq_atoms
     (hcont hpB2 rtPtr R_T hrt_lo hrt_hi hhpB2_hi hRT_enc hRT_rend hRT_cyl hRT_dep)
     (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl)))
-    (by dsimp only [R_rim, M]; rw [hcost_eq]; omega)
+    (by dsimp only [R_rim, M]; rw [hcost_eq]; wr_omega)
 
 /-- Miss Stage C step of `cylMain`: runs `missCP` (`Lift_1` + `Lift_2`), merges all blocks, and
 returns `vEnd` meeting `(cylinderSpec w T).post`. -/
@@ -496,13 +498,13 @@ private theorem cylMain_miss_C {w C_disk u a h vD hp1 hpA1 hpA2 hpB1 hpB2 rtPtr 
   have hxC_valid : xC.Valid w C_disk :=
     ⟨hu, hS, hcross, hMR_len, hMR_set, hLinked_R, hA2, hB1, rfl,
      hRT_rend, hRT_cyl, hRT_dep, hRT_enc, hhp1_lo, hhpA1_lo, hrt_lo, hrt_hi, hfit_C,
-     by dsimp only [xC]; omega⟩
+     by dsimp only [xC]; wr_omega⟩
   sep_step from xC with houtF_lo hRF_rend hRF_cyl hRF_dep hvEnd_hi hvEnd_eq
   dsimp only [xC] at houtF_lo hRF_rend hRF_cyl hRF_dep hvEnd_hi hvEnd_eq
   have hvD_out : vD ≤ outPtr := by
     obtain ⟨_, _, _, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, _, _, _, _⟩ := hA2
     obtain ⟨_, _, hb1, hb2, hb3⟩ := hB1
-    omega
+    wr_omega
   sep_apply cylMain_miss_final_collapse hvD_lo hvD_out
   sep_apply cylM_free_drop
   sep_apply (show Assn.free vEnd r =
@@ -511,7 +513,7 @@ private theorem cylMain_miss_C {w C_disk u a h vD hp1 hpA1 hpA2 hpB1 hpB2 rtPtr 
   sep_step -- return vEnd
   subst hPost; dsimp only [cylinderSpec]
   sep_exists a, h, outPtr, R_out
-  · linarith only [hc0]
+  · wr_linarith only [hc0]
 
 private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
     {C_lean m_rm T_m : ℕ → ℕ} {T_rm T_rim : ℕ × ℕ → ℕ → ℕ} {T : ℕ → ℕ → ℕ}
@@ -543,16 +545,16 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
       compactOrderBound m_rm k ≤ T u S.size ∧ 2 * k ≤ T u S.size ∧ cylB m_rm u ≤ T u S.size) :
     Meets w p f (cylinderSpec w T) := by
   sep_enter ⟨u, S, r⟩ with hu hS hnoCr haFit hhFit
-  set Btot := T u S.size
-  set tDisk := C_disk * (S.size + 1)
+  wr_set Btot := T u S.size
+  wr_set tDisk := C_disk * (S.size + 1)
   have hB_hit : 100 * C_disk * (S.size + 1) + 10000 ≤ Btot := hT_hit u S.size hu
   have h100_tDisk : 100 * tDisk = 100 * C_disk * (S.size + 1) := by dsimp only [tDisk]; ring
-  have h12_disk : 12 + tDisk ≤ Btot := by omega
-  have hh2_lt : h + 2 < 2 ^ w := by omega
-  have hh12_lt : h + 12 < 2 ^ w := by omega
-  have hdisk_fit : h + 12 + tDisk + ((Btot - 12 - tDisk) + r) < 2 ^ w := by omega
+  have h12_disk : 12 + tDisk ≤ Btot := by wr_omega
+  have hh2_lt : h + 2 < 2 ^ w := by wr_omega
+  have hh12_lt : h + 12 < 2 ^ w := by wr_omega
+  have hdisk_fit : h + 12 + tDisk + ((Btot - 12 - tDisk) + r) < 2 ^ w := by wr_omega
   sep_apply (congrArg (Assn.free h)
-    (show Btot + r = 12 + (tDisk + ((Btot - 12 - tDisk) + r)) by omega))
+    (show Btot + r = 12 + (tDisk + ((Btot - 12 - tDisk) + r)) by wr_omega))
   sep_apply cylM_free_split h 12 (tDisk + ((Btot - 12 - tDisk) + r))
   sep_step; sep_step -- infoPtr := h + 2; hp0 := h + 12
   sep_step from (S, (Btot - 12 - tDisk) + r)
@@ -565,13 +567,13 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
     | none => simp [diskFlag] at hcond
     | some R_G =>
       simp only [diskFlag, diskWords] at *
-      have hcred := cylMain_hit_credits hB_hit (show R_G.encode.length ≤ C_disk * (S.size + 1) by omega)
+      have hcred := cylMain_hit_credits hB_hit (show R_G.encode.length ≤ C_disk * (S.size + 1) by wr_omega)
       have hcast_td : ((C_disk * (S.size + 1) : ℕ) : ℤ) = (C_disk : ℤ) * ((S.size : ℤ) + 1) := by
         push_cast; rfl
       refine SE.conseq_atoms
         (cylMain_hit_branch hhit hB_hit hhFit hbPtr_lo hbPtr_hi hout_hi hvD_hi
           hRes0.1 hRes0.2.1 ?_) ?_
-      · rw [hcast_td] at hcred; dsimp only [Btot] at hcred; linarith only [hcred]
+      · rw [hcast_td] at hcred; dsimp only [Btot] at hcred; wr_linarith only [hcred]
       · exact le_of_eq (by dsimp only [Btot, tDisk]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl)
   · -- MISS branch
     cases res with
@@ -582,7 +584,7 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
       have hΩ4 : 4 ≤ S.sites.length := cylM_hasProperCross_sites_ge_4 hS hcross
       have hΩ_le : S.sites.length ≤ S.graph.n := cylM_sites_length_le hS
       have hGenc : S.graph.encode.length = 2 + 2 * S.graph.m := graph_encode_length S.graph
-      sep_apply cylMain_disk_miss_collapse hbPtr_lo hbPtr_hi (by omega)
+      sep_apply cylMain_disk_miss_collapse hbPtr_lo hbPtr_hi (by wr_omega)
       sep_apply cylM_society_split a S
       sep_apply Wram.list_encode_eq a S.graph
       sep_step; sep_step; sep_step -- gN, gM, gSz
@@ -591,25 +593,25 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
       sep_step -- omLen
       subst homLen
       sep_apply (cylM_society_split a S).symm
-      set spA1 := cylMissA1Space C_lean C'_lean T_m u S
-      set spA2 := cylMissA2Space C_disk m_rm T_rm u S.size
-      set spB1 := cylMissB1Space (cylM m_rm u) S.size
-      set spB2 := cylMissB2Space (rimBudgetRange T_rim m_rm u S.size) (cylM m_rm u) S.size
-      set spC := cylMissCSpace C_disk (cylK u) (rimBudgetRange T_rim m_rm u S.size) (cylM m_rm u) S.size
+      wr_set spA1 := cylMissA1Space C_lean C'_lean T_m u S
+      wr_set spA2 := cylMissA2Space C_disk m_rm T_rm u S.size
+      wr_set spB1 := cylMissB1Space (cylM m_rm u) S.size
+      wr_set spB2 := cylMissB2Space (rimBudgetRange T_rim m_rm u S.size) (cylM m_rm u) S.size
+      wr_set spC := cylMissCSpace C_disk (cylK u) (rimBudgetRange T_rim m_rm u S.size) (cylM m_rm u) S.size
       obtain ⟨hM3, hsp_tot, hcost_tot, hM_B, h2k_B, hb_B⟩ := hT_miss u S hu hΩ_le
       change 12 + tDisk + spA1 + spA2 + spB1 + spB2 + spC + 20 ≤ Btot at hsp_tot
-      have hM_lt : compactOrderBound m_rm (cylK u) < 2 ^ w := by omega
-      have h2k_lt : 2 * cylK u < 2 ^ w := by omega
-      have hb_lt : cylB m_rm u < 2 ^ w := by omega
-      have hw3 : 3 < 2 ^ w := by omega
-      have hinfoFit : h + 2 + 10 < 2 ^ w := by omega
-      have hvD_lo : h + 12 ≤ vD := by omega
-      set tail0 := Btot - 12 - tDisk - spA1 - spA2 - spB1 - spB2 - spC - 10
+      have hM_lt : compactOrderBound m_rm (cylK u) < 2 ^ w := by wr_omega
+      have h2k_lt : 2 * cylK u < 2 ^ w := by wr_omega
+      have hb_lt : cylB m_rm u < 2 ^ w := by wr_omega
+      have hw3 : 3 < 2 ^ w := by wr_omega
+      have hinfoFit : h + 2 + 10 < 2 ^ w := by wr_omega
+      have hvD_lo : h + 12 ≤ vD := by wr_omega
+      wr_set tail0 := Btot - 12 - tDisk - spA1 - spA2 - spB1 - spB2 - spC - 10
       have hvD_free_eq : Btot - 12 - tDisk + r =
           10 + (spA1 + (spA2 + (spB1 + (spB2 + (spC + (tail0 + r)))))) := by
-        dsimp only [tail0]; omega
+        dsimp only [tail0]; wr_omega
       have hfit_A1 : vD + spA1 + (spA2 + (spB1 + (spB2 + (spC + (tail0 + r))))) < 2 ^ w := by
-        dsimp only [tail0]; omega
+        dsimp only [tail0]; wr_omega
       sep_apply (congrArg (Assn.free vD) hvD_free_eq)
       sep_apply cylM_free_drop
       -- Chain Stages A1 → A2 → B1 → B2 → C
@@ -621,7 +623,7 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
           fun hpA1 hp1 M_R R hhp1_lo hhpA1_lo hhpA1_hi hMR_len hMR_set hLinked_R => ?_)
         (le_of_eq (by dsimp only [F_A1, spA1]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
       have hfit_A2 : hpA1 + spA2 + (spB1 + (spB2 + (spC + (tail0 + r)))) < 2 ^ w := by
-        change hpA1 ≤ vD + spA1 at hhpA1_hi; omega
+        change hpA1 ≤ vD + spA1 at hhpA1_hi; wr_omega
       let F_A2 : Assn :=
         (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 + 6 ↦ 0) * (h + 2 + 7 ↦ 0) * (h + 2 + 8 ↦ 0) *
         Assn.block (h + 12) (vD - (h + 12))
@@ -630,7 +632,7 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
           hinfoFit hfit_A2 fun hpA2 outA2 houtA2_val hhpA2_hi => ?_)
         (le_of_eq (by dsimp only [F_A1, F_A2, spA2]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
       have hfit_B1 : hpA2 + spB1 + (spB2 + (spC + (tail0 + r))) < 2 ^ w := by
-        change hpA2 ≤ hpA1 + spA2 at hhpA2_hi; omega
+        change hpA2 ≤ hpA1 + spA2 at hhpA2_hi; wr_omega
       let F_B1 : Assn :=
         Assn.list a S.encode * (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ hp1 + S.graph.n) *
         (h + 2 + 1 ↦ hpA1) * (h + 2 + 4 ↦ cylM m_rm u) * (h + 2 + 8 ↦ 0) *
@@ -640,7 +642,7 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
           hinfoFit hfit_B1 fun hpB1 outB1 houtB1_val hhpB1_hi => ?_)
         (le_of_eq (by dsimp only [F_A2, F_B1, spB1]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
       have hfit_B2 : hpB1 + spB2 + 10 + (spC + (tail0 + r)) < 2 ^ w := by
-        change hpB1 ≤ hpA2 + spB1 at hhpB1_hi; dsimp only [tail0] at *; omega
+        change hpB1 ≤ hpA2 + spB1 at hhpB1_hi; dsimp only [tail0] at *; wr_omega
       let F_B2 : Assn :=
         Assn.list a S.encode * (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ hp1 + S.graph.n) *
         (h + 2 + 1 ↦ hpA1) * (h + 2 + 2 ↦ outA2.stPtr + 3) *
@@ -658,11 +660,11 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
           fun hpB2 rtPtr R_T hrt_lo hrt_hi hhpB2_hi hRT_enc hRT_rend hRT_cyl hRT_dep => ?_)
         (le_of_eq (by dsimp only [F_B1, F_B2, spB2]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
       have hfit_C : hpB2 + spC + (tail0 + r) < 2 ^ w := by
-        change hpB2 ≤ hpB1 + spB2 at hhpB2_hi; omega
+        change hpB2 ≤ hpB1 + spB2 at hhpB2_hi; wr_omega
       have hvEnd_le : hpB2 + spC ≤ h + Btot := by
         change hpA1 ≤ vD + spA1 at hhpA1_hi; change hpA2 ≤ hpA1 + spA2 at hhpA2_hi
-        change hpB1 ≤ hpA2 + spB1 at hhpB1_hi; change hpB2 ≤ hpB1 + spB2 at hhpB2_hi; omega
-      have hcred := cylMain_miss_credits (ov := 150) hcost_tot (by omega)
+        change hpB1 ≤ hpA2 + spB1 at hhpB1_hi; change hpB2 ≤ hpB1 + spB2 at hhpB2_hi; wr_omega
+      have hcred := cylMain_miss_credits (ov := 150) hcost_tot (by wr_omega)
       have hcast_td : ((tDisk : ℕ) : ℤ) = (C_disk : ℤ) * ((S.size : ℤ) + 1) := by
         dsimp only [tDisk]; push_cast; rfl
       refine SE.conseq_atoms
@@ -670,7 +672,7 @@ private theorem cylMain_meets_aux {w C'_lean C_disk : ℕ}
           hRT_rend hRT_cyl hRT_dep hRT_enc hvD_lo hhp1_lo hhpA1_lo hrt_lo hrt_hi hinfoFit
           h2k_lt hfit_C hvEnd_le ?_)
         (le_of_eq (by dsimp only [F_B2, spC]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
-      rw [hcast_td, show ((150 : ℕ) : ℤ) = 150 from rfl] at hcred; dsimp only [Btot]; linarith only [hcred]
+      rw [hcast_td, show ((150 : ℕ) : ℤ) = 150 from rfl] at hcred; dsimp only [Btot]; wr_linarith only [hcred]
 
 end
 

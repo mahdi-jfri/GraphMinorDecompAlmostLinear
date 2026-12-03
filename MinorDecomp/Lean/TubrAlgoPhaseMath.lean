@@ -106,17 +106,17 @@ def TubrAfterSmallInv (G : HGraph ℕ ℕ) (k i : ℕ) (S : SBDState) : Prop :=
 theorem tubrPre_to_stage0 {G : HGraph ℕ ℕ} {k : ℕ} {S : SBDState}
     (h : TubrPre G k S) : TubrStageInv G k 0 S := by
   obtain ⟨hVA, hseps, htorsos⟩ := h
-  exact ⟨hVA, hseps, fun t ht => Or.inr ⟨htorsos t ht, fun p hp1 hp0 => by omega⟩⟩
+  exact ⟨hVA, hseps, fun t ht => Or.inr ⟨htorsos t ht, fun p hp1 hp0 => by wr_omega⟩⟩
 
 /-- `1 ≤ chipH k` and `k ≤ 6 * chipH k` for every `k ≥ 1`. -/
 lemma chipH_bounds {k : ℕ} (hk : 1 ≤ k) : 1 ≤ chipH k ∧ k ≤ 6 * chipH k := by
   unfold chipH chipU
-  simp only [show k ≠ 0 by omega, ↓reduceIte]
+  simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
   have h1 : 1 ≤ k ^ (2 * k) := Nat.one_le_pow _ _ hk
   have h2 : k ≤ k ^ (2 * k) := by
     calc k = k ^ 1 := (pow_one k).symm
-      _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by omega)
-  omega
+      _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by wr_omega)
+  wr_omega
 
 /-- `TubrStageInv G k k` implies `TubrDone G k S` via Korhonen Lemma 13.5
 (`isUnbreakable_six_chipH`). -/
@@ -151,9 +151,9 @@ lemma HGraph.HGraphIso.trans {V₁ E₁ V₂ E₂ V₃ E₃ : Type}
 /-- `chipH` is monotone on `1 ≤ i ≤ k`: `chipH i ≤ chipH k`. -/
 lemma chipH_mono {i k : ℕ} (hi : 1 ≤ i) (hik : i ≤ k) : chipH i ≤ chipH k := by
   unfold chipH chipU
-  simp only [show i ≠ 0 by omega, show k ≠ 0 by omega, ↓reduceIte]
+  simp only [show i ≠ 0 by wr_omega, show k ≠ 0 by wr_omega, ↓reduceIte]
   exact Nat.mul_le_mul_left 2
-    ((Nat.pow_le_pow_left hik (2 * i)).trans (Nat.pow_le_pow_right (by omega) (by omega)))
+    ((Nat.pow_le_pow_left hik (2 * i)).trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
 
 /-- Every torso of an SBD whose internal adhesions have size `< k` has rank at most `max r k`
 (when `G.rank ≤ r`). -/
@@ -204,18 +204,18 @@ lemma deg_ge3_of_verts_gt_six_chipH {G : HGraph ℕ ℕ} {S : SBDState} {k r : �
     have hk_le := (chipH_bounds hk).2
     have h1 : k ≤ 3 * chipH k := by
       unfold chipH chipU
-      simp only [show k ≠ 0 by omega, ↓reduceIte]
+      simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
       have : k ≤ k ^ (2 * k) := by
         calc k = k ^ 1 := (pow_one k).symm
-          _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by omega)
-      omega
+          _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by wr_omega)
+      wr_omega
     exact max_le hr3 h1
   by_contra hlt
-  have hle2 : S.nDeg.getD t.1 0 ≤ 2 := by omega
+  have hle2 : S.nDeg.getD t.1 0 ≤ 2 := by wr_omega
   have : (S.torsoHGraph t.1).verts.card ≤ 2 * (3 * chipH k) := by
     rw [← hcardV]
     exact hsum_le.trans (by rw [hdeg_eq]; exact Nat.mul_le_mul hle2 hmax_le)
-  omega
+  wr_omega
 
 /-! ## Generic `SBDReplace` count, sum, and pool-growth bounds -/
 
@@ -224,7 +224,7 @@ lemma sumIntEdgeAdh_le_mul {H : HGraph ℕ ℕ} {St : SBDState} (hVAt : St.Valid
   | 0, _ => by simp [sumIntEdgeAdh]
   | m + 1, hm => by
       unfold sumIntEdgeAdh
-      have ih := sumIntEdgeAdh_le_mul hVAt m (by omega)
+      have ih := sumIntEdgeAdh_le_mul hVAt m (by wr_omega)
       split_ifs with h
       · have hact : St.isActiveTE m := ⟨h.1, h.2.1, h.2.2.1⟩
         have hv' := hVAt.valid.te_valid m hact
@@ -232,14 +232,14 @@ lemma sumIntEdgeAdh_le_mul {H : HGraph ℕ ℕ} {St : SBDState} (hVAt : St.Valid
         have hlen_le : St.teAdhLen.getD m 0 ≤ hVAt.valid.toSBD.adhSize := by
           rw [← hsll.2.1, ← List.length_map (f := fun s => St.aVert.getD s 0),
             ← List.toFinset_card_of_nodup hsll.2.2.1, hVAt.adh_eq m hact]
-          set u : St.ActiveNode := ⟨St.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAt.valid.nodeNext_le, hv'.2.1⟩
-          set v : St.ActiveNode := ⟨St.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAt.valid.nodeNext_le, hv'.2.2.2.1⟩
+          wr_set u : St.ActiveNode := ⟨St.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAt.valid.nodeNext_le, hv'.2.1⟩
+          wr_set v : St.ActiveNode := ⟨St.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAt.valid.nodeNext_le, hv'.2.2.2.1⟩
           have hadj : St.activeTree.Adj u v := ⟨fun heq => hv'.2.2.2.2.1 (congrArg Subtype.val heq), m, hact, Or.inl ⟨rfl, rfl⟩⟩
           exact hVAt.valid.toSBD.card_adh_le_adhSize hadj
         calc sumIntEdgeAdh St m + St.teAdhLen.getD m 0
             ≤ m * hVAt.valid.toSBD.adhSize + hVAt.valid.toSBD.adhSize := Nat.add_le_add ih hlen_le
           _ = (m + 1) * hVAt.valid.toSBD.adhSize := by ring
-      · exact ih.trans (Nat.mul_le_mul_right _ (by omega))
+      · exact ih.trans (Nat.mul_le_mul_right _ (by wr_omega))
 
 /-- `sumLeafDstInc St St.nodeNext ≤ ∑ e ∈ (S.torsoHGraph t).edges, ((S.torsoHGraph t).inc e).card`
 for any valid refinement `St` of `S.torsoHGraph t` (where `t` is an internal node of `S`). -/
@@ -261,10 +261,10 @@ lemma sumLeafDstInc_le_sum_inc {G : HGraph ℕ ℕ} {S St : SBDState}
       unfold sumLeafDstInc
       rw [Finset.range_add_one, Finset.filter_insert]
       split_ifs with h
-      · rw [Finset.sum_insert (by simp), ih]; dsimp only; omega
+      · rw [Finset.sum_insert (by simp), ih]; dsimp only; wr_omega
       · exact ih
   rw [hsum_eq]
-  set Lset := (Finset.range St.nodeNext).filter (fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1)
+  wr_set Lset := (Finset.range St.nodeNext).filter (fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1)
   have hterm : ∀ l ∈ Lset,
       (St.hg.toHGraph.inc (St.hTorsoE.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0)).card ≤
       ((S.torsoHGraph t).inc (St.nLeafEdge.getD l 0)).card := by
@@ -274,8 +274,8 @@ lemma sumLeafDstInc_le_sum_inc {G : HGraph ℕ ℕ} {S St : SBDState}
     have hl_cap : l < St.capN := lt_of_lt_of_le hl_lt hVt.nodeNext_le
     have hld := (hVt.leaf_flag ⟨l, hl_cap, ha⟩).1.mp hl1
     have hlopp := leaf_opp_internal hVt hhintEx ⟨hl_lt, ha, hl1⟩
-    set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
-    set v : St.ActiveNode :=
+    wr_set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
+    wr_set v : St.ActiveNode :=
       ⟨St.hNode.getD hV_ 0, lt_of_lt_of_le hlopp.2.2.2.2.2.2.2.2.1 hVt.nodeNext_le,
        hlopp.2.2.2.2.2.2.2.2.2.1⟩
     have hv_deg : 2 ≤ St.activeTree.degree v := hVt.deg_ge2_of_isLeaf_zero v hlopp.2.2.2.2.2.2.2.2.2.2.1
@@ -291,7 +291,7 @@ lemma sumLeafDstInc_le_sum_inc {G : HGraph ℕ ℕ} {S St : SBDState}
     have hactV := ((hVt.node_dll v.1 v.2.1 v.2.2).2.2.1 hV_).mp hhV_mem
     have hne_lv : (⟨l, hl_cap, ha⟩ : St.ActiveNode) ≠ v := fun h => by
       have h0 := congrArg Subtype.val h; dsimp only [v] at h0
-      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; omega
+      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; wr_omega
     have hepsV : (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = l ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = v.1) ∨
         (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = v.1 ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = l) := by
       rcases hactV.1.2 with c | c
@@ -366,7 +366,7 @@ lemma torso_d_and_sumInc {G : HGraph ℕ ℕ} {S : SBDState} (hVA : S.ValidAdh G
         = ((S.torsoHGraph t.1).edges.biUnion (S.torsoHGraph t.1).inc).card := rfl
       _ ≤ ∑ e ∈ (S.torsoHGraph t.1).edges, ((S.torsoHGraph t.1).inc e).card := Finset.card_biUnion_le
   unfold HGraph.size at h1
-  exact ⟨hdeg.symm, by omega, hverts⟩
+  exact ⟨hdeg.symm, by wr_omega, hverts⟩
 
 /-- Remaining torso-size work in a sweep over `q[idx .. n - 1]`. -/
 def tubrSweepRemSize (S0 : SBDState) (q : List ℕ) (idx n : ℕ) : ℕ :=
@@ -384,8 +384,8 @@ lemma tubrSweepRemSize_step (S0 : SBDState) (q : List ℕ) {idx n : ℕ} (h : id
   have h1 := Finset.add_sum_erase (Finset.Ico idx n) (fun j => SBDState.saF S0 (q.getD j 0))
     (Finset.mem_Ico.mpr ⟨le_refl idx, h⟩)
   have hd : (Finset.Ico idx n).erase idx = Finset.Ico (idx + 1) n := by
-    ext x; simp only [Finset.mem_erase, Finset.mem_Ico]; omega
-  rw [hd] at h1; omega
+    ext x; simp only [Finset.mem_erase, Finset.mem_Ico]; wr_omega
+  rw [hd] at h1; wr_omega
 
 lemma tubrSweepRemDeg_step (S0 : SBDState) (q : List ℕ) {idx n : ℕ} (h : idx < n) :
     tubrSweepRemDeg S0 q idx n =
@@ -396,8 +396,8 @@ lemma tubrSweepRemDeg_step (S0 : SBDState) (q : List ℕ) {idx n : ℕ} (h : idx
     (fun j => if S0.nIsLeaf.getD (q.getD j 0) 0 = 0 then S0.nDeg.getD (q.getD j 0) 0 else 0)
     (Finset.mem_Ico.mpr ⟨le_refl idx, h⟩)
   have hd : (Finset.Ico idx n).erase idx = Finset.Ico (idx + 1) n := by
-    ext x; simp only [Finset.mem_erase, Finset.mem_Ico]; omega
-  rw [hd] at h1; omega
+    ext x; simp only [Finset.mem_erase, Finset.mem_Ico]; wr_omega
+  rw [hd] at h1; wr_omega
 
 lemma tubrSweepRemSize_zero_le {G : HGraph ℕ ℕ} {S0 : SBDState} {q : List ℕ} {n : ℕ}
     (hVA0 : S0.ValidAdh G) (hT : S0.IsTopOrder (q.take n)) (hn : n ≤ q.length) :
@@ -460,7 +460,7 @@ lemma liftedSBDStateSafe_vGlob_lt {H : HGraph ℕ ℕ} {nV capVG' capV_S : ℕ}
   rw [hinner]
   split_ifs with hlt
   · exact hH_lt _ (hc.l2a_mem _ hlt)
-  · exact hH_lt _ (hc.l2a_mem 0 (by omega))
+  · exact hH_lt _ (hc.l2a_mem 0 (by wr_omega))
 
 /-- Clamping dead `vGlob`/`aVert` entries `≥ nV` to `0` preserves `ValidAdh` whenever `St.capVG = nV`
 and `1 ≤ nV`, because every active arena vertex and active adhesion slot already has value `< nV`. -/
@@ -471,7 +471,7 @@ private lemma clampSBDVerts_validAdh {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : L
     (clampSBDVerts St nV).ValidAdh (compactHGraph H (fun av => vm.getD av 0 - 1)) ∧
     (∀ lv < (clampSBDVerts St nV).vNext, (clampSBDVerts St nV).vGlob.getD lv 0 < nV) := by
   let hV := hVA.valid
-  set Gc := compactHGraph H (fun av => vm.getD av 0 - 1)
+  wr_set Gc := compactHGraph H (fun av => vm.getD av 0 - 1)
   have hvG_map : ∀ i < St.vNext, (clampSBDVerts St nV).vGlob.getD i 0 =
       if St.vGlob.getD i 0 < nV then St.vGlob.getD i 0 else 0 := fun i hi => by
     have hi_c : i < St.hg.capV := lt_of_lt_of_le hi hV.vNext_le
@@ -557,7 +557,7 @@ private lemma clampSBDVerts_validAdh {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : L
     change ((St.teAdhSlots te).map fun a => (clampSBDVerts St nV).aVert.getD a 0).toFinset = _
     rw [hm]; exact hVA.adh_eq te hte
   · rw [hvG_map lv hlv]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- Safe version of `liftedSBDState_validAdh` requiring only `1 ≤ nV` and `St.capVG = nV`
 (no bound needed on dead/unreferenced `vGlob` or `aVert` slots). -/
@@ -651,7 +651,7 @@ lemma mkSBDLayout_addrsOk {h cN cTE cA cV cE cI cVG w : ℕ}
     (mkSBDLayout h cN cTE cA cV cE cI cVG).AddrsOk
       (emptySBDState cN cTE cA cV cE cI cVG) w := by
   unfold sbdSpace hgSpace at hw
-  constructor <;> (dsimp [mkSBDLayout, mkHGLayout, hgSpace, emptySBDState, emptyHGState]; omega)
+  constructor <;> (dsimp [mkSBDLayout, mkHGLayout, hgSpace, emptySBDState, emptyHGState]; wr_omega)
 
 /-- Swapping `gMarkP` to `gMarkBufP` preserves `AddrsOk` on `liftedSBDStateSafe St l2a nV capVG'`. -/
 lemma SBDLayout.AddrsOk.swap_gMark_safe {L : SBDLayout} {St : SBDState} {l2a : List ℕ}
@@ -682,7 +682,7 @@ lemma mkHGLayout_addrs_lt {h cV cE cI w : ℕ} (hw : h + hgSpace cV cE cI < 2 ^ 
     L.viPrevP + cI < 2 ^ w ∧ L.viNextP + cI < 2 ^ w ∧ L.eiNextP + cI < 2 ^ w := by
   unfold hgSpace at hw
   dsimp only [mkHGLayout]
-  omega
+  wr_omega
 
 /-- Direct bound on `replaceNodeWork S St` for refinements with `St.nodeNext ≤ 2 * d + 1`,
 `St.teNext ≤ 2 * d + 1`, and `St.vNext ≤ vB` (used uniformly across all three phases). -/
@@ -697,8 +697,8 @@ lemma tubrReplaceNode_cost_bound {G : HGraph ℕ ℕ} {S St : SBDState} {t vB aB
     replaceNodeWork S St ≤
       50 * vB + 600 * (2 * (S.torsoHGraph t).edges.card + 1) * aB +
       500 * (S.torsoHGraph t).size + 4200 * (S.torsoHGraph t).edges.card + 3000 := by
-  set d := (S.torsoHGraph t).edges.card
-  set sz := (S.torsoHGraph t).size
+  wr_set d := (S.torsoHGraph t).edges.card
+  wr_set sz := (S.torsoHGraph t).size
   let hVt := hVAt.valid
   have hsumAdh : sumIntEdgeAdh St St.teNext ≤ (2 * d + 1) * aB :=
     (sumIntEdgeAdh_le_mul hVAt St.teNext le_rfl).trans (Nat.mul_le_mul hte ha)
@@ -714,11 +714,11 @@ lemma tubrReplaceNode_cost_bound {G : HGraph ℕ ℕ} {S St : SBDState} {t vB aB
         unfold sumLeafInc sumLeafDstInc
         rw [Finset.range_add_one, Finset.filter_insert]
         split_ifs with h
-        · rw [Finset.sum_insert (by simp), ih]; dsimp only; omega
-        · omega
+        · rw [Finset.sum_insert (by simp), ih]; dsimp only; wr_omega
+        · wr_omega
     rw [hsplit]
     have hdst := sumLeafDstInc_le_sum_inc hVA.valid ht_cap ht_act ht_deg hVAt
-    set Lset := (Finset.range St.nodeNext).filter (fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1)
+    wr_set Lset := (Finset.range St.nodeNext).filter (fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1)
     have hsrc : ∑ l ∈ Lset, (S.hg.toHGraph.inc (St.nLeafEdge.getD l 0)).card ≤
         ∑ e ∈ (S.torsoHGraph t).edges, ((S.torsoHGraph t).inc e).card := by
       have hterm : ∀ l ∈ Lset, (S.hg.toHGraph.inc (St.nLeafEdge.getD l 0)).card =
@@ -745,8 +745,8 @@ lemma tubrReplaceNode_cost_bound {G : HGraph ℕ ℕ} {S St : SBDState} {t vB aB
         _ ≤ ∑ e ∈ (S.torsoHGraph t).edges, ((S.torsoHGraph t).inc e).card :=
               Finset.sum_le_sum_of_subset himg_sub
     have hsum_le_sz : ∑ e ∈ (S.torsoHGraph t).edges, ((S.torsoHGraph t).inc e).card ≤ sz := by
-      unfold sz HGraph.size; omega
-    omega
+      unfold sz HGraph.size; wr_omega
+    wr_omega
   -- Sum of `(nDeg + 1)` over active internal nodes of `St` is `≤ 3 * d + (2 * d + 1)`.
   have hsumDeg : (∑ x ∈ Finset.range St.nodeNext,
       if St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0 then St.nDeg.getD x 0 + 1 else 0) ≤
@@ -756,7 +756,7 @@ lemma tubrReplaceNode_cost_bound {G : HGraph ℕ ℕ} {S St : SBDState} {t vB aB
       simp only [Finset.mem_filter, Finset.mem_range] at hx
       exact SBDState.mem_activeSet.mpr ⟨lt_of_lt_of_le hx.1 hVt.nodeNext_le, hx.2.1⟩
     rw [← Finset.sum_filter]
-    set Iset := (Finset.range St.nodeNext).filter (fun x => St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0)
+    wr_set Iset := (Finset.range St.nodeNext).filter (fun x => St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0)
     have hsplit : ∑ x ∈ Iset, (St.nDeg.getD x 0 + 1) =
         (∑ x ∈ Iset, St.nDeg.getD x 0) + Iset.card := by
       rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one]
@@ -778,10 +778,10 @@ lemma tubrReplaceNode_cost_bound {G : HGraph ℕ ℕ} {S St : SBDState} {t vB aB
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
             exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hVt.deg_ge2_of_isLeaf_zero x hx⟩
         _ ≤ 3 * d := hVt.toSBD.sum_degree_internals_le
-    omega
+    wr_omega
   unfold replaceNodeWork
   have h600 : 600 * (2 * d + 1) * aB = 600 * ((2 * d + 1) * aB) := by ring
-  omega
+  wr_omega
 
 /-! ## Hereditary `k`-tangle-unbreakability of internal torsos under doubly tri-well-linked separations -/
 
@@ -831,7 +831,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
       obtain ⟨hHS_tunb, hHS_rem⟩ := ih hS
       have huIS : u ∈ I \ S := Finset.mem_sdiff.mpr ⟨huI, huS⟩
       obtain ⟨hA_dtwl, hA_bd⟩ := hHS_rem u huIS
-      set A : Finset (E ⊕ 𝒯.ι) := (𝒯.edgeSide u z).image Sum.inl
+      wr_set A : Finset (E ⊕ 𝒯.ι) := (𝒯.edgeSide u z).image Sum.inl
       have huN : u ∈ 𝒯.tree.neighborFinset z := (Finset.mem_filter.mp huI).1
       have hA_sub : A ⊆ (H S).edges := by
         intro x hx
@@ -842,7 +842,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
         have hwN : w ∈ 𝒯.tree.neighborFinset z := (Finset.mem_filter.mp (hS hwS)).1
         have hne : u ≠ w := fun h => huS (h ▸ hwS)
         exact Finset.disjoint_left.mp (𝒯.edgeSide_disjoint_of_ne (𝒯.mem_nbr.mp huN) (𝒯.mem_nbr.mp hwN) hne) he hew
-      set C : HGraph V (Option (E ⊕ 𝒯.ι)) := (H S).contractSet A
+      wr_set C : HGraph V (Option (E ⊕ 𝒯.ι)) := (H S).contractSet A
       have hC_tunb : C.IsTangleUnbreakable k := (hHS_tunb.contractSet hA_sub hA_dtwl).1
       let g : Option (E ⊕ 𝒯.ι) → E ⊕ 𝒯.ι := fun
         | none => Sum.inr u
@@ -906,7 +906,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
       have hvS : v ∉ S := fun h => hvNot (Finset.mem_insert_of_mem h)
       have hvN : v ∈ 𝒯.tree.neighborFinset z := (Finset.mem_filter.mp hvI).1
       obtain ⟨hD_dtwl, hD_bd⟩ := hHS_rem v (Finset.mem_sdiff.mpr ⟨hvI, hvS⟩)
-      set D : Finset (E ⊕ 𝒯.ι) := (𝒯.edgeSide v z).image Sum.inl
+      wr_set D : Finset (E ⊕ 𝒯.ι) := (𝒯.edgeSide v z).image Sum.inl
       have hD_sub : D ⊆ (H S).edges := by
         intro x hx
         obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
@@ -943,7 +943,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
   have hHI_tunb : (H I).IsTangleUnbreakable k := (hstep I Finset.Subset.rfl).1
   let fE : 𝒯.ι → E ⊕ 𝒯.ι := fun s =>
     if hs : 2 ≤ 𝒯.tree.degree s then Sum.inr s
-    else Sum.inl (𝒯.leafVal s (by have := 𝒯.supercubic s; omega))
+    else Sum.inl (𝒯.leafVal s (by have := 𝒯.supercubic s; wr_omega))
   have ψ : HGraphIso (𝒯.torso z) (H I) id fE :=
     { injV := fun _ _ _ _ h => h
       injE := by
@@ -954,8 +954,8 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
         · simp [h1, h2] at heq
         · simp [h1, h2] at heq
         · simp only [h1, h2, ↓reduceDIte] at heq
-          have hl1 : 𝒯.tree.degree s₁ ≤ 1 := by have := 𝒯.supercubic s₁; omega
-          have hl2 : 𝒯.tree.degree s₂ ≤ 1 := by have := 𝒯.supercubic s₂; omega
+          have hl1 : 𝒯.tree.degree s₁ ≤ 1 := by have := 𝒯.supercubic s₁; wr_omega
+          have hl2 : 𝒯.tree.degree s₂ ≤ 1 := by have := 𝒯.supercubic s₂; wr_omega
           have hlv : 𝒯.lmap ⟨s₁, hl1⟩ = 𝒯.lmap ⟨s₂, hl2⟩ := Subtype.ext (Sum.inl.inj heq)
           exact congrArg Subtype.val (𝒯.lmap.injective hlv)
       edges_eq := by
@@ -968,7 +968,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
               rw [𝒯.biUnion_edgeSide_eq_edges hz]; exact heG
             obtain ⟨s, hsN, hes⟩ := Finset.mem_biUnion.mp hmemU
             have hnot2 : ¬ 2 ≤ 𝒯.tree.degree s := fun hs2 => heNotI ⟨s, ⟨hsN, hs2⟩, hes⟩
-            have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; omega
+            have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; wr_omega
             rw [𝒯.edgeSide_leaf hsl (𝒯.mem_nbr.mp hsN).symm, Finset.mem_singleton] at hes
             refine ⟨s, hsN, ?_⟩
             simp [fE, hnot2, hes]
@@ -977,10 +977,10 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
           dsimp only [fE]
           split_ifs with hs2
           · exact Or.inr ⟨s, ⟨hsN, hs2⟩, rfl⟩
-          · have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; omega
+          · have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; wr_omega
             refine Or.inl ⟨𝒯.leafVal s hsl, ⟨𝒯.leafVal_mem s hsl, ?_⟩, rfl⟩
             rintro ⟨w, ⟨hwN, hw2⟩, hew⟩
-            have hsw : s ≠ w := fun h => by subst h; omega
+            have hsw : s ≠ w := fun h => by subst h; wr_omega
             have hes : 𝒯.leafVal s hsl ∈ 𝒯.edgeSide s z := by
               rw [𝒯.edgeSide_leaf hsl (𝒯.mem_nbr.mp hsN).symm]; exact Finset.mem_singleton_self _
             exact Finset.disjoint_left.mp (𝒯.edgeSide_disjoint_of_ne (𝒯.mem_nbr.mp hsN) (𝒯.mem_nbr.mp hwN) hsw) hes hew
@@ -989,7 +989,7 @@ theorem SuperbranchDecomp.torso_isTangleUnbreakable_of_dtwl {V E : Type} [Decida
         simp only [SuperbranchDecomp.torso, Finset.image_id, fE]
         split_ifs with hs2
         · rfl
-        · have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; omega
+        · have hsl : 𝒯.tree.degree s ≤ 1 := by have := 𝒯.supercubic s; wr_omega
           change G.inc (𝒯.leafVal s hsl) = G.bd (𝒯.edgeSide s z)
           rw [𝒯.edgeSide_leaf hsl (𝒯.mem_nbr.mp hsN).symm, hnorm.bd_singleton (𝒯.leafVal_mem s hsl)] }
   exact ψ.isTangleUnbreakable_iff.mp hHI_tunb

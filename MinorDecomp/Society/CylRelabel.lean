@@ -62,7 +62,7 @@ private lemma marked_add_unmarked_length (M : List ℕ) (k : ℕ) :
   | zero => simp [markedIdxPrefix, unmarkedIdxPrefix]
   | succ k ih =>
     rw [markedIdxPrefix_succ, unmarkedIdxPrefix_succ]
-    split_ifs <;> (try simp) <;> omega
+    split_ifs <;> (try simp) <;> wr_omega
 
 private lemma unmarkedIdxPrefix_length_mono (M : List ℕ) {a b : ℕ} (hab : a ≤ b) :
     (unmarkedIdxPrefix M a).length ≤ (unmarkedIdxPrefix M b).length := by
@@ -71,8 +71,8 @@ private lemma unmarkedIdxPrefix_length_mono (M : List ℕ) {a b : ℕ} (hab : a 
   | @step m _ ih =>
     rw [unmarkedIdxPrefix_succ]
     split_ifs
-    · simp; omega
-    · omega
+    · simp; wr_omega
+    · wr_omega
 
 /-- Pass-1 stepwise state `(perm, inv, cnt)` of `buildVertPerm` over `i = 0, …, r - 1`. -/
 def permPass1 (M : List ℕ) (n : ℕ) : ℕ → List ℕ × List ℕ × ℕ
@@ -114,9 +114,9 @@ theorem permPass1_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
   | zero =>
     refine ⟨by simp [permPass1], by simp [permPass1], by simp [permPass1, markedIdxPrefix],
       by simp [markedIdxPrefix], fun _ h => by simp [markedIdxPrefix] at h,
-      fun _ h => by omega, fun v hv _ => by simp [permPass1, hv]⟩
+      fun _ h => by wr_omega, fun v hv _ => by simp [permPass1, hv]⟩
   | succ r ih =>
-    obtain ⟨hp_len, hi_len, hcnt, hmk_le, hinv, hperm, hzero⟩ := ih (by omega)
+    obtain ⟨hp_len, hi_len, hcnt, hmk_le, hinv, hperm, hzero⟩ := ih (by wr_omega)
     rw [permPass1]
     dsimp only
     by_cases h : M.getD r 0 ≠ 0
@@ -125,58 +125,58 @@ theorem permPass1_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
         rw [markedIdxPrefix_succ]; exact ite_eq_left_iff.mpr (fun hc => (hc h).elim)
       have hlen_mk' : (markedIdxPrefix M (r + 1)).length = (markedIdxPrefix M r).length + 1 := by
         rw [hmk_eq, List.length_append, List.length_singleton]
-      refine ⟨by simp [hp_len], by simp [hi_len], by dsimp only; omega, by omega, ?_, ?_, ?_⟩
+      refine ⟨by simp [hp_len], by simp [hi_len], by dsimp only; wr_omega, by wr_omega, ?_, ?_, ?_⟩
       · intro j hj
-        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; omega), List.getElem_set]
+        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; wr_omega), List.getElem_set]
         split_ifs with hEq
-        · have h0 : j - (markedIdxPrefix M r).length = 0 := by omega
-          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; omega),
-            List.getElem_append_right (by omega)]
+        · have h0 : j - (markedIdxPrefix M r).length = 0 := by wr_omega
+          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; wr_omega),
+            List.getElem_append_right (by wr_omega)]
           simp only [h0, List.getElem_singleton]
-        · have hj' : j < (markedIdxPrefix M r).length := by omega
-          rw [← List.getD_eq_getElem _ 0 (by omega), hinv j hj']
+        · have hj' : j < (markedIdxPrefix M r).length := by wr_omega
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), hinv j hj']
           conv_rhs =>
-            rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; omega),
+            rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; wr_omega),
               List.getElem_append_left hj', ← List.getD_eq_getElem _ 0 hj']
       · intro v hv hvM
-        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; omega), List.getElem_set]
+        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; wr_omega), List.getElem_set]
         split_ifs with hEq
         · subst hEq
-          refine ⟨by omega, ?_⟩
-          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; omega),
-            List.getElem_append_right (by omega)]
-          have h0 : (permPass1 M n r).2.2 - (markedIdxPrefix M r).length = 0 := by omega
+          refine ⟨by wr_omega, ?_⟩
+          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; wr_omega),
+            List.getElem_append_right (by wr_omega)]
+          have h0 : (permPass1 M n r).2.2 - (markedIdxPrefix M r).length = 0 := by wr_omega
           simp only [h0, List.getElem_singleton]
-        · have hv' : v < r := by omega
+        · have hv' : v < r := by wr_omega
           obtain ⟨hlt, hget⟩ := hperm v hv' hvM
-          rw [← List.getD_eq_getElem _ 0 (by omega)]
-          refine ⟨by omega, ?_⟩
-          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; omega),
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+          refine ⟨by wr_omega, ?_⟩
+          rw [hmk_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; wr_omega),
             List.getElem_append_left hlt, ← List.getD_eq_getElem _ 0 hlt, hget]
       · intro v hv hcond
-        have hne : r ≠ v := fun hEq => hcond.elim (fun _ => by omega) (fun hz => h (hEq ▸ hz))
-        rw [List.getD_eq_getElem _ _ (by dsimp only; simp [hp_len]; omega), List.getElem_set]
+        have hne : r ≠ v := fun hEq => hcond.elim (fun _ => by wr_omega) (fun hz => h (hEq ▸ hz))
+        rw [List.getD_eq_getElem _ _ (by dsimp only; simp [hp_len]; wr_omega), List.getElem_set]
         simp only [hne, ↓reduceIte]
-        rw [← List.getD_eq_getElem _ 0 (by omega)]
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
         apply hzero v hv
         rcases hcond with hge | hz
-        · exact Or.inl (by omega)
+        · exact Or.inl (by wr_omega)
         · exact Or.inr hz
     · rw [ite_eq_right_iff.mpr (fun hc => (h hc).elim)]
       have hmk_eq : markedIdxPrefix M (r + 1) = markedIdxPrefix M r := by
         rw [markedIdxPrefix_succ]; exact ite_eq_right_iff.mpr (fun hc => (h hc).elim)
-      refine ⟨hp_len, hi_len, by rw [hmk_eq]; exact hcnt, by rw [hmk_eq]; omega,
+      refine ⟨hp_len, hi_len, by rw [hmk_eq]; exact hcnt, by rw [hmk_eq]; wr_omega,
         fun j hj => by rw [hmk_eq] at hj ⊢; exact hinv j hj, ?_, ?_⟩
       · intro v hv hvM
         have hv' : v < r := by
           by_contra hge
-          have : v = r := by omega
+          have : v = r := by wr_omega
           subst this; exact h hvM
         rw [hmk_eq]; exact hperm v hv' hvM
       · intro v hv hcond
         exact hzero v hv (by
           rcases hcond with hge | hz
-          · exact Or.inl (by omega)
+          · exact Or.inl (by wr_omega)
           · exact Or.inr hz)
 
 theorem permPass2_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
@@ -196,15 +196,15 @@ theorem permPass2_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
     intro k hk
     have h1 := unmarkedIdxPrefix_length_mono M hk
     have h2 := marked_add_unmarked_length M n
-    omega
+    wr_omega
   induction r with
   | zero =>
     obtain ⟨hp_len, hi_len, hcnt, hmk_le, hinv, hperm, _⟩ := permPass1_spec M n n le_rfl
     refine ⟨hp_len, hi_len, by simp [permPass2, unmarkedIdxPrefix, hcnt],
       by simp [unmarkedIdxPrefix]; exact hmk_le,
-      hinv, fun _ h => by simp [unmarkedIdxPrefix] at h, hperm, fun _ h => by omega⟩
+      hinv, fun _ h => by simp [unmarkedIdxPrefix] at h, hperm, fun _ h => by wr_omega⟩
   | succ r ih =>
-    obtain ⟨hp_len, hi_len, hcnt, hsum_le, hinv1, hinv2, hperm1, hperm2⟩ := ih (by omega)
+    obtain ⟨hp_len, hi_len, hcnt, hsum_le, hinv1, hinv2, hperm1, hperm2⟩ := ih (by wr_omega)
     dsimp only [permPass2]
     by_cases h : M.getD r 0 = 0
     · simp only [h, ↓reduceIte]
@@ -214,47 +214,47 @@ theorem permPass2_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
         hmk_un_le (r + 1) hr
       have hlen_un' : (unmarkedIdxPrefix M (r + 1)).length = (unmarkedIdxPrefix M r).length + 1 := by
         rw [hun_eq, List.length_append, List.length_singleton]
-      refine ⟨by simp [hp_len], by simp [hi_len], by omega, hsum_le', ?_, ?_, ?_, ?_⟩
+      refine ⟨by simp [hp_len], by simp [hi_len], by wr_omega, hsum_le', ?_, ?_, ?_, ?_⟩
       · intro j hj
-        have hne : (permPass2 M n r).2.2 ≠ j := by omega
-        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; omega), List.getElem_set]
+        have hne : (permPass2 M n r).2.2 ≠ j := by wr_omega
+        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; wr_omega), List.getElem_set]
         simp only [hne, ↓reduceIte]
-        rw [← List.getD_eq_getElem _ _ (by omega)]
+        rw [← List.getD_eq_getElem _ _ (by wr_omega)]
         exact hinv1 j hj
       · intro j hj
-        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; omega), List.getElem_set]
+        rw [List.getD_eq_getElem _ _ (by simp [hi_len]; wr_omega), List.getElem_set]
         split_ifs with hEq
-        · rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; omega),
-            List.getElem_append_right (by omega)]
-          have h0 : j - (unmarkedIdxPrefix M r).length = 0 := by omega
+        · rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; wr_omega),
+            List.getElem_append_right (by wr_omega)]
+          have h0 : j - (unmarkedIdxPrefix M r).length = 0 := by wr_omega
           simp [h0]
-        · have hj' : j < (unmarkedIdxPrefix M r).length := by omega
-          rw [← List.getD_eq_getElem _ 0 (by omega), hinv2 j hj']
+        · have hj' : j < (unmarkedIdxPrefix M r).length := by wr_omega
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), hinv2 j hj']
           conv_rhs =>
-            rw [hun_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; omega),
+            rw [hun_eq, List.getD_eq_getElem _ 0 (by rw [List.length_append, List.length_singleton]; wr_omega),
               List.getElem_append_left hj', ← List.getD_eq_getElem _ 0 hj']
       · intro v hv hvM
         have hne : r ≠ v := fun hEq => hvM (hEq ▸ h)
-        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; omega), List.getElem_set]
+        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; wr_omega), List.getElem_set]
         simp only [hne, ↓reduceIte]
-        rw [← List.getD_eq_getElem _ _ (by omega)]
+        rw [← List.getD_eq_getElem _ _ (by wr_omega)]
         exact hperm1 v hv hvM
       · intro v hv hvM
-        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; omega), List.getElem_set]
+        rw [List.getD_eq_getElem _ _ (by simp [hp_len]; wr_omega), List.getElem_set]
         split_ifs with hEq
         · subst hEq
-          refine ⟨by omega, by omega, ?_⟩
-          rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; omega),
-            List.getElem_append_right (by omega)]
-          have h0 : (permPass2 M n r).2.2 - (markedIdxPrefix M n).length - (unmarkedIdxPrefix M r).length = 0 := by omega
+          refine ⟨by wr_omega, by wr_omega, ?_⟩
+          rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; wr_omega),
+            List.getElem_append_right (by wr_omega)]
+          have h0 : (permPass2 M n r).2.2 - (markedIdxPrefix M n).length - (unmarkedIdxPrefix M r).length = 0 := by wr_omega
           simp [h0]
-        · have hv' : v < r := by omega
+        · have hv' : v < r := by wr_omega
           obtain ⟨h1, h2, h3⟩ := hperm2 v hv' hvM
-          rw [← List.getD_eq_getElem _ _ (by omega)]
-          refine ⟨h1, by omega, ?_⟩
+          rw [← List.getD_eq_getElem _ _ (by wr_omega)]
+          refine ⟨h1, by wr_omega, ?_⟩
           have hlt_un : (permPass2 M n r).1.getD v 0 - (markedIdxPrefix M n).length < (unmarkedIdxPrefix M r).length := by
-            omega
-          rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; omega),
+            wr_omega
+          rw [hun_eq, List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_singleton]; wr_omega),
             List.getElem_append_left hlt_un, ← List.getD_eq_getElem _ _ hlt_un, h3]
     · simp only [h, ↓reduceIte]
       have hun_eq : unmarkedIdxPrefix M (r + 1) = unmarkedIdxPrefix M r := by
@@ -264,7 +264,7 @@ theorem permPass2_spec (M : List ℕ) (n r : ℕ) (hr : r ≤ n) :
       intro v hv hvM
       have hv' : v < r := by
         by_contra hge
-        have : v = r := by omega
+        have : v = r := by wr_omega
         subst this; exact h hvM
       rw [hun_eq]; exact hperm2 v hv' hvM
 
@@ -284,21 +284,21 @@ theorem buildPerm_isVertPerm (M : List ℕ) (n : ℕ) :
   obtain ⟨hP_len, hQ_len, _, _, hinv1, hinv2, hperm1, hperm2⟩ := permPass2_spec M n n le_rfl
   have hsum := marked_add_unmarked_length M n
   dsimp only [buildPermArr, buildInvArr, buildPermCount]
-  set P := (permPass2 M n n).1
-  set Q := (permPass2 M n n).2.1
-  set nR := (permPass1 M n n).2.2
+  wr_set P := (permPass2 M n n).1
+  wr_set Q := (permPass2 M n n).2.1
+  wr_set nR := (permPass1 M n n).2.2
   have hP_lt : ∀ v < n, P.getD v 0 < n := fun v hv => by
     by_cases hM : M.getD v 0 ≠ 0
-    · have := (hperm1 v hv hM).1; omega
-    · push Not at hM; have := (hperm2 v hv hM).2.1; omega
+    · have := (hperm1 v hv hM).1; wr_omega
+    · push Not at hM; have := (hperm2 v hv hM).2.1; wr_omega
   have hQ_lt : ∀ i < n, Q.getD i 0 < n := fun i hi => by
     by_cases hlt : i < (markedIdxPrefix M n).length
     · rw [hinv1 i hlt, List.getD_eq_getElem _ _ hlt]
       have hmem := List.getElem_mem hlt
       simp only [markedIdxPrefix, List.mem_filter, List.mem_range] at hmem
       exact hmem.1
-    · have hj : i - (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by omega
-      have hEq : (markedIdxPrefix M n).length + (i - (markedIdxPrefix M n).length) = i := by omega
+    · have hj : i - (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by wr_omega
+      have hEq : (markedIdxPrefix M n).length + (i - (markedIdxPrefix M n).length) = i := by wr_omega
       rw [← hEq, hinv2 _ hj, List.getD_eq_getElem _ _ hj]
       have hmem := List.getElem_mem hj
       simp only [unmarkedIdxPrefix, List.mem_filter, List.mem_range] at hmem
@@ -309,8 +309,8 @@ theorem buildPerm_isVertPerm (M : List ℕ) (n : ℕ) :
       rw [hinv1 _ hlt, hget]
     · push Not at hM
       obtain ⟨hge, hlt, hget⟩ := hperm2 v hv hM
-      have hEq : (markedIdxPrefix M n).length + (P.getD v 0 - (markedIdxPrefix M n).length) = P.getD v 0 := by omega
-      rw [← hEq, hinv2 _ (by omega), hget]
+      have hEq : (markedIdxPrefix M n).length + (P.getD v 0 - (markedIdxPrefix M n).length) = P.getD v 0 := by wr_omega
+      rw [← hEq, hinv2 _ (by wr_omega), hget]
   have hPQ : ∀ i < n, P.getD (Q.getD i 0) 0 = i := fun i hi => by
     by_cases hlt : i < (markedIdxPrefix M n).length
     · have hqi := hinv1 i hlt
@@ -325,8 +325,8 @@ theorem buildPerm_isVertPerm (M : List ℕ) (n : ℕ) :
           (markedIdxPrefix M n)[i]'hlt := by
         rw [← List.getD_eq_getElem _ 0 hP1, ← List.getD_eq_getElem _ 0 hlt]; exact hget1
       exact (List.Nodup.getElem_inj_iff hnd).mp hget1'
-    · have hj : i - (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by omega
-      have hEq : (markedIdxPrefix M n).length + (i - (markedIdxPrefix M n).length) = i := by omega
+    · have hj : i - (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by wr_omega
+      have hEq : (markedIdxPrefix M n).length + (i - (markedIdxPrefix M n).length) = i := by wr_omega
       have hqi : Q.getD i 0 = (unmarkedIdxPrefix M n).getD (i - (markedIdxPrefix M n).length) 0 := by
         have h := hinv2 (i - (markedIdxPrefix M n).length) hj
         rwa [hEq] at h
@@ -338,21 +338,21 @@ theorem buildPerm_isVertPerm (M : List ℕ) (n : ℕ) :
       rw [hqi]
       have hnd : (unmarkedIdxPrefix M n).Nodup := List.Nodup.filter _ List.nodup_range
       have hlt2' : P.getD ((unmarkedIdxPrefix M n).getD (i - (markedIdxPrefix M n).length) 0) 0 -
-          (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by omega
+          (markedIdxPrefix M n).length < (unmarkedIdxPrefix M n).length := by wr_omega
       have hget2' : (unmarkedIdxPrefix M n)[P.getD ((unmarkedIdxPrefix M n).getD (i - (markedIdxPrefix M n).length) 0) 0 -
           (markedIdxPrefix M n).length]'hlt2' =
           (unmarkedIdxPrefix M n)[i - (markedIdxPrefix M n).length]'hj := by
         rw [← List.getD_eq_getElem _ 0 hlt2', ← List.getD_eq_getElem _ 0 hj]; exact hget2
       have := (List.Nodup.getElem_inj_iff hnd).mp hget2'
-      omega
+      wr_omega
   have hmk_eq_sub : markedIdxPrefix M n = Wram.subOrigV n (Wram.markPred M) := rfl
-  refine ⟨hP_len, hQ_len, by omega, ⟨hP_lt, hQ_lt, hQP, hPQ⟩, ?_, ?_, ?_⟩
+  refine ⟨hP_len, hQ_len, by wr_omega, ⟨hP_lt, hQ_lt, hQP, hPQ⟩, ?_, ?_, ?_⟩
   · intro v hv
     constructor
     · intro hM; rw [hnR_eq]; exact (hperm1 v hv hM).1
     · intro hlt hzero
       have := (hperm2 v hv hzero).1
-      omega
+      wr_omega
   · intro v hv hM
     obtain ⟨hlt, hget⟩ := hperm1 v hv hM
     have hP : Wram.markPred M v = true := decide_eq_true hM
@@ -406,7 +406,7 @@ theorem buildVertPerm_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some buildVertPerm) :
     Meets w p f ((buildVertPermSpec w).withCost fun M _ => 130 * M.length + 80) := by
   sep_enter M with hlenw hw1
-  set n := M.length
+  wr_set n := M.length
   have hfreeP : Assn.free perm n = Assn.list perm (permPass1 M n 0).1 := rfl
   have hfreeI : Assn.free inv n = Assn.list inv (permPass1 M n 0).2.1 := rfl
   sep_apply hfreeP
@@ -415,11 +415,11 @@ theorem buildVertPerm_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun i =>
     ⟨[mb, n, perm, inv, (permPass1 M n i).2.2, i, 0], i ≤ n, 40 * (n - i) + 60 * n + 40,
       [Assn.list mb M, Assn.list perm (permPass1 M n i).1, Assn.list inv (permPass1 M n i).2.1]⟩
-  · have hsp := permPass1_spec M n i (by omega)
-    have hsp' := permPass1_spec M n (i + 1) (by omega)
+  · have hsp := permPass1_spec M n i (by wr_omega)
+    have hsp' := permPass1_spec M n (i + 1) (by wr_omega)
     have hM_get : M[i]'hhi = M.getD i 0 := (List.getD_eq_getElem M 0 hhi).symm
     by_cases hM : M.getD i 0 ≠ 0
-    · have hpos : 0 < M[i]'hhi := by omega
+    · have hpos : 0 < M[i]'hhi := by wr_omega
       have hstep : permPass1 M n (i + 1) =
           ((permPass1 M n i).1.set i (permPass1 M n i).2.2,
            (permPass1 M n i).2.1.set (permPass1 M n i).2.2 i,
@@ -427,7 +427,7 @@ theorem buildVertPerm_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [permPass1]; rw [ite_eq_left_iff]; intro hc; exact (hc hM).elim
       sep_run
     · push Not at hM
-      have hz : ¬ (0 < M[i]'hhi) := by omega
+      have hz : ¬ (0 < M[i]'hhi) := by wr_omega
       have hstep : permPass1 M n (i + 1) = permPass1 M n i := by
         dsimp only [permPass1]; rw [ite_eq_right_iff]; intro hc; exact (hc hM).elim
       sep_run
@@ -436,23 +436,23 @@ theorem buildVertPerm_meets {w : ℕ} {p : Program} {f : ℕ}
       ⟨[mb, n, perm, inv, (permPass2 M n i).2.2, i, (permPass1 M n n).2.2],
         i ≤ n, 40 * (n - i) + 15,
         [Assn.list mb M, Assn.list perm (permPass2 M n i).1, Assn.list inv (permPass2 M n i).2.1]⟩
-    · have hsp := permPass2_spec M n i (by omega)
-      have hsp' := permPass2_spec M n (i + 1) (by omega)
+    · have hsp := permPass2_spec M n i (by wr_omega)
+      have hsp' := permPass2_spec M n (i + 1) (by wr_omega)
       have hM_get : M[i]'hhi = M.getD i 0 := (List.getD_eq_getElem M 0 hhi).symm
       by_cases hM : M.getD i 0 = 0
-      · have hz : M[i]'hhi = 0 := by omega
+      · have hz : M[i]'hhi = 0 := by wr_omega
         have hcnt_lt : (permPass2 M n i).2.2 < n := by
           have hs := unmarkedIdxPrefix_succ M i
           rw [ite_eq_left_iff.mpr (fun hc => (hc hM).elim)] at hs
           have hl := congrArg List.length hs
           simp only [List.length_append, List.length_singleton] at hl
-          omega
+          wr_omega
         have hstep : permPass2 M n (i + 1) =
             ((permPass2 M n i).1.set i (permPass2 M n i).2.2,
              (permPass2 M n i).2.1.set (permPass2 M n i).2.2 i,
              (permPass2 M n i).2.2 + 1) := by dsimp only [permPass2]; simp only [hM, ↓reduceIte]
         sep_run
-      · have hne : M[i]'hhi ≠ 0 := by omega
+      · have hne : M[i]'hhi ≠ 0 := by wr_omega
         have hstep : permPass2 M n (i + 1) = permPass2 M n i := by
           dsimp only [permPass2]; simp only [hM, ↓reduceIte]
         sep_run
@@ -530,24 +530,24 @@ theorem relabelGraphWram_meets {w : ℕ} {p : Program} {f relArrF : ℕ}
     (hRel : Meets w p relArrF ((relabelArrSpec w).withCost fun x _ => 40 * x.1.length + 30)) :
     Meets w p f ((relabelGraphSpec w).withCost fun x _ => 110 * x.1.m + 100) := by
   sep_enter ⟨G, P⟩ with hG hPlen hgW hoW hw1
-  set ec := G.edges.flatMap fun e => [e.1, e.2]
+  wr_set ec := G.edges.flatMap fun e => [e.1, e.2]
   have hec_len : ec.length = G.m + G.m := by
     have := graph_encode_length G
     have h1 : G.encode = G.n :: G.m :: ec := rfl
-    rw [h1] at this; simp at this; omega
+    rw [h1] at this; simp at this; wr_omega
   have hg_split : Assn.list gPtr G.encode = (gPtr ↦ G.n) * (gPtr + 1 ↦ G.m) * Assn.list (gPtr + 2) ec := by
     rw [graph_encode_eq_edgeCells, Assn.list_cons, Assn.list_cons, mul_assoc]
   have ho_split : Assn.free outG G.encode.length =
       (outG ↦ 0) * (outG + 1 ↦ 0) * Assn.free (outG + 2) ec.length := by
-    rw [graph_encode_length, show 2 + 2 * G.m = 2 + ec.length by omega]
+    rw [graph_encode_length, show 2 + 2 * G.m = 2 + ec.length by wr_omega]
     change Assn.list outG (List.replicate (2 + ec.length) 0) = _
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
     change Assn.list outG [0, 0] * _ = _
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]; rfl
   have hlenG : G.encode.length = 2 + 2 * G.m := graph_encode_length G
-  have h2w : 2 < 2 ^ w := by omega
-  have hg2 : gPtr + 2 < 2 ^ w := by omega
-  have ho2 : outG + 2 < 2 ^ w := by omega
+  have h2w : 2 < 2 ^ w := by wr_omega
+  have hg2 : gPtr + 2 < 2 ^ w := by wr_omega
+  have ho2 : outG + 2 < 2 ^ w := by wr_omega
   sep_apply hg_split
   sep_apply ho_split
   sep_step -- n := mem[gPtr]
@@ -599,9 +599,9 @@ theorem relabelLab_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some relabelLab) :
     Meets w p f ((relabelLabSpec w).withCost fun x _ => 65 * x.1.map.F + 40) := by
   sep_enter ⟨R, P⟩ with hnode hPw hw1
-  set F := R.map.F
-  set L1 := rendLab R
-  set L2 := rendLab (relabelRendition (fun x => P.getD x 0) R)
+  wr_set F := R.map.F
+  wr_set L1 := rendLab R
+  wr_set L2 := rendLab (relabelRendition (fun x => P.getD x 0) R)
   have hL1_len : L1.length = F := rendLab_length R
   have hL2_len : L2.length = F := rendLab_length _
   sep_apply (show Assn.free dst F = Assn.list dst (List.replicate F 0) from rfl)
@@ -614,26 +614,26 @@ theorem relabelLab_meets {w : ℕ} {p : Program} {f : ℕ}
     have hL2_i : L2.getD i 0 = match (R.map.lab ⟨i, hhi⟩).map (fun x => P.getD x 0) with
         | some v => v + 1 | none => 0 :=
       rendLab_getD (relabelRendition (fun x => P.getD x 0) R) ⟨i, hhi⟩
-    have hL1_ge : L1[i]'(by omega) = L1.getD i 0 := (List.getD_eq_getElem L1 0 (by omega)).symm
-    have hL2_ge : L2[i]'(by omega) = L2.getD i 0 := (List.getD_eq_getElem L2 0 (by omega)).symm
+    have hL1_ge : L1[i]'(by wr_omega) = L1.getD i 0 := (List.getD_eq_getElem L1 0 (by wr_omega)).symm
+    have hL2_ge : L2[i]'(by wr_omega) = L2.getD i 0 := (List.getD_eq_getElem L2 0 (by wr_omega)).symm
     cases hlab : R.map.lab ⟨i, hhi⟩ with
     | none =>
-      have hx0 : L1[i]'(by omega) = 0 := by rw [hL1_ge, hL1_i, hlab]
-      have hy0 : L2[i]'(by omega) = 0 := by rw [hL2_ge, hL2_i, hlab]; rfl
+      have hx0 : L1[i]'(by wr_omega) = 0 := by rw [hL1_ge, hL1_i, hlab]
+      have hy0 : L2[i]'(by wr_omega) = 0 := by rw [hL2_ge, hL2_i, hlab]; rfl
       sep_run
-      exact set_take_append_drop (by omega) (by simp; omega) hy0
+      exact set_take_append_drop (by wr_omega) (by simp; wr_omega) hy0
     | some v =>
-      have hx1 : L1[i]'(by omega) = v + 1 := by rw [hL1_ge, hL1_i, hlab]
+      have hx1 : L1[i]'(by wr_omega) = v + 1 := by rw [hL1_ge, hL1_i, hlab]
       have hv_lt : v < P.length := hnode v ⟨⟨i, hhi⟩, hlab⟩
       have hPv : P.getD v 0 + 1 < 2 ^ w := hPw v hv_lt
       have hPv' : P[v]'hv_lt + 1 < 2 ^ w := by rwa [List.getD_eq_getElem P 0 hv_lt] at hPv
-      have hy1 : L2[i]'(by omega) = P[v]'hv_lt + 1 := by
+      have hy1 : L2[i]'(by wr_omega) = P[v]'hv_lt + 1 := by
         rw [hL2_ge, hL2_i, hlab, Option.map_some, List.getD_eq_getElem P 0 hv_lt]
       sep_run
       · simpa [hx1] using hPv'
-      · exact set_take_append_drop (by omega) (by rw [List.length_replicate]; omega) (by simpa [hx1] using hy1)
+      · exact set_take_append_drop (by wr_omega) (by rw [List.length_replicate]; wr_omega) (by simpa [hx1] using hy1)
   · sep_apply (show Assn.list dst (L2.take F ++ (List.replicate F 0).drop F) = Assn.list dst L2 by
-      rw [List.drop_of_length_le (by simp), List.append_nil, List.take_of_length_le (by omega)])
+      rw [List.drop_of_length_le (by simp), List.append_nil, List.take_of_length_le (by wr_omega)])
     sep_run
 
 /-- Relabel `cells.flatMap Cell.encode` in place into `dst`, returning the total words written. -/
@@ -679,7 +679,7 @@ private lemma cells_len_le_flatMap (cs : List Cell) :
   | cons c tl ih =>
     simp only [List.length_cons, List.flatMap_cons, List.length_append]
     have hc : 1 ≤ c.encode.length := by simp [Cell.encode, encList]
-    omega
+    wr_omega
 
 def relabelCellsSpec (w : ℕ) : Spec (List Cell × List ℕ) where
   pre := fun (cs, P) args => ⨆ (src : ℕ) (perm : ℕ) (dst : ℕ),
@@ -700,8 +700,8 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
     (hCopy : Meets w p copyF ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)) :
     Meets w p f ((relabelCellsSpec w).withCost fun x _ => 140 * (x.1.flatMap Cell.encode).length + 80) := by
   sep_enter ⟨cs, P⟩ with hbd hsrcW hdstW hw1
-  set g : ℕ → ℕ := fun x => P.getD x 0
-  set tot := (cs.flatMap Cell.encode).length
+  wr_set g : ℕ → ℕ := fun x => P.getD x 0
+  wr_set tot := (cs.flatMap Cell.encode).length
   have hclen_le : cs.length ≤ tot := cells_len_le_flatMap cs
   have hdrop0 : ((cs.drop 0).flatMap Cell.encode).length = tot := rfl
   have hcat : ∀ (a b : ℕ) (xs ys : List ℕ), b = a + xs.length →
@@ -721,16 +721,16 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
       110 * sufL.length + 25,
       [Assn.list src (cs.flatMap Cell.encode), Assn.list perm P,
        Assn.list dst preR, Assn.free (dst + preL.length) sufL.length]⟩
-  · set c := cs[i]'hhi
+  · wr_set c := cs[i]'hhi
     have hc_mem : c ∈ cs := List.getElem_mem hhi
     obtain ⟨hcp, hcv⟩ := hbd c hc_mem
     have hdrop_eq : cs.drop i = c :: cs.drop (i + 1) := List.drop_eq_getElem_cons hhi
     have hsplit_cs : cs = cs.take i ++ c :: cs.drop (i + 1) := by
       conv_lhs => rw [← List.take_append_drop i cs, hdrop_eq]
     have htake_succ : cs.take (i + 1) = cs.take i ++ [c] := List.take_succ_eq_append_getElem hhi
-    set preL := (cs.take i).flatMap Cell.encode
-    set restL := (cs.drop (i + 1)).flatMap Cell.encode
-    set preR := ((cs.take i).map (relabelCell g)).flatMap Cell.encode
+    wr_set preL := (cs.take i).flatMap Cell.encode
+    wr_set restL := (cs.drop (i + 1)).flatMap Cell.encode
+    wr_set preR := ((cs.take i).map (relabelCell g)).flatMap Cell.encode
     have hpreR_len : preR.length = preL.length := relabelCells_flatMap_length g (cs.take i)
     have hflat_eq : cs.flatMap Cell.encode = preL ++ c.encode ++ restL := by
       conv_lhs => rw [hsplit_cs]
@@ -742,7 +742,7 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
         [c.edges.length] ++ c.edges ++ [c.face] := by
       simp [Cell.encode, encList, List.append_assoc]
     have hlen_c : c.encode.length = 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length + 1 := by
-      rw [hcel_parts]; simp; omega
+      rw [hcel_parts]; simp; wr_omega
     have htot_eq : tot = preL.length + c.encode.length + restL.length := by
       change (cs.flatMap Cell.encode).length = _
       rw [hflat_eq, List.length_append, List.length_append]
@@ -760,13 +760,13 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
         Assn.list (src + preL.length + c.encode.length) restL := by
       rw [hpt _ c.ports.length, hpt _ c.verts.length, hpt _ c.edges.length, hpt _ c.face,
         hcat src _ preL _ (by simp),
-        hcat src _ _ c.ports (by simp; omega),
-        hcat src _ _ [c.verts.length] (by simp; omega),
-        hcat src _ _ c.verts (by simp; omega),
-        hcat src _ _ [c.edges.length] (by simp; omega),
-        hcat src _ _ c.edges (by simp; omega),
-        hcat src _ _ [c.face] (by simp; omega),
-        hcat src _ _ restL (by simp [hlen_c]; omega),
+        hcat src _ _ c.ports (by simp; wr_omega),
+        hcat src _ _ [c.verts.length] (by simp; wr_omega),
+        hcat src _ _ c.verts (by simp; wr_omega),
+        hcat src _ _ [c.edges.length] (by simp; wr_omega),
+        hcat src _ _ c.edges (by simp; wr_omega),
+        hcat src _ _ [c.face] (by simp; wr_omega),
+        hcat src _ _ restL (by simp [hlen_c]; wr_omega),
         hflat_eq, hcel_parts]
       simp [List.append_assoc]
     have hfree_split : Assn.free (dst + preL.length) ((cs.drop i).flatMap Cell.encode).length =
@@ -781,12 +781,12 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
       have hfr : ∀ a k, Assn.free a k = Assn.list a (List.replicate k 0) := fun _ _ => rfl
       rw [hpt _ 0, hfr _ c.ports.length, hpt _ 0, hfr _ c.verts.length, hpt _ 0, hpt _ 0, hfr _ restL.length,
         hcat (dst + preL.length) _ [0] _ (by simp),
-        hcat (dst + preL.length) _ _ [0] (by simp; omega),
-        hcat (dst + preL.length) _ _ (List.replicate c.verts.length 0) (by simp; omega),
-        hcat (dst + preL.length) _ _ [0] (by simp; omega),
-        hcat (dst + preL.length) _ _ (List.replicate c.edges.length 0) (by simp; omega),
-        hcat (dst + preL.length) _ _ [0] (by simp; omega),
-        hcat (dst + preL.length) _ _ (List.replicate restL.length 0) (by simp [hlen_c]; omega)]
+        hcat (dst + preL.length) _ _ [0] (by simp; wr_omega),
+        hcat (dst + preL.length) _ _ (List.replicate c.verts.length 0) (by simp; wr_omega),
+        hcat (dst + preL.length) _ _ [0] (by simp; wr_omega),
+        hcat (dst + preL.length) _ _ (List.replicate c.edges.length 0) (by simp; wr_omega),
+        hcat (dst + preL.length) _ _ [0] (by simp; wr_omega),
+        hcat (dst + preL.length) _ _ (List.replicate restL.length 0) (by simp [hlen_c]; wr_omega)]
       change Assn.list (dst + preL.length) (List.replicate ((cs.drop i).flatMap Cell.encode).length 0) = _
       congr 1
       rw [hsuf_eq, List.length_append, hlen_c]
@@ -822,12 +822,12 @@ theorem relabelCells_meets {w : ℕ} {p : Program} {f relArrF copyF : ℕ}
         Assn.list dst (((cs.take (i + 1)).map (relabelCell g)).flatMap Cell.encode) := by
       rw [hpt _ c.ports.length, hpt _ c.verts.length, hpt _ c.edges.length, hpt _ c.face,
         hcat dst _ preR _ (by simp [hpreR_len]),
-        hcat dst _ _ (c.ports.map g) (by simp [hpreR_len]; omega),
-        hcat dst _ _ [c.verts.length] (by simp [hpreR_len]; omega),
-        hcat dst _ _ (c.verts.map g) (by simp [hpreR_len]; omega),
-        hcat dst _ _ [c.edges.length] (by simp [hpreR_len]; omega),
-        hcat dst _ _ c.edges (by simp [hpreR_len]; omega),
-        hcat dst _ _ [c.face] (by simp [hpreR_len]; omega),
+        hcat dst _ _ (c.ports.map g) (by simp [hpreR_len]; wr_omega),
+        hcat dst _ _ [c.verts.length] (by simp [hpreR_len]; wr_omega),
+        hcat dst _ _ (c.verts.map g) (by simp [hpreR_len]; wr_omega),
+        hcat dst _ _ [c.edges.length] (by simp [hpreR_len]; wr_omega),
+        hcat dst _ _ c.edges (by simp [hpreR_len]; wr_omega),
+        hcat dst _ _ [c.face] (by simp [hpreR_len]; wr_omega),
         htake_succ, List.map_append, List.flatMap_append, List.map_singleton, List.flatMap_singleton]
       simp [preR, relabelCell, Cell.encode, encList, List.append_assoc]
     have hpre_next : ((cs.take (i + 1)).flatMap Cell.encode).length = preL.length + c.encode.length := by
@@ -883,12 +883,12 @@ theorem relabelRenditionWram_meets {w : ℕ} {p : Program} {f copyF relLabF relC
     (hCells : Meets w p relCellsF ((relabelCellsSpec w).withCost fun x _ => 140 * (x.1.flatMap Cell.encode).length + 80)) :
     Meets w p f ((relabelRenditionSpec w).withCost fun x _ => 150 * x.1.encode.length + 280) := by
   sep_enter ⟨R, P⟩ with hnode hcbd hPw hrW hdW hw1
-  set g : ℕ → ℕ := fun x => P.getD x 0
-  set F := R.map.F
-  set t012 := rendT0 R ++ rendT1 R ++ rendT2 R
-  set cEnc := R.cells.flatMap Cell.encode
+  wr_set g : ℕ → ℕ := fun x => P.getD x 0
+  wr_set F := R.map.F
+  wr_set t012 := rendT0 R ++ rendT1 R ++ rendT2 R
+  wr_set cEnc := R.cells.flatMap Cell.encode
   have ht012_len : t012.length = F + F + F := by
-    simp [t012, rendT0_length, rendT1_length, rendT2_length, F]; omega
+    simp [t012, rendT0_length, rendT1_length, rendT2_length, F]; wr_omega
   have hR_len : R.encode.length = 4 + 4 * F + cEnc.length := rendition_encode_length_eq R
   have hcat : ∀ (a b : ℕ) (xs ys : List ℕ), b = a + xs.length →
       Assn.list a xs * Assn.list b ys = Assn.list a (xs ++ ys) := fun a b xs ys h => by
@@ -903,11 +903,11 @@ theorem relabelRenditionWram_meets {w : ℕ} {p : Program} {f copyF relLabF relC
     have hpt : ∀ a v, (a ↦ v) = Assn.list a [v] := fun a v => by simp [Assn.list]
     rw [hpt rPtr F, hpt _ R.outer, hpt _ R.cells.length, hpt _ R.center,
       hcat rPtr _ [F] t012 (by simp),
-      hcat rPtr _ _ (rendLab R) (by simp [ht012_len]; omega),
-      hcat rPtr _ _ [R.outer] (by simp [ht012_len, rendLab_length, F]; omega),
-      hcat rPtr _ _ [R.cells.length] (by simp [ht012_len, rendLab_length, F]; omega),
-      hcat rPtr _ _ cEnc (by simp [ht012_len, rendLab_length, F]; omega),
-      hcat rPtr _ _ [R.center] (by simp [ht012_len, rendLab_length, F]; omega)]
+      hcat rPtr _ _ (rendLab R) (by simp [ht012_len]; wr_omega),
+      hcat rPtr _ _ [R.outer] (by simp [ht012_len, rendLab_length, F]; wr_omega),
+      hcat rPtr _ _ [R.cells.length] (by simp [ht012_len, rendLab_length, F]; wr_omega),
+      hcat rPtr _ _ cEnc (by simp [ht012_len, rendLab_length, F]; wr_omega),
+      hcat rPtr _ _ [R.center] (by simp [ht012_len, rendLab_length, F]; wr_omega)]
     rw [rendition_encode_parts]; simp [t012, cEnc, F, List.append_assoc]
   have hd_split : Assn.free dst R.encode.length =
       (dst ↦ 0) * Assn.list (dst + 1) (List.replicate t012.length 0) *
@@ -920,14 +920,14 @@ theorem relabelRenditionWram_meets {w : ℕ} {p : Program} {f copyF relLabF relC
     have hfr : ∀ a k, Assn.free a k = Assn.list a (List.replicate k 0) := fun _ _ => rfl
     rw [hpt dst 0, hfr _ F, hpt _ 0, hpt _ 0, hfr _ cEnc.length, hpt _ 0,
       hcat dst _ [0] _ (by simp),
-      hcat dst _ _ (List.replicate F 0) (by simp [ht012_len]; omega),
-      hcat dst _ _ [0] (by simp [ht012_len, F]; omega),
-      hcat dst _ _ [0] (by simp [ht012_len, F]; omega),
-      hcat dst _ _ (List.replicate cEnc.length 0) (by simp [ht012_len, F]; omega),
-      hcat dst _ _ [0] (by simp [ht012_len, F]; omega)]
+      hcat dst _ _ (List.replicate F 0) (by simp [ht012_len]; wr_omega),
+      hcat dst _ _ [0] (by simp [ht012_len, F]; wr_omega),
+      hcat dst _ _ [0] (by simp [ht012_len, F]; wr_omega),
+      hcat dst _ _ (List.replicate cEnc.length 0) (by simp [ht012_len, F]; wr_omega),
+      hcat dst _ _ [0] (by simp [ht012_len, F]; wr_omega)]
     change Assn.list dst (List.replicate R.encode.length 0) = _
     congr 1
-    rw [hR_len, show 4 + 4 * F + cEnc.length = 1 + t012.length + F + 1 + 1 + cEnc.length + 1 by omega]
+    rw [hR_len, show 4 + 4 * F + cEnc.length = 1 + t012.length + F + 1 + 1 + cEnc.length + 1 by wr_omega]
     simp only [List.replicate_add, List.replicate_one, List.append_assoc]
   sep_apply hr_split
   sep_apply hd_split
@@ -959,11 +959,11 @@ theorem relabelRenditionWram_meets {w : ℕ} {p : Program} {f copyF relLabF relC
       relabelCells_flatMap_length g R.cells
     rw [hpt dst F, hpt _ R.outer, hpt _ R.cells.length, hpt _ R.center,
       hcat dst _ [F] t012 (by simp),
-      hcat dst _ _ (rendLab (relabelRendition g R)) (by simp [ht012_len]; omega),
-      hcat dst _ _ [R.outer] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; omega),
-      hcat dst _ _ [R.cells.length] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; omega),
-      hcat dst _ _ ((R.cells.map (relabelCell g)).flatMap Cell.encode) (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; omega),
-      hcat dst _ _ [R.center] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, hcl, F]; omega)]
+      hcat dst _ _ (rendLab (relabelRendition g R)) (by simp [ht012_len]; wr_omega),
+      hcat dst _ _ [R.outer] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; wr_omega),
+      hcat dst _ _ [R.cells.length] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; wr_omega),
+      hcat dst _ _ ((R.cells.map (relabelCell g)).flatMap Cell.encode) (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, F]; wr_omega),
+      hcat dst _ _ [R.center] (by simp [ht012_len, rendLab_length, relabelRendition, NodeMap.relabel, hcl, F]; wr_omega)]
     rw [rendition_encode_parts]
     simp [relabelRendition, NodeMap.relabel, rendT0, rendT1, rendT2, t012, F, List.append_assoc]
   have hR_len' : R.encode.length = 4 + 4 * F + (R.cells.flatMap Cell.encode).length := hR_len

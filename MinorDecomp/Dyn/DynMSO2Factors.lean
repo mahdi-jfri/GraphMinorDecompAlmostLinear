@@ -50,10 +50,10 @@ theorem const (c : ℕ) : TowerBounded fun _ _ => c :=
   ⟨c, fun _ _ => le_tower2_height c _⟩
 
 theorem fst : TowerBounded fun M _ => M :=
-  ⟨0, fun M k => by simp only [tower2]; omega⟩
+  ⟨0, fun M k => by simp only [tower2]; wr_omega⟩
 
 theorem snd : TowerBounded fun _ k => k :=
-  ⟨0, fun M k => by simp only [tower2]; omega⟩
+  ⟨0, fun M k => by simp only [tower2]; wr_omega⟩
 
 theorem mono {f g : ℕ → ℕ → ℕ} (hfg : ∀ M k, f M k ≤ g M k) (hg : TowerBounded g) :
     TowerBounded f := by
@@ -73,22 +73,22 @@ theorem add {f g : ℕ → ℕ → ℕ} (hf : TowerBounded f) (hg : TowerBounded
   obtain ⟨h, hh⟩ := lift hf hg
   refine ⟨h + 1, fun M k => ?_⟩
   show f M k + g M k ≤ _
-  have h16 : 16 ≤ tower2 h (M + k + 16) := le_trans (by omega) (le_tower2 _ _)
-  exact le_trans (by have := hh M k; omega) (two_mul_le_two_pow (by omega))
+  have h16 : 16 ≤ tower2 h (M + k + 16) := le_trans (by wr_omega) (le_tower2 _ _)
+  exact le_trans (by have := hh M k; wr_omega) (two_mul_le_two_pow (by wr_omega))
 
 theorem mul {f g : ℕ → ℕ → ℕ} (hf : TowerBounded f) (hg : TowerBounded g) :
     TowerBounded fun M k => f M k * g M k := by
   obtain ⟨h, hh⟩ := lift hf hg
   refine ⟨h + 1, fun M k => ?_⟩
-  have h16 : 16 ≤ tower2 h (M + k + 16) := le_trans (by omega) (le_tower2 _ _)
-  exact le_trans (Nat.mul_le_mul (hh M k).1 (hh M k).2) (sq_le_two_pow (by omega))
+  have h16 : 16 ≤ tower2 h (M + k + 16) := le_trans (by wr_omega) (le_tower2 _ _)
+  exact le_trans (Nat.mul_le_mul (hh M k).1 (hh M k).2) (sq_le_two_pow (by wr_omega))
 
 theorem pow {f g : ℕ → ℕ → ℕ} (hf : TowerBounded f) (hg : TowerBounded g) :
     TowerBounded fun M k => f M k ^ g M k := by
   obtain ⟨h, hh⟩ := lift hf hg
   refine ⟨h + 2, fun M k => ?_⟩
   exact le_trans (Nat.pow_le_pow_left (hh M k).1 _)
-    (pow_le_tower2_add_two (by omega) (hh M k).2)
+    (pow_le_tower2_add_two (by wr_omega) (hh M k).2)
 
 theorem max {f g : ℕ → ℕ → ℕ} (hf : TowerBounded f) (hg : TowerBounded g) :
     TowerBounded fun M k => Max.max (f M k) (g M k) := by
@@ -180,7 +180,7 @@ theorem leanShrinkThreshLin_le_factor (M k n : ℕ) :
   unfold leanShrinkThreshLin dynShrinkThreshFactor
   generalize 36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1) = G
   have : (G + 4) * (n + 1) = G * (n + 1) + 4 * (n + 1) := by ring
-  omega
+  wr_omega
 
 theorem dynShrinkScrWords_le_factor (M k n : ℕ) :
     dynShrinkScrWords M k n ≤ dynShrinkScrFactor M k * (n + 1) := by
@@ -191,22 +191,22 @@ theorem dynShrinkScrWords_le_factor (M k n : ℕ) :
     dsimp only
     calc _ = 72 + 6 * (3 * k + 3) + M * (n + 1) * (53 + 17 * (3 * k + 3)) := by ring
       _ ≤ (72 + 6 * (3 * k + 3)) * (n + 1) + M * (n + 1) * (60 + 20 * (3 * k + 3)) :=
-          Nat.add_le_add (Nat.le_mul_of_pos_right _ (by omega))
-            (Nat.mul_le_mul_left _ (by omega))
+          Nat.add_le_add (Nat.le_mul_of_pos_right _ (by wr_omega))
+            (Nat.mul_le_mul_left _ (by wr_omega))
       _ = _ := by ring
-  have hkn : 2 + 2 * (k * n + 1) + 9 ≤ (2 * k + 13) * (n + 1) := by nlinarith
+  have hkn : 2 + 2 * (k * n + 1) + 9 ≤ (2 * k + 13) * (n + 1) := by wr_nlinarith
   unfold dynShrinkScrWords dynShrinkScrFactor
   dsimp only
   generalize clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k) = a at *
   generalize witEvalScrWords (dynEllAut k) = b at *
-  have hmax : max a b ≤ a + b := max_le (by omega) (by omega)
+  have hmax : max a b ≤ a + b := max_le (by wr_omega) (by wr_omega)
   have hrest : 3 * dynBagCap k + max a b ≤ (3 * dynBagCap k + a + b) * (n + 1) :=
-    le_trans (by omega) (Nat.le_mul_of_pos_right _ (by omega))
+    le_trans (by wr_omega) (Nat.le_mul_of_pos_right _ (by wr_omega))
   have hring : (2 * k + 13 + (72 + 6 * (3 * k + 3) + M * (60 + 20 * (3 * k + 3))) +
       2 * dynCapFactor M k + (3 * dynBagCap k + a + b)) * (n + 1) =
       (2 * k + 13) * (n + 1) + (72 + 6 * (3 * k + 3) + M * (60 + 20 * (3 * k + 3))) * (n + 1) +
         2 * (dynCapFactor M k * (n + 1)) + (3 * dynBagCap k + a + b) * (n + 1) := by ring
-  omega
+  wr_omega
 
 theorem refRefineScrWords_le_factor (M k n : ℕ) :
     refRefineScrWords M k n ≤ refRefineScrFactor M k * (dynCapFactor M k + 1) * (n + 1) := by
@@ -215,7 +215,7 @@ theorem refRefineScrWords_le_factor (M k n : ℕ) :
   rw [Nat.mul_assoc]
   refine Nat.mul_le_mul_left _ ?_
   have : (dynCapFactor M k + 1) * (n + 1) = dynCapFactor M k * (n + 1) + (n + 1) := by ring
-  omega
+  wr_omega
 
 theorem dynInitScrSize_le_factor (M k n : ℕ) :
     dynInitScrSize M k n ≤ dynInitScrFactor M k * (n + 1) := by
@@ -227,7 +227,7 @@ theorem dynInitScrSize_le_factor (M k n : ℕ) :
       refRefineScrFactor M k * (dynCapFactor M k + 1)) * (n + 1) =
       (n + 1) + dynCapFactor M k * (n + 1) + dynShrinkScrFactor M k * (n + 1) +
         refRefineScrFactor M k * (dynCapFactor M k + 1) * (n + 1) := by ring
-  omega
+  wr_omega
 
 theorem leanHeightLimitLin_le_factor (M k n : ℕ) :
     leanHeightLimitLin M k n ≤ dynHeightLimitFactor M k * (n + 1) := by
@@ -243,7 +243,7 @@ theorem leanHeightLimitLin_le_factor (M k n : ℕ) :
   have : (dynShrinkThreshFactor M k + X ^ 4 * 256 + X + 16) * (n + 1) =
       dynShrinkThreshFactor M k * (n + 1) + X ^ 4 * 256 * (n + 1) + X * (n + 1) +
         16 * (n + 1) := by ring
-  omega
+  wr_omega
 
 theorem leanHeightStepCLin_le_factor (M k n : ℕ) :
     leanHeightStepCLin M k n ≤ dynHeightStepFactor M k * (n + 1) := by
@@ -254,11 +254,11 @@ theorem leanHeightStepCLin_le_factor (M k n : ℕ) :
     have := Nat.log_le_self 2 (leanShrinkThreshLin M k n)
     have : (dynShrinkThreshFactor M k + 1) * (n + 1) =
         dynShrinkThreshFactor M k * (n + 1) + (n + 1) := by ring
-    omega
+    wr_omega
   have hP := Nat.mul_le_mul_left (20 * leanRefinePotConst M k (leanSmallClosureC k)) hlog
   have : (2 + 20 * leanRefinePotConst M k (leanSmallClosureC k) * (dynShrinkThreshFactor M k + 1)) *
       (n + 1) = 2 * (n + 1) + 20 * leanRefinePotConst M k (leanSmallClosureC k) *
         ((dynShrinkThreshFactor M k + 1) * (n + 1)) := by ring
-  exact max_le (by omega) (by omega)
+  exact max_le (by wr_omega) (by wr_omega)
 
 end MinorDecomp.Dyn

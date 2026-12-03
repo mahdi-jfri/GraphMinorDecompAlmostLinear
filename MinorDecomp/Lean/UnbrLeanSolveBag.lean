@@ -28,7 +28,7 @@ lemma length_mlBag_le (D : TreeDecomp) (n t : ℕ) (φ : List ℕ) : (mlBag D n 
 
 lemma set_append_zeros (pm : List ℕ) (x r : ℕ) (hr : 0 < r) :
     (pm ++ List.replicate r 0).set pm.length x = (pm ++ [x]) ++ List.replicate (r - 1) 0 := by
-  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by wr_omega⟩
   rw [List.set_append_right _ _ (by simp), Nat.sub_self, List.replicate_succ, List.set_cons_zero]
   simp
 
@@ -67,22 +67,22 @@ lemma sortedBag_succ (D : TreeDecomp) (v t : ℕ) :
 theorem mlBagOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some mlBagOut) :
     Meets w p f ((mlBagOutSpec w).withCost fun x _ => 40 * x.2.1 + 30) := by
   sep_enter ⟨D, n, t, φ, L⟩ with ht hφ hL hw hwo
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.list ob (List.replicate L 0) =
     Assn.list ob (0 :: (mlBag D 0 t φ ++ List.replicate (L - 1 - (mlBag D 0 t φ).length) 0)) by
       simp only [mlBag, TreeDecomp.sortedBag, List.range_zero, List.filter_nil, List.map_nil,
         List.length_nil, List.nil_append, Nat.sub_zero]
-      rw [← List.replicate_succ, show L - 1 + 1 = L by omega])
+      rw [← List.replicate_succ, show L - 1 + 1 = L by wr_omega])
   sep_step
   sep_for fun v => ⟨[bm, n, t, ph, ob, (mlBag D v t φ).length, v], v ≤ n, 30 * (n - v) + 10,
     [Assn.list bm (D.slBM n), Assn.list ph φ,
       Assn.list ob (0 :: (mlBag D v t φ ++
         List.replicate (L - 1 - (mlBag D v t φ).length) 0))]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hcv : (mlBag D v t φ).length ≤ v := by
       unfold mlBag TreeDecomp.sortedBag; simpa using List.length_filter_le _ (List.range v)
-    have hφv : v < φ.length := by omega
+    have hφv : v < φ.length := by wr_omega
     sep_step
     · rw [e1] at hcond
       have hvt : v ∈ D.bag t := by
@@ -91,14 +91,14 @@ theorem mlBagOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         rw [mlBag, sortedBag_succ, ite_eq_left_of_eq_true _ _ (eq_true hvt)]; simp [mlBag]
       have hxl : 1 + (mlBag D v t φ).length <
           (0 :: (mlBag D v t φ ++ List.replicate (L - 1 - (mlBag D v t φ).length) 0)).length := by
-        simp; omega
+        simp; wr_omega
       sep_step
       sep_step
       rw [hnext]
       have hset : (0 :: (mlBag D v t φ ++ List.replicate (L - 1 - (mlBag D v t φ).length) 0)).set
           ((mlBag D v t φ).length + 1) φ[v] = 0 :: ((mlBag D v t φ ++ [φ.getD v 0]) ++
             List.replicate (L - 1 - (mlBag D v t φ ++ [φ.getD v 0]).length) 0) := by
-        rw [List.set_cons_succ, set_append_zeros _ _ _ (by omega), List.getD_eq_getElem _ _ hφv]
+        rw [List.set_cons_succ, set_append_zeros _ _ _ (by wr_omega), List.getD_eq_getElem _ _ hφv]
         simp only [List.length_append, List.length_singleton]
         congr 3
       rw [hset]
@@ -113,7 +113,7 @@ theorem mlBagOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     sep_step
     sep_run
     rw [List.set_cons_zero, encList, List.cons_append,
-      show L - 1 - (mlBag D n t φ).length = L - ((mlBag D n t φ).length + 1) by omega]
+      show L - 1 - (mlBag D n t φ).length = L - ((mlBag D n t φ).length + 1) by wr_omega]
 
 
 /-! ## All the bags -/
@@ -133,7 +133,7 @@ lemma length_mlBagsPre_le (D : TreeDecomp) (n : ℕ) (φ : List ℕ) (t : ℕ) :
   | succ t ih =>
     rw [mlBagsPre_succ, List.length_append, encList, List.length_cons]
     have := length_mlBag_le D n t φ
-    rw [Nat.succ_mul]; omega
+    rw [Nat.succ_mul]; wr_omega
 
 /-- Write the bags of all nodes, one after the other. -/
 wram_def mlBagsOut (bo : ℕ) (bm, n, K, ph, ob) {
@@ -173,10 +173,10 @@ theorem mlBagsOut_meets {w : ℕ} {p : Program} {f bo : ℕ} (hp : p.procs[f]? =
       Assn.list ob (mlBagsPre D n φ t ++ List.replicate (L - (mlBagsPre D n φ t).length) 0)]⟩
   · have hle := length_mlBagsPre_le D n φ t
     have hle1 := length_mlBagsPre_le D n φ (t + 1)
-    have hmul : (t + 1) * (n + 1) ≤ D.k * (n + 1) := Nat.mul_le_mul_right _ (by omega)
+    have hmul : (t + 1) * (n + 1) ≤ D.k * (n + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     have hexp : (t + 1) * (n + 1) = t * (n + 1) + (n + 1) := by ring
     have hc : (40 * n + 60) * (D.k - t) = (40 * n + 60) * (D.k - (t + 1)) + (40 * n + 60) := by
-      rw [show D.k - t = D.k - (t + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show D.k - t = D.k - (t + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_apply (Assn.list_append ob (mlBagsPre D n φ t)
       (List.replicate (L - (mlBagsPre D n φ t).length) 0))
     sep_step from ((D, n, t, φ, L - (mlBagsPre D n φ t).length) :
@@ -186,10 +186,10 @@ theorem mlBagsOut_meets {w : ℕ} {p : Program} {f bo : ℕ} (hp : p.procs[f]? =
     sep_step
     sep_step
     all_goals first
-      | (rw [mlBagsPre_succ, List.append_assoc]; congr 2; simp [encList]; omega)
+      | (rw [mlBagsPre_succ, List.append_assoc]; congr 2; simp [encList]; wr_omega)
       | (have := length_mlBag_le D n t φ
-         rw [mlBagsPre_succ, List.length_append, encList, List.length_cons]; omega)
-      | (have := length_mlBag_le D n t φ; omega)
+         rw [mlBagsPre_succ, List.length_append, encList, List.length_cons]; wr_omega)
+      | (have := length_mlBag_le D n t φ; wr_omega)
   · sep_step
 
 end MinorDecomp

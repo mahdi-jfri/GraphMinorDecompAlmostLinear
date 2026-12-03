@@ -74,7 +74,7 @@ theorem SE.tl_tank_at {w : ℕ} {p : Program} {names : List String} {l : List �
     conv_lhs => rw [h1]
     rw [List.prod_append, List.prod_cons, List.prod_append, List.prod_cons, Assn.tank, Assn.free]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -117,7 +117,7 @@ private lemma tl_join (W K S m : ℕ) (F T E : ℕ → List ℕ) (enc : List ℕ
     simp only [List.length_append, e1, e2, e4, e5, henc]
     simp only [Nat.add_assoc, mul_assoc]
   rw [heq]
-  exact Assn.list_le_block (by simp only [List.length_append, e1, e2, e4, e5, e6, henc]; omega)
+  exact Assn.list_le_block (by simp only [List.length_append, e1, e2, e4, e5, e6, henc]; wr_omega)
 
 /-- Load the decomposition at `dd` (of a graph with `n` vertices) into the structure of
 Lemma 3.16, in the work area at `W`. The result is the address of `ord`. -/
@@ -163,7 +163,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
   have hm := TreeDecomp.treeEdges_length_succ hD
   have hEn : D.encode = encLists D.bags ++ encPairs D.treeEdges := rfl
   have hEl : (encLists D.bags).length = 1 + (D.bags.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hSK := start_bagFn_take D.bags (le_refl D.bags.length)
   rw [List.take_length] at hSK
   have hP := length_encPairs D.treeEdges
@@ -187,7 +187,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
   subst hp_1
   sep_apply (adj_eq W (W + D.bags.length + 1) D.bags.length (bagFn D.bags)).symm
   have hlo := length_offsets D.bags.length (bagFn D.bags)
-  have hO : (offsets D.bags.length (bagFn D.bags))[D.bags.length]'(by omega) =
+  have hO : (offsets D.bags.length (bagFn D.bags))[D.bags.length]'(by wr_omega) =
       start (bagFn D.bags) D.bags.length := by
     rw [← List.getD_eq_getElem _ 0, offsets_getD (bagFn D.bags) (le_refl _)]
   sep_step
@@ -202,7 +202,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
   rw [hm0] at hm_1
   subst hm_1
   rw [show W + (D.bags.length + 1) + start (bagFn D.bags) D.bags.length =
-    W + D.bags.length + 1 + start (bagFn D.bags) D.bags.length by omega]
+    W + D.bags.length + 1 + start (bagFn D.bags) D.bags.length by wr_omega]
   sep_step
   sep_apply Assn.list_append dd (encLists D.bags) (encPairs D.treeEdges)
   sep_step from ((encPairs D.treeEdges,
@@ -221,7 +221,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
   rw [show W + D.bags.length + 1 + start (bagFn D.bags) D.bags.length +
       (1 + (D.treeEdges.length + D.treeEdges.length + 1)) =
     W + D.bags.length + 1 + start (bagFn D.bags) D.bags.length + 1 +
-      (D.treeEdges.length + D.treeEdges.length + 1) by omega]
+      (D.treeEdges.length + D.treeEdges.length + 1) by wr_omega]
   rw [show D.bags.length + 1 + (D.treeEdges.length + D.treeEdges.length) +
       (D.treeEdges.length + D.treeEdges.length) =
     (bdTreeGraph D).n + 1 + ((bdTreeGraph D).m + (bdTreeGraph D).m) +
@@ -250,7 +250,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
     W + D.bags.length + 1 + start (bagFn D.bags) D.bags.length + 1 +
       (D.treeEdges.length + D.treeEdges.length + 1) + D.bags.length + 1 +
         (D.treeEdges.length + D.treeEdges.length) + (D.treeEdges.length + D.treeEdges.length) by
-    simp only [bdTreeGraph, Graph.m, TreeDecomp.k]; omega]
+    simp only [bdTreeGraph, Graph.m, TreeDecomp.k]; wr_omega]
   rw [show D.bags.length + D.bags.length + G.n = D.k + D.k + G.n + 0 from rfl]
   refine SE.tl_tank_at 0 _ _ rfl ?_
   simp only [List.set_cons_zero]
@@ -262,7 +262,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
   have hSe : start (incEidList (bdTreeGraph D)) D.k = D.treeEdges.length + D.treeEdges.length := by
     rw [start_incEidList_eq]; exact hSt
   have hencl : (bdTreeGraph D).encode.length = 1 + (D.treeEdges.length + D.treeEdges.length + 1) := by
-    simp [Graph.encode, bdTreeGraph, hP]; omega
+    simp [Graph.encode, bdTreeGraph, hP]; wr_omega
   sep_apply tl_join W D.k (start (bagFn D.bags) D.k) D.treeEdges.length (cliqBags D)
     (incNbrList (bdTreeGraph D)) (incEidList (bdTreeGraph D)) (bdTreeGraph D).encode rfl hencl hSt hSe
   rw [show W + D.k + 1 + start (bagFn D.bags) D.k + 1 + (D.treeEdges.length + D.treeEdges.length + 1) +
@@ -270,7 +270,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
         (D.treeEdges.length + D.treeEdges.length) =
     W + (D.k + 1 + start (bagFn D.bags) D.k + (1 + (D.treeEdges.length + D.treeEdges.length + 1)) +
       (D.k + 1 + (D.treeEdges.length + D.treeEdges.length) +
-        (D.treeEdges.length + D.treeEdges.length))) by omega]
+        (D.treeEdges.length + D.treeEdges.length))) by wr_omega]
   rw [← hEn]
   sep_step
   simp only [tdLoadA]
@@ -279,7 +279,7 @@ theorem tdLoad_meets {w : ℕ} {p : Program} {f bagArr cp ibd cini : ℕ}
     have hSS : start (bagFn D.bags) D.k = start (bagFn D.bags) D.bags.length := rfl
     have hcb : start (cliqBags D) D.k = start (bagFn D.bags) D.bags.length := rfl
     first
-      | omega
-      | (simp only [tdLoadCost, incBuildCost, cliqInitCost]; push_cast; omega)
+      | wr_omega
+      | (simp only [tdLoadCost, incBuildCost, cliqInitCost]; push_cast; wr_omega)
 
 end MinorDecomp

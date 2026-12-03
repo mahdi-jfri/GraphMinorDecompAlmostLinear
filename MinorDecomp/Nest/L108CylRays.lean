@@ -67,16 +67,16 @@ private theorem l108Cyl_set_take_drop {L : List ℕ} {i : ℕ} (hi : i < L.lengt
     (L.take i ++ (List.replicate L.length 0).drop i).set i (L[i]'hi) =
       L.take (i + 1) ++ (List.replicate L.length 0).drop (i + 1) := by
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro k h1 h2
     by_cases hk : k = i
     · subst hk
-      rw [List.getElem_set_self, List.getElem_append_left (by simp; omega), List.getElem_take]
+      rw [List.getElem_set_self, List.getElem_append_left (by simp; wr_omega), List.getElem_take]
     · rw [List.getElem_set_ne (Ne.symm hk)]
       by_cases hlt : k < i
-      · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+      · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
           List.getElem_take, List.getElem_take]
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
         simp
 
 /-- `l108CylRaysShift` meets `l108CylRaysShiftSpec` in time `50 * cnt + 20`. -/
@@ -96,22 +96,22 @@ theorem l108CylRaysShift_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨v0, d0⟩
   · have hstep := hok i hhi
     have hcurLen : (out.take i ++ (List.replicate cnt 0).drop i).length = cnt := by
-      simp [houtLen]; omega
-    have hEelem : E[sOff + i]'(by omega) = E.getD (sOff + i) 0 :=
-      (List.getD_eq_getElem E 0 (by omega)).symm
+      simp [houtLen]; wr_omega
+    have hEelem : E[sOff + i]'(by wr_omega) = E.getD (sOff + i) 0 :=
+      (List.getD_eq_getElem E 0 (by wr_omega)).symm
     sep_step
     sep_step
     sep_step
     have hset : (out.take i ++ (List.replicate cnt 0).drop i).set i
-        (cur + (E[sOff + i]'(by omega) - aBase)) =
+        (cur + (E[sOff + i]'(by wr_omega) - aBase)) =
         out.take (i + 1) ++ (List.replicate cnt 0).drop (i + 1) := by
-      have hi' : i < out.length := by omega
-      have hval : cur + (E[sOff + i]'(by omega) - aBase) = out[i]'hi' := by
+      have hi' : i < out.length := by wr_omega
+      have hval : cur + (E[sOff + i]'(by wr_omega) - aBase) = out[i]'hi' := by
         rw [hEelem]; simp [out, l108CylShiftWords]
       rw [hval, ← houtLen]
       exact l108Cyl_set_take_drop hi'
     rw [hv, hset]
-  · rw [List.take_of_length_le (by omega), List.drop_replicate, Nat.sub_self, List.replicate_zero,
+  · rw [List.take_of_length_le (by wr_omega), List.drop_replicate, Nat.sub_self, List.replicate_zero,
       List.append_nil]
     sep_step
 
@@ -124,8 +124,8 @@ theorem l108CylShiftWords_encParts (ls : List (List ℕ)) {i cnt : ℕ} (h : i +
   unfold l108CylShiftWords
   congr 1
   funext j
-  have h1 : 1 + i + j.1 = (i + j.1) + 1 := by omega
-  rw [h1, encParts_getD_start ls (by omega)]
+  have h1 : 1 + i + j.1 = (i + j.1) + 1 := by wr_omega
+  rw [h1, encParts_getD_start ls (by wr_omega)]
 
 /-! ## Copying selected radial path parts -/
 
@@ -213,23 +213,23 @@ theorem l108CylRaysCopy_meets {w : ℕ} {p : Program} {f copyP : ℕ}
           Assn.list (dst + I.cur0) (sel.take j).flatten,
           Assn.free (dst + I.cur0 + (sel.take j).flatten.length) (sel.drop j).flatten.length]⟩)
     with ⟨idx0, sa0, sb0, len0, z0⟩
-  · have hfVal : fW[j]'(by omega) = (I.f ⟨j, hhi⟩).1 := by
+  · have hfVal : fW[j]'(by wr_omega) = (I.f ⟨j, hhi⟩).1 := by
       simp [fW]
     have hidxLt : (I.f ⟨j, hhi⟩).1 < I.K := (I.f ⟨j, hhi⟩).2
-    have hpartLt : I.srcPartBase + (I.f ⟨j, hhi⟩).1 < I.ls.length := by omega
+    have hpartLt : I.srcPartBase + (I.f ⟨j, hhi⟩).1 < I.ls.length := by wr_omega
     have hElen : E.length = I.ls.length + 2 + I.ls.flatten.length := by
       rw [encParts_length, List.length_flatten]
-    have hsaVal : E[1 + I.srcPartBase + (I.f ⟨j, hhi⟩).1]'(by omega) =
+    have hsaVal : E[1 + I.srcPartBase + (I.f ⟨j, hhi⟩).1]'(by wr_omega) =
         partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1) := by
       rw [← List.getD_eq_getElem _ 0,
-        show 1 + I.srcPartBase + (I.f ⟨j, hhi⟩).1 = (I.srcPartBase + (I.f ⟨j, hhi⟩).1) + 1 by omega]
-      exact encParts_getD_start I.ls (by omega)
-    have hsbVal : E[2 + I.srcPartBase + (I.f ⟨j, hhi⟩).1]'(by omega) =
+        show 1 + I.srcPartBase + (I.f ⟨j, hhi⟩).1 = (I.srcPartBase + (I.f ⟨j, hhi⟩).1) + 1 by wr_omega]
+      exact encParts_getD_start I.ls (by wr_omega)
+    have hsbVal : E[2 + I.srcPartBase + (I.f ⟨j, hhi⟩).1]'(by wr_omega) =
         partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1 + 1) := by
       rw [← List.getD_eq_getElem _ 0,
         show 2 + I.srcPartBase + (I.f ⟨j, hhi⟩).1 =
-          (I.srcPartBase + (I.f ⟨j, hhi⟩).1 + 1) + 1 by omega]
-      exact encParts_getD_start I.ls (by omega)
+          (I.srcPartBase + (I.f ⟨j, hhi⟩).1 + 1) + 1 by wr_omega]
+      exact encParts_getD_start I.ls (by wr_omega)
     have hsucc : partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1 + 1) =
         partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1) +
           (I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) []).length :=
@@ -237,43 +237,43 @@ theorem l108CylRaysCopy_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     have hpartBound : partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1) +
         (I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) []).length ≤ E.length := by
       rw [← hsucc]
-      exact le_trans (partStart_mono I.ls (by omega)) (partStart_length I.ls).le
-    have hselj : sel[j]'(by omega) = I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) [] := by
+      exact le_trans (partStart_mono I.ls (by wr_omega)) (partStart_length I.ls).le
+    have hselj : sel[j]'(by wr_omega) = I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) [] := by
       simp [sel, L108CylRaysCopyIdx.sel]
-    have hdropSplit : sel.drop j = (sel[j]'(by omega)) :: sel.drop (j + 1) :=
-      List.drop_eq_getElem_cons (by omega)
+    have hdropSplit : sel.drop j = (sel[j]'(by wr_omega)) :: sel.drop (j + 1) :=
+      List.drop_eq_getElem_cons (by wr_omega)
     have hdropLen : (sel.drop j).flatten.length =
         (I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) []).length +
           (sel.drop (j + 1)).flatten.length := by
       rw [hdropSplit, List.flatten_cons, List.length_append, hselj]
     have htakeSucc : (sel.take (j + 1)).flatten =
         (sel.take j).flatten ++ I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) [] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
         List.flatten_append, List.flatten_singleton, hselj]
     have htotal : (sel.take j).flatten.length + (sel.drop j).flatten.length = sel.flatten.length := by
       rw [← List.length_append, ← List.flatten_append, List.take_append_drop]
     have hdst' : dst + I.cur0 + sel.flatten.length < 2 ^ w := hdst
     have hhdrLen : (starts.take j ++ (List.replicate I.k' 0).drop j).length = I.k' := by
-      simp [hstartsLen]; omega
+      simp [hstartsLen]; wr_omega
     let plen := (I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) []).length
     sep_step
     simp only [hfVal]
     sep_step
     obtain rfl : sa = partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1) := by
-      rw [hsa]; convert hsaVal using 2; omega
+      rw [hsa]; convert hsaVal using 2; wr_omega
     sep_step
     obtain rfl : sb = partStart I.ls (I.srcPartBase + (I.f ⟨j, hhi⟩).1 + 1) := by
-      rw [hsb]; convert hsbVal using 2; omega
+      rw [hsb]; convert hsbVal using 2; wr_omega
     sep_step
-    obtain rfl : len = plen := by rw [hlen, hsucc]; dsimp [plen]; omega
+    obtain rfl : len = plen := by rw [hlen, hsucc]; dsimp [plen]; wr_omega
     sep_step
     have hset : (starts.take j ++ (List.replicate I.k' 0).drop j).set j
         (I.cur0 + (sel.take j).flatten.length) =
         starts.take (j + 1) ++ (List.replicate I.k' 0).drop (j + 1) := by
-      have hj' : j < starts.length := by omega
+      have hj' : j < starts.length := by wr_omega
       have hval : I.cur0 + (sel.take j).flatten.length = starts[j]'hj' := by
         dsimp only [starts]
-        rw [l108CylStartsInit_getElem _ _ (by omega), List.length_flatten]
+        rw [l108CylStartsInit_getElem _ _ (by wr_omega), List.length_flatten]
       rw [hval, ← hstartsLen]
       exact l108Cyl_set_take_drop hj'
     rw [hset]
@@ -284,10 +284,10 @@ theorem l108CylRaysCopy_meets {w : ℕ} {p : Program} {f copyP : ℕ}
             (sel.drop (j + 1)).flatten.length by
       rw [hdropLen, Assn.free_add', Assn.free]
       have ha1 : dst + I.cur0 + (sel.take j).flatten.length =
-          dst + (I.cur0 + (sel.take j).flatten.length) := by omega
+          dst + (I.cur0 + (sel.take j).flatten.length) := by wr_omega
       have ha2 : dst + I.cur0 + (sel.take j).flatten.length + plen =
           dst + I.cur0 + (sel.take (j + 1)).flatten.length := by
-        rw [htakeSucc, List.length_append]; omega
+        rw [htakeSucc, List.length_append]; wr_omega
       dsimp only [plen] at ha2 ⊢
       rw [ha2, ha1])
     sep_step from (E, List.replicate plen 0,
@@ -306,16 +306,16 @@ theorem l108CylRaysCopy_meets {w : ℕ} {p : Program} {f copyP : ℕ}
             (I.ls.getD (I.srcPartBase + (I.f ⟨j, hhi⟩).1) []) =
         Assn.list (dst + I.cur0) (sel.take (j + 1)).flatten by
       rw [htakeSucc, Assn.list_append]
-      congr 2; omega)
+      congr 2; wr_omega)
     sep_step
     rw [show I.cur0 + (sel.take j).flatten.length + plen =
         I.cur0 + (sel.take (j + 1)).flatten.length by
-      rw [htakeSucc, List.length_append]; omega]
-  · rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega),
-      List.drop_of_length_le (by omega), List.drop_replicate, Nat.sub_self, List.replicate_zero,
+      rw [htakeSucc, List.length_append]; wr_omega]
+  · rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega),
+      List.drop_of_length_le (by wr_omega), List.drop_replicate, Nat.sub_self, List.replicate_zero,
       List.append_nil, List.flatten_nil, List.length_nil, Assn.free_zero]
     sep_step
-  · simp [sel]; omega
+  · simp [sel]; wr_omega
 
 /-! ## Direct zero-scratch writer `l108CylRaysW` -/
 
@@ -457,13 +457,13 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
       l108Cyl_drop_head I.T I.hR I.arcChoice I.hN I.P, ?_, ?_, ?_⟩
     · simpa only [L108CylRaysIdx.outEnc, Function.comp_apply] using
         l108Cyl_enc_eq I.T I.hR I.arcChoice I.hN (I.P ∘ I.f)
-    · simpa only [tIdx, m1, m2, show 1 + (8 + 2 * s) + K + K = 9 + 2 * s + 2 * K by omega] using
+    · simpa only [tIdx, m1, m2, show 1 + (8 + 2 * s) + K + K = 9 + 2 * s + 2 * K by wr_omega] using
         l108Cyl_drop_tail I.T I.hR I.arcChoice I.hN I.P
     · congr 1; funext j
-      have h1 : 1 + m1 + (I.f j).1 = 9 + 2 * s + (I.f j).1 := by dsimp [m1]; omega
+      have h1 : 1 + m1 + (I.f j).1 = 9 + 2 * s + (I.f j).1 := by dsimp [m1]; wr_omega
       simpa [h1] using cylParts_getD_rayVerts I.T I.hR I.arcChoice I.hN I.P (I.f j)
     · congr 1; funext j
-      have h1 : 1 + m1 + K + (I.f j).1 = 9 + 2 * s + K + (I.f j).1 := by dsimp [m1]; omega
+      have h1 : 1 + m1 + K + (I.f j).1 = 9 + 2 * s + K + (I.f j).1 := by dsimp [m1]; wr_omega
       simpa [h1] using cylParts_getD_rayEdges I.T I.hR I.arcChoice I.hN I.P (I.f j)
   let enc := encParts ls
   let bA := b0New + 3
@@ -478,65 +478,65 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
     simp only [List.length_append, List.length_cons, List.length_nil, l108CylStartsInit_length,
       hAlen, hRV'len, hRE'len, hBlen] at h
     dsimp only [bEnd, bB, bRE, bRV, bA, b0New, nNew, m1, m2] at h ⊢
-    omega
+    wr_omega
   -- Read part 0 values from input cylinder
-  have hb0Old : enc[1]'(by omega) = partStart ls 0 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start ls (by omega)
+  have hb0Old : enc[1]'(by wr_omega) = partStart ls 0 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start ls (by wr_omega)
   have hb0Old_val : partStart ls 0 = nOld + 2 := by simp [partStart, hlsLen]
   have hpart0_lt : partStart ls 0 + 3 ≤ enc.length := by
-    have h := partStart_add_le ls (i := 0) (by omega)
+    have h := partStart_add_le ls (i := 0) (by wr_omega)
     rw [hpart0] at h
     exact h
-  have hsRead : enc[partStart ls 0]'(by omega) = s := by
+  have hsRead : enc[partStart ls 0]'(by wr_omega) = s := by
     rw [← List.getD_eq_getElem _ 0]
-    have h := encParts_getD_part ls (i := 0) (j := 0) (by omega) (by rw [hpart0]; simp)
+    have h := encParts_getD_part ls (i := 0) (j := 0) (by wr_omega) (by rw [hpart0]; simp)
     rw [hpart0] at h; exact h
-  have hKRead : enc[partStart ls 0 + 1]'(by omega) = K := by
+  have hKRead : enc[partStart ls 0 + 1]'(by wr_omega) = K := by
     rw [← List.getD_eq_getElem _ 0]
-    have h := encParts_getD_part ls (i := 0) (j := 1) (by omega) (by rw [hpart0]; simp)
+    have h := encParts_getD_part ls (i := 0) (j := 1) (by wr_omega) (by rw [hpart0]; simp)
     rw [hpart0] at h; exact h
-  have hncRead : enc[partStart ls 0 + 2]'(by omega) = nc := by
+  have hncRead : enc[partStart ls 0 + 2]'(by wr_omega) = nc := by
     rw [← List.getD_eq_getElem _ 0]
-    have h := encParts_getD_part ls (i := 0) (j := 2) (by omega) (by rw [hpart0]; simp)
+    have h := encParts_getD_part ls (i := 0) (j := 2) (by wr_omega) (by rw [hpart0]; simp)
     rw [hpart0] at h; exact h
   -- Head and tail slice facts
-  have haSRead : enc[2]'(by omega) = partStart ls 1 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start ls (by omega)
-  have haERead : enc[2 + m1]'(by omega) = partStart ls (1 + m1) := by
-    rw [← List.getD_eq_getElem _ 0, show 2 + m1 = (1 + m1) + 1 by omega]
-    exact encParts_getD_start ls (by omega)
+  have haSRead : enc[2]'(by wr_omega) = partStart ls 1 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start ls (by wr_omega)
+  have haERead : enc[2 + m1]'(by wr_omega) = partStart ls (1 + m1) := by
+    rw [← List.getD_eq_getElem _ 0, show 2 + m1 = (1 + m1) + 1 by wr_omega]
+    exact encParts_getD_start ls (by wr_omega)
   have hAEndLe : partStart ls (1 + m1) ≤ (encParts ls).length :=
-    le_trans (partStart_mono ls (by omega)) (partStart_length ls).le
-  have hAMono : partStart ls 1 ≤ partStart ls (1 + m1) := partStart_mono ls (by omega)
+    le_trans (partStart_mono ls (by wr_omega)) (partStart_length ls).le
+  have hAMono : partStart ls 1 ≤ partStart ls (1 + m1) := partStart_mono ls (by wr_omega)
   have hALenDiff : partStart ls (1 + m1) - partStart ls 1 = A.flatten.length := by
-    have h := congrArg List.length (encParts_slice ls (i := 1) (j := 1 + m1) (by omega))
-    simp only [List.length_take, List.length_drop, show 1 + m1 - 1 = m1 by omega, hADrop] at h
-    omega
+    have h := congrArg List.length (encParts_slice ls (i := 1) (j := 1 + m1) (by wr_omega))
+    simp only [List.length_take, List.length_drop, show 1 + m1 - 1 = m1 by wr_omega, hADrop] at h
+    wr_omega
   have hAEndLe' : partStart ls 1 + A.flatten.length ≤ enc.length := by
-    change partStart ls 1 + A.flatten.length ≤ (encParts ls).length; omega
+    change partStart ls 1 + A.flatten.length ≤ (encParts ls).length; wr_omega
   have hASlice : (enc.drop (partStart ls 1)).take A.flatten.length = A.flatten := by
     rw [← hALenDiff]
-    simpa only [show 1 + m1 - 1 = m1 by omega, hADrop] using
-      encParts_slice ls (i := 1) (j := 1 + m1) (by omega)
-  have hbSRead : enc[1 + tIdx]'(by omega) = partStart ls tIdx := by
-    rw [← List.getD_eq_getElem _ 0, show 1 + tIdx = tIdx + 1 by omega]
-    exact encParts_getD_start ls (by omega)
-  have hbERead : enc[1 + tIdx + m2]'(by omega) = partStart ls (tIdx + m2) := by
-    rw [← List.getD_eq_getElem _ 0, show 1 + tIdx + m2 = (tIdx + m2) + 1 by omega]
-    exact encParts_getD_start ls (by omega)
+    simpa only [show 1 + m1 - 1 = m1 by wr_omega, hADrop] using
+      encParts_slice ls (i := 1) (j := 1 + m1) (by wr_omega)
+  have hbSRead : enc[1 + tIdx]'(by wr_omega) = partStart ls tIdx := by
+    rw [← List.getD_eq_getElem _ 0, show 1 + tIdx = tIdx + 1 by wr_omega]
+    exact encParts_getD_start ls (by wr_omega)
+  have hbERead : enc[1 + tIdx + m2]'(by wr_omega) = partStart ls (tIdx + m2) := by
+    rw [← List.getD_eq_getElem _ 0, show 1 + tIdx + m2 = (tIdx + m2) + 1 by wr_omega]
+    exact encParts_getD_start ls (by wr_omega)
   have hBEndLe : partStart ls (tIdx + m2) ≤ (encParts ls).length :=
-    le_trans (partStart_mono ls (by omega)) (partStart_length ls).le
-  have hBMono : partStart ls tIdx ≤ partStart ls (tIdx + m2) := partStart_mono ls (by omega)
+    le_trans (partStart_mono ls (by wr_omega)) (partStart_length ls).le
+  have hBMono : partStart ls tIdx ≤ partStart ls (tIdx + m2) := partStart_mono ls (by wr_omega)
   have hBLenDiff : partStart ls (tIdx + m2) - partStart ls tIdx = B.flatten.length := by
-    have h := congrArg List.length (encParts_slice ls (i := tIdx) (j := tIdx + m2) (by omega))
-    simp only [List.length_take, List.length_drop, show tIdx + m2 - tIdx = m2 by omega, hBDrop] at h
-    omega
+    have h := congrArg List.length (encParts_slice ls (i := tIdx) (j := tIdx + m2) (by wr_omega))
+    simp only [List.length_take, List.length_drop, show tIdx + m2 - tIdx = m2 by wr_omega, hBDrop] at h
+    wr_omega
   have hBEndLe' : partStart ls tIdx + B.flatten.length ≤ enc.length := by
-    change partStart ls tIdx + B.flatten.length ≤ (encParts ls).length; omega
+    change partStart ls tIdx + B.flatten.length ≤ (encParts ls).length; wr_omega
   have hBSlice : (enc.drop (partStart ls tIdx)).take B.flatten.length = B.flatten := by
     rw [← hBLenDiff]
-    simpa only [show tIdx + m2 - tIdx = m2 by omega, hBDrop] using
-      encParts_slice ls (i := tIdx) (j := tIdx + m2) (by omega)
+    simpa only [show tIdx + m2 - tIdx = m2 by wr_omega, hBDrop] using
+      encParts_slice ls (i := tIdx) (j := tIdx + m2) (by wr_omega)
   -- Radial path selection indices
   let idxV : L108CylRaysCopyIdx := ⟨ls, 1 + m1, K, k', I.f, bRV⟩
   let idxE : L108CylRaysCopyIdx := ⟨ls, 1 + m1 + K, K, k', I.f, bRE⟩
@@ -546,8 +546,8 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   have hEk : idxE.k' = k' := rfl
   have hVbase : idxV.srcPartBase = 1 + m1 := rfl
   have hEbase : idxE.srcPartBase = 1 + m1 + K := rfl
-  have hVlen : idxV.srcPartBase + idxV.K ≤ idxV.ls.length := by dsimp [idxV, m1, nOld] at hlsLen ⊢; omega
-  have hElen : idxE.srcPartBase + idxE.K ≤ idxE.ls.length := by dsimp [idxE, m1, nOld] at hlsLen ⊢; omega
+  have hVlen : idxV.srcPartBase + idxV.K ≤ idxV.ls.length := by dsimp [idxV, m1, nOld] at hlsLen ⊢; wr_omega
+  have hElen : idxE.srcPartBase + idxE.K ≤ idxE.ls.length := by dsimp [idxE, m1, nOld] at hlsLen ⊢; wr_omega
   have hVcyl : cylP + (encParts idxV.ls).length < 2 ^ w := by rw [← hInEq]; exact hcyl
   have hEcyl : cylP + (encParts idxE.ls).length < 2 ^ w := by rw [← hInEq]; exact hcyl
   have hVcur0 : idxV.cur0 = bRV := rfl
@@ -560,7 +560,7 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   have hb0_def : b0New = nNew + 2 := rfl
   have hnNew_def : nNew = 9 + 3 * s + 2 * k' + nc := rfl
   have hbEndDef : bEnd = 9 + 3 * s + 2 * k' + nc + 5 + A.flatten.length + RV'.flatten.length +
-      RE'.flatten.length + B.flatten.length := by omega
+      RE'.flatten.length + B.flatten.length := by wr_omega
   have hm1_def : m1 = 8 + 2 * s := rfl
   have hm2_def : m2 = s + nc := rfl
   have hk'_def : k' = I.k' := rfl
@@ -584,7 +584,7 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   sep_step
   sep_step
   sep_apply (l108Cyl_free_split dst nNew m1 k' m2 A.flatten.length RV'.flatten.length
-    RE'.flatten.length B.flatten.length (by dsimp [nNew, m1, m2]; omega))
+    RE'.flatten.length B.flatten.length (by dsimp [nNew, m1, m2]; wr_omega))
   sep_step
   sep_step
   sep_step
@@ -595,20 +595,20 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   simp only [haSRead]
   sep_step
   obtain rfl : aE = partStart ls (1 + m1) := by
-    rw [haE]; convert haERead using 2; omega
+    rw [haE]; convert haERead using 2; wr_omega
   sep_step
   -- shiftP for head starts
   have hShiftA : ∀ j < m1,
       partStart ls 1 ≤ enc.getD (2 + j) 0 ∧ bA + (enc.getD (2 + j) 0 - partStart ls 1) < 2 ^ w := by
     intro j hj
-    have h1 : 2 + j = (1 + j) + 1 := by omega
-    rw [h1, encParts_getD_start ls (by omega)]
-    have hmj := partStart_mono ls (show 1 ≤ 1 + j by omega)
-    have hmj2 := partStart_mono ls (show 1 + j ≤ 1 + m1 by omega)
-    exact ⟨hmj, by omega⟩
+    have h1 : 2 + j = (1 + j) + 1 := by wr_omega
+    rw [h1, encParts_getD_start ls (by wr_omega)]
+    have hmj := partStart_mono ls (show 1 ≤ 1 + j by wr_omega)
+    have hmj2 := partStart_mono ls (show 1 + j ≤ 1 + m1 by wr_omega)
+    exact ⟨hmj, by wr_omega⟩
   sep_step from (enc, 2, m1, bA, partStart ls 1)
   rw [show l108CylShiftWords enc 2 m1 bA (partStart ls 1) = l108CylStartsInit bA A by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, l108CylShiftWords_encParts ls (by omega) bA, hADrop]]
+    rw [show (2 : ℕ) = 1 + 1 from rfl, l108CylShiftWords_encParts ls (by wr_omega) bA, hADrop]]
   -- copyP for head payload
   sep_apply (show Assn.free (dst + bA) A.flatten.length =
       Assn.list (dst + bA) (List.replicate A.flatten.length 0) from rfl)
@@ -618,46 +618,49 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   sep_step
   -- raysCP for radial path vertices
   have hVlt : dst + idxV.cur0 + idxV.sel.flatten.length < 2 ^ w := by
-    rw [hSelV]; dsimp [idxV, bRV, bRE, bB, bEnd] at hdst' ⊢; omega
+    rw [hSelV]; dsimp [idxV, bRV, bRE, bB, bEnd] at hdst' ⊢; wr_omega
   sep_apply (show Assn.free (dst + 2 + m1) k' = Assn.free (dst + (2 + m1)) k' by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.free (dst + bRV) RV'.flatten.length =
       Assn.free (dst + idxV.cur0) idxV.sel.flatten.length by rw [hSelV])
   sep_step from idxV
   rw [hSelV]
   -- raysCP for radial path edges
   have hElt : dst + idxE.cur0 + idxE.sel.flatten.length < 2 ^ w := by
-    rw [hSelE]; dsimp [idxE, bRE, bB, bEnd] at hdst' ⊢; omega
+    rw [hSelE]; dsimp [idxE, bRE, bB, bEnd] at hdst' ⊢; wr_omega
   sep_apply (show Assn.free (dst + 2 + m1 + k') k' = Assn.free (dst + (2 + m1 + k')) k' by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.free (dst + bRE) RE'.flatten.length =
       Assn.free (dst + idxE.cur0) idxE.sel.flatten.length by rw [hSelE])
   sep_step from idxE
   rw [hSelE]
   -- tail offset reads
   sep_step
+  have hEncE : (encParts idxE.ls).length = nOld + 2 + ls.flatten.length := hEncLen
+  have htStart_lt : tStartIdx + 1 < (encParts idxE.ls).length := by dsimp [nOld, m1] at *; wr_omega
+  have htEnd_lt : 1 + tStartIdx + m2 < (encParts idxE.ls).length := by dsimp [nOld, m1, m2] at *; wr_omega
   sep_step
   obtain rfl : bS = partStart ls tIdx := by
-    rw [hbS]; convert hbSRead using 2; omega
+    rw [hbS]; convert hbSRead using 2; wr_omega
   sep_step
   obtain rfl : bE = partStart ls (tIdx + m2) := by
-    rw [hbE]; convert hbERead using 2; omega
+    rw [hbE]; convert hbERead using 2; wr_omega
   sep_step
   -- shiftP for tail starts
   have hShiftB : ∀ j < m2,
       partStart ls tIdx ≤ enc.getD (1 + tIdx + j) 0 ∧
         bB + (enc.getD (1 + tIdx + j) 0 - partStart ls tIdx) < 2 ^ w := by
     intro j hj
-    have h1 : 1 + tIdx + j = (tIdx + j) + 1 := by omega
-    rw [h1, encParts_getD_start ls (by omega)]
-    have hmj := partStart_mono ls (show tIdx ≤ tIdx + j by omega)
-    have hmj2 := partStart_mono ls (show tIdx + j ≤ tIdx + m2 by omega)
-    exact ⟨hmj, by omega⟩
+    have h1 : 1 + tIdx + j = (tIdx + j) + 1 := by wr_omega
+    rw [h1, encParts_getD_start ls (by wr_omega)]
+    have hmj := partStart_mono ls (show tIdx ≤ tIdx + j by wr_omega)
+    have hmj2 := partStart_mono ls (show tIdx + j ≤ tIdx + m2 by wr_omega)
+    exact ⟨hmj, by wr_omega⟩
   sep_apply (show Assn.free (dst + 2 + m1 + k' + k') m2 =
-      Assn.free (dst + (2 + m1 + k' + k')) m2 by congr 1; omega)
+      Assn.free (dst + (2 + m1 + k' + k')) m2 by congr 1; wr_omega)
   sep_step from (enc, 1 + tIdx, m2, bB, partStart ls tIdx)
   rw [show l108CylShiftWords enc (1 + tIdx) m2 bB (partStart ls tIdx) = l108CylStartsInit bB B by
-    rw [l108CylShiftWords_encParts ls (by omega) bB, hBDrop]]
+    rw [l108CylShiftWords_encParts ls (by wr_omega) bB, hBDrop]]
   -- copyP for tail payload
   sep_apply (show Assn.free (dst + bB) B.flatten.length =
       Assn.list (dst + bB) (List.replicate B.flatten.length 0) from rfl)
@@ -668,16 +671,16 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   sep_step
   -- Rejoin the 12 slots into `Assn.list dst I.outEnc`
   sep_apply (show Assn.list (dst + (2 + m1)) (l108CylStartsInit bRV RV') =
-      Assn.list (dst + 2 + m1) (l108CylStartsInit bRV RV') by congr 1; omega)
+      Assn.list (dst + 2 + m1) (l108CylStartsInit bRV RV') by congr 1; wr_omega)
   sep_apply (show Assn.list (dst + (2 + m1 + k')) (l108CylStartsInit bRE RE') =
-      Assn.list (dst + 2 + m1 + k') (l108CylStartsInit bRE RE') by congr 1; omega)
+      Assn.list (dst + 2 + m1 + k') (l108CylStartsInit bRE RE') by congr 1; wr_omega)
   sep_apply (show Assn.list (dst + (2 + m1 + k' + k')) (l108CylStartsInit bB B) =
-      Assn.list (dst + 2 + m1 + k' + k') (l108CylStartsInit bB B) by congr 1; omega)
+      Assn.list (dst + 2 + m1 + k' + k') (l108CylStartsInit bB B) by congr 1; wr_omega)
   have hJoin := l108Cyl_list_join dst nNew b0New bEnd s k' nc
     (l108CylStartsInit bA A) (l108CylStartsInit bRV RV')
     (l108CylStartsInit bRE RE') (l108CylStartsInit bB B)
     A.flatten RV'.flatten RE'.flatten B.flatten
-    (by simp only [l108CylStartsInit_length, hAlen, hRV'len, hRE'len, hBlen]; dsimp [nNew, m1, m2]; omega)
+    (by simp only [l108CylStartsInit_length, hAlen, hRV'len, hRE'len, hBlen]; dsimp [nNew, m1, m2]; wr_omega)
     rfl
   rw [← hOutEq] at hJoin
   simp only [l108CylStartsInit_length, hAlen, hRV'len, hRE'len] at hJoin
@@ -686,7 +689,7 @@ theorem l108CylRaysW_meets {w : ℕ} {p : Program} {f copyP shiftP raysCP : ℕ}
   sep_step
   -- Close cost bound
   dsimp only [l108CylRaysWCost]
-  omega
+  wr_omega
 
 /-! ## Entry-spec wrapper `l108CylRays` and module `l108CylRaysMod` -/
 
@@ -731,15 +734,15 @@ theorem l108CylRays_meets {w : ℕ} {p : Program} {f raysWP : ℕ}
   sep_apply (show Assn.free hp (2 + I.outEnc.length + rem) =
       (hp ↦ 0) * (hp + 1 ↦ 0) * Assn.free (hp + 2) I.outEnc.length *
         Assn.free (hp + 2 + I.outEnc.length) rem by
-    rw [show 2 + I.outEnc.length + rem = 1 + 1 + I.outEnc.length + rem by omega,
+    rw [show 2 + I.outEnc.length + rem = 1 + 1 + I.outEnc.length + rem by wr_omega,
       Assn.free_add', Assn.free_add', Assn.free_add', e1, e1,
-      show hp + (1 + 1) = hp + 2 by omega,
-      show hp + (1 + 1 + I.outEnc.length) = hp + 2 + I.outEnc.length by omega])
+      show hp + (1 + 1) = hp + 2 by wr_omega,
+      show hp + (1 + 1 + I.outEnc.length) = hp + 2 + I.outEnc.length by wr_omega])
   sep_step from I
   sep_step
   sep_step
   sep_step
-  unfold l108CylRaysCost l108CylRaysWCost; omega
+  unfold l108CylRaysCost l108CylRaysWCost; wr_omega
 
 /-- Self-contained Word-RAM module for cylinder radial path reindexing. -/
 def l108CylRaysMod : Module String :=

@@ -54,14 +54,14 @@ structure Matches (env : BirthEnv) {nv ne nV nE : ℕ} (μ : VarMap nv ne nV nE 
   e_len : env.eB.length = ne
   vs_len : env.vsB.length = nV
   es_len : env.esB.length = nE
-  v_lt : ∀ i (hi : i < nv), env.vB[nv - 1 - i]'(by omega) < env.m
-  e_lt : ∀ i (hi : i < ne), env.eB[ne - 1 - i]'(by omega) < env.m
-  vs_lt : ∀ i (hi : i < nV), env.vsB[nV - 1 - i]'(by omega) < env.m
-  es_lt : ∀ i (hi : i < nE), env.esB[nE - 1 - i]'(by omega) < env.m
-  v_eq : ∀ (x : Fin nv), env.m - 1 - env.vB[nv - 1 - x.1]'(by omega) = (μ.v x).1
-  e_eq : ∀ (x : Fin ne), env.m - 1 - env.eB[ne - 1 - x.1]'(by omega) = (μ.e x).1
-  vs_eq : ∀ (x : Fin nV), env.m - 1 - env.vsB[nV - 1 - x.1]'(by omega) = (μ.V x).1
-  es_eq : ∀ (x : Fin nE), env.m - 1 - env.esB[nE - 1 - x.1]'(by omega) = (μ.E x).1
+  v_lt : ∀ i (hi : i < nv), env.vB[nv - 1 - i]'(by wr_omega) < env.m
+  e_lt : ∀ i (hi : i < ne), env.eB[ne - 1 - i]'(by wr_omega) < env.m
+  vs_lt : ∀ i (hi : i < nV), env.vsB[nV - 1 - i]'(by wr_omega) < env.m
+  es_lt : ∀ i (hi : i < nE), env.esB[nE - 1 - i]'(by wr_omega) < env.m
+  v_eq : ∀ (x : Fin nv), env.m - 1 - env.vB[nv - 1 - x.1]'(by wr_omega) = (μ.v x).1
+  e_eq : ∀ (x : Fin ne), env.m - 1 - env.eB[ne - 1 - x.1]'(by wr_omega) = (μ.e x).1
+  vs_eq : ∀ (x : Fin nV), env.m - 1 - env.vsB[nV - 1 - x.1]'(by wr_omega) = (μ.V x).1
+  es_eq : ∀ (x : Fin nE), env.m - 1 - env.esB[nE - 1 - x.1]'(by wr_omega) = (μ.E x).1
 
 /-- Total number of entries across the four stacks equals `m`. -/
 def Balanced (env : BirthEnv) : Prop :=
@@ -71,25 +71,25 @@ theorem init_balanced (nV nE : ℕ) : (BirthEnv.init nV nE).Balanced := by
   simp [Balanced, init]
 
 theorem pushV_balanced {env : BirthEnv} (h : env.Balanced) : env.pushV.Balanced := by
-  simp [Balanced, pushV] at h ⊢; omega
+  simp [Balanced, pushV] at h ⊢; wr_omega
 
 theorem pushE_balanced {env : BirthEnv} (h : env.Balanced) : env.pushE.Balanced := by
-  simp [Balanced, pushE] at h ⊢; omega
+  simp [Balanced, pushE] at h ⊢; wr_omega
 
 theorem pushVS_balanced {env : BirthEnv} (h : env.Balanced) : env.pushVS.Balanced := by
-  simp [Balanced, pushVS] at h ⊢; omega
+  simp [Balanced, pushVS] at h ⊢; wr_omega
 
 theorem pushES_balanced {env : BirthEnv} (h : env.Balanced) : env.pushES.Balanced := by
-  simp [Balanced, pushES] at h ⊢; omega
+  simp [Balanced, pushES] at h ⊢; wr_omega
 
 private theorem getElem_append_single_lt {xs : List ℕ} {val n i : ℕ}
     (hlen : xs.length = n) (hi : i < n) :
-    (xs ++ [val])[n + 1 - 1 - (i + 1)]'(by rw [List.length_append, List.length_singleton, hlen]; omega) =
-      xs[n - 1 - i]'(by omega) := by
-  have hlt : n - 1 - i < xs.length := by omega
-  have hlt2 : n - 1 - i < (xs ++ [val]).length := by rw [List.length_append, List.length_singleton, hlen]; omega
-  calc (xs ++ [val])[n + 1 - 1 - (i + 1)]'(by rw [List.length_append, List.length_singleton, hlen]; omega)
-      = (xs ++ [val])[n - 1 - i]'hlt2 := by congr 1; omega
+    (xs ++ [val])[n + 1 - 1 - (i + 1)]'(by rw [List.length_append, List.length_singleton, hlen]; wr_omega) =
+      xs[n - 1 - i]'(by wr_omega) := by
+  have hlt : n - 1 - i < xs.length := by wr_omega
+  have hlt2 : n - 1 - i < (xs ++ [val]).length := by rw [List.length_append, List.length_singleton, hlen]; wr_omega
+  calc (xs ++ [val])[n + 1 - 1 - (i + 1)]'(by rw [List.length_append, List.length_singleton, hlen]; wr_omega)
+      = (xs ++ [val])[n - 1 - i]'hlt2 := by congr 1; wr_omega
     _ = xs[n - 1 - i]'hlt := List.getElem_append_left hlt
 
 theorem init_matches (nV nE : ℕ) : (BirthEnv.init nV nE).Matches (VarMap.init nV nE) where
@@ -97,14 +97,14 @@ theorem init_matches (nV nE : ℕ) : (BirthEnv.init nV nE).Matches (VarMap.init 
   e_len := rfl
   vs_len := by simp [init]
   es_len := by simp [init]
-  v_lt := fun _ hi => by omega
-  e_lt := fun _ hi => by omega
-  vs_lt := fun i hi => by simp [init]; omega
-  es_lt := fun i hi => by simp [init]; omega
+  v_lt := fun _ hi => by wr_omega
+  e_lt := fun _ hi => by wr_omega
+  vs_lt := fun i hi => by simp [init]; wr_omega
+  es_lt := fun i hi => by simp [init]; wr_omega
   v_eq := fun x => Fin.elim0 x
   e_eq := fun x => Fin.elim0 x
-  vs_eq := fun x => by simp [init, VarMap.init]; omega
-  es_eq := fun x => by simp [init, VarMap.init]; omega
+  vs_eq := fun x => by simp [init, VarMap.init]; wr_omega
+  es_eq := fun x => by simp [init, VarMap.init]; wr_omega
 
 theorem pushV_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV nE env.m}
     (h : env.Matches μ) : env.pushV.Matches μ.pushV where
@@ -119,7 +119,7 @@ theorem pushV_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV
       have hidx : nv = env.vB.length := h.v_len.symm
       simp [hidx]
     | succ i =>
-      have hi' : i < nv := by omega
+      have hi' : i < nv := by wr_omega
       simp only [pushV, getElem_append_single_lt h.v_len hi']
       exact lt_trans (h.v_lt i hi') (Nat.lt_succ_self _)
   e_lt := fun i hi => lt_trans (h.e_lt i hi) (Nat.lt_succ_self _)
@@ -135,16 +135,16 @@ theorem pushV_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV
       have heq := h.v_eq x'
       simp only [pushV, VarMap.pushV, Fin.val_succ, getElem_append_single_lt h.v_len x'.2,
         Fin.cons_succ, Function.comp_apply]
-      omega
+      wr_omega
   e_eq := fun x => by
     have hb := h.e_lt x.1 x.2; have heq := h.e_eq x
-    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; wr_omega
   vs_eq := fun x => by
     have hb := h.vs_lt x.1 x.2; have heq := h.vs_eq x
-    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; wr_omega
   es_eq := fun x => by
     have hb := h.es_lt x.1 x.2; have heq := h.es_eq x
-    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushV, VarMap.pushV, Function.comp_apply, Fin.val_succ]; wr_omega
 
 theorem pushE_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV nE env.m}
     (h : env.Matches μ) : env.pushE.Matches μ.pushE where
@@ -160,14 +160,14 @@ theorem pushE_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV
       have hidx : ne = env.eB.length := h.e_len.symm
       simp [hidx]
     | succ i =>
-      have hi' : i < ne := by omega
+      have hi' : i < ne := by wr_omega
       simp only [pushE, getElem_append_single_lt h.e_len hi']
       exact lt_trans (h.e_lt i hi') (Nat.lt_succ_self _)
   vs_lt := fun i hi => lt_trans (h.vs_lt i hi) (Nat.lt_succ_self _)
   es_lt := fun i hi => lt_trans (h.es_lt i hi) (Nat.lt_succ_self _)
   v_eq := fun x => by
     have hb := h.v_lt x.1 x.2; have heq := h.v_eq x
-    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; wr_omega
   e_eq := fun x => by
     refine Fin.cases ?_ ?_ x
     · simp only [pushE, VarMap.pushE, Fin.val_zero, Nat.sub_zero, Nat.add_sub_cancel, Fin.cons_zero]
@@ -178,13 +178,13 @@ theorem pushE_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV
       have heq := h.e_eq x'
       simp only [pushE, VarMap.pushE, Fin.val_succ, getElem_append_single_lt h.e_len x'.2,
         Fin.cons_succ, Function.comp_apply]
-      omega
+      wr_omega
   vs_eq := fun x => by
     have hb := h.vs_lt x.1 x.2; have heq := h.vs_eq x
-    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; wr_omega
   es_eq := fun x => by
     have hb := h.es_lt x.1 x.2; have heq := h.es_eq x
-    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushE, VarMap.pushE, Function.comp_apply, Fin.val_succ]; wr_omega
 
 theorem pushVS_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV nE env.m}
     (h : env.Matches μ) : env.pushVS.Matches μ.pushVS where
@@ -201,16 +201,16 @@ theorem pushVS_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne n
       have hidx : nV = env.vsB.length := h.vs_len.symm
       simp [hidx]
     | succ i =>
-      have hi' : i < nV := by omega
+      have hi' : i < nV := by wr_omega
       simp only [pushVS, getElem_append_single_lt h.vs_len hi']
       exact lt_trans (h.vs_lt i hi') (Nat.lt_succ_self _)
   es_lt := fun i hi => lt_trans (h.es_lt i hi) (Nat.lt_succ_self _)
   v_eq := fun x => by
     have hb := h.v_lt x.1 x.2; have heq := h.v_eq x
-    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; wr_omega
   e_eq := fun x => by
     have hb := h.e_lt x.1 x.2; have heq := h.e_eq x
-    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; wr_omega
   vs_eq := fun x => by
     refine Fin.cases ?_ ?_ x
     · simp only [pushVS, VarMap.pushVS, Fin.val_zero, Nat.sub_zero, Nat.add_sub_cancel, Fin.cons_zero]
@@ -221,10 +221,10 @@ theorem pushVS_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne n
       have heq := h.vs_eq x'
       simp only [pushVS, VarMap.pushVS, Fin.val_succ, getElem_append_single_lt h.vs_len x'.2,
         Fin.cons_succ, Function.comp_apply]
-      omega
+      wr_omega
   es_eq := fun x => by
     have hb := h.es_lt x.1 x.2; have heq := h.es_eq x
-    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushVS, VarMap.pushVS, Function.comp_apply, Fin.val_succ]; wr_omega
 
 theorem pushES_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne nV nE env.m}
     (h : env.Matches μ) : env.pushES.Matches μ.pushES where
@@ -242,18 +242,18 @@ theorem pushES_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne n
       have hidx : nE = env.esB.length := h.es_len.symm
       simp [hidx]
     | succ i =>
-      have hi' : i < nE := by omega
+      have hi' : i < nE := by wr_omega
       simp only [pushES, getElem_append_single_lt h.es_len hi']
       exact lt_trans (h.es_lt i hi') (Nat.lt_succ_self _)
   v_eq := fun x => by
     have hb := h.v_lt x.1 x.2; have heq := h.v_eq x
-    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; wr_omega
   e_eq := fun x => by
     have hb := h.e_lt x.1 x.2; have heq := h.e_eq x
-    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; wr_omega
   vs_eq := fun x => by
     have hb := h.vs_lt x.1 x.2; have heq := h.vs_eq x
-    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; omega
+    simp only [pushES, VarMap.pushES, Function.comp_apply, Fin.val_succ]; wr_omega
   es_eq := fun x => by
     refine Fin.cases ?_ ?_ x
     · simp only [pushES, VarMap.pushES, Fin.val_zero, Nat.sub_zero, Nat.add_sub_cancel, Fin.cons_zero]
@@ -264,7 +264,7 @@ theorem pushES_matches {env : BirthEnv} {nv ne nV nE : ℕ} {μ : VarMap nv ne n
       have heq := h.es_eq x'
       simp only [pushES, VarMap.pushES, Fin.val_succ, getElem_append_single_lt h.es_len x'.2,
         Fin.cons_succ, Function.comp_apply]
-      omega
+      wr_omega
 
 end BirthEnv
 
@@ -276,9 +276,9 @@ theorem formula_size_le_encodeBody {lv le nv ne nV nE : ℕ} (φ : Formula lv le
   | vEq _ _ | eEq _ _ | inc _ _ | vLab _ _ | eLab _ _ | vMem _ _ | eMem _ _ | bot =>
     simp [Formula.size, Formula.encodeBody]
   | neg φ ih | exV φ ih | exE φ ih | exVS φ ih | exES φ ih =>
-    simp [Formula.size, Formula.encodeBody]; omega
+    simp [Formula.size, Formula.encodeBody]; wr_omega
   | and φ ψ ihφ ihψ =>
-    simp [Formula.size, Formula.encodeBody]; omega
+    simp [Formula.size, Formula.encodeBody]; wr_omega
 
 theorem formula_size_pos {lv le nv ne nV nE : ℕ} (φ : Formula lv le nv ne nV nE) :
     1 ≤ φ.size := by
@@ -383,14 +383,14 @@ def stateBlock (pos outPos : ℕ) (tags : List ℕ) (env : BirthEnv) : List ℕ 
 theorem list_take_set_push {buf xs : List ℕ} {val : ℕ}
     (htake : buf.take xs.length = xs) (hlt : xs.length < buf.length) :
     (buf.set xs.length val).take (xs.length + 1) = xs ++ [val] := by
-  refine List.ext_getElem (by simp; omega) fun j hj1 hj2 => ?_
+  refine List.ext_getElem (by simp; wr_omega) fun j hj1 hj2 => ?_
   simp only [List.getElem_take, List.getElem_set]
   split_ifs with hji
   · subst hji; simp
-  · have hjlt : j < xs.length := by simp at hj2; omega
+  · have hjlt : j < xs.length := by simp at hj2; wr_omega
     rw [List.getElem_append_left hjlt]
     have hprev := congrArg (fun l => l[j]?) htake
-    simp only [List.getElem?_take_of_lt hjlt, List.getElem?_eq_getElem (by omega : j < buf.length),
+    simp only [List.getElem?_take_of_lt hjlt, List.getElem?_eq_getElem (by wr_omega : j < buf.length),
       List.getElem?_eq_getElem hjlt, Option.some.injEq] at hprev
     exact hprev
 
@@ -410,7 +410,7 @@ theorem list_take_of_take_append {buf xs : List ℕ} {top : ℕ}
     simpa using list_getElem_of_take_eq htake' (by simp) hlt
   have h2 : buf.take xs.length = xs := by
     have := congrArg (List.take xs.length) htake
-    rw [List.take_take, Nat.min_eq_left (by omega), List.take_left] at this
+    rw [List.take_take, Nat.min_eq_left (by wr_omega), List.take_left] at this
     exact this
   exact ⟨h1, h2⟩
 
@@ -420,7 +420,7 @@ theorem list_getElem_of_drop_eq_cons {l rest : List ℕ} {pos x : ℕ}
   have hne : l.drop pos ≠ [] := by rw [h]; simp
   have hlt : pos < l.length := by
     by_contra hge
-    exact hne (List.drop_eq_nil_of_le (by omega))
+    exact hne (List.drop_eq_nil_of_le (by wr_omega))
   have hget : l[pos]'hlt = x := by
     have h0 := congrArg (fun a => a[0]?) h
     simp only [List.getElem?_drop, Nat.add_zero, List.getElem?_cons_zero,
@@ -435,7 +435,7 @@ theorem list_drop_eq_cons3 {l rest : List ℕ} {pos t a b : ℕ}
     (∃ h2 : pos + 2 < l.length, l[pos + 2]'h2 = b) := by
   have h1 : l.drop (pos + 1) = a :: b :: rest := by rw [← List.drop_drop, h]; rfl
   have h2 : l.drop (pos + 2) = b :: rest := by
-    rw [show pos + 2 = (pos + 1) + 1 by omega, ← List.drop_drop, h1]; rfl
+    rw [show pos + 2 = (pos + 1) + 1 by wr_omega, ← List.drop_drop, h1]; rfl
   exact ⟨list_getElem_of_drop_eq_cons h, list_getElem_of_drop_eq_cons h1, list_getElem_of_drop_eq_cons h2⟩
 
 theorem list_drop_add_of_drop {l a b : List ℕ} {pos : ℕ}
@@ -462,7 +462,7 @@ theorem append_rpn_two (rpnAddr outPos : ℕ) (pref : List RpnInstr) (i1 i2 : Rp
   have h2 : Assn.list rpnAddr (rpnToWords (pref ++ [i1])) * Assn.list (rpnAddr + (outPos + 4)) (rpnToWords [i2]) =
       Assn.list rpnAddr (rpnToWords ((pref ++ [i1]) ++ [i2])) := by
     conv_rhs => rw [rpnToWords_append, Assn.list_append, length_rpnToWords]
-    congr 2; simp [hout]; omega
+    congr 2; simp [hout]; wr_omega
   rw [h1, h2, List.append_assoc]
   exact Assn.le_mul_gc _
 
@@ -479,12 +479,12 @@ theorem append_rpn_three (rpnAddr outPos : ℕ) (pref : List RpnInstr) (i1 i2 i3
   have h2 : Assn.list rpnAddr (rpnToWords (pref ++ [i1])) * Assn.list (rpnAddr + (outPos + 4)) (rpnToWords [i2]) =
       Assn.list rpnAddr (rpnToWords ((pref ++ [i1]) ++ [i2])) := by
     conv_rhs => rw [rpnToWords_append, Assn.list_append, length_rpnToWords]
-    congr 2; simp [hout]; omega
+    congr 2; simp [hout]; wr_omega
   have h3 : Assn.list rpnAddr (rpnToWords ((pref ++ [i1]) ++ [i2])) *
       Assn.list (rpnAddr + (outPos + 8)) (rpnToWords [i3]) =
       Assn.list rpnAddr (rpnToWords (((pref ++ [i1]) ++ [i2]) ++ [i3])) := by
     conv_rhs => rw [rpnToWords_append, Assn.list_append, length_rpnToWords]
-    congr 2; simp [hout]; omega
+    congr 2; simp [hout]; wr_omega
   rw [h1, h2, h3, List.append_assoc, List.append_assoc]
   exact Assn.le_mul_gc _
 
@@ -542,18 +542,18 @@ def ParseState.assn {k lv le w : ℕ} (s : ParseState k lv le w) : Assn :=
 private theorem buf_push2 {buf xs : List ℕ} {v1 v2 : ℕ}
     (ht : buf.take xs.length = xs) (hcap : xs.length + 2 ≤ buf.length) :
     ((buf.set xs.length v1).set (xs.length + 1) v2).take (xs.length + 2) = xs ++ [v1, v2] := by
-  have h1 := list_take_set_push ht (val := v1) (by omega)
+  have h1 := list_take_set_push ht (val := v1) (by wr_omega)
   have h2 := list_take_set_push (buf := buf.set xs.length v1) (xs := xs ++ [v1]) (val := v2)
-    (by simpa using h1) (by simp; omega)
+    (by simpa using h1) (by simp; wr_omega)
   simpa [List.append_assoc] using h2
 
 private theorem buf_push3 {buf xs : List ℕ} {v1 v2 v3 : ℕ}
     (ht : buf.take xs.length = xs) (hcap : xs.length + 3 ≤ buf.length) :
     (((buf.set xs.length v1).set (xs.length + 1) v2).set (xs.length + 2) v3).take (xs.length + 3) =
       xs ++ [v1, v2, v3] := by
-  have h12 := buf_push2 ht (v1 := v1) (v2 := v2) (by omega)
+  have h12 := buf_push2 ht (v1 := v1) (v2 := v2) (by wr_omega)
   have h3 := list_take_set_push (buf := (buf.set xs.length v1).set (xs.length + 1) v2)
-    (xs := xs ++ [v1, v2]) (val := v3) (by simpa using h12) (by simp; omega)
+    (xs := xs ++ [v1, v2]) (val := v3) (by simpa using h12) (by simp; wr_omega)
   simpa [List.append_assoc] using h3
 
 /-- Pure transition output of `parseComp` on a compound formula `φ`. -/
@@ -659,12 +659,12 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse hμ ψ (ParserValid.emitNeg hrest)
     rw [List.append_assoc] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], hvl, hel, hvsl, hesl,
-        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 1) (v2 := 0) (by omega),
+        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 1) (v2 := 0) (by wr_omega),
         hbufs.v_take, hbufs.e_take, hbufs.vs_take, hbufs.es_take⟩,
-      hdrop', by omega, hout, by simpa [compNext, List.append_assoc] using htot,
+      hdrop', by wr_omega, hout, by simpa [compNext, List.append_assoc] using htot,
       by simpa [compNext, List.length_append] using hrem,
-      by simp [compNext]; omega, by simp [compNext]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+      by simp [compNext]; wr_omega, by simp [compNext]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
   | and ψ₁ ψ₂ =>
     simp only [Formula.encodeBody, List.cons_append, rpnOfFormula, Formula.size] at hdrop htot hrem hcap hm_step ⊢
     obtain ⟨hpos_lt, _⟩ := list_getElem_of_drop_eq_cons hdrop
@@ -678,12 +678,12 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse hμ ψ₁ (ParserValid.parse hμ ψ₂ (ParserValid.emitAnd hrest))
     simp only [List.append_assoc, List.cons_append, List.nil_append] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], hvl, hel, hvsl, hesl,
-        by simpa [compNext, List.length_append] using buf_push3 hbufs.t_take (v1 := 2) (v2 := 0) (v3 := 0) (by omega),
+        by simpa [compNext, List.length_append] using buf_push3 hbufs.t_take (v1 := 2) (v2 := 0) (v3 := 0) (by wr_omega),
         hbufs.v_take, hbufs.e_take, hbufs.vs_take, hbufs.es_take⟩,
-      hdrop', by omega, hout, by simpa [compNext, List.append_assoc] using htot,
+      hdrop', by wr_omega, hout, by simpa [compNext, List.append_assoc] using htot,
       by simpa [compNext, List.length_append] using hrem,
-      by simp [compNext]; omega, by simp [compNext]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+      by simp [compNext]; wr_omega, by simp [compNext]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
   | exV ψ =>
     simp only [Formula.encodeBody, List.cons_append, rpnOfFormula, Formula.size] at hdrop htot hrem hcap hm_step ⊢
     obtain ⟨hpos_lt, _⟩ := list_getElem_of_drop_eq_cons hdrop
@@ -695,13 +695,13 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse (BirthEnv.pushV_matches hμ) ψ (ParserValid.popV hrest)
     rw [List.append_assoc] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], by simp [compNext, hvl], hel, hvsl, hesl,
-        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 3) (v2 := 0) (by omega),
-        by simpa [compNext, BirthEnv.pushV, List.length_append] using list_take_set_push hbufs.v_take (val := env.m) (by omega),
+        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 3) (v2 := 0) (by wr_omega),
+        by simpa [compNext, BirthEnv.pushV, List.length_append] using list_take_set_push hbufs.v_take (val := env.m) (by wr_omega),
         hbufs.e_take, hbufs.vs_take, hbufs.es_take⟩,
-      hdrop', by omega, by simp [compNext]; omega, by simpa [compNext, List.append_assoc] using htot,
-      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega,
-      by simp [compNext]; omega, by simp [compNext, BirthEnv.pushV]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+      hdrop', by wr_omega, by simp [compNext]; wr_omega, by simpa [compNext, List.append_assoc] using htot,
+      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega,
+      by simp [compNext]; wr_omega, by simp [compNext, BirthEnv.pushV]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
   | exE ψ =>
     simp only [Formula.encodeBody, List.cons_append, rpnOfFormula, Formula.size] at hdrop htot hrem hcap hm_step ⊢
     obtain ⟨hpos_lt, _⟩ := list_getElem_of_drop_eq_cons hdrop
@@ -713,14 +713,14 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse (BirthEnv.pushE_matches hμ) ψ (ParserValid.popE hrest)
     rw [List.append_assoc] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], hvl, by simp [compNext, hel], hvsl, hesl,
-        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 4) (v2 := 0) (by omega),
+        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 4) (v2 := 0) (by wr_omega),
         hbufs.v_take,
-        by simpa [compNext, BirthEnv.pushE, List.length_append] using list_take_set_push hbufs.e_take (val := env.m) (by omega),
+        by simpa [compNext, BirthEnv.pushE, List.length_append] using list_take_set_push hbufs.e_take (val := env.m) (by wr_omega),
         hbufs.vs_take, hbufs.es_take⟩,
-      hdrop', by omega, by simp [compNext]; omega, by simpa [compNext, List.append_assoc] using htot,
-      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega,
-      by simp [compNext]; omega, by simp [compNext, BirthEnv.pushE]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+      hdrop', by wr_omega, by simp [compNext]; wr_omega, by simpa [compNext, List.append_assoc] using htot,
+      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega,
+      by simp [compNext]; wr_omega, by simp [compNext, BirthEnv.pushE]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
   | exVS ψ =>
     simp only [Formula.encodeBody, List.cons_append, rpnOfFormula, Formula.size] at hdrop htot hrem hcap hm_step ⊢
     obtain ⟨hpos_lt, _⟩ := list_getElem_of_drop_eq_cons hdrop
@@ -732,14 +732,14 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse (BirthEnv.pushVS_matches hμ) ψ (ParserValid.popVS hrest)
     rw [List.append_assoc] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], hvl, hel, by simp [compNext, hvsl], hesl,
-        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 5) (v2 := 0) (by omega),
+        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 5) (v2 := 0) (by wr_omega),
         hbufs.v_take, hbufs.e_take,
-        by simpa [compNext, BirthEnv.pushVS, List.length_append] using list_take_set_push hbufs.vs_take (val := env.m) (by omega),
+        by simpa [compNext, BirthEnv.pushVS, List.length_append] using list_take_set_push hbufs.vs_take (val := env.m) (by wr_omega),
         hbufs.es_take⟩,
-      hdrop', by omega, by simp [compNext]; omega, by simpa [compNext, List.append_assoc] using htot,
-      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega,
-      by simp [compNext]; omega, by simp [compNext, BirthEnv.pushVS]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+      hdrop', by wr_omega, by simp [compNext]; wr_omega, by simpa [compNext, List.append_assoc] using htot,
+      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega,
+      by simp [compNext]; wr_omega, by simp [compNext, BirthEnv.pushVS]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
   | exES ψ =>
     simp only [Formula.encodeBody, List.cons_append, rpnOfFormula, Formula.size] at hdrop htot hrem hcap hm_step ⊢
     obtain ⟨hpos_lt, _⟩ := list_getElem_of_drop_eq_cons hdrop
@@ -751,12 +751,12 @@ theorem compNext_ok {k lv le nv ne nV nE w : ℕ} {env : BirthEnv} {μ : VarMap 
       ParserValid.parse (BirthEnv.pushES_matches hμ) ψ (ParserValid.popES hrest)
     rw [List.append_assoc] at hv'
     refine ⟨⟨hv', ⟨by simp [compNext, htl], hvl, hel, hvsl, by simp [compNext, hesl],
-        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 6) (v2 := 0) (by omega),
+        by simpa [compNext, List.length_append] using buf_push2 hbufs.t_take (v1 := 6) (v2 := 0) (by wr_omega),
         hbufs.v_take, hbufs.e_take, hbufs.vs_take,
-        by simpa [compNext, BirthEnv.pushES, List.length_append] using list_take_set_push hbufs.es_take (val := env.m) (by omega)⟩,
-      hdrop', by omega, by simp [compNext]; omega, by simpa [compNext, List.append_assoc] using htot,
-      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega,
-      by simp [compNext]; omega, by simp [compNext, BirthEnv.pushES]; omega,
-      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; omega⟩
+        by simpa [compNext, BirthEnv.pushES, List.length_append] using list_take_set_push hbufs.es_take (val := env.m) (by wr_omega)⟩,
+      hdrop', by wr_omega, by simp [compNext]; wr_omega, by simpa [compNext, List.append_assoc] using htot,
+      by simp only [compNext, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega,
+      by simp [compNext]; wr_omega, by simp [compNext, BirthEnv.pushES]; wr_omega,
+      hm6, hmcap, hk1, hphi, hstk, hrpn, hst, hw100⟩, by simp [compNext]; wr_omega⟩
 
 end MinorDecomp.Mso

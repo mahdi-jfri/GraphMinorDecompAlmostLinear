@@ -134,7 +134,7 @@ theorem lean_budget_le (cR h N : ℕ) (hN : leanTheta cR h ≤ N) :
   have hle := (leanC_add_le_theta cR h).trans hN
   calc leanC cR h * (N + 1) + leanCE * (N + 1) = (leanC cR h + leanCE) * (N + 1) := by ring
     _ ≤ N * (N + 1) := Nat.mul_le_mul_right _ hle
-    _ ≤ (N + 2) ^ 2 := by nlinarith
+    _ ≤ (N + 2) ^ 2 := by wr_nlinarith
 
 /-! ## `LeanContract` -/
 

@@ -105,7 +105,7 @@ theorem noReach_of_scan {P : List ℕ} (hP : ∀ v ∈ P, v < I.S.graph.n)
     apply hno i hi
     rw [List.getD_eq_getElem _ _ hi]
     exact (reachX_iff_hit sp (hP _ hw)).mp hR
-  · omega
+  · wr_omega
 
 /-- A scan that hits does not answer `0` when some vertex of the list is reached. -/
 theorem scan_ne_zero {P : List ℕ} (hP : ∀ v ∈ P, v < I.S.graph.n)
@@ -150,9 +150,9 @@ theorem side_one {m : Fin I.u} (hg : dr.pc.guards = [m]) (c : Fin 2) {r : ℕ}
       · exact arm_of_end sp (GView.fwd hmg kr kb hkr hkb) hLR rfl hans
       · exact arm_of_end sp (GView.bwd hmg kb kr hkb hkr) opL_ne_opR rfl hans
     · have hlt : ¬ m.1 < dr.pc.sel0 := by
-        have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩
-        have : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩).1 < m.1 := ha
-        omega
+        have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩
+        have : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩).1 < m.1 := ha
+        wr_omega
       obtain ⟨kr, hkr⟩ := red_end_gap0 (dr := dr) hmg ha
       obtain ⟨kb, hkb⟩ := blue_end_gap1 (dr := dr) hmg hb
       simp only [hlt, ↓reduceIte] at hans
@@ -165,7 +165,7 @@ theorem side_one {m : Fin I.u} (hg : dr.pc.guards = [m]) (c : Fin 2) {r : ℕ}
 /-- **The cross witness of side `c`**: the left case of `side_cases`. -/
 def CrossW (c : Fin 2) : Prop :=
   ∀ {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side),
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side),
     (∀ w, side w = some (toOp c) → preSide sp w = some (toOp c)) →
     Lemma108Witness B x I.cyl I.π dr.famF c (rMap (I := I) (toOp c)) (bMap (I := I) (toOp c))
       (contC bc c) (contC bc 0 ∪ contC bc 1)
@@ -178,9 +178,9 @@ theorem qPath_lt (g : Fin I.u) {v : ℕ} (hv : v ∈ (I.qPath g).verts) : v < I.
 When neither is hit, the cross is the witness. -/
 theorem side_four {gs : List (Fin I.u)} (hg : dr.pc.guards = gs) (h4 : gs.length = 4)
     (c : Fin 2) {r1 r2 : ℕ}
-    (h1 : L108ScanAns (I.qPath (gs[2 * c.1]'(by have := c.2; omega))).verts
+    (h1 : L108ScanAns (I.qPath (gs[2 * c.1]'(by have := c.2; wr_omega))).verts
       (dr.rxMask (x := x)) (swWords sp) ((toOp c).1 + 1) r1)
-    (h2 : L108ScanAns (I.qPath (gs[2 * c.1 + 1]'(by have := c.2; omega))).verts
+    (h2 : L108ScanAns (I.qPath (gs[2 * c.1 + 1]'(by have := c.2; wr_omega))).verts
       (dr.rxMask (x := x)) (swWords sp) ((toOp c).1 + 1) r2) :
     (r1 ≠ 0 → ∃ ad : ArmData sp (toOp c), ad.z = r1 - 1) ∧
       (r2 ≠ 0 → ∃ ad : ArmData sp (toOp c), ad.z = r2 - 1) ∧
@@ -202,11 +202,11 @@ theorem side_four {gs : List (Fin I.u)} (hg : dr.pc.guards = gs) (h4 : gs.length
     have hg1 := hmem gL1 (Or.inl rfl)
     have hg2 := hmem gL2 (Or.inr (Or.inl rfl))
     obtain ⟨k1r, hk1r⟩ := red_end_gap1 (dr := dr) hg1
-      (show gL1.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 by have : gL1.1 < gL2.1 := e1; omega)
+      (show gL1.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 by have : gL1.1 < gL2.1 := e1; wr_omega)
     obtain ⟨k1b, hk1b⟩ := blue_end_gap1 (dr := dr) hg1 e3
     obtain ⟨k2r, hk2r⟩ := red_end_gap1 (dr := dr) hg2 e2
     obtain ⟨k2b, hk2b⟩ := blue_end_gap1 (dr := dr) hg2
-      (by have : (I.π gL1).1 < (I.π gL2).1 := e4; have : _ := e3; omega)
+      (by have : (I.π gL1).1 < (I.π gL2).1 := e4; have : _ := e3; wr_omega)
     have hne : opR ≠ toOp 0 := by rw [e]; exact hLR
     refine ⟨fun hr => ?_, fun hr => ?_, fun hr1 hr2 => ?_⟩
     · obtain ⟨ad, -, hz⟩ := arm_of_scan sp (GView.fwd hg1 k1r k1b hk1r hk1b) hne h1 hr
@@ -222,34 +222,34 @@ theorem side_four {gs : List (Fin I.u)} (hg : dr.pc.guards = gs) (h4 : gs.length
           have : (dr.pc.sel ⟨0, dr.pc.hr⟩).1 ≤ (dr.pc.sel j).1 := dr.pc.sel0_le j
           have : gL1.1 < gL2.1 := e1
           have : gL2.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 := e2
-          omega
+          wr_omega
       · exact redInGap1_of fun j => by
           have : (dr.pc.sel ⟨0, dr.pc.hr⟩).1 ≤ (dr.pc.sel j).1 := dr.pc.sel0_le j
           have : gL2.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 := e2
-          omega
+          wr_omega
       · exact blueInGap1_of fun j => by
           have := dr.pc.pi_le_first j
           have : (I.π (dr.pc.sel ⟨0, dr.pc.hr⟩)).1 < (I.π gL1).1 := e3
-          omega
+          wr_omega
       · exact blueInGap1_of fun j => by
           have := dr.pc.pi_le_first j
           have : (I.π (dr.pc.sel ⟨0, dr.pc.hr⟩)).1 < (I.π gL1).1 := e3
           have : (I.π gL1).1 < (I.π gL2).1 := e4
-          omega
+          wr_omega
       · rintro w (hw | hw)
         · exact noReach_of_scan sp (fun v hv => qPath_lt gL1 hv) h1 w hw
         · exact noReach_of_scan sp (fun v hv => qPath_lt gL2 hv) h2 w hw
   · -- side `opR`: the cross `gR1, gR2` in the gap of `opL`
     have hg1 := hmem gR1 (Or.inr (Or.inr (Or.inl rfl)))
     have hg2 := hmem gR2 (Or.inr (Or.inr (Or.inr rfl)))
-    have f6 : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩).1 < gR1.1 := e6
+    have f6 : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩).1 < gR1.1 := e6
     have f7 : gR1.1 < gR2.1 := e7
     have f8 : (I.π gR1).1 < (I.π gR2).1 := e8
     have f9 : (I.π gR2).1 <
-        (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩)).1 := e9
+        (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩)).1 := e9
     obtain ⟨k1r, hk1r⟩ := red_end_gap0 (dr := dr) hg1 f6
-    obtain ⟨k1b, hk1b⟩ := blue_end_gap0 (dr := dr) hg1 (by omega)
-    obtain ⟨k2r, hk2r⟩ := red_end_gap0 (dr := dr) hg2 (by omega)
+    obtain ⟨k1b, hk1b⟩ := blue_end_gap0 (dr := dr) hg1 (by wr_omega)
+    obtain ⟨k2r, hk2r⟩ := red_end_gap0 (dr := dr) hg2 (by wr_omega)
     obtain ⟨k2b, hk2b⟩ := blue_end_gap0 (dr := dr) hg2 f9
     have hne : opL ≠ toOp 1 := by rw [e]; exact opL_ne_opR
     refine ⟨fun hr => ?_, fun hr => ?_, fun hr1 hr2 => ?_⟩
@@ -262,10 +262,10 @@ theorem side_four {gs : List (Fin I.u)} (hg : dr.pc.guards = gs) (h4 : gs.length
       refine cross_clause bc (GView.fwd hg1 k1r k1b hk1r hk1b)
         (GView.fwd hg2 k2r k2b hk2r hk2b) (g₁ := gR1) (g₂ := gR2) rfl rfl e7 e8
         hne hne hne hne ?_ ?_ ?_ ?_ ?_ hside
-      · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; omega
-      · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; omega
-      · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; omega
-      · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; omega
+      · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; wr_omega
+      · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; wr_omega
+      · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; wr_omega
+      · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; wr_omega
       · rintro w (hw | hw)
         · exact noReach_of_scan sp (fun v hv => qPath_lt gR1 hv) h1 w hw
         · exact noReach_of_scan sp (fun v hv => qPath_lt gR2 hv) h2 w hw

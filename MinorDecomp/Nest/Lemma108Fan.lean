@@ -138,7 +138,7 @@ theorem redLeg_injective (o : ℕ) : Function.Injective (I.redLeg o) := by
   intro j j' h
   have := congrArg Fin.val h
   unfold redLeg at this
-  split_ifs at this <;> simp only at this <;> exact Fin.ext (by omega)
+  split_ifs at this <;> simp only at this <;> exact Fin.ext (by wr_omega)
 
 theorem redRay_injective : Function.Injective I.redRay := by
   intro a b h
@@ -292,28 +292,28 @@ theorem walkIn_target {o : Fin BandKind.planar.openings} {z : ℕ} (hz : ReachX 
   have h2x := e2_lt_ex (dr := dr) o i
   have hpath := (rray_path (dr := dr) o i)
   have hEL := hpath.2.2.1
-  have hsub := Path.subpath_isPathIn hpath (le_of_lt h2x) (by omega)
+  have hsub := Path.subpath_isPathIn hpath (le_of_lt h2x) (by wr_omega)
   have hsubE : ∀ e ∈ ((dr.rray o i).subpath (dr.e2 o i) (dr.ex o i)).edges, e ∈ dr.EH o := by
     intro e he
     obtain ⟨q, _, hq, hqlt, rfl⟩ :=
-      (Path.mem_subpath_edges_iff (le_of_lt h2x) (by omega) e).mp he
-    exact Or.inr ⟨i, q, by omega, List.getD_eq_getElem _ _ hqlt⟩
+      (Path.mem_subpath_edges_iff (le_of_lt h2x) (by wr_omega) e).mp he
+    exact Or.inr ⟨i, q, by wr_omega, List.getD_eq_getElem _ _ hqlt⟩
   have hlen := Path.subpath_verts_length (dr.rray o i) (dr.e2 o i) (dr.ex o i)
-  have h3 := Path.walkIn_keepEdges hsub hsubE 0 (dr.ex o i - dr.e2 o i) (by omega) (by omega)
-  rw [Path.subpath_verts_getElem (by omega) (by omega),
-    Path.subpath_verts_getElem (by omega) (by omega)] at h3
-  have e1 : dr.e2 o i + 0 = dr.e2 o i := by omega
-  have e2 : dr.e2 o i + (dr.ex o i - dr.e2 o i) = dr.ex o i := by omega
+  have h3 := Path.walkIn_keepEdges hsub hsubE 0 (dr.ex o i - dr.e2 o i) (by wr_omega) (by wr_omega)
+  rw [Path.subpath_verts_getElem (by wr_omega) (by wr_omega),
+    Path.subpath_verts_getElem (by wr_omega) (by wr_omega)] at h3
+  have e1 : dr.e2 o i + 0 = dr.e2 o i := by wr_omega
+  have e2 : dr.e2 o i + (dr.ex o i - dr.e2 o i) = dr.ex o i := by wr_omega
   simp only [e1, e2] at h3
   have h3' : WalkIn (dr.GH o).adj (HV sp o) (dr.rray o i).verts[dr.e2 o i]
       (dr.rray o i).verts[dr.ex o i] := by
     refine h3.mono le_rfl fun v hv => ?_
     obtain ⟨q, hq1, hq, hqlt, rfl⟩ :=
-      (Path.mem_subpath_verts_iff (le_of_lt h2x) (by omega) v).mp hv
+      (Path.mem_subpath_verts_iff (le_of_lt h2x) (by wr_omega) v).mp hv
     rw [← List.getD_eq_getElem _ 0 hqlt]
     exact rray_HV sp hq1 hq
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  rw [List.getD_eq_getElem _ _ (by omega)] at h2
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)] at h2
   exact h1.symm.trans (h2.trans h3'.symm)
 
 end Drawn

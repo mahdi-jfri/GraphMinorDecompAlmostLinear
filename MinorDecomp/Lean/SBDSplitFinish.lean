@@ -208,15 +208,15 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
   have hhgV := hV.hg_valid
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht_lt_next : t < S.nodeNext := hV.active_lt t ht_lt ht_act
-  have ht_ne_tC : t ≠ S.nodeNext := by omega
+  have ht_ne_tC : t ≠ S.nodeNext := by wr_omega
   have ht_deg : 2 ≤ S.activeTree.degree tN := by
-    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by omega); dsimp only [tN] at this; omega
+    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by wr_omega); dsimp only [tN] at this; wr_omega
   have hC_in_hg : ∀ e ∈ C, e ∈ S.hg.toHGraph.edges := fun e he => by
     have heT := hCsub e he
     simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
     obtain ⟨h, hh, rfl⟩ := heT
     exact (hV.arena_edge_of_half tN ht_deg h hh).1
-  set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
+  wr_set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
   have hlam_le : bdLen ≤ sumC := lam_le_sumC S.hg.toHGraph hC_in_hg
   have hbd_bridge := arena_bd_image_eq_torso_bd hVA ht_deg (fun e he => hCsub e (List.mem_toFinset.mp he))
   have hlen_nA := hV.len_nActive; have hlen_nIL := hV.len_nIsLeaf; have hlen_nLE := hV.len_nLeafEdge
@@ -237,9 +237,9 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
   have hO_take : C.take C.length = C := List.take_length
   have hms_eq : O.movedSum = sumC := by rw [hOinv.movedSum_eq, hO_take]
   have hh1_not_t : h1 ∉ S.nodeHalfEdges t := fun hm => by
-    have := ((hV.node_dll t ht_lt ht_act).1.bounds h1 hm).2; omega
+    have := ((hV.node_dll t ht_lt ht_act).1.bounds h1 hm).2; wr_omega
   have hh2_not_t : h2 ∉ S.nodeHalfEdges t := fun hm => by
-    have := ((hV.node_dll t ht_lt ht_act).1.bounds h2 hm).2; omega
+    have := ((hV.node_dll t ht_lt ht_act).1.bounds h2 hm).2; wr_omega
   have hSt' : Sfin.StructValid :=
     ⟨by simp [Sfin, hlen_nA], by simp [Sfin, hlen_nIL], by simp [Sfin, hlen_nLE],
      by simp [Sfin, hlen_nD], by simp [Sfin, hlen_nS], hlen_pe, hOinv.lenNEH,
@@ -249,12 +249,12 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
      by rw [haV_len, hlen_aV], by rw [haN_len, hlen_aN],
      by rw [hOinv.lenVG, hOinv.capV], by rw [hOinv.lenEToH, hOinv.capE],
      by simp [Sfin, hOinv.lenGM],
-     hnCap, by dsimp only [Sfin]; omega, hteCap, by dsimp only [Sfin]; omega, by dsimp only [Sfin]; omega,
-     by dsimp only [Sfin]; rw [hOinv.capV, hhg_d_capV]; rw [hO_take] at hO_vNhi; omega,
+     hnCap, by dsimp only [Sfin]; wr_omega, hteCap, by dsimp only [Sfin]; wr_omega, by dsimp only [Sfin]; wr_omega,
+     by dsimp only [Sfin]; rw [hOinv.capV, hhg_d_capV]; rw [hO_take] at hO_vNhi; wr_omega,
      hOinv.hg_valid, by dsimp only [Sfin]; rw [hOinv.lenGM]⟩
   have hAdhNew_slots : Sfin.teAdhSlots S.teNext = slots := by
     have hsll : ValidSLL (Sfin.teAdhHead.getD S.teNext 0) Sfin.aNext Sfin.adhNext slots := by
-      dsimp only [Sfin]; rw [hg_getD_set_self (by omega)]; exact hsl_sll
+      dsimp only [Sfin]; rw [hg_getD_set_self (by wr_omega)]; exact hsl_sll
     exact (slotWalk_eq_of_validSLL hsll hSt'.adhNext_le).symm
   have hAdhNew_map : slots.map (fun a => aVert'.getD a 0) = ((bdOut'.take bdLen).map fun lv => S.vGlob.getD lv 0).reverse := by
     rw [hsl_map, hgbd_pref]
@@ -275,41 +275,41 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
   have hAdhOld_slots : ∀ te, S.isActiveTE te → Sfin.teAdhSlots te = S.teAdhSlots te := fun te hte => by
     have ⟨hsll, _, _, _⟩ := hV.adh_sll te hte
     have hcongr : ValidSLL (Sfin.teAdhHead.getD te 0) Sfin.aNext Sfin.adhNext (S.teAdhSlots te) := by
-      dsimp only [Sfin]; rw [hg_getD_set_ne (by have := hte.2.1; omega)]
-      refine (validSLL_mono_cap hsll (by omega)).congr_nxt fun s hs => (ha_old s (hsll.bounds s hs).2).2
+      dsimp only [Sfin]; rw [hg_getD_set_ne (by have := hte.2.1; wr_omega)]
+      refine (validSLL_mono_cap hsll (by wr_omega)).congr_nxt fun s hs => (ha_old s (hsll.bounds s hs).2).2
     exact (slotWalk_eq_of_validSLL hcongr hSt'.adhNext_le).symm
   have hslots_t_eq : Sfin.nodeHalfEdges t = O.slotsT :=
-    (slotWalk_eq_of_validSLL hOinv.dll_t.toValidSLL (by dsimp only [Sfin]; omega)).symm
+    (slotWalk_eq_of_validSLL hOinv.dll_t.toValidSLL (by dsimp only [Sfin]; wr_omega)).symm
   have hslots_tC_eq : Sfin.nodeHalfEdges S.nodeNext = O.slotsTC :=
-    (slotWalk_eq_of_validSLL hOinv.dll_tC.toValidSLL (by dsimp only [Sfin]; omega)).symm
+    (slotWalk_eq_of_validSLL hOinv.dll_tC.toValidSLL (by dsimp only [Sfin]; wr_omega)).symm
   have hSp : IsSplitState S Sfin t C O.mapOut := by
     refine ⟨hSt', ht_lt, ht_act, ht_int, hCnd, hCsub, hCge2, hCcompl,
-      rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [Sfin]; omega,
+      rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [Sfin]; wr_omega,
       le_trans hvNd_lo hOinv.vN_lo,
-      by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
+      by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
       fun x hx => by dsimp only [Sfin]; exact hg_getD_set_ne (Ne.symm hx),
-      by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
+      by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
       fun x hx => by dsimp only [Sfin]; exact hg_getD_set_ne (Ne.symm hx),
       fun x hx => by dsimp only [Sfin]; exact hg_getD_set_ne (Ne.symm hx),
-      by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm, hg_getD_set_self (by omega)],
-      by dsimp only [Sfin]; exact hg_getD_set_self (by simp only [List.length_set, hlen_nD]; omega),
+      by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm, hg_getD_set_self (by wr_omega)],
+      by dsimp only [Sfin]; exact hg_getD_set_self (by simp only [List.length_set, hlen_nD]; wr_omega),
       fun x h1' h2' => by dsimp only [Sfin]; rw [hg_getD_set_ne (Ne.symm h2'), hg_getD_set_ne (Ne.symm h1')],
-      by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm, hg_getD_set_self (by omega), hms_eq]; omega,
-      by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_nS]; omega), hms_eq]; omega,
+      by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm, hg_getD_set_self (by wr_omega), hms_eq]; wr_omega,
+      by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_nS]; wr_omega), hms_eq]; wr_omega,
       fun x h1' h2' => by dsimp only [Sfin]; rw [hg_getD_set_ne (Ne.symm h2'), hg_getD_set_ne (Ne.symm h1')],
       rfl, hpe_t, hpe_tC, hpe_o,
-      by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
+      by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
       fun te hne => by dsimp only [Sfin]; exact hg_getD_set_ne (Ne.symm hne),
-      ?_, fun te hlt => ⟨by dsimp only [Sfin]; exact hg_getD_set_ne (by omega),
-        by dsimp only [Sfin]; exact hg_getD_set_ne (by omega)⟩,
+      ?_, fun te hlt => ⟨by dsimp only [Sfin]; exact hg_getD_set_ne (by wr_omega),
+        by dsimp only [Sfin]; exact hg_getD_set_ne (by wr_omega)⟩,
       ha_old,
-      ?_, fun h hlt => by dsimp only [Sfin]; rw [hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)],
-      fun h hlt => by dsimp only [Sfin]; rw [hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)],
+      ?_, fun h hlt => by dsimp only [Sfin]; rw [hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)],
+      fun h hlt => by dsimp only [Sfin]; rw [hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)],
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · -- adh_new
-      refine ⟨by rw [hAdhNew_slots]; dsimp only [Sfin]; rw [hg_getD_set_self (by omega)]; exact hsl_sll,
-        by rw [hAdhNew_slots]; dsimp only [Sfin]; rw [hg_getD_set_self (by omega)]; exact hsl_len,
-        by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
+      refine ⟨by rw [hAdhNew_slots]; dsimp only [Sfin]; rw [hg_getD_set_self (by wr_omega)]; exact hsl_sll,
+        by rw [hAdhNew_slots]; dsimp only [Sfin]; rw [hg_getD_set_self (by wr_omega)]; exact hsl_len,
+        by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
         by rw [hAdhNew_slots]; exact hAdhNew_nd,
         by rw [hAdhNew_slots]; exact hAdhNew_fin,
         fun a ha => by
@@ -319,20 +319,20 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
           obtain ⟨lv, hlv, hveq⟩ := Finset.mem_image.mp hm
           rw [← hveq]; exact (hbd_bridge.2.2.2.2 lv hlv).2.2⟩
     · -- hNew
-      refine ⟨by dsimp only [Sfin]; rw [hhN_eq h1 (by omega), ite_eq_right (fun hc => hh1_not_t hc.1),
-          hhN'1_eq, hhN'_eq, hg_getD_set_ne (by omega), hg_getD_set_self (by omega)],
-        by dsimp only [Sfin]; rw [hhN_eq h2 (by omega), ite_eq_right (fun hc => hh2_not_t hc.1),
-          hhN'1_eq, hg_getD_set_self (by simp only [hhN'_eq, List.length_set, hlen_hN]; omega)],
-        by dsimp only [Sfin]; rw [hg_getD_set_ne (by omega), hg_getD_set_self (by omega)],
-        by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_hO]; omega)],
-        by dsimp only [Sfin]; rw [hg_getD_set_ne (by omega), hg_getD_set_self (by omega)],
-        by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_hE]; omega)]⟩
+      refine ⟨by dsimp only [Sfin]; rw [hhN_eq h1 (by wr_omega), ite_eq_right (fun hc => hh1_not_t hc.1),
+          hhN'1_eq, hhN'_eq, hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)],
+        by dsimp only [Sfin]; rw [hhN_eq h2 (by wr_omega), ite_eq_right (fun hc => hh2_not_t hc.1),
+          hhN'1_eq, hg_getD_set_self (by simp only [hhN'_eq, List.length_set, hlen_hN]; wr_omega)],
+        by dsimp only [Sfin]; rw [hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)],
+        by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_hO]; wr_omega)],
+        by dsimp only [Sfin]; rw [hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)],
+        by dsimp only [Sfin]; rw [hg_getD_set_self (by simp only [List.length_set, hlen_hE]; wr_omega)]⟩
     · -- hNode_old
       intro te hte h hh
       have hlt_h : h < 2 * S.teNext := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
-        rcases hh with rfl | rfl <;> have := hte.2.1 <;> omega
-      dsimp only [Sfin]; rw [hhN_eq h (by omega), hO_take]
+        rcases hh with rfl | rfl <;> have := hte.2.1 <;> wr_omega
+      dsimp only [Sfin]; rw [hhN_eq h (by wr_omega), hO_take]
       have hactH : S.isActiveH h := by
         have hv := hV.te_valid te hte
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
@@ -342,7 +342,7 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
       have hiff : h ∈ S.nodeHalfEdges t ↔ S.hNode.getD h 0 = t := by
         rw [(hV.node_dll t ht_lt ht_act).2.2.1]; exact ⟨fun h => h.2, fun h => ⟨hactH, h⟩⟩
       have hb_eq : hNode'_1.getD h 0 = S.hNode.getD h 0 := by
-        rw [hhN'1_eq, hhN'_eq, hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+        rw [hhN'1_eq, hhN'_eq, hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
       rw [hb_eq]; by_cases hc : S.hNode.getD h 0 = t ∧ S.hTorsoE.getD h 0 ∈ C
       · have hc' : h ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD h 0 ∈ C := ⟨hiff.mpr hc.1, hc.2⟩
         simp only [hc, hc']
@@ -350,31 +350,31 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         simp only [hc, hc']
     · -- dll_other
       intro x hx hxa hxt
-      have hxc : x ≠ S.nodeNext := by have := hV.active_lt x hx hxa; omega
+      have hxc : x ≠ S.nodeNext := by have := hV.active_lt x hx hxa; wr_omega
       have hdllS := (hV.node_dll x hx hxa).1
       have hdisj_x : ∀ h ∈ S.nodeHalfEdges x, h ∉ h1 :: S.nodeHalfEdges t ∧ h ∉ ([h2] : List ℕ) := fun h hh => by
         have hact := ((hV.node_dll x hx hxa).2.2.1 h).mp hh
         have hlt := (hdllS.bounds h hh).2
-        refine ⟨fun hm => ?_, by simp; omega⟩
+        refine ⟨fun hm => ?_, by simp; wr_omega⟩
         rcases List.mem_cons.mp hm with rfl | hmt
-        · omega
+        · wr_omega
         · exact hxt (hact.2.symm.trans (((hV.node_dll t ht_lt ht_act).2.2.1 h).mp hmt).2)
       have hneh_x : Sfin.nEdgeHead.getD x 0 = S.nEdgeHead.getD x 0 := by
         dsimp only [Sfin]
         rw [hOinv.neh_other x hxt hxc, hnEH'1_o x hxc, hnEH'_o x hxt, hg_getD_set_ne (Ne.symm hxc)]
       have hcongr : ValidDLL (Sfin.nEdgeHead.getD x 0) Sfin.hPrev Sfin.hNext (2 * Sfin.teNext) (S.nodeHalfEdges x) := by
         rw [hneh_x]
-        refine validDLL_congr (validDLL_mono_cap hdllS (by dsimp only [Sfin]; omega)) ?_ ?_
+        refine validDLL_congr (validDLL_mono_cap hdllS (by dsimp only [Sfin]; wr_omega)) ?_ ?_
         · intro h hh
           have ⟨h1n, h2n⟩ := hdisj_x h hh; have hlt := (hdllS.bounds h hh).2
-          rw [(hOinv.hp_other h h1n h2n).1, (hpx'1_o h (by omega) (by simp)).1,
-            (hpx'_o h (by omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).1]
+          rw [(hOinv.hp_other h h1n h2n).1, (hpx'1_o h (by wr_omega) (by simp)).1,
+            (hpx'_o h (by wr_omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).1]
         · intro h hh
           have ⟨h1n, h2n⟩ := hdisj_x h hh; have hlt := (hdllS.bounds h hh).2
-          rw [(hOinv.hp_other h h1n h2n).2, (hpx'1_o h (by omega) (by simp)).2,
-            (hpx'_o h (by omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).2]
+          rw [(hOinv.hp_other h h1n h2n).2, (hpx'1_o h (by wr_omega) (by simp)).2,
+            (hpx'_o h (by wr_omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).2]
       have heq_list : Sfin.nodeHalfEdges x = S.nodeHalfEdges x :=
-        (slotWalk_eq_of_validSLL hcongr.toValidSLL (by dsimp only [Sfin]; omega)).symm
+        (slotWalk_eq_of_validSLL hcongr.toValidSLL (by dsimp only [Sfin]; wr_omega)).symm
       exact ⟨heq_list, heq_list.symm ▸ hcongr⟩
     · -- dll_t
       rw [hslots_t_eq]; exact ⟨hOinv.dll_t, fun h => by rw [hOinv.slotsT_mem, hO_take]⟩
@@ -386,7 +386,7 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         hxt ((((hV.node_dll x hx hxa).2.2.1 h).mp hh).2.symm.trans (((hV.node_dll t ht_lt ht_act).2.2.1 h).mp hm).2)
       let xN : S.ActiveNode := ⟨x, hx, hxa⟩
       have hxdeg : 2 ≤ S.activeTree.degree xN := by
-        by_contra hlt; have := (hV.leaf_flag xN).1.mpr (by omega); dsimp only [xN] at this; omega
+        by_contra hlt; have := (hV.leaf_flag xN).1.mpr (by wr_omega); dsimp only [xN] at this; wr_omega
       have h1' := hV.arena_edge_of_half xN hxdeg h hh
       have hlt_e := (hhgV.mem_edges_iff.mp h1'.1).1
       have hlt_h := ((hV.node_dll x hx hxa).1.bounds h hh).2
@@ -396,27 +396,27 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         have := (hV.arena_edge_of_half tN ht_deg h' hh').2.1
         rw [heq, h1'.2.1] at this; exact hnot_t (this ▸ hh')
       have hhte_eq : O.hTorsoE.getD h 0 = S.hTorsoE.getD h 0 := by
-        rw [hhTE_nm h (fun hc => hnot_t hc.1), hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+        rw [hhTE_nm h (fun hc => hnot_t hc.1), hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
       have he_in_d : S.hTorsoE.getD h 0 ∈ hg_d.toHGraph.edges := by
         rw [hhg_d_edges]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1'.1)
       refine ⟨hhte_eq,
         by rw [hhte_eq]; exact (hOinv.edges_eq _).mpr (Or.inl ⟨he_in_d, hO_take.symm ▸ hnotC⟩),
-        by rw [hhte_eq, heToH_old _ (by omega), hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), h1'.2.1],
+        by rw [hhte_eq, heToH_old _ (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), h1'.2.1],
         by rw [hhte_eq, hOinv.inc_old _ he_in_d (hO_take.symm ▸ hnotC), hhg_d_inc_old _ h1'.1]⟩
     · -- arena_t
       intro h hh; rw [hslots_t_eq, hOinv.slotsT_mem, hO_take] at hh
       rcases hh with rfl | ⟨hhS, hnotC⟩
       · have hhte : O.hTorsoE.getD h1 0 = S.hg.edgeNext := by
-          rw [hhTE_nm h1 (fun hc => hh1_not_t hc.1), hg_getD_set_ne (by omega), hg_getD_set_self (by omega)]
-        have heT_notC : S.hg.edgeNext ∉ C := fun hm => by have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; omega
+          rw [hhTE_nm h1 (fun hc => hh1_not_t hc.1), hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)]
+        have heT_notC : S.hg.edgeNext ∉ C := fun hm => by have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; wr_omega
         have heT_in_d : S.hg.edgeNext ∈ hg_d.toHGraph.edges := by
           rw [hhg_d_edges]; exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
         have hinc_heT : O.hg.toHGraph.inc S.hg.edgeNext = S.hg.toHGraph.bd C.toFinset := by
           rw [hOinv.inc_old _ heT_in_d (hO_take.symm ▸ heT_notC), hhg_d_inc_heT]
         refine ⟨by rw [hhte]; exact (hOinv.edges_eq _).mpr (Or.inl ⟨heT_in_d, hO_take.symm ▸ heT_notC⟩),
-          by rw [hhte, heToH_old _ (by omega), hg_getD_set_ne (by omega), hg_getD_set_self (by omega)],
+          by rw [hhte, heToH_old _ (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)],
           ?_, fun lv hlv => by rw [hhte, hinc_heT] at hlv; exact (hbd_bridge.2.2.2.2 lv hlv).1⟩
-        dsimp only [Sfin]; rw [hhte, hinc_heT, hg_getD_set_ne (by omega), hg_getD_set_self (by omega), hAdhNew_slots, hAdhNew_fin]
+        dsimp only [Sfin]; rw [hhte, hinc_heT, hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega), hAdhNew_slots, hAdhNew_fin]
         refine Finset.image_congr fun lv hlv => ?_
         have hlt := (hbd_bridge.2.2.2.2 lv hlv).2.1
         rw [hOinv.vG_old lv (lt_of_lt_of_le hlt hvNd_lo), hvGd_old lv hlt]
@@ -425,17 +425,17 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         have hlt_h := ((hV.node_dll t ht_lt ht_act).1.bounds h hhS).2
         have hlt_e := (hhgV.mem_edges_iff.mp h1'.1).1
         have hhte : O.hTorsoE.getD h 0 = S.hTorsoE.getD h 0 := by
-          rw [hhTE_nm h (fun hc => hnotC (hO_take ▸ hc.2)), hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+          rw [hhTE_nm h (fun hc => hnotC (hO_take ▸ hc.2)), hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
         have he_in_d : S.hTorsoE.getD h 0 ∈ hg_d.toHGraph.edges := by
           rw [hhg_d_edges]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h1'.1)
         have hinc_eq : O.hg.toHGraph.inc (S.hTorsoE.getD h 0) = S.hg.toHGraph.inc (S.hTorsoE.getD h 0) := by
           rw [hOinv.inc_old _ he_in_d (hO_take.symm ▸ hnotC), hhg_d_inc_old _ h1'.1]
         refine ⟨by rw [hhte]; exact (hOinv.edges_eq _).mpr (Or.inl ⟨he_in_d, hO_take.symm ▸ hnotC⟩),
-          by rw [hhte, heToH_old _ (by omega), hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), h1'.2.1],
+          by rw [hhte, heToH_old _ (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), h1'.2.1],
           ?_, fun lv hlv => by
             rw [hhte, hinc_eq] at hlv
             exact HGraph.mem_edgeVerts.mpr ⟨_, List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hhS, rfl⟩), hlv⟩⟩
-        dsimp only [Sfin]; rw [hhte, hinc_eq, hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), hAdhOld_slots _ hact.1.1]
+        dsimp only [Sfin]; rw [hhte, hinc_eq, hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), hAdhOld_slots _ hact.1.1]
         have hmap_v : (S.hg.toHGraph.inc (S.hTorsoE.getD h 0)).image (fun lv => O.vGlob.getD lv 0) =
             (S.hg.toHGraph.inc (S.hTorsoE.getD h 0)).image (fun lv => S.vGlob.getD lv 0) :=
           Finset.image_congr fun lv hlv => by
@@ -449,20 +449,20 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
       intro h hhS hnotC
       have hlt_h := ((hV.node_dll t ht_lt ht_act).1.bounds h hhS).2
       dsimp only [Sfin]; rw [hhTE_nm h (fun hc => hnotC (hO_take ▸ hc.2)),
-        hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+        hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
     · -- arena_tC
       intro h hh; rw [hslots_tC_eq, hOinv.slotsTC_mem, hO_take] at hh
       rcases hh with rfl | ⟨hhS, heC⟩
       · have hhte : O.hTorsoE.getD h2 0 = S.hg.edgeNext + 1 := by
-          rw [hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; omega)]
-        have heTC_notC : S.hg.edgeNext + 1 ∉ C := fun hm => by have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; omega
+          rw [hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; wr_omega)]
+        have heTC_notC : S.hg.edgeNext + 1 ∉ C := fun hm => by have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; wr_omega
         have heTC_in_d : S.hg.edgeNext + 1 ∈ hg_d.toHGraph.edges := by rw [hhg_d_edges]; exact Finset.mem_insert_self _ _
         have hinc_heTC : O.hg.toHGraph.inc (S.hg.edgeNext + 1) = hg_d.toHGraph.inc (S.hg.edgeNext + 1) :=
           hOinv.inc_old _ heTC_in_d (hO_take.symm ▸ heTC_notC)
         refine ⟨by rw [hhte]; exact (hOinv.edges_eq _).mpr (Or.inl ⟨heTC_in_d, hO_take.symm ▸ heTC_notC⟩),
-          by rw [hhte, heToH_old _ (by omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; omega)],
+          by rw [hhte, heToH_old _ (by wr_omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; wr_omega)],
           ?_, fun lv hlv => by rw [hhte] at hlv; exact (hOinv.heNewTC_props lv hlv).1⟩
-        dsimp only [Sfin]; rw [hhte, hg_getD_set_self (by simp only [List.length_set, hlen_hE]; omega), hAdhNew_slots, hAdhNew_fin, hinc_heTC]
+        dsimp only [Sfin]; rw [hhte, hg_getD_set_self (by simp only [List.length_set, hlen_hE]; wr_omega), hAdhNew_slots, hAdhNew_fin, hinc_heTC]
         have hmap_eq : (hg_d.toHGraph.inc (S.hg.edgeNext + 1)).image (fun lv => O.vGlob.getD lv 0) =
             (hg_d.toHGraph.inc (S.hg.edgeNext + 1)).image (fun lv => vGlob'.getD lv 0) :=
           Finset.image_congr fun lv hlv => hOinv.vG_old lv (hdst_d_p lv hlv)
@@ -479,7 +479,7 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         have h1' := hV.arena_edge_of_half tN ht_deg h hhS
         refine ⟨by rw [hmp.1]; exact (hOinv.edges_eq _).mpr (Or.inr ⟨j, hj, rfl⟩),
           by rw [hmp.1]; exact hmp.2.1, ?_, fun lv hlv => by rw [hmp.1] at hlv; exact (hmp.2.2.2.1 lv hlv).1⟩
-        dsimp only [Sfin]; rw [hmp.1, hmp.2.2.2.2, hgetj, hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), hAdhOld_slots _ hact.1.1]
+        dsimp only [Sfin]; rw [hmp.1, hmp.2.2.2.2, hgetj, hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), hAdhOld_slots _ hact.1.1]
         have hmap_a : (S.teAdhSlots (S.hEdge.getD h 0)).map (fun a => aVert'.getD a 0) =
             (S.teAdhSlots (S.hEdge.getD h 0)).map (fun a => S.aVert.getD a 0) :=
           List.map_congr_left fun a ha => (ha_old a ((hV.adh_sll _ hact.1.1).1.bounds a ha).2).1
@@ -490,29 +490,29 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
       · rw [hO_take] at hnotC
         rw [hhg_d_edges, Finset.mem_insert, Finset.mem_insert] at he_d
         rcases he_d with rfl | rfl | heS
-        · refine ⟨S.nodeNext, by dsimp only [Sfin]; omega, by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
-            by dsimp only [Sfin]; exact hg_getD_set_self (by omega), ?_, ?_⟩
+        · refine ⟨S.nodeNext, by dsimp only [Sfin]; wr_omega, by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
+            by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega), ?_, ?_⟩
           · have heT2 : O.eToH.getD (S.hg.edgeNext + 1) 0 = h2 := by
-              rw [heToH_old _ (by omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; omega)]
+              rw [heToH_old _ (by wr_omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; wr_omega)]
             rw [hslots_tC_eq, heT2, hOinv.slotsTC_mem]; exact Or.inl rfl
           · have heT2 : O.eToH.getD (S.hg.edgeNext + 1) 0 = h2 := by
-              rw [heToH_old _ (by omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; omega)]
-            rw [heT2, hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; omega)]
+              rw [heToH_old _ (by wr_omega), hg_getD_set_self (by simp only [List.length_set, hlen_eT]; wr_omega)]
+            rw [heT2, hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; wr_omega)]
         · refine ⟨t, ht_lt, by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm]; exact ht_act,
             by dsimp only [Sfin]; rw [hg_getD_set_ne ht_ne_tC.symm]; exact ht_int, ?_, ?_⟩
           · have heT1 : O.eToH.getD S.hg.edgeNext 0 = h1 := by
-              rw [heToH_old _ (by omega), hg_getD_set_ne (by omega), hg_getD_set_self (by omega)]
+              rw [heToH_old _ (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)]
             rw [hslots_t_eq, heT1, hOinv.slotsT_mem]; exact Or.inl rfl
           · have heT1 : O.eToH.getD S.hg.edgeNext 0 = h1 := by
-              rw [heToH_old _ (by omega), hg_getD_set_ne (by omega), hg_getD_set_self (by omega)]
-            rw [heT1, hhTE_nm h1 (fun hc => hh1_not_t hc.1), hg_getD_set_ne (by omega), hg_getD_set_self (by omega)]
+              rw [heToH_old _ (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)]
+            rw [heT1, hhTE_nm h1 (fun hc => hh1_not_t hc.1), hg_getD_set_ne (by wr_omega), hg_getD_set_self (by wr_omega)]
         · obtain ⟨x, hxdeg, hxh, hxhe⟩ := hV.arena_edges_cover he heS
-          have hxc : x.1 ≠ S.nodeNext := by have := hV.active_lt x.1 x.2.1 x.2.2; omega
+          have hxc : x.1 ≠ S.nodeNext := by have := hV.active_lt x.1 x.2.1 x.2.2; wr_omega
           have hxl0 : S.nIsLeaf.getD x.1 0 = 0 := by
-            rcases (hV.leaf_flag x).2 with h0 | h1'; exact h0; have := (hV.leaf_flag x).1.mp h1'; omega
+            rcases (hV.leaf_flag x).2 with h0 | h1'; exact h0; have := (hV.leaf_flag x).1.mp h1'; wr_omega
           have hlt_e := (hhgV.mem_edges_iff.mp heS).1
           have heT_O : O.eToH.getD he 0 = S.eToH.getD he 0 := by
-            rw [heToH_old he (by omega), hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+            rw [heToH_old he (by wr_omega), hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
           have hlt_h := ((hV.node_dll x.1 x.2.1 x.2.2).1.bounds _ hxh).2
           refine ⟨x.1, x.2.1, by dsimp only [Sfin]; rw [hg_getD_set_ne (Ne.symm hxc)]; exact x.2.2,
             by dsimp only [Sfin]; rw [hg_getD_set_ne (Ne.symm hxc)]; exact hxl0, ?_, ?_⟩
@@ -524,25 +524,25 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
               have hdisj_x : ∀ h' ∈ S.nodeHalfEdges x.1, h' ∉ h1 :: S.nodeHalfEdges t ∧ h' ∉ ([h2] : List ℕ) := fun h' hh' => by
                 have hact' := ((hV.node_dll x.1 x.2.1 x.2.2).2.2.1 h').mp hh'
                 have hlt' := (hdllS.bounds h' hh').2
-                refine ⟨fun hm => ?_, by simp; omega⟩
-                rcases List.mem_cons.mp hm with rfl | hmt; omega
+                refine ⟨fun hm => ?_, by simp; wr_omega⟩
+                rcases List.mem_cons.mp hm with rfl | hmt; wr_omega
                 exact hxt (hact'.2.symm.trans (((hV.node_dll t ht_lt ht_act).2.2.1 h').mp hmt).2)
               have hneh_x : Sfin.nEdgeHead.getD x.1 0 = S.nEdgeHead.getD x.1 0 := by
                 dsimp only [Sfin]; rw [hOinv.neh_other x.1 hxt hxc, hnEH'1_o x.1 hxc, hnEH'_o x.1 hxt, hg_getD_set_ne (Ne.symm hxc)]
               have hcongr : ValidDLL (Sfin.nEdgeHead.getD x.1 0) Sfin.hPrev Sfin.hNext (2 * Sfin.teNext) (S.nodeHalfEdges x.1) := by
                 rw [hneh_x]
-                refine validDLL_congr (validDLL_mono_cap hdllS (by dsimp only [Sfin]; omega)) ?_ ?_
+                refine validDLL_congr (validDLL_mono_cap hdllS (by dsimp only [Sfin]; wr_omega)) ?_ ?_
                 · intro h' hh'; have ⟨h1n, h2n⟩ := hdisj_x h' hh'; have hlt' := (hdllS.bounds h' hh').2
-                  rw [(hOinv.hp_other h' h1n h2n).1, (hpx'1_o h' (by omega) (by simp)).1,
-                    (hpx'_o h' (by omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).1]
+                  rw [(hOinv.hp_other h' h1n h2n).1, (hpx'1_o h' (by wr_omega) (by simp)).1,
+                    (hpx'_o h' (by wr_omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).1]
                 · intro h' hh'; have ⟨h1n, h2n⟩ := hdisj_x h' hh'; have hlt' := (hdllS.bounds h' hh').2
-                  rw [(hOinv.hp_other h' h1n h2n).2, (hpx'1_o h' (by omega) (by simp)).2,
-                    (hpx'_o h' (by omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).2]
+                  rw [(hOinv.hp_other h' h1n h2n).2, (hpx'1_o h' (by wr_omega) (by simp)).2,
+                    (hpx'_o h' (by wr_omega) (fun hm => h1n (List.mem_cons_of_mem _ hm))).2]
               have heq_list : Sfin.nodeHalfEdges x.1 = S.nodeHalfEdges x.1 :=
-                (slotWalk_eq_of_validSLL hcongr.toValidSLL (by dsimp only [Sfin]; omega)).symm
+                (slotWalk_eq_of_validSLL hcongr.toValidSLL (by dsimp only [Sfin]; wr_omega)).symm
               rw [heq_list]; exact hxh
           · rw [heT_O, hhTE_nm _ (fun hc => hnotC (by rw [← hxhe, ← hO_take]; exact hc.2)),
-              hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), hxhe]
+              hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), hxhe]
       · have hmp := hmp_all j hj
         have hejC : C.getD j 0 ∈ C := by
           have h1' : C.getD j 0 = C[j]'hj := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; rfl
@@ -551,8 +551,8 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at hejT
         obtain ⟨h', hh', heq⟩ := hejT
         have hh_eq : S.eToH.getD (C.getD j 0) 0 = h' := by rw [← heq]; exact (hV.arena_edge_of_half tN ht_deg h' hh').2.1
-        refine ⟨S.nodeNext, by dsimp only [Sfin]; omega, by dsimp only [Sfin]; exact hg_getD_set_self (by omega),
-          by dsimp only [Sfin]; exact hg_getD_set_self (by omega), ?_, ?_⟩
+        refine ⟨S.nodeNext, by dsimp only [Sfin]; wr_omega, by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega),
+          by dsimp only [Sfin]; exact hg_getD_set_self (by wr_omega), ?_, ?_⟩
         · rw [hslots_tC_eq, hmp.2.1, hh_eq, hOinv.slotsTC_mem, hO_take]
           exact Or.inr ⟨hh', heq.symm ▸ hejC⟩
         · rw [hmp.2.1]; exact hmp.1
@@ -588,7 +588,7 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
         rw [hslots_tC_eq, hOinv.slotsTC_mem, hO_take] at hh
         rcases hh with rfl | ⟨hhS, heC⟩
         · have hhte : O.hTorsoE.getD h2 0 = S.hg.edgeNext + 1 := by
-            rw [hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; omega)]
+            rw [hhTE_nm h2 (fun hc => hh2_not_t hc.1), hg_getD_set_self (by simp only [List.length_set, hlen_hTE]; wr_omega)]
           rw [hhte] at hlv'; exact (hOinv.heNewTC_props lv hlv').2.2.2
         · obtain ⟨j, hj, hjeq⟩ := List.mem_iff_getElem.mp heC
           have hgetj : C.getD j 0 = S.hTorsoE.getD h 0 := by
@@ -600,7 +600,7 @@ lemma sbdSplit_finish {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDSta
           exact (hmp.2.2.2.1 lv hlv').2.2.2
       intro lv₁ h1' lv₂ h2' heq
       have m1 := hmark_tC lv₁ h1'; have m2 := hmark_tC lv₂ h2'
-      dsimp only [Sfin] at heq; rw [heq] at m1; omega
+      dsimp only [Sfin] at heq; rw [heq] at m1; wr_omega
     · -- mapOut_spec
       intro j hj
       have hmp := hOinv.moved_props j hj
@@ -691,9 +691,9 @@ lemma sbdSplit_pre_loop {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
   have hV := hVA.1; have hhgV := hV.hg_valid
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht_lt_next : t < S.nodeNext := hV.active_lt t ht_lt ht_act
-  have ht_ne_tC : t ≠ S.nodeNext := by omega
+  have ht_ne_tC : t ≠ S.nodeNext := by wr_omega
   have ht_deg : 2 ≤ S.activeTree.degree tN := by
-    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by omega); dsimp only [tN] at this; omega
+    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by wr_omega); dsimp only [tN] at this; wr_omega
   have hC_in_hg : ∀ e ∈ C, e ∈ S.hg.toHGraph.edges := fun e he => by
     have heT := hCsub e he; simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
     obtain ⟨h, hh, rfl⟩ := heT; exact (hV.arena_edge_of_half tN ht_deg h hh).1
@@ -707,13 +707,13 @@ lemma sbdSplit_pre_loop {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
     refine validDLL_congr hdll_t_a ?_ ?_
     · intro x hx
       have hne2 : x ≠ 2 * S.teNext + 1 := by
-        rcases List.mem_cons.mp hx with rfl | hxS; omega
-        have := ((hV.node_dll t ht_lt ht_act).1.bounds x hxS).2; omega
+        rcases List.mem_cons.mp hx with rfl | hxS; wr_omega
+        have := ((hV.node_dll t ht_lt ht_act).1.bounds x hxS).2; wr_omega
       exact (hpx'1_o x hne2 (by simp)).1
     · intro x hx
       have hne2 : x ≠ 2 * S.teNext + 1 := by
-        rcases List.mem_cons.mp hx with rfl | hxS; omega
-        have := ((hV.node_dll t ht_lt ht_act).1.bounds x hxS).2; omega
+        rcases List.mem_cons.mp hx with rfl | hxS; wr_omega
+        have := ((hV.node_dll t ht_lt ht_act).1.bounds x hxS).2; wr_omega
       exact (hpx'1_o x hne2 (by simp)).2
   have hte_pos := hV.teNext_pos
   have hlen_nEH := hV.len_nEdgeHead; have hlen_hN := hV.len_hNode
@@ -721,7 +721,7 @@ lemma sbdSplit_pre_loop {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
   have hlen_hTE := hV.len_hTorsoE; have hlen_teAL := hV.len_teAdhLen
   have hlen_hE := hV.len_hEdge; have hlen_eT := hV.len_eToH
   dsimp only [splitLoopPre]
-  refine ⟨hV.toStructValid, ht_lt, ht_act, ht_int, rfl, by omega, ht_ne_tC, rfl, by omega,
+  refine ⟨hV.toStructValid, ht_lt, ht_act, ht_int, rfl, by wr_omega, ht_ne_tC, rfl, by wr_omega,
     hCnd, hCsub, ?_, ?_, (hV.node_dll t ht_lt ht_act).1.nodup,
     hhg_dV, hhg_d_capV, hhg_d_capE, hhg_d_capI, ?_, ?_, ?_, ?_,
     hvNd_lo, hvGd_old, ?_, fun j hj => by rw [← hV.len_gMark]; exact htcd_b j hj,
@@ -739,40 +739,40 @@ lemma sbdSplit_pre_loop {w : ℕ} {G : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
     have hact := ((hV.node_dll t ht_lt ht_act).2.2.1 h).mp hh
     have hlt_h : h < 2 * S.teNext := ((hV.node_dll t ht_lt ht_act).1.bounds h hh).2
     have hhe_eq : ((S.hEdge.set (2 * S.teNext) S.teNext).set (2 * S.teNext + 1) S.teNext).getD h 0 = S.hEdge.getD h 0 := by
-      rw [hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+      rw [hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
     have htal_eq : (S.teAdhLen.set S.teNext (S.hg.toHGraph.lam C.toFinset)).getD (S.hEdge.getD h 0) 0 = S.teAdhLen.getD (S.hEdge.getD h 0) 0 :=
-      hg_getD_set_ne (by have := hact.1.1.2.1; omega)
+      hg_getD_set_ne (by have := hact.1.1.2.1; wr_omega)
     refine ⟨h1'.1, h1'.2.1, hact.1.1.2.1, by rw [hhe_eq, htal_eq]; exact SBDState.arena_inc_card_eq_adhLen hV ht_deg hh,
       fun lv hlv => hV.arena_verts_lt _ h1'.1 lv hlv, fun lv₁ hlv1 lv₂ hlv2 =>
         hV.arena_vGlob_inj tN ht_deg lv₁
           (HGraph.mem_edgeVerts.mpr ⟨_, List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hh, rfl⟩), hlv1⟩)
           lv₂ (HGraph.mem_edgeVerts.mpr ⟨_, List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hh, rfl⟩), hlv2⟩)⟩
-  · intro h hh; have := (hV.node_dll t ht_lt ht_act).1.bounds h hh; omega
+  · intro h hh; have := (hV.node_dll t ht_lt ht_act).1.bounds h hh; wr_omega
   · intro e heC
     have heS := hC_in_hg e heC; have hltS := (hhgV.mem_edges_iff.mp heS).1
     exact ⟨by rw [hhg_d_edges]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem heS),
-      by omega, hhg_d_inc_old e heS⟩
+      by wr_omega, hhg_d_inc_old e heS⟩
   · rw [hhg_d_edges]; exact Finset.mem_insert_self _ _
-  · intro hm; have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; omega
+  · intro hm; have := (hhgV.mem_edges_iff.mp (hC_in_hg _ hm)).1; wr_omega
   · intro lv hlv
     have hp := hdst_d_p lv hlv
     have hge : S.vNext ≤ lv := by
-      have := hgMd_new _ hp.2.1 (hgM0_zero _ hp.2.1) (by omega); rw [hp.2.2] at this; omega
+      have := hgMd_new _ hp.2.1 (hgM0_zero _ hp.2.1) (by wr_omega); rw [hp.2.2] at this; wr_omega
     exact ⟨hge, hp.1, by rw [← hV.len_gMark]; exact hp.2.1, hp.2.2⟩
   · intro gx hgx hpos
     have h1' := hgMd_inv gx (hV.len_gMark.symm ▸ hgx) hpos
     have h2' := hgMd_new gx (hV.len_gMark.symm ▸ hgx) (hgM0_zero gx (hV.len_gMark.symm ▸ hgx)) hpos
     exact ⟨h2', h1'.1, h1'.2⟩
   · intro e heC; have := (hhgV.mem_edges_iff.mp (hC_in_hg e heC)).1
-    rw [hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+    rw [hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
   · intro h hh
     have hlt := ((hV.node_dll t ht_lt ht_act).1.bounds h hh).2
     have hact := ((hV.node_dll t ht_lt ht_act).2.2.1 h).mp hh
-    refine ⟨by rw [hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)], ?_⟩
-    rw [hhN'1_eq, hhN'_eq, hg_getD_set_ne (by omega), hg_getD_set_ne (by omega), hact.2]
-  · refine ⟨by omega, by omega, by omega, by rw [htcd_len]; omega, hmoCap,
-      by omega, by omega, by omega, by omega,
-      fun lv hlv => by have := hhg_d_vDeg lv (hhg_d_capV ▸ hlv); have := hdegW lv (hhg_d_capV ▸ hlv); omega,
-      by omega, by omega⟩
+    refine ⟨by rw [hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)], ?_⟩
+    rw [hhN'1_eq, hhN'_eq, hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega), hact.2]
+  · refine ⟨by wr_omega, by wr_omega, by wr_omega, by rw [htcd_len]; wr_omega, hmoCap,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      fun lv hlv => by have := hhg_d_vDeg lv (hhg_d_capV ▸ hlv); have := hdegW lv (hhg_d_capV ▸ hlv); wr_omega,
+      by wr_omega, by wr_omega⟩
 
 end MinorDecomp

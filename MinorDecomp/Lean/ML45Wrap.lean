@@ -32,22 +32,22 @@ lemma ml45_geom_le {s k N : ℕ} (hk1 : 1 ≤ k) (hks : k ≤ s) :
     (s + (k - 1) + 4) * connChipSeedStride s (k - 1) (2 * k) ≤
         (s + 8) ^ (16 * k + 30) * (N + 1) ∧
       2 * k ≤ (s + 8) ^ (16 * k + 30) * (N + 1) := by
-  have hst := ml45_stride_le (s := s) (kB := k - 1) (r := 2 * k) (by omega) (by omega)
-  have hk' : 8 * (k - 1 + 1) + 12 = 8 * k + 12 := by omega
+  have hst := ml45_stride_le (s := s) (kB := k - 1) (r := 2 * k) (by wr_omega) (by wr_omega)
+  have hk' : 8 * (k - 1 + 1) + 12 = 8 * k + 12 := by wr_omega
   rw [hk'] at hst
   have pm : ∀ {a c : ℕ}, a ≤ c → (s + 8) ^ a ≤ (s + 8) ^ c :=
-    fun h => Nat.pow_le_pow_right (by omega) h
+    fun h => Nat.pow_le_pow_right (by wr_omega) h
   have hN : (s + 8) ^ (16 * k + 30) ≤ (s + 8) ^ (16 * k + 30) * (N + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
-  have h2 : s + (k - 1) + 4 ≤ (s + 8) ^ 2 := by nlinarith
+    Nat.le_mul_of_pos_right _ (by wr_omega)
+  have h2 : s + (k - 1) + 4 ≤ (s + 8) ^ 2 := by wr_nlinarith
   constructor
   · calc (s + (k - 1) + 4) * connChipSeedStride s (k - 1) (2 * k)
         ≤ (s + 8) ^ 2 * (s + 8) ^ (8 * k + 12) := Nat.mul_le_mul h2 hst
-      _ = (s + 8) ^ (8 * k + 14) := by rw [← pow_add]; congr 1; omega
-      _ ≤ (s + 8) ^ (16 * k + 30) := pm (by omega)
+      _ = (s + 8) ^ (8 * k + 14) := by rw [← pow_add]; congr 1; wr_omega
+      _ ≤ (s + 8) ^ (16 * k + 30) := pm (by wr_omega)
       _ ≤ _ := hN
-  · have h1 : 2 * k ≤ (s + 8) ^ 2 := by nlinarith
-    exact (h1.trans (pm (by omega))).trans hN
+  · have h1 : 2 * k ≤ (s + 8) ^ 2 := by wr_nlinarith
+    exact (h1.trans (pm (by wr_omega))).trans hN
 
 /-- The scratch area of the stage, cut into the shared array of `capN` words, `P` credits to pay
 steps, and the tank of `Rt` words of `tangleUnbrMain`. The cells of the paid credits go to the
@@ -84,7 +84,7 @@ theorem ml45Wrap_meets {w : ℕ} {p : Program} {f mainP : ℕ}
         ((tangleUnbrMainSpec w).withCost fun I _ => tangleUnbrMainCost I.S0 I.s I.k)) :
     Meets w p f ((ml45Spec w 200).withCost fun x _ => ml45Bound 200 x) := by
   sep_enter ⟨G, L, k, s, S, M, R⟩ with hk h3 hks hmix hAd hU hcap hBM hBR hsc
-  have hw : 1 < 2 ^ w := by have := hcap.wN; omega
+  have hw : 1 < 2 ^ w := by have := hcap.wN; wr_omega
   have hmM := hmain hw
   clear hmain
   obtain ⟨hVA, hMix0, hOne0, hUnbr, hAdh0⟩ := mixedOut_mainPre hmix
@@ -115,33 +115,33 @@ theorem ml45Wrap_meets {w : ℕ} {p : Program} {f mainP : ℕ}
       hOne0 := hOne0
       hUnbr := hUnbr
       hAdh0 := hAdh0
-      hCapV := by have := hcap.vCap; dsimp only; omega
-      hCapN := by have := hcap.nCap; dsimp only; omega
-      hCapTE := by have := hcap.teCap; dsimp only; omega
-      hCapA := by have := hcap.aCap; dsimp only; omega
-      hCapE := by have := hcap.eCap; dsimp only; omega
-      hCapI := by have := hcap.iCap; dsimp only; omega
-      hNumE := by have := hcap.wNum; dsimp only; omega
-      hTotI := by have := hcap.wTot; dsimp only; omega
-      hVDeg := fun lv hlv => by have := hVDeg lv hlv; have := hcap.wNum; dsimp only; omega
-      h2TE := by have := hcap.teCap; have := hcap.wTE; dsimp only; omega
-      hCapVG := by dsimp only; omega
+      hCapV := by have := hcap.vCap; dsimp only; wr_omega
+      hCapN := by have := hcap.nCap; dsimp only; wr_omega
+      hCapTE := by have := hcap.teCap; dsimp only; wr_omega
+      hCapA := by have := hcap.aCap; dsimp only; wr_omega
+      hCapE := by have := hcap.eCap; dsimp only; wr_omega
+      hCapI := by have := hcap.iCap; dsimp only; wr_omega
+      hNumE := by have := hcap.wNum; dsimp only; wr_omega
+      hTotI := by have := hcap.wTot; dsimp only; wr_omega
+      hVDeg := fun lv hlv => by have := hVDeg lv hlv; have := hcap.wNum; dsimp only; wr_omega
+      h2TE := by have := hcap.teCap; have := hcap.wTE; dsimp only; wr_omega
+      hCapVG := by dsimp only; wr_omega
       hAddrs0 := hAd
-      hTankLen := by unfold tangleUnbrMainSpace; dsimp only; omega
-      hWorkAddr := by dsimp only; omega
-      hGeomFit := by have := hcap.wM; dsimp only; omega
-      h2kW := by have := hcap.wM; dsimp only; omega
-      h28 := by have := hcap.wM; omega
-      hGmW := by dsimp only; omega }
+      hTankLen := by unfold tangleUnbrMainSpace; dsimp only; wr_omega
+      hWorkAddr := by dsimp only; wr_omega
+      hGeomFit := by have := hcap.wM; dsimp only; wr_omega
+      h2kW := by have := hcap.wM; dsimp only; wr_omega
+      h28 := by have := hcap.wM; wr_omega
+      hGmW := by dsimp only; wr_omega }
   have hRsum : S.capN + ((100 * S.capN + 100) + (R - S.capN - (100 * S.capN + 100))) = R := by
-    omega
+    wr_omega
   sep_apply (ml45_tank_split sc S.capN (100 * S.capN + 100) _ R hRsum)
   sep_step
   subst_vars
   sep_step from (⟨L, G, S, s, k, S.capN, sc, R - S.capN - (100 * S.capN + 100)⟩ : TangleUnbrMainIn)
   have hsa : SAPre G k S' := mainPost_sAPre h_1
   have hres : DwRes L w S (ml45Bound 200 ⟨G, L, k, s, S, M, R⟩) S' :=
-    h_2.mono (by rw [hGr, hE3, hI2]; dsimp only [ml45Bound]; omega)
+    h_2.mono (by rw [hGr, hE3, hI2]; dsimp only [ml45Bound]; wr_omega)
   sep_run
 
 end MinorDecomp

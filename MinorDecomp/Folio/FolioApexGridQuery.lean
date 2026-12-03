@@ -297,19 +297,19 @@ private lemma sat_exVSRange {numColors : ℕ} {G : ColoredGraph numColors} :
         ∃ f : Fin k → Finset ℕ, (∀ i, f i ⊆ Finset.range G.n) ∧
           φ.Sat G { env with
             vsEnv := fun v =>
-              if h : base ≤ v ∧ v < base + k then f ⟨v - base, by omega⟩ else env.vsEnv v }
+              if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vsEnv v }
   | 0, base, env, φ => by
     simp only [exVSRange]
     constructor
     · intro h
       refine ⟨Fin.elim0, fun i => Fin.elim0 i, ?_⟩
       have heq : { env with vsEnv := fun v =>
-          if h : base ≤ v ∧ v < base + 0 then Fin.elim0 ⟨v - base, by omega⟩ else env.vsEnv v } = env := by
+          if h : base ≤ v ∧ v < base + 0 then Fin.elim0 ⟨v - base, by wr_omega⟩ else env.vsEnv v } = env := by
         cases env; congr; funext v; simp
       rwa [heq]
     · rintro ⟨f, _, h⟩
       have heq : { env with vsEnv := fun v =>
-          if h : base ≤ v ∧ v < base + 0 then f ⟨v - base, by omega⟩ else env.vsEnv v } = env := by
+          if h : base ≤ v ∧ v < base + 0 then f ⟨v - base, by wr_omega⟩ else env.vsEnv v } = env := by
         cases env; congr; funext v; simp
       rwa [heq] at h
   | k + 1, base, env, φ => by
@@ -317,43 +317,43 @@ private lemma sat_exVSRange {numColors : ℕ} {G : ColoredGraph numColors} :
     constructor
     · rintro ⟨S, hS, g, hg, hsat⟩
       refine ⟨Fin.cons S g, Fin.cases hS hg, ?_⟩
-      have heq : (fun v => if h : base + 1 ≤ v ∧ v < base + 1 + k then g ⟨v - (base + 1), by omega⟩
+      have heq : (fun v => if h : base + 1 ≤ v ∧ v < base + 1 + k then g ⟨v - (base + 1), by wr_omega⟩
           else Function.update env.vsEnv base S v) =
           (fun v => if h : base ≤ v ∧ v < base + (k + 1) then
-              Fin.cons (α := fun _ => Finset ℕ) S g ⟨v - base, by omega⟩
+              Fin.cons (α := fun _ => Finset ℕ) S g ⟨v - base, by wr_omega⟩
             else env.vsEnv v) := by
         funext v
         by_cases h1 : base + 1 ≤ v ∧ v < base + 1 + k
-        · have h2 : base ≤ v ∧ v < base + (k + 1) := by omega
+        · have h2 : base ≤ v ∧ v < base + (k + 1) := by wr_omega
           rw [dite_eq_left_of_eq_true (eq_true h1), dite_eq_left_of_eq_true (eq_true h2)]
-          have hsub : (⟨v - base, by omega⟩ : Fin (k + 1)) = (⟨v - (base + 1), by omega⟩ : Fin k).succ := by
-            ext; simp only [Fin.val_succ]; omega
+          have hsub : (⟨v - base, by wr_omega⟩ : Fin (k + 1)) = (⟨v - (base + 1), by wr_omega⟩ : Fin k).succ := by
+            ext; simp only [Fin.val_succ]; wr_omega
           rw [hsub, Fin.cons_succ]
         · by_cases h0 : v = base
           · subst h0
             simp only [h1, ↓reduceDIte, Function.update_self, le_refl, Nat.lt_add_of_pos_right (Nat.succ_pos k),
               and_self, Nat.sub_self]
             rfl
-          · have h2 : ¬ (base ≤ v ∧ v < base + (k + 1)) := by omega
+          · have h2 : ¬ (base ≤ v ∧ v < base + (k + 1)) := by wr_omega
             simp only [h1, h2, ↓reduceDIte, Function.update_of_ne h0]
       rwa [← heq]
     · rintro ⟨f, hf, hsat⟩
       refine ⟨f 0, hf 0, fun i => f i.succ, fun i => hf i.succ, ?_⟩
-      have heq : (fun v => if h : base + 1 ≤ v ∧ v < base + 1 + k then f (⟨v - (base + 1), by omega⟩ : Fin k).succ
+      have heq : (fun v => if h : base + 1 ≤ v ∧ v < base + 1 + k then f (⟨v - (base + 1), by wr_omega⟩ : Fin k).succ
           else Function.update env.vsEnv base (f 0) v) =
-          (fun v => if h : base ≤ v ∧ v < base + (k + 1) then f ⟨v - base, by omega⟩
+          (fun v => if h : base ≤ v ∧ v < base + (k + 1) then f ⟨v - base, by wr_omega⟩
             else env.vsEnv v) := by
         funext v
         by_cases h1 : base + 1 ≤ v ∧ v < base + 1 + k
-        · have h2 : base ≤ v ∧ v < base + (k + 1) := by omega
+        · have h2 : base ≤ v ∧ v < base + (k + 1) := by wr_omega
           rw [dite_eq_left_of_eq_true (eq_true h1), dite_eq_left_of_eq_true (eq_true h2)]
-          congr 1; exact Fin.ext (by change v - (base + 1) + 1 = v - base; omega)
+          congr 1; exact Fin.ext (by change v - (base + 1) + 1 = v - base; wr_omega)
         · by_cases h0 : v = base
           · subst h0
             simp only [h1, ↓reduceDIte, Function.update_self, le_refl, Nat.lt_add_of_pos_right (Nat.succ_pos k),
               and_self, Nat.sub_self]
             rfl
-          · have h2 : ¬ (base ≤ v ∧ v < base + (k + 1)) := by omega
+          · have h2 : ¬ (base ≤ v ∧ v < base + (k + 1)) := by wr_omega
             simp only [h1, h2, ↓reduceDIte, Function.update_of_ne h0]
       rwa [heq]
 
@@ -385,7 +385,7 @@ private lemma freeVars_exVSRange {numColors : ℕ} :
     · ext1
       · rfl
       · ext1
-        · ext x; simp; omega
+        · ext x; simp; wr_omega
         · rfl
   | k + 1, base, φ => by
     simp only [exVSRange, MSO2Formula.freeVars, freeVars_exVSRange k (base + 1) φ]
@@ -397,8 +397,8 @@ private lemma freeVars_exVSRange {numColors : ℕ} :
         · ext x; simp only [Finset.mem_erase, Finset.mem_filter, Bool.not_eq_true',
             decide_eq_false_iff_not]
           constructor
-          · rintro ⟨hne, hx, hnot⟩; exact ⟨hx, by omega⟩
-          · rintro ⟨hx, hnot⟩; exact ⟨by omega, hx, by omega⟩
+          · rintro ⟨hne, hx, hnot⟩; exact ⟨hx, by wr_omega⟩
+          · rintro ⟨hx, hnot⟩; exact ⟨by wr_omega, hx, by wr_omega⟩
         · rfl
 
 /-- `apexGridDynFormula p a` has only free vertex variable `0` (`IsOneFreeVertex`). -/
@@ -437,7 +437,7 @@ public theorem apexGridDynFormula_isOneFreeVertex (p a : ℕ) :
     simp only [vDisjoint, MSO2Formula.freeVars]
     refine ⟨by ext x; simp, by ext x; simp, fun x hx => ?_, by ext x; simp⟩
     simp only [Finset.mem_union, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by omega)
+    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by wr_omega)
   have h4 : ∀ φ ∈ apexHorizJoinClauses p a,
       let f := φ.freeVars; f.1 = ∅ ∧ f.2.1 = ∅ ∧ f.2.2.1 ⊆ vs ∧ f.2.2.2 = ∅ := by
     intro φ hφ
@@ -447,10 +447,10 @@ public theorem apexGridDynFormula_isOneFreeVertex (p a : ℕ) :
     simp only [vJoin, adj, MSO2Formula.freeVars]
     refine ⟨by ext x; simp; tauto, by ext x; simp, fun x hx => ?_, by ext x; simp⟩
     simp only [Finset.mem_union, Finset.mem_singleton, Finset.notMem_empty, or_false] at hx
-    have h1 := gridVertex_lt hr (by omega : c < p)
-    have h2 := gridVertex_lt hr (by omega : c + 1 < p)
+    have h1 := gridVertex_lt hr (by wr_omega : c < p)
+    have h2 := gridVertex_lt hr (by wr_omega : c + 1 < p)
     unfold gridVertex at h1 h2
-    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by omega)
+    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by wr_omega)
   have h5 : ∀ φ ∈ apexVertJoinClauses p a,
       let f := φ.freeVars; f.1 = ∅ ∧ f.2.1 = ∅ ∧ f.2.2.1 ⊆ vs ∧ f.2.2.2 = ∅ := by
     intro φ hφ
@@ -460,10 +460,10 @@ public theorem apexGridDynFormula_isOneFreeVertex (p a : ℕ) :
     simp only [vJoin, adj, MSO2Formula.freeVars]
     refine ⟨by ext x; simp; tauto, by ext x; simp, fun x hx => ?_, by ext x; simp⟩
     simp only [Finset.mem_union, Finset.mem_singleton, Finset.notMem_empty, or_false] at hx
-    have h1 := gridVertex_lt (by omega : r < p) hc
-    have h2 := gridVertex_lt (by omega : r + 1 < p) hc
+    have h1 := gridVertex_lt (by wr_omega : r < p) hc
+    have h2 := gridVertex_lt (by wr_omega : r + 1 < p) hc
     unfold gridVertex at h1 h2
-    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by omega)
+    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by wr_omega)
   have h6 : ∀ φ ∈ apexSpokeJoinClauses p a,
       let f := φ.freeVars; f.1 = ∅ ∧ f.2.1 = ∅ ∧ f.2.2.1 ⊆ vs ∧ f.2.2.2 = ∅ := by
     intro φ hφ
@@ -472,7 +472,7 @@ public theorem apexGridDynFormula_isOneFreeVertex (p a : ℕ) :
     simp only [vJoin, adj, MSO2Formula.freeVars]
     refine ⟨by ext x; simp; tauto, by ext x; simp, fun x hx => ?_, by ext x; simp⟩
     simp only [Finset.mem_union, Finset.mem_singleton, Finset.notMem_empty, or_false] at hx
-    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by omega)
+    rcases hx with rfl | rfl <;> exact Finset.mem_range.mpr (by wr_omega)
   have hc1 := freeVars_conj _ h1
   have hc2 := freeVars_conj _ h2
   have hc3 := freeVars_conj _ h3
@@ -515,7 +515,7 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
   refine and_congr_right fun _ => ?_
   let envOf (f : Fin (p * p + 1) → Finset ℕ) : MSO2Formula.Env :=
     { vEnv := fun _ => z, eEnv := fun _ => s(0, 0),
-      vsEnv := fun v => if h : 0 ≤ v ∧ v < 0 + (p * p + 1) then f ⟨v - 0, by omega⟩ else ∅,
+      vsEnv := fun v => if h : 0 ≤ v ∧ v < 0 + (p * p + 1) then f ⟨v - 0, by wr_omega⟩ else ∅,
       esEnv := fun _ => ∅ }
   have hvs_lt : ∀ (f : Fin (p * p + 1) → Finset ℕ) (b : ℕ) (hb : b < p * p + 1),
       (envOf f).vsEnv b = f ⟨b, hb⟩ := fun f b hb => by
@@ -537,7 +537,7 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       have hx' : x < p * p + 1 := hapex_n ▸ hx
       have hc := hconn (vConnected x (p * p + 1))
         (List.mem_map.mpr ⟨x, List.mem_range.mpr hx', rfl⟩)
-      rw [sat_vConnected (by omega) (by rw [hvs_lt f x hx']; exact hf ⟨x, hx'⟩)] at hc
+      rw [sat_vConnected (by wr_omega) (by rw [hvs_lt f x hx']; exact hf ⟨x, hx'⟩)] at hc
       rw [hB_lt x hx']
       rw [hvs_lt f x hx', hadj] at hc
       exact hc
@@ -548,14 +548,14 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       rcases lt_or_gt_of_ne hxy with hlt | hgt
       · have hd := hdisj (vDisjoint x y') (by
           refine List.mem_flatMap.mpr ⟨x, List.mem_range.mpr hx', List.mem_map.mpr ⟨y' - (x + 1),
-            List.mem_range.mpr (by omega), ?_⟩⟩
-          congr 1; omega)
+            List.mem_range.mpr (by wr_omega), ?_⟩⟩
+          congr 1; wr_omega)
         rw [sat_vDisjoint (by rw [hvs_lt f x hx']; exact hf ⟨x, hx'⟩), hvs_lt f x hx', hvs_lt f y' hy''] at hd
         exact hd
       · have hd := hdisj (vDisjoint y' x) (by
           refine List.mem_flatMap.mpr ⟨y', List.mem_range.mpr hy'', List.mem_map.mpr ⟨x - (y' + 1),
-            List.mem_range.mpr (by omega), ?_⟩⟩
-          congr 1; omega)
+            List.mem_range.mpr (by wr_omega), ?_⟩⟩
+          congr 1; wr_omega)
         rw [sat_vDisjoint (by rw [hvs_lt f y' hy'']; exact hf ⟨y', hy''⟩), hvs_lt f y' hy'', hvs_lt f x hx'] at hd
         exact hd.symm
     have hB_join : ∀ j : Fin (apexGrid p).m,
@@ -564,38 +564,38 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       have he : (apexGrid p).edge j ∈ (apexGrid p).edges := List.getElem_mem j.2
       simp only [apexGrid, grid, List.mem_append, List.mem_flatMap, List.mem_map, List.mem_range] at he
       rcases he with (⟨r, hr, c, hc, heq⟩ | ⟨r, hr, c, hc, heq⟩) | ⟨u, hu, heq⟩
-      · have h1 := gridVertex_lt hr (by omega : c < p)
-        have h2 := gridVertex_lt hr (by omega : c + 1 < p)
+      · have h1 := gridVertex_lt hr (by wr_omega : c < p)
+        have h2 := gridVertex_lt hr (by wr_omega : c + 1 < p)
         have hj := hhoriz (vJoin (r * p + c) (r * p + c + 1))
           (List.mem_flatMap.mpr ⟨r, List.mem_range.mpr hr,
             List.mem_map.mpr ⟨c, List.mem_range.mpr hc, rfl⟩⟩)
-        rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; omega)]; exact hf _)
-          (by rw [hvs_lt f _ (by unfold gridVertex at h2; omega)]; exact hf _),
-          hvs_lt f _ (by unfold gridVertex at h1; omega),
-          hvs_lt f _ (by unfold gridVertex at h2; omega), hadj] at hj
+        rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; wr_omega)]; exact hf _)
+          (by rw [hvs_lt f _ (by unfold gridVertex at h2; wr_omega)]; exact hf _),
+          hvs_lt f _ (by unfold gridVertex at h1; wr_omega),
+          hvs_lt f _ (by unfold gridVertex at h2; wr_omega), hadj] at hj
         have heq' : (apexGrid p).edge j = (r * p + c, r * p + c + 1) := heq.symm
         rw [heq']; dsimp only
-        rwa [hB_lt _ (by unfold gridVertex at h1; omega), hB_lt _ (by unfold gridVertex at h2; omega)]
-      · have h1 := gridVertex_lt (by omega : r < p) hc
-        have h2 := gridVertex_lt (by omega : r + 1 < p) hc
+        rwa [hB_lt _ (by unfold gridVertex at h1; wr_omega), hB_lt _ (by unfold gridVertex at h2; wr_omega)]
+      · have h1 := gridVertex_lt (by wr_omega : r < p) hc
+        have h2 := gridVertex_lt (by wr_omega : r + 1 < p) hc
         have hj := hvert (vJoin (r * p + c) ((r + 1) * p + c))
           (List.mem_flatMap.mpr ⟨r, List.mem_range.mpr hr,
             List.mem_map.mpr ⟨c, List.mem_range.mpr hc, rfl⟩⟩)
-        rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; omega)]; exact hf _)
-          (by rw [hvs_lt f _ (by unfold gridVertex at h2; omega)]; exact hf _),
-          hvs_lt f _ (by unfold gridVertex at h1; omega),
-          hvs_lt f _ (by unfold gridVertex at h2; omega), hadj] at hj
+        rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; wr_omega)]; exact hf _)
+          (by rw [hvs_lt f _ (by unfold gridVertex at h2; wr_omega)]; exact hf _),
+          hvs_lt f _ (by unfold gridVertex at h1; wr_omega),
+          hvs_lt f _ (by unfold gridVertex at h2; wr_omega), hadj] at hj
         have heq' : (apexGrid p).edge j = (r * p + c, (r + 1) * p + c) := heq.symm
         rw [heq']; dsimp only
-        rwa [hB_lt _ (by unfold gridVertex at h1; omega), hB_lt _ (by unfold gridVertex at h2; omega)]
+        rwa [hB_lt _ (by unfold gridVertex at h1; wr_omega), hB_lt _ (by unfold gridVertex at h2; wr_omega)]
       · have hj := hspoke (vJoin u (p * p))
           (List.mem_map.mpr ⟨u, List.mem_range.mpr hu, rfl⟩)
-        rw [sat_vJoin (by rw [hvs_lt f _ (by omega)]; exact hf _)
-          (by rw [hvs_lt f _ (by omega)]; exact hf _),
-          hvs_lt f _ (by omega), hvs_lt f _ (by omega), hadj] at hj
+        rw [sat_vJoin (by rw [hvs_lt f _ (by wr_omega)]; exact hf _)
+          (by rw [hvs_lt f _ (by wr_omega)]; exact hf _),
+          hvs_lt f _ (by wr_omega), hvs_lt f _ (by wr_omega), hadj] at hj
         have heq' : (apexGrid p).edge j = (u, p * p) := heq.symm
         rw [heq']; dsimp only
-        rwa [hB_lt _ (by omega), hB_lt _ (by omega)]
+        rwa [hB_lt _ (by wr_omega), hB_lt _ (by wr_omega)]
     obtain ⟨M, hM, hMb⟩ := mkMinorModelOfAdj (apexGrid_isValid p) B hB_sub hB_conn hB_disj hB_join
     refine ⟨M, hM, fun x hx => ?_⟩
     rw [hMb x hx, Set.disjoint_left]
@@ -620,7 +620,7 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
     · intro φ hφ
       obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hφ
       have hb' : b < p * p + 1 := List.mem_range.mp hb
-      rw [sat_vConnected (by omega) (by rw [hvs_lt f b hb']; exact hf_sub ⟨b, hb'⟩),
+      rw [sat_vConnected (by wr_omega) (by rw [hvs_lt f b hb']; exact hf_sub ⟨b, hb'⟩),
         hvs_lt f b hb', hadj]
       have hcoe : (f ⟨b, hb'⟩ : Set ℕ) = M.branchSet b := Set.ext (hf_mem ⟨b, hb'⟩)
       rw [hcoe]; exact hM.2.2.2.1 b (hapex_n.symm ▸ hb')
@@ -638,21 +638,21 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hb₁ hd
       rw [sat_vDisjoint (by rw [hvs_lt f b₁ hb₁]; exact hf_sub _),
-        hvs_lt f b₁ hb₁, hvs_lt f (b₁ + 1 + d) (by omega), Finset.disjoint_left]
+        hvs_lt f b₁ hb₁, hvs_lt f (b₁ + 1 + d) (by wr_omega), Finset.disjoint_left]
       intro v hv1 hv2
       exact Set.disjoint_left.mp
-        (hM.2.2.2.2.1 b₁ (hapex_n.symm ▸ hb₁) (b₁ + 1 + d) (hapex_n.symm ▸ (by omega)) (by omega))
-        ((hf_mem ⟨b₁, hb₁⟩ v).mp hv1) ((hf_mem ⟨b₁ + 1 + d, by omega⟩ v).mp hv2)
+        (hM.2.2.2.2.1 b₁ (hapex_n.symm ▸ hb₁) (b₁ + 1 + d) (hapex_n.symm ▸ (by wr_omega)) (by wr_omega))
+        ((hf_mem ⟨b₁, hb₁⟩ v).mp hv1) ((hf_mem ⟨b₁ + 1 + d, by wr_omega⟩ v).mp hv2)
     · intro φ hφ
       obtain ⟨r, hr, hφ'⟩ := List.mem_flatMap.mp hφ
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hr hc
-      have h1 := gridVertex_lt hr (by omega : c < p)
-      have h2 := gridVertex_lt hr (by omega : c + 1 < p)
-      rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; omega)]; exact hf_sub _)
-        (by rw [hvs_lt f _ (by unfold gridVertex at h2; omega)]; exact hf_sub _),
-        hvs_lt f _ (by unfold gridVertex at h1; omega),
-        hvs_lt f _ (by unfold gridVertex at h2; omega), hadj]
+      have h1 := gridVertex_lt hr (by wr_omega : c < p)
+      have h2 := gridVertex_lt hr (by wr_omega : c + 1 < p)
+      rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; wr_omega)]; exact hf_sub _)
+        (by rw [hvs_lt f _ (by unfold gridVertex at h2; wr_omega)]; exact hf_sub _),
+        hvs_lt f _ (by unfold gridVertex at h1; wr_omega),
+        hvs_lt f _ (by unfold gridVertex at h2; wr_omega), hadj]
       have he : (gridVertex p r c, gridVertex p r (c + 1)) ∈ (apexGrid p).edges := by
         simp only [apexGrid, grid, List.mem_append, List.mem_flatMap, List.mem_map, List.mem_range]
         exact Or.inl (Or.inl ⟨r, hr, c, hc, rfl⟩)
@@ -661,10 +661,10 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       change u ∈ M.branchSet ((apexGrid p).edges[idx]'hidx).1 at hu
       change v ∈ M.branchSet ((apexGrid p).edges[idx]'hidx).2 at hv
       rw [heq] at hu hv
-      have h1' : gridVertex p r c < p * p + 1 := by omega
-      have h2' : gridVertex p r (c + 1) < p * p + 1 := by omega
+      have h1' : gridVertex p r c < p * p + 1 := by wr_omega
+      have h2' : gridVertex p r (c + 1) < p * p + 1 := by wr_omega
       have hne : u ≠ v := fun h => Set.disjoint_left.mp
-        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ h1') _ (hapex_n.symm ▸ h2') (by unfold gridVertex; omega))
+        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ h1') _ (hapex_n.symm ▸ h2') (by unfold gridVertex; wr_omega))
         hu (h ▸ hv)
       exact ⟨u, (hf_mem _ u).mpr hu, v, (hf_mem _ v).mpr hv,
         ⟨hne, Q.edge ⟨M.edge.getD idx 0, hm⟩, List.getElem_mem hm, hj⟩⟩
@@ -672,12 +672,12 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       obtain ⟨r, hr, hφ'⟩ := List.mem_flatMap.mp hφ
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hr hc
-      have h1 := gridVertex_lt (by omega : r < p) hc
-      have h2 := gridVertex_lt (by omega : r + 1 < p) hc
-      rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; omega)]; exact hf_sub _)
-        (by rw [hvs_lt f _ (by unfold gridVertex at h2; omega)]; exact hf_sub _),
-        hvs_lt f _ (by unfold gridVertex at h1; omega),
-        hvs_lt f _ (by unfold gridVertex at h2; omega), hadj]
+      have h1 := gridVertex_lt (by wr_omega : r < p) hc
+      have h2 := gridVertex_lt (by wr_omega : r + 1 < p) hc
+      rw [sat_vJoin (by rw [hvs_lt f _ (by unfold gridVertex at h1; wr_omega)]; exact hf_sub _)
+        (by rw [hvs_lt f _ (by unfold gridVertex at h2; wr_omega)]; exact hf_sub _),
+        hvs_lt f _ (by unfold gridVertex at h1; wr_omega),
+        hvs_lt f _ (by unfold gridVertex at h2; wr_omega), hadj]
       have he : (gridVertex p r c, gridVertex p (r + 1) c) ∈ (apexGrid p).edges := by
         simp only [apexGrid, grid, List.mem_append, List.mem_flatMap, List.mem_map, List.mem_range]
         exact Or.inl (Or.inr ⟨r, hr, c, hc, rfl⟩)
@@ -686,19 +686,19 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       change u ∈ M.branchSet ((apexGrid p).edges[idx]'hidx).1 at hu
       change v ∈ M.branchSet ((apexGrid p).edges[idx]'hidx).2 at hv
       rw [heq] at hu hv
-      have h1' : gridVertex p r c < p * p + 1 := by omega
-      have h2' : gridVertex p (r + 1) c < p * p + 1 := by omega
+      have h1' : gridVertex p r c < p * p + 1 := by wr_omega
+      have h2' : gridVertex p (r + 1) c < p * p + 1 := by wr_omega
       have hne : u ≠ v := fun h => Set.disjoint_left.mp
-        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ h1') _ (hapex_n.symm ▸ h2') (by unfold gridVertex; nlinarith))
+        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ h1') _ (hapex_n.symm ▸ h2') (by unfold gridVertex; wr_nlinarith))
         hu (h ▸ hv)
       exact ⟨u, (hf_mem _ u).mpr hu, v, (hf_mem _ v).mpr hv,
         ⟨hne, Q.edge ⟨M.edge.getD idx 0, hm⟩, List.getElem_mem hm, hj⟩⟩
     · intro φ hφ
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hφ
       rw [List.mem_range] at hu
-      rw [sat_vJoin (by rw [hvs_lt f _ (by omega)]; exact hf_sub _)
-        (by rw [hvs_lt f _ (by omega)]; exact hf_sub _),
-        hvs_lt f _ (by omega), hvs_lt f _ (by omega), hadj]
+      rw [sat_vJoin (by rw [hvs_lt f _ (by wr_omega)]; exact hf_sub _)
+        (by rw [hvs_lt f _ (by wr_omega)]; exact hf_sub _),
+        hvs_lt f _ (by wr_omega), hvs_lt f _ (by wr_omega), hadj]
       have he : (u, p * p) ∈ (apexGrid p).edges := by
         simp only [apexGrid, List.mem_append, List.mem_map, List.mem_range]
         exact Or.inr ⟨u, hu, rfl⟩
@@ -708,7 +708,7 @@ public theorem apexGridDynFormula_holdsOne_iff {p a : ℕ} {Q : Graph} {C : Colo
       change b' ∈ M.branchSet ((apexGrid p).edges[idx]'hidx).2 at hb'
       rw [heq] at ha' hb'
       have hne : a' ≠ b' := fun h => Set.disjoint_left.mp
-        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ (by omega)) _ (hapex_n.symm ▸ (by omega)) (by omega))
+        (hM.2.2.2.2.1 _ (hapex_n.symm ▸ (by wr_omega)) _ (hapex_n.symm ▸ (by wr_omega)) (by wr_omega))
         ha' (h ▸ hb')
       exact ⟨a', (hf_mem _ a').mpr ha', b', (hf_mem _ b').mpr hb',
         ⟨hne, Q.edge ⟨M.edge.getD idx 0, hm⟩, List.getElem_mem hm, hj⟩⟩
@@ -772,7 +772,7 @@ public theorem apexGridBagFormula_satisfies_iff {p : ℕ} {L : Mso.LabelledGraph
       obtain ⟨j, _, hopt⟩ := List.mem_filterMap.mp hφ'
       split_ifs at hopt with hij
       simp only [Option.some.injEq] at hopt; subst hopt
-      exact (Mso.Formula.sat_vDisjoint (hA.1 i)).mpr (h2 i j (fun h => by subst h; omega))
+      exact (Mso.Formula.sat_vDisjoint (hA.1 i)).mpr (h2 i j (fun h => by subst h; wr_omega))
     · intro φ hφ
       obtain ⟨e, he, hopt⟩ := List.mem_filterMap.mp hφ
       split_ifs at hopt with hlt

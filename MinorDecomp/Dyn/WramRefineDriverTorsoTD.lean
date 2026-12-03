@@ -89,11 +89,11 @@ theorem refTdEdgeLookupOk {cap B n : ℕ} {H : SimpleGraph ℕ} {VH : Finset ℕ
     {u v : ℕ} (hu : u ∈ VH) (hv : v ∈ VH) (hu_n : u < n) (hv_n : v < n) :
     TdEdgeLookupOk cap B n topList depList blList bagFlat edgesFlat H u v := by
   dsimp only [TdEdgeLookupOk]
-  set tuN := AT.toRootedTD.topNode hAT.1 hu
-  set tvN := AT.toRootedTD.topNode hAT.1 hv
+  wr_set tuN := AT.toRootedTD.topNode hAT.1 hu
+  wr_set tvN := AT.toRootedTD.topNode hAT.1 hv
   have htu_eq : topList.getD u 0 = nid tuN := htop u hu
   have htv_eq : topList.getD v 0 = nid tvN := htop v hv
-  set tN : V := if AT.tree.depth tuN < AT.tree.depth tvN then tvN else tuN
+  wr_set tN : V := if AT.tree.depth tuN < AT.tree.depth tvN then tvN else tuN
   have ht_eq : (if depList.getD (topList.getD u 0) 0 < depList.getD (topList.getD v 0) 0
       then topList.getD v 0 else topList.getD u 0) = nid tN := by
     rw [htu_eq, htv_eq, hdep tuN, hdep tvN]
@@ -140,7 +140,7 @@ theorem refTdEdgeLookupOk {cap B n : ℕ} {H : SimpleGraph ℕ} {VH : Finset ℕ
       · exact hab.symm
     · intro hadj
       have htspec := AT.toRootedTD.topEdgeNode_spec hAT.1 hu hv hadj
-      set te := AT.toRootedTD.topEdgeNode hAT.1 hu hv
+      wr_set te := AT.toRootedTD.topEdgeNode hAT.1 hu hv
       have hanc_u : AT.tree.Ancestor tuN te :=
         AT.toRootedTD.topNode_ancestor_of_mem_bag hAT.1 hu htspec.1.1
       have hanc_v : AT.tree.Ancestor tvN te :=
@@ -149,9 +149,9 @@ theorem refTdEdgeLookupOk {cap B n : ℕ} {H : SimpleGraph ℕ} {VH : Finset ℕ
       have hdep_u := AT.tree.depth_le_of_ancestor hanc_u
       have hdep_v := AT.tree.depth_le_of_ancestor hanc_v
       have hdep_t : AT.tree.depth tN ≤ AT.tree.depth te := by
-        dsimp only [tN]; split_ifs <;> omega
+        dsimp only [tN]; split_ifs <;> wr_omega
       have hdep_e := AT.tree.depth_le_of_ancestor hanc_te_tN
-      have hte_eq : te = tN := AT.tree.eq_of_ancestor_of_depth_eq hanc_te_tN (by omega)
+      have hte_eq : te = tN := AT.tree.eq_of_ancestor_of_depth_eq hanc_te_tN (by wr_omega)
       have hedge : s(u, v) ∈ AT.edges tN :=
         (hAT.2 tN s(u, v)).mpr ⟨u, hu, v, hv, hu, hv, hadj, rfl, hte_eq⟩
       refine ⟨H.ne_of_adj hadj, hu_mem, hv_mem, Finset.mem_filter.mpr ⟨hedge, ?_, ?_⟩⟩
@@ -160,7 +160,7 @@ theorem refTdEdgeLookupOk {cap B n : ℕ} {H : SimpleGraph ℕ} {VH : Finset ℕ
   · intro hadj
     rw [hbt_eq]
     have htspec := AT.toRootedTD.topEdgeNode_spec hAT.1 hu hv hadj
-    set te := AT.toRootedTD.topEdgeNode hAT.1 hu hv
+    wr_set te := AT.toRootedTD.topEdgeNode hAT.1 hu hv
     have hanc_u : AT.tree.Ancestor tuN te :=
       AT.toRootedTD.topNode_ancestor_of_mem_bag hAT.1 hu htspec.1.1
     have hanc_v : AT.tree.Ancestor tvN te :=
@@ -174,13 +174,13 @@ theorem refTdEdgeLookupOk {cap B n : ℕ} {H : SimpleGraph ℕ} {VH : Finset ℕ
           rw [ht_tv]
           exact ⟨AT.toRootedTD.mem_bag_of_ancestor_of_mem_bag hAT.1 hu huv hanc_v htspec.1.1,
                  AT.toRootedTD.topNode_mem_bag hAT.1 hv⟩
-        · have heq : tuN = tvN := AT.tree.eq_of_ancestor_of_depth_eq huv (by omega)
+        · have heq : tuN = tvN := AT.tree.eq_of_ancestor_of_depth_eq huv (by wr_omega)
           have ht_tu : tN = tuN := by dsimp only [tN]; simp only [hlt, ↓reduceIte]
           rw [ht_tu]
           exact ⟨AT.toRootedTD.topNode_mem_bag hAT.1 hu,
             heq ▸ AT.toRootedTD.topNode_mem_bag hAT.1 hv⟩
       · have hdvu := AT.tree.depth_le_of_ancestor hvu
-        have hnot : ¬ AT.tree.depth tuN < AT.tree.depth tvN := by omega
+        have hnot : ¬ AT.tree.depth tuN < AT.tree.depth tvN := by wr_omega
         have ht_tu : tN = tuN := by dsimp only [tN]; simp only [hnot, ↓reduceIte]
         rw [ht_tu]
         exact ⟨AT.toRootedTD.topNode_mem_bag hAT.1 hu,

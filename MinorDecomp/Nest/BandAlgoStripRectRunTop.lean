@@ -92,11 +92,11 @@ theorem rect_cost_le (h : BandStripFacts x) :
   have hP : x.sp.Q_orig.paths.length + 1 ≤ x.sp.Q_orig.encode.length := by
     have := paths_length_le_encode x.sp.Q_orig.paths
     simp only [Transaction.encode, List.length_cons]
-    omega
+    wr_omega
   have hm : x.Sg.graph.edges.length = x.Sg.graph.m := rfl
   simp only [bandStripRectUnitCost, bandStripRectMapCost, bandStripRectRailsCost,
     bandStripRectCutCost, bandStripRectFilterCost, bandStripRectDescCost]
-  omega
+  wr_omega
 
 end BandStripRectInput
 
@@ -258,7 +258,7 @@ theorem bandStripRect_meets_pieces {w : ℕ} {p : Program}
   simp only [Graph.encode, encPairs, List.getElem_cons_succ, List.getElem_cons_zero] at hsn hsm
   subst hsn hsm
   -- The flags of the map of the drawing.
-  have h0 : 0 < x.sp.R_st.encode.length := by omega
+  have h0 : 0 < x.sp.R_st.encode.length := by wr_omega
   sep_step
   rw [bandRect_rend_get_zero _ h0] at hrF
   subst hrF
@@ -272,17 +272,17 @@ theorem bandStripRect_meets_pieces {w : ℕ} {p : Program}
   rw [hm, ← Sst_m] at hmSt
   subst hmSt
   -- The slots.
-  have hspace : 38 + 93 * (8 * x.unit) ≤ 2000 * bandStripRectSize x := by omega
+  have hspace : 38 + 93 * (8 * x.unit) ≤ 2000 * bandStripRectSize x := by wr_omega
   sep_apply (bandRect_free_congr hp hp (2000 * bandStripRectSize x)
     (38 + 93 * (8 * x.unit) + (2000 * bandStripRectSize x - 38 - 93 * (8 * x.unit))) rfl
-    (by omega))
+    (by wr_omega))
   sep_apply (bandRect_top_slots hp (8 * x.unit)
     (2000 * bandStripRectSize x - 38 - 93 * (8 * x.unit)))
   -- The phases.
   have hsl : x.sp.XQ.length + x.YQd.length = x.Sst.sites.length := (Sst_sites_length (x := x)).symm
-  have hb93 : hp + 38 + 93 * (8 * x.unit) < 2 ^ w := by omega
-  have hb81 : hp + 38 + 81 * (8 * x.unit) < 2 ^ w := by omega
-  have hb52 : hp + 38 + 52 * (8 * x.unit) < 2 ^ w := by omega
+  have hb93 : hp + 38 + 93 * (8 * x.unit) < 2 ^ w := by wr_omega
+  have hb81 : hp + 38 + 81 * (8 * x.unit) < 2 ^ w := by wr_omega
+  have hb52 : hp + 38 + 52 * (8 * x.unit) < 2 ^ w := by wr_omega
   have hqe : (Transaction.mk x.sp.Q_orig.paths).encode.length = x.sp.Q_orig.encode.length := rfl
   sep_step from x
   subst hnZ
@@ -332,7 +332,7 @@ public theorem bandStripRect_meets {w : ℕ} {p : Program}
   simp only [mul_assoc]
   rw [Assn.pure_mul_le]
   rintro ⟨hargs, hret, h, hMS, hw⟩
-  refine Assn.le_pure_mul ⟨hargs, hret, rfl, BandStripRectInput.rect_fits h g hMS (by omega) hw⟩
+  refine Assn.le_pure_mul ⟨hargs, hret, rfl, BandStripRectInput.rect_fits h g hMS (by wr_omega) hw⟩
     (le_of_eq ?_)
   rw [bandRect_partTabs_eq, BandStripRectInput.tabs_eq g]
   simp only [mul_assoc]

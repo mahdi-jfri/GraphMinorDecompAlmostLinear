@@ -172,7 +172,7 @@ lemma zetaTraceTwo_exists {V : Type*} [Fintype V] [DecidableEq V]
       have hdy_dz : (ofLex py).2 + (ofLex pz).2 = e.2.1 := congrArg (fun a : ℕ ×ₗ ℕ => (ofLex a).2) hinj
       obtain ⟨ey, hey, hWy_eq, hqy_iso, hsy_eq, hdy_eq⟩ := hrepY.2.2 qy Wy (ofLex py).1 (ofLex py).2 hvy
       obtain ⟨ez, hez, hWz_eq, hqz_iso, hsz_eq, hdz_eq⟩ := hrepZ.2.2 qz Wz (ofLex pz).1 (ofLex pz).2 hvz
-      refine ⟨ey, hey, ez, hez, by omega, by omega, by rw [hWy_eq, hWz_eq]; exact hW, q', ?_, bkCharIso_symm hiso⟩
+      refine ⟨ey, hey, ez, hez, by wr_omega, by wr_omega, by rw [hWy_eq, hWz_eq]; exact hW, q', ?_, bkCharIso_symm hiso⟩
       rw [bkDet_trans2_iff', hWy_eq, hWz_eq]
       exact (bkAutomaton_trans_iso_in (oq₂ := some qz) (oq₂' := some ez.2.2.2)
         (bkCharIso_symm hqy_iso) (bkCharIso_symm hqz_iso)).mp (bkDet_trans2_iff'.mp hq')
@@ -249,8 +249,8 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
           ((lambdaSubTD AT Tpref hpref x hx lam).inducedBG
             (lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on) rx) q' ↔
           (bkAutomaton (2 * k + 1) (c + ℓ)).init (appendixLeafBG AT x (lam x).2 hsub) q' := by
-        set TD := lambdaSubTD AT Tpref hpref x hx lam
-        set hTD := lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on
+        wr_set TD := lambdaSubTD AT Tpref hpref x hx lam
+        wr_set hTD := lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on
         have hv : (TD.inducedBG hTD rx).verts = (appendixLeafBG AT x (lam x).2 hsub).verts := by
           unfold BoundariedTD.inducedBG RootedTD.bags; dsimp only
           rw [hsub_rx, Finset.singleton_biUnion]
@@ -320,8 +320,8 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
             ((lambdaSubTD AT Tpref hpref x hx lam).inducedBG
               (lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on) rx) q' ↔
             (bkAutomaton (2 * k + 1) (c + ℓ)).init (prefixLeafBG AT x) q' := by
-          set TD := lambdaSubTD AT Tpref hpref x hx lam
-          set hTD := lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on
+          wr_set TD := lambdaSubTD AT Tpref hpref x hx lam
+          wr_set hTD := lambdaSubTD_isBoundariedTD hAT hpref x hx hlam_on
           have hv : (TD.inducedBG hTD rx).verts = (prefixLeafBG AT x).verts := by
             unfold BoundariedTD.inducedBG RootedTD.bags; dsimp only
             rw [hsub_rx, Finset.singleton_biUnion]
@@ -348,7 +348,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
                 (by rcases Sym2.eq_iff.mp hsym with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [exact (Finset.mem_inter.mp hu_adh).2; exact (Finset.mem_inter.mp hv_adh).2])
                 (by rcases Sym2.eq_iff.mp hsym with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [exact (Finset.mem_inter.mp hv_adh).2; exact (Finset.mem_inter.mp hu_adh).2])
               rw [htop] at hanc
-              have := AT.tree.depth_le_of_ancestor hanc; have := AT.tree.depth_eq_succ_of_parent hp; omega
+              have := AT.tree.depth_le_of_ancestor hanc; have := AT.tree.depth_eq_succ_of_parent hp; wr_omega
           · rintro ⟨hne, _, he⟩; exact ⟨hne, he⟩
         refine ⟨hlam_on, ⟨fun _ => q', ⟨?_, ?_, ?_⟩, hiso⟩, ?_, ?_, ?_⟩
         · intro l _
@@ -379,7 +379,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
             heq ▸ Finset.mem_inter.mpr ⟨hx, AT.tree.self_mem_subtree x⟩
           have hd1 := AT.tree.depth_eq_succ_of_parent hpy
           have hd2 := AT.tree.depth_le_of_ancestor ((AT.tree.mem_subtree_iff).mp (Finset.mem_inter.mp hx_in_y).2)
-          omega
+          wr_omega
         have hlt_y : (dpSubNodes AT.tree Tpref y).card < m := by
           rw [← hn]; exact Finset.card_lt_card hsub_yx
         obtain ⟨hlam_y, ⟨ρy, hρy_run, hρy_iso⟩, hWy_eq, hsy_eq, hdy_eq⟩ :=
@@ -437,7 +437,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
           exact Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp u.2).1, (AT.tree.mem_subtree_iff).mpr hc0_anc⟩
         have hprops_y := (bkAutomaton_isRun_sub_transfer (k := k) (ℓ := ℓ) hAT hpref hx hy_dp
           hanc_xy hlam_x hlam_y (fun _ _ => rfl)).2
-        have hne_yx : y ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpy; rw [h] at this; omega
+        have hne_yx : y ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpy; rw [h] at this; wr_omega
         let ρ : {w : V // w ∈ dpSubNodes AT.tree Tpref x} → BKState (2 * k + 1) (c + ℓ) :=
           fun u => if h : u.1 = x then q' else ρy ⟨u.1, hmem_y u h⟩
         have hρ_run : (bkAutomaton (2 * k + 1) (c + ℓ)).IsRun
@@ -491,7 +491,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
               have hu_eq : u = ⟨x, Finset.mem_inter.mpr ⟨hx, AT.tree.self_mem_subtree x⟩⟩ := Subtype.ext hEq
               dsimp only [lambdaSubTD] at huvw; rw [hu_eq, hrx_ch] at huvw
               have hc := congrArg Finset.card huvw
-              rw [Finset.card_pair hne_vw, Finset.card_singleton] at hc; omega
+              rw [Finset.card_pair hne_vw, Finset.card_singleton] at hc; wr_omega
             have hvx : v.1 ≠ x := fun hEq => by
               have hpar := ((dpSubTree AT.tree Tpref hpref x hx).mem_children_iff).mp
                 (huvw ▸ Finset.mem_insert_self v {w})
@@ -550,7 +550,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
             heq ▸ Finset.mem_inter.mpr ⟨hx, AT.tree.self_mem_subtree x⟩
           have hd1 := AT.tree.depth_eq_succ_of_parent hpy
           have hd2 := AT.tree.depth_le_of_ancestor ((AT.tree.mem_subtree_iff).mp (Finset.mem_inter.mp hx_in_y).2)
-          omega
+          wr_omega
         have hsub_zx : dpSubNodes AT.tree Tpref z ⊂ dpSubNodes AT.tree Tpref x := by
           rw [Finset.ssubset_iff_subset_ne]
           refine ⟨fun w hw => Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hw).1,
@@ -560,7 +560,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
             heq ▸ Finset.mem_inter.mpr ⟨hx, AT.tree.self_mem_subtree x⟩
           have hd1 := AT.tree.depth_eq_succ_of_parent hpz
           have hd2 := AT.tree.depth_le_of_ancestor ((AT.tree.mem_subtree_iff).mp (Finset.mem_inter.mp hx_in_z).2)
-          omega
+          wr_omega
         obtain ⟨hlam_y, ⟨ρy, hρy_run, hρy_iso⟩, hWy_eq, hsy_eq, hdy_eq⟩ :=
           ih (dpSubNodes AT.tree Tpref y).card (by rw [← hn]; exact Finset.card_lt_card hsub_yx)
             y hy_dp (fun w hw => htr w (hsub_yx.1 hw)) rfl
@@ -574,11 +574,11 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
           · have h1 := AT.tree.depth_le_of_ancestor hyz
             have h2 := AT.tree.depth_eq_succ_of_parent hpy
             have h3 := AT.tree.depth_eq_succ_of_parent hpz
-            exact hyz_ne (AT.tree.eq_of_ancestor_of_depth_eq hyz (by omega))
+            exact hyz_ne (AT.tree.eq_of_ancestor_of_depth_eq hyz (by wr_omega))
           · have h1 := AT.tree.depth_le_of_ancestor hzy
             have h2 := AT.tree.depth_eq_succ_of_parent hpy
             have h3 := AT.tree.depth_eq_succ_of_parent hpz
-            exact hyz_ne (AT.tree.eq_of_ancestor_of_depth_eq hzy (by omega)).symm
+            exact hyz_ne (AT.tree.eq_of_ancestor_of_depth_eq hzy (by wr_omega)).symm
         have happ_eq : appSub AT.tree Tpref x = appSub AT.tree Tpref y ∪ appSub AT.tree Tpref z := by
           ext w; simp only [appSub, Finset.mem_union, Finset.mem_inter]
           constructor
@@ -659,8 +659,8 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
           hanc_xy hlam_x hlam_y (fun _ _ => rfl)).2
         have hprops_z := (bkAutomaton_isRun_sub_transfer (k := k) (ℓ := ℓ) hAT hpref hx hz_dp
           hanc_xz hlam_x hlam_z (fun _ _ => rfl)).2
-        have hne_yx : y ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpy; rw [h] at this; omega
-        have hne_zx : z ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpz; rw [h] at this; omega
+        have hne_yx : y ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpy; rw [h] at this; wr_omega
+        have hne_zx : z ≠ x := fun h => by have := AT.tree.depth_eq_succ_of_parent hpz; rw [h] at this; wr_omega
         have hz_not_y : z ∉ dpSubNodes AT.tree Tpref y := fun h =>
           Finset.disjoint_right.mp hsub_disj (AT.tree.self_mem_subtree z) (Finset.mem_inter.mp h).2
         have hchild_in_y : ∀ {u v : {w : V // w ∈ dpSubNodes AT.tree Tpref x}},
@@ -715,7 +715,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
               have hc := congrArg Finset.card huv
               have hne_yz_sub : (⟨y, hdp_sub_y⟩ : {w : V // w ∈ dpSubNodes AT.tree Tpref x}) ≠ ⟨z, hdp_sub_z⟩ :=
                 fun h => hyz_ne (congrArg Subtype.val h)
-              rw [Finset.card_pair hne_yz_sub, Finset.card_singleton] at hc; omega
+              rw [Finset.card_pair hne_yz_sub, Finset.card_singleton] at hc; wr_omega
             have hvx : v.1 ≠ x := fun hEq => by
               have hpar := ((dpSubTree AT.tree Tpref hpref x hx).mem_children_iff).mp
                 (huv ▸ Finset.mem_singleton_self v)
@@ -900,7 +900,7 @@ theorem zetaTrace_root_optimal {V : Type*} [Fintype V] [DecidableEq V]
     (∀ u v, (lambdaGraph AT Tpref lam).Adj u v ↔ (torso G VG (lambdaVerts AT Tpref lam)).Adj u v) ∧
     IsWeightMinimal G VG AT.toRootedTD Tpref k c
       (fun v => (AT.toRootedTD.depthFun hAT.1 v : ℤ)) (lambdaVerts AT Tpref lam) := by
-  set repMap := (closureAutomaton c ℓ).run (closureAutomaton_isSymmetric c ℓ)
+  wr_set repMap := (closureAutomaton c ℓ).run (closureAutomaton_isSymmetric c ℓ)
     (BoundariedTD.ofAnnotatedTD AT) (ofAnnotatedTD_isBoundariedTD hAT) hbin
   have hrepMap : ∀ a ∈ AT.tree.appendices Tpref,
       repMap a = reps c

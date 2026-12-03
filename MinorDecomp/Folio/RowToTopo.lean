@@ -88,7 +88,7 @@ private lemma exists_spanning_finTree (G : SimpleGraph ℕ) {V : Finset ℕ}
       | nil => simp at hlen
       | cons h _ =>
         have hpos : 0 < E.card := Finset.card_pos.mpr ⟨_, h.2.2.2⟩
-        omega
+        wr_omega
     | succ n ih =>
       intro E hcard hEconn
       by_cases hacyc : ((graphOf E).induce (V : Set ℕ)).IsAcyclic
@@ -103,7 +103,7 @@ private lemma exists_spanning_finTree (G : SimpleGraph ℕ) {V : Finset ℕ}
           have he0 : e0 ∈ E := hvw.2.2.2
           let E1 := E.erase e0
           have hcard1 : E1.card ≤ n := by
-            have := Finset.card_erase_of_mem he0; dsimp only [E1]; omega
+            have := Finset.card_erase_of_mem he0; dsimp only [E1]; wr_omega
           -- `rest` is a walk from `w` to `v` not using `s(v, w)` (since `p` is a cycle, edges are nodup).
           have hnot_rest : s(v, w) ∉ rest.edges := by
             have hnd := hp.edges_nodup
@@ -171,7 +171,7 @@ private lemma exists_pruned_finTree {V K : Finset ℕ} (T : FinTree V) (hKV : K 
   | zero =>
     intro V _ hcard hK
     have : 0 < V.card := Finset.card_pos.mpr (hKne.mono hK)
-    omega
+    wr_omega
   | succ n ih =>
     intro V T hcard hK
     by_cases hleaf : ∃ x ∈ V, x ∉ K ∧ finDeg V T.adj x ≤ 1
@@ -182,7 +182,7 @@ private lemma exists_pruned_finTree {V K : Finset ℕ} (T : FinTree V) (hKV : K 
           symm := ⟨fun _ _ ⟨h, h1, h2⟩ => ⟨h.symm, h2, h1⟩⟩
           loopless := ⟨fun _ ⟨h, _⟩ => T.adj.loopless.irrefl _ h⟩ }
       have hKV1 : K ⊆ V1 := fun k hk => Finset.mem_erase.mpr ⟨fun h => hxK (h ▸ hk), hK hk⟩
-      have hcard1 : V1.card ≤ n := by have := Finset.card_erase_of_mem hxV; dsimp only [V1]; omega
+      have hcard1 : V1.card ≤ n := by have := Finset.card_erase_of_mem hxV; dsimp only [V1]; wr_omega
       have hconn1 : (G1.induce (V1 : Set ℕ)).Connected := by
         obtain ⟨k₀, hk₀⟩ := hKne
         have : Nonempty (V1 : Set ℕ) := ⟨⟨k₀, hKV1 hk₀⟩⟩
@@ -237,7 +237,7 @@ private lemma exists_pruned_finTree {V K : Finset ℕ} (T : FinTree V) (hKV : K 
             have hne' : u₁.1 ≠ u₂.1 := fun h => hne12 (Subtype.ext h)
             calc 2 = ({u₁.1, u₂.1} : Finset ℕ).card := (Finset.card_pair hne').symm
               _ ≤ finDeg V T.adj x := Finset.card_le_card hsub
-          omega
+          wr_omega
         suffices ∀ {s t : (V : Set ℕ)} (w : (T.adj.induce (V : Set ℕ)).Walk s t),
             (⟨x, hxV⟩ : (V : Set ℕ)) ∉ w.support →
             ∀ (hs : s.1 ∈ V1) (ht : t.1 ∈ V1),
@@ -317,7 +317,7 @@ private lemma sum_finDeg_eq_two_mul_edges (V : Finset ℕ) (G : SimpleGraph ℕ)
     rw [Finset.disjoint_left]
     intro p hp1 hp2
     simp only [upper, lower, finEdgePairs, Finset.mem_filter] at hp1 hp2
-    omega
+    wr_omega
   have hcard_eq : lower.card = upper.card := by
     refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
     · intro p hp
@@ -355,7 +355,7 @@ private lemma finTree_edge_card {V : Finset ℕ} (T : FinTree V) :
       · exact Prod.ext (congrArg Subtype.val ha) (congrArg Subtype.val hb)
       · have h1' : p₁.1 = p₂.2 := congrArg Subtype.val ha
         have h2' : p₁.2 = p₂.1 := congrArg Subtype.val hb
-        omega
+        wr_omega
     · intro e he
       rw [Set.mem_toFinset] at he
       induction e using Sym2.ind with
@@ -381,10 +381,10 @@ private lemma finTree_forks_le {V K : Finset ℕ} (T : FinTree V) (_hKV : K ⊆ 
     intro x hx
     simp only [small, Finset.mem_filter] at hx
     by_contra hxK
-    have := hpruned x hx.1 hxK; omega
+    have := hpruned x hx.1 hxK; wr_omega
   have hsum_deg : ∑ v ∈ V, finDeg V T.adj v + 2 = 2 * V.card := by
     rw [sum_finDeg_eq_two_mul_edges V T.adj]
-    have := finTree_edge_card T; omega
+    have := finTree_edge_card T; wr_omega
   have hlow : ∑ v ∈ V, (if v ∈ forks then 3 else if v ∈ small then 0 else 2) ≤
       ∑ v ∈ V, finDeg V T.adj v := by
     refine Finset.sum_le_sum fun v hv => ?_
@@ -396,7 +396,7 @@ private lemma finTree_forks_le {V K : Finset ℕ} (T : FinTree V) (_hKV : K ⊆ 
   have hdisj : Disjoint forks small := by
     rw [Finset.disjoint_left]
     intro v h1 h2
-    simp only [forks, small, Finset.mem_filter] at h1 h2; omega
+    simp only [forks, small, Finset.mem_filter] at h1 h2; wr_omega
   have heval : ∑ v ∈ V, (if v ∈ forks then 3 else if v ∈ small then 0 else 2) + 2 * small.card =
       2 * V.card + forks.card := by
     have hsplit : ∀ v ∈ V,
@@ -420,7 +420,7 @@ private lemma finTree_forks_le {V K : Finset ℕ} (T : FinTree V) (_hKV : K ⊆ 
     exact hsum_eq
   have hsmall_le : small.card ≤ K.card := Finset.card_le_card hsmall_sub
   change forks.card ≤ 2 * K.card
-  omega
+  wr_omega
 
 /-- Unique simple path in a finite tree `T` between two vertices `a, b ∈ V`. -/
 private lemma finTree_unique_path {V : Finset ℕ} (T : FinTree V) {a b : (V : Set ℕ)}
@@ -563,15 +563,15 @@ private lemma finTree_suppress {V S : Finset ℕ} (T : FinTree V) (hSV : S ⊆ V
             rw [← SimpleGraph.Walk.length_append, hcat]
           have hp1_pos : 0 < p1.length := by
             by_contra h0
-            have h0' : p1.length = 0 := by omega
+            have h0' : p1.length = 0 := by wr_omega
             exact hne_ax (SimpleGraph.Walk.eq_of_length_eq_zero (p := p1) h0').symm
           have hp2_pos : 0 < p2.length := by
             by_contra h0
-            have h0' : p2.length = 0 := by omega
+            have h0' : p2.length = 0 := by wr_omega
             exact hne_bx (SimpleGraph.Walk.eq_of_length_eq_zero (p := p2) h0')
           have hlen_p : p.length ≤ k + 1 := hlen
-          have hr1 := ih a ⟨x.1, hxS⟩ (by rw [← hp1_eq]; omega)
-          have hr2 := ih ⟨x.1, hxS⟩ b (by rw [← hp2_eq]; omega)
+          have hr1 := ih a ⟨x.1, hxS⟩ (by rw [← hp1_eq]; wr_omega)
+          have hr2 := ih ⟨x.1, hxS⟩ b (by rw [← hp2_eq]; wr_omega)
           exact hr1.trans hr2
   -- Key uniqueness of internal vertices: if `x ∈ V \ S` lies in the interior of `tPath u₁ v₁`
   -- and `tPath u₂ v₂` (for `H_adj`-edges `{u₁, v₁}`, `{u₂, v₂}`), then `{u₁, v₁} = {u₂, v₂}`!
@@ -624,7 +624,7 @@ private lemma finTree_suppress {V S : Finset ℕ} (T : FinTree V) (hSV : S ⊆ V
                 rw [Finset.card_insert_of_notMem (by simp [hne_pn1, hne_pn2]),
                   Finset.card_pair hne_12]
             _ ≤ finDeg V T.adj cur.1 := Finset.card_le_card h3
-        have := hdeg2 cur.1 cur.2 hcur; omega
+        have := hdeg2 cur.1 cur.2 hcur; wr_omega
       have hwalk_eq : ∀ (n : ℕ) {prev cur : (V : Set ℕ)}
           (w₁ : (T.adj.induce (V : Set ℕ)).Walk cur s₁)
           (w₂ : (T.adj.induce (V : Set ℕ)).Walk cur s₂),
@@ -847,7 +847,7 @@ private lemma finTree_suppress {V S : Finset ℕ} (T : FinTree V) (hSV : S ⊆ V
         calc 3 = ({y₁.1, y₂.1, z.1} : Finset ℕ).card := by
               rw [Finset.card_insert_of_notMem (by simp [hne1, hne2]), Finset.card_pair hne3]
           _ ≤ finDeg V T.adj x.1 := Finset.card_le_card hsub
-      omega
+      wr_omega
     rcases hmem_pair z₁ hz1 with rfl | rfl
     · have hz2_eq : z₂ = y₂ := (hmem_pair z₂ hz2).resolve_left hzne12.symm
       subst hz2_eq
@@ -999,7 +999,7 @@ private lemma finTree_suppress {V S : Finset ℕ} (T : FinTree V) (hSV : S ⊆ V
   -- Build `FinTree S` to get `(finEdgePairs S H_adj).card < S.card`!
   let HT : FinTree S := ⟨H_adj, fun _ _ h => ⟨h.1, h.2.1⟩, hH_conn, hH_acyc⟩
   have hedge_lt : (finEdgePairs S H_adj).card < S.card := by
-    have := finTree_edge_card HT; dsimp only [HT] at this; omega
+    have := finTree_edge_card HT; dsimp only [HT] at this; wr_omega
   -- Lift `tPath` from `T.adj.induce V` to `T.adj` via `Subtype.val`.
   let embV : T.adj.induce (V : Set ℕ) →g T.adj := ⟨Subtype.val, fun h => h⟩
   let P : ∀ u v, u < v → H_adj.Adj u v → T.adj.Walk u v := fun u v _ ha =>
@@ -1034,7 +1034,7 @@ private lemma finTree_suppress {V S : Finset ℕ} (T : FinTree V) (hSV : S ⊆ V
     · exact hne (Prod.ext (congrArg Subtype.val ha) (congrArg Subtype.val hb))
     · have h1' : u₁ = v₂ := congrArg Subtype.val ha
       have h2' : v₁ = u₂ := congrArg Subtype.val hb
-      omega
+      wr_omega
 
 /-! ## Rooted graph of an induced subgraph and the Row ↔ RootedTopoMinor bridge -/
 
@@ -1175,7 +1175,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
       have hdisj : Disjoint (Finset.univ.filter fun w : Fin R.n => u.1 < w.1 ∧ R.graph.Adj u w)
           (Finset.univ.filter fun w : Fin R.n => w.1 < u.1 ∧ R.graph.Adj w u) := by
         rw [Finset.disjoint_left]; intro w h1 h2
-        simp only [Finset.mem_filter] at h1 h2; omega
+        simp only [Finset.mem_filter] at h1 h2; wr_omega
       calc (joinVertsOf u).card
           ≤ ((Finset.univ.filter fun w : Fin R.n => u.1 < w.1 ∧ R.graph.Adj u w).image _ ∪
              (Finset.univ.filter fun w : Fin R.n => w.1 < u.1 ∧ R.graph.Adj w u).image _).card :=
@@ -1193,7 +1193,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
         _ = R.n := by simp
     dsimp only [K]; split_ifs
     · calc (baseK u).card ≤ (R.label u).card + (joinVertsOf u).card := Finset.card_union_le _ _
-        _ ≤ (R.label u).card + R.n + 1 := by omega
+        _ ≤ (R.label u).card + R.n + 1 := by wr_omega
     · simp
   -- Step 2: For each `u : Fin R.n`, extract a pruned tree `T u` on `V u ⊆ M.branch u` spanning `K u`,
   -- set `S u = K u ∪ {forks of T u}`, and suppress degree-2 vertices to get `(Hu u, Pu u)`.
@@ -1223,14 +1223,14 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
       have hfork := finTree_forks_le Tu hKVu hpruned
       have hcu := Finset.card_union_le (K u) (Vu.filter fun x => 3 ≤ finDeg Vu Tu.adj x)
       change (K u ∪ Vu.filter fun x => 3 ≤ finDeg Vu Tu.adj x).card ≤ 3 * (K u).card
-      omega
+      wr_omega
     have hdeg2 : ∀ x ∈ Vu, x ∉ Su → finDeg Vu Tu.adj x = 2 := by
       intro x hxV hxS
       have hxK : x ∉ K u := fun h => hxS (Finset.mem_union_left _ h)
       have hge2 := hpruned x hxV hxK
       have hlt3 : ¬ (3 ≤ finDeg Vu Tu.adj x) := fun h =>
         hxS (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hxV, h⟩))
-      omega
+      wr_omega
     obtain ⟨Hu, hHu_sub, hHu_conn, hHu_ecard, Pu, hPu_path, hPu_verts, hPu_int, hPu_disj⟩ :=
       finTree_suppress Tu hSuVu ((hK_ne u).mono hKSu) hdeg2
     exact ⟨Vu, Su, Tu, Hu, hKSu, hSuVu, hVuB, hTu_le.trans hT0_le, hSu_card,
@@ -1303,7 +1303,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
         rcases Finset.mem_biUnion.mp hx with ⟨u, _, hxu⟩; exact R.label_subset u hxu
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       smul_eq_mul, mul_one] at h1
-    omega
+    wr_omega
   have hsum_S : ∑ u : Fin R.n, (Su u).card ≤ 3 * (X.card + R.n * R.n + R.n) := by
     calc ∑ u : Fin R.n, (Su u).card
         ≤ ∑ u : Fin R.n, (3 * (K u).card) := Finset.sum_le_sum fun u _ => hSu_card u
@@ -1332,7 +1332,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
         · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt, hadj⟩
         · rw [dite_eq_left_of_eq_true (eq_true ⟨hlt, hadj⟩)]
           have hgt' : ¬ (joinEnd u w hlt hadj).1 < (joinEnd u w hlt hadj).2 := by
-            have := hp.2.1; omega
+            have := hp.2.1; wr_omega
           rw [ite_eq_right_iff.mpr fun h => absurd h hgt']; exact Prod.ext h1.symm h2.symm
     have htree_le : treePairs.card ≤ ∑ u : Fin R.n, (Su u).card := by
       calc treePairs.card ≤ ∑ u : Fin R.n, (finEdgePairs (Su u) (Hu u)).card := Finset.card_biUnion_le
@@ -1356,9 +1356,9 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
   have hsize_bound : H.graph.edgePairs.card + H.graph.isolatedVerts.card ≤ folioApexD0 X.card d := by
     unfold folioApexD0
     have h1 : H.graph.edgePairs.card + H.graph.isolatedVerts.card ≤
-        7 * (R.n * R.n) + 6 * R.n + 7 * X.card := by omega
+        7 * (R.n * R.n) + 6 * R.n + 7 * X.card := by wr_omega
     have h2 : R.n * R.n ≤ (X.card + d) * (X.card + d) := Nat.mul_le_mul hRn_le hRn_le
-    nlinarith
+    wr_nlinarith
   -- Step 5: Construct `M_tm : RootedTopoMinor H (rootedGraphOfInduced F hF U X hU hXU)`!
   let FU := rootedGraphOfInduced F hF U X hU hXU
   have hHverts_sub_U : ∀ x ∈ Hverts, x ∈ FU.graph.verts := by
@@ -1426,7 +1426,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
           have hw1 : u = w1 := by
             by_contra hne
             exact Finset.disjoint_left.mp (M.branch_disjoint u w1 hne) (hSu_sub_B u h2) (hjoinEnd u1 w1 hlt1 hadj1).2.1
-          omega
+          wr_omega
         · have h1 := (hHu_sub u _ _ hu).1; have h2 := (hHu_sub u _ _ hu).2
           have hw1 : u = w1 := by
             by_contra hne
@@ -1434,7 +1434,7 @@ public theorem rowModel_to_rootedTopoMinor {F : Graph} (hF : F.IsValid)
           have hu1 : u = u1 := by
             by_contra hne
             exact Finset.disjoint_left.mp (M.branch_disjoint u u1 hne) (hSu_sub_B u h2) (hjoinEnd u1 w1 hlt1 hadj1).1
-          omega
+          wr_omega
     · have hj : isJoinPair a b := ha.resolve_left htree
       rcases hj with ⟨u1, w1, hlt1, hadj1, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
       · have habF := (hjoinEnd u1 w1 hlt1 hadj1).2.2

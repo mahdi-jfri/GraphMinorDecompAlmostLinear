@@ -101,15 +101,15 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
     have h1 := lhRunChordTop_encode_len (lhRcD x.idx x.st 0).rails_S
     have h2 := (lhRunChordTop_rectFits hF0).2.2.1
     rw [hN.rails_len 0] at h1
-    omega
+    wr_omega
   have hn10 := hN.n_ge
   sep_apply lhRunChordTop_meta_split pMeta
   sep_apply lhRunChordTop_heap_split hp (lhRunBuildChordPiecesSpace x.idx x.st) x.rem
     (lhRunSphChordBanksSpace (lhRcD x.idx x.st 0) (lhRcD x.idx x.st 1)
-      (letterHandleCropDet x.idx).ring.Ω_g.length) (by omega)
+      (letterHandleCropDet x.idx).ring.Ω_g.length) (by wr_omega)
   -- 1. The boundaries.
-  have hV := lhRunChordTop_banksValid x hN hFcr hF0 hF1 hFrf (hp + 145) pMeta (by omega) hpM hw
-  have hBF := lhRunChordTop_banks_fit x.idx x.st hN (hp + 145) (by omega)
+  have hV := lhRunChordTop_banksValid x hN hFcr hF0 hF1 hFrf (hp + 145) pMeta (by wr_omega) hpM hw
+  have hBF := lhRunChordTop_banks_fit x.idx x.st hN (hp + 145) (by wr_omega)
   sep_apply lhRunChordTop_banks_in x hN.hole_lt
   sep_step from (lhRunChordTopBanksIn x hN.hole_lt)
   subst hh1
@@ -127,9 +127,9 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
     (letterHandleCropDet x.idx).ring.Ω_g.length = B at hS hBk ⊢
   -- 2. The paths `W`.
   sep_apply lhRunChordTop_free_take (hp + 145 + B) (lhRunSphChordPathsWSpace x.idx)
-    (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B) (by omega)
-  have hW1 : hp + 145 + B + lhRunSphChordPathsWSpace x.idx < 2 ^ w := by omega
-  have hO1 : hp + 121 + 12 < 2 ^ w := by omega
+    (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B) (by wr_omega)
+  have hW1 : hp + 145 + B + lhRunSphChordPathsWSpace x.idx < 2 ^ w := by wr_omega
+  have hO1 : hp + 121 + 12 < 2 ^ w := by wr_omega
   sep_step from (lhRunChordTopPathsIn x)
   have hq1 := h
   have hq2 := h_1
@@ -138,7 +138,7 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
   clear h h_1 h_2 h_3
   generalize hWdef : lhRunSphChordPathsWSpace x.idx = W at hS hW1 hq2 ⊢
   sep_apply lhRunChordTop_free_merge h2 (hp + 145 + B + W - h2) (hp + 145 + B + W)
-    (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B - W) (by omega)
+    (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B - W) (by wr_omega)
   -- 3. The paths.
   sep_apply lhRunChordTop_rails_in x.idx.S.graph (lhRcD x.idx x.st 0) (lhRcD x.idx x.st 1)
     x.pRc0 x.pRc1
@@ -153,12 +153,12 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
   sep_step
   obtain rfl : k = (lhRcD x.idx x.st 0).rails_S.length := hk
   sep_step
-  obtain rfl : n = x.idx.n := by rw [hn, hN.rails_len 0]; omega
+  obtain rfl : n = x.idx.n := by rw [hn, hN.rails_len 0]; wr_omega
   clear hn he0
   sep_apply lhRunChordTop_free_take h2 (lhRunSphChordRailsUsed (lhRunChordRails0 x.idx x.st))
     (hp + 145 + B + W - h2 + (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B - W))
-    (by omega)
-  have hRV := lhRunChordTop_railsValid x hN hF0 hF1 (hp + 133) h2 (by omega) (by omega) hw
+    (by wr_omega)
+  have hRV := lhRunChordTop_railsValid x hN hF0 hF1 (hp + 133) h2 (by wr_omega) (by wr_omega) hw
   sep_step from (lhRunChordTopRailsIn x)
   have hUe : lhRunSphChordRailsUsed (lhRunChordTopRailsIn x) =
       lhRunSphChordRailsUsed (lhRunChordRails0 x.idx x.st) := rfl
@@ -183,7 +183,7 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
       Assn.free h3
       (hp + 145 + B + W - h2 + (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B - W) -
         lhRunSphChordRailsUsed (lhRunChordRails0 x.idx x.st)) by rw [hh3, hUe])
-  sep_apply lhRunChordTop_free_take h3 (lhRunChordEightD x.idx x.st).space _ (by omega)
+  sep_apply lhRunChordTop_free_take h3 (lhRunChordEightD x.idx x.st).space _ (by wr_omega)
   have hOk : (lhRunChordEightD x.idx x.st).Ok w := hN.ok
   have hFa : x.pRf.ann.Fits (lhRunChordEightD x.idx x.st).G (lhRunChordEightD x.idx x.st).MA
       (lhRunChordEightD x.idx x.st).cellsA w := hFrf.1
@@ -195,7 +195,7 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
       w := hFrf.2.2
   have hd0 : x.pRc0.pDesc + 38 < 2 ^ w := (lhRunChordTop_rectFits hF0).1
   have hd1 : x.pRc1.pDesc + 38 < 2 ^ w := (lhRunChordTop_rectFits hF1).1
-  have hM12 : pMeta + 12 < 2 ^ w := by omega
+  have hM12 : pMeta + 12 < 2 ^ w := by wr_omega
   have hOm : (lhRunSphChordBanksMeta14 (hp + 145) (lhRcD x.idx x.st 0) (lhRcD x.idx x.st 1)
       (letterHandleCropDet x.idx).ring.Ω_g.length).getD 6 0 +
       (lhRunChordEightD x.idx x.st).sp.Ωc.length < 2 ^ w := hBF.2.2.2.2.2.2.1
@@ -208,14 +208,14 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
   have hqW : LhRunPaths4Fits ((lhRunChordEightD x.idx x.st).P 0)
       ((lhRunChordEightD x.idx x.st).P 1) ((lhRunChordEightD x.idx x.st).P 2)
       ((lhRunChordEightD x.idx x.st).P 3) q w :=
-    lhRunChordTop_paths4Fits hqIn (by omega)
+    lhRunChordTop_paths4Fits hqIn (by wr_omega)
   have hqS : LhRunPaths4Fits ((lhRunChordEightD x.idx x.st).P 4)
       ((lhRunChordEightD x.idx x.st).P 5) ((lhRunChordEightD x.idx x.st).P 6)
       ((lhRunChordEightD x.idx x.st).P 7) (lhRunChordTopQS (lhRunChordTopRailsIn x) h2) w :=
-    lhRunChordTop_paths4Fits (lhRunChordTop_qS_in (lhRunChordTopRailsIn x) h2) (by omega)
-  have hO2 : hp + 133 + 12 < 2 ^ w := by omega
-  have hO3 : hp + 80 < 2 ^ w := by omega
-  have hE3 : h3 + (lhRunChordEightD x.idx x.st).space < 2 ^ w := by omega
+    lhRunChordTop_paths4Fits (lhRunChordTop_qS_in (lhRunChordTopRailsIn x) h2) (by wr_omega)
+  have hO2 : hp + 133 + 12 < 2 ^ w := by wr_omega
+  have hO3 : hp + 80 < 2 ^ w := by wr_omega
+  have hE3 : h3 + (lhRunChordEightD x.idx x.st).space < 2 ^ w := by wr_omega
   sep_step from (lhRunChordTopEightIn x q h2)
   have h8 := h_1
   clear h_1 hOk hFa hFA hFB hd0 hd1 hM12 hOm hL0 hL1 hqW hqS hO2
@@ -238,18 +238,18 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
       (hp + 145 + B + W - h2 + (lhRunBuildChordPiecesSpace x.idx x.st + x.rem - 145 - B - W) -
         lhRunSphChordRailsUsed (lhRunChordRails0 x.idx x.st) -
         (lhRunChordEightD x.idx x.st).space) by rw [hh4])
-  sep_apply lhRunChordTop_free_take h4 (lhRunSphChordSkelSpace x.idx x.st) _ (by omega)
+  sep_apply lhRunChordTop_free_take h4 (lhRunSphChordSkelSpace x.idx x.st) _ (by wr_omega)
   have hFlat : (lhRunSphSkelEdges (lhRcD x.idx x.st) (lhSpD x.idx x.st)).flatten.length ≤
       lhRunSphChordSkelSpace x.idx x.st := by
-    unfold lhRunSphChordSkelSpace; omega
+    unfold lhRunSphChordSkelSpace; wr_omega
   have h4e : h4 + (lhRunSphSkelEdges (lhRcD x.idx x.st) (lhSpD x.idx x.st)).flatten.length <
-      2 ^ w := by omega
-  have hK4 : h4 + lhRunSphChordSkelSpace x.idx x.st < 2 ^ w := by omega
+      2 ^ w := by wr_omega
+  have hK4 : h4 + lhRunSphChordSkelSpace x.idx x.st < 2 ^ w := by wr_omega
   have hPo : (lhRunChordTopPo (lhRunChordEightD x.idx x.st) m hp h3 h4).Fits (lhRcD x.idx x.st)
       (lhSpD x.idx x.st) w :=
-    lhRunChordTop_po_fits _ m hp h3 h4 hN.ok hN.room hBF (by omega) hE3 h4e
-  have hM12 : pMeta + 12 < 2 ^ w := by omega
-  have hM25 : pMeta + 14 + 11 < 2 ^ w := by omega
+    lhRunChordTop_po_fits _ m hp h3 h4 hN.ok hN.room hBF (by wr_omega) hE3 h4e
+  have hM12 : pMeta + 12 < 2 ^ w := by wr_omega
+  have hM25 : pMeta + 14 + 11 < 2 ^ w := by wr_omega
   sep_step from (lhRunChordTopSkelIn x (lhRunChordTopPo (lhRunChordEightD x.idx x.st) m hp h3 h4))
   have hS1 := h
   have hS2 := h_1
@@ -280,12 +280,12 @@ public theorem lhRunBuildChordPieces_meets {w : ℕ} {p : Program}
   sep_apply lhRunChordTop_junk_fold x q hp h2 (lhRunChordJunk junk) (lhRunChordJunk junk_1)
     (lhRunChordJunk junk_2) (lhRunChordJunk junk_3)
   sep_apply lhRunChordTop_free_merge ret (h4 + lhRunSphChordSkelSpace x.idx x.st - ret)
-    (h4 + lhRunSphChordSkelSpace x.idx x.st) _ (by omega)
+    (h4 + lhRunSphChordSkelSpace x.idx x.st) _ (by wr_omega)
   sep_apply lhRunChordTop_free_eq ret _ (hp + lhRunBuildChordPiecesSpace x.idx x.st + x.rem - ret)
-    (by omega)
+    (by wr_omega)
   have hBlk := lhRunChordTop_block x m q hp B h2 h3 h4 ret (lhRunChordJunk junk)
     (lhRunChordJunk junk_1) (lhRunChordJunk junk_2) (lhRunChordJunk junk_3) hBk hPW h8 hSk hEl hq1
-    (by rw [hh3, hUe]) hh4 (by omega)
+    (by rw [hh3, hUe]) hh4 (by wr_omega)
   have hCe : lhRunSphChordCopyRailsCost (lhRunChordTopRailsIn x) =
       lhRunSphChordCopyRailsCost (lhRunChordRailsD x.idx x.st) := rfl
   have hC := hN.cost

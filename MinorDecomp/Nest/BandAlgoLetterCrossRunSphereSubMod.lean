@@ -179,7 +179,7 @@ private theorem lcRunSphereSubMod_simplePaste_meets {w : ℕ} {p : Program} {idx
     (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
   exact lbSimplePaste_meets (w := w)
     (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
-    (hMark.withCost_mono fun _ _ => by omega) hRank hEM
+    (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- `"lcCycleArcAvoidingProc"` meets its spec in every placement of `lcGlueChordsMod` and
 `bandCropMod` when `1 < 2 ^ w`. -/
@@ -216,7 +216,7 @@ private theorem lcRunSphereChords_meets_of_small {w : ℕ} {p : Program} {fn : �
     _, _, _, _,
     _, _, _, _, _, _, _, _, _, _, _, _,
     _, _, _, _, _, _, _, _, _, hw181, _⟩
-  omega
+  wr_omega
 
 /-- For `2 ^ w ≤ 2`, the precondition of `lcRunSphereLevelsSpec` (`pPasteBuf + 2142 * S + 1566 < 2 ^ w`)
 never holds. -/
@@ -236,7 +236,7 @@ private theorem lcRunSphereLevels_meets_of_small {w : ℕ} {p : Program} {fn : �
   have hpPa : pPasteBuf + lcRunSpherePasteSpace u.S < 2 ^ w :=
     hPre.2.2.2.2.2.2.2.2.2.2.2.2.1
   unfold lcRunSpherePasteSpace at hpPa
-  omega
+  wr_omega
 
 /-! ## 4. Main Verification Theorems (`lcRunSphereSubMod_meets_ext`) -/
 
@@ -348,7 +348,7 @@ public theorem lcRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
   have hLevels : Meets w p (idx "lcRunSphereLevels")
       ((lcRunSphereLevelsSpec w).withCost fun x _ => lcRunSphereLevelsCost x.L x.S) := by
     by_cases hw2 : 2 < 2 ^ w
-    · have hw1 : 1 < 2 ^ w := by omega
+    · have hw1 : 1 < 2 ^ w := by wr_omega
       have hLM := meets_of_eq (hA "bc.lastInMask" (by decide))
         (cropLastInMask_meets hw1 (hBC.get (n := "bc.lastInMask") (by simp [bandCropMod]; rfl)))
       have hAA := meets_of_eq (hA "lcCycleArcAvoidingProc" (by decide))

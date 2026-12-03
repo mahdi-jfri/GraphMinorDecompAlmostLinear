@@ -73,7 +73,7 @@ theorem computable_rocEMaxOf {eBound : ℕ × ℕ → ℕ} (he : Computable eBou
     unfold rocEMaxOf
     rw [Finset.range_add_one, Finset.sup_insert]
     change _ = max (eBound (m, d')) ((Finset.range m).sup fun s => eBound (s, d'))
-    omega
+    wr_omega
 
 /-- Apex-grid side parameter `p(h, m, eMax) = t(h)^2 * max m (eMax + 1)` passed to `rocProcessBag`
 (the rows-or-clique step of Lemma 14.1). -/
@@ -91,7 +91,7 @@ theorem computable_rocParamP :
     Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd) (Computable.const 1)
   have hmax : Computable (fun x : ℕ × ℕ × ℕ => max x.2.1 (x.2.2 + 1)) := by
     have heq : (fun x : ℕ × ℕ × ℕ => max x.2.1 (x.2.2 + 1)) =
-        fun x => x.2.1 + ((x.2.2 + 1) - x.2.1) := by funext x; omega
+        fun x => x.2.1 + ((x.2.2 + 1) - x.2.1) := by funext x; wr_omega
     rw [heq]
     exact Primrec.nat_add.to_comp.comp hm (Primrec.nat_sub.to_comp.comp he1 hm)
   exact Primrec.nat_mul.to_comp.comp (Primrec.nat_mul.to_comp.comp ht ht) hmax
@@ -179,7 +179,7 @@ theorem rocSubNodes_child_partition {D : TreeDecomp} (hT : D.tree.IsTree) (r : F
     intro hu_in
     simp only [rocSubNodes, Finset.mem_filter, Finset.mem_univ, true_and] at hu_in
     have hle := dist_le_of_mem_treePath hT hu_in
-    omega
+    wr_omega
   · intro c₁ hc₁ c₂ hc₂ hne h₁ h₂
     obtain ⟨_, hd₁, ha₁⟩ := hchild_dist hc₁
     obtain ⟨_, hd₂, ha₂⟩ := hchild_dist hc₂
@@ -197,7 +197,7 @@ theorem rocSubNodes_child_partition {D : TreeDecomp} (hT : D.tree.IsTree) (r : F
       rw [hsplit₁]; exact hw₂
     rw [SimpleGraph.Walk.mem_support_append_iff] at hmem₂
     rcases hmem₂ with hpre | hsuf
-    · have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by omega)
+    · have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by wr_omega)
       exact hne (congrArg Fin.val heq.symm)
     · have hsplit₂ := treePath_split hT hw₂
       have hmem₁ : (⟨c₁, h₁⟩ : Fin D.k) ∈
@@ -205,18 +205,18 @@ theorem rocSubNodes_child_partition {D : TreeDecomp} (hT : D.tree.IsTree) (r : F
         rw [hsplit₂]; exact hw₁
       rw [SimpleGraph.Walk.mem_support_append_iff] at hmem₁
       rcases hmem₁ with hpre | _
-      · have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by omega)
+      · have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by wr_omega)
         exact hne (congrArg Fin.val heq)
       · -- `c₁` is on `treePath c₂ w` and `c₂` is on `treePath c₁ w`: contradicts `IsPath`!
         have hdrop := treePath_dropUntil hT hw₁
         have hpath_c1w : (treePath hT ⟨c₁, h₁⟩ w).IsPath := treePath_isPath hT _ _
         have hlen_le1 : D.tree.dist ⟨c₂, h₂⟩ w ≤ D.tree.dist ⟨c₁, h₁⟩ w := by
           have := dist_add_dist_of_mem_treePath hT hsuf
-          omega
+          wr_omega
         have h1 := dist_add_dist_of_mem_treePath hT hw₁
         have h2 := dist_add_dist_of_mem_treePath hT hw₂
         have h3 := dist_add_dist_of_mem_treePath hT hsuf
-        have h0 : D.tree.dist ⟨c₁, h₁⟩ ⟨c₂, h₂⟩ = 0 := by omega
+        have h0 : D.tree.dist ⟨c₁, h₁⟩ ⟨c₂, h₂⟩ = 0 := by wr_omega
         have heq := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp h0).resolve_right
           (fun hnr => hnr (hT.connected _ _))
         exact hne (congrArg Fin.val heq)
@@ -243,14 +243,14 @@ theorem rocSubNodes_child_partition {D : TreeDecomp} (hT : D.tree.IsTree) (r : F
           have hdist_c : D.tree.dist r c + D.tree.dist c w = D.tree.dist r w :=
             dist_add_dist_of_mem_treePath hT hc_on
           have hstep_d : D.tree.dist r u + 1 = D.tree.dist r c := by
-            simp only [SimpleGraph.Walk.length_cons] at hq_len; omega
+            simp only [SimpleGraph.Walk.length_cons] at hq_len; wr_omega
           have hc_ne_r : c ≠ r := by
             intro hcr; subst hcr; simp at hstep_d
           obtain ⟨hp_lt, hadj_p, hdist_p⟩ := hpar.2 c hc_ne_r
           obtain ⟨p₀, _, huniq_p⟩ := exists_unique_parent hT r c hc_ne_r
-          have hu_p0 : u = p₀ := huniq_p u ⟨huc, by omega⟩
+          have hu_p0 : u = p₀ := huniq_p u ⟨huc, by wr_omega⟩
           have hpar_p0 : (⟨par.getD c.1 0, hp_lt⟩ : Fin D.k) = p₀ :=
-            huniq_p ⟨par.getD c.1 0, hp_lt⟩ ⟨hadj_p, by omega⟩
+            huniq_p ⟨par.getD c.1 0, hp_lt⟩ ⟨hadj_p, by wr_omega⟩
           exact congrArg Fin.val (hpar_p0.trans hu_p0.symm)
         have hc_ne_r : c.1 ≠ r.1 := by
           intro hcr
@@ -263,7 +263,7 @@ theorem rocSubNodes_child_partition {D : TreeDecomp} (hT : D.tree.IsTree) (r : F
             have hrest_len : rest.length = D.tree.dist c w := by
               rw [treePath_unique hT hrest_p]; exact treePath_length_eq_dist hT c w
             have hcw : D.tree.dist c w = D.tree.dist r w := by rw [hc_eq]
-            simp only [SimpleGraph.Walk.length_cons] at hq_len; omega
+            simp only [SimpleGraph.Walk.length_cons] at hq_len; wr_omega
           have : r = u := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp hlen_u).resolve_right
             (fun hnr => hnr (hT.connected r u))
           exact huc.ne (this.symm.trans hc_eq.symm)
@@ -411,7 +411,7 @@ theorem rocSubV_child_inter {G : Graph} {D : TreeDecomp} {X : List ℕ}
         obtain ⟨_, hne, hpc⟩ := mem_childrenFun_iff.mp hc_mem
         obtain ⟨hp_lt, _, hdist_c⟩ := hpar.2 ⟨c, hc⟩ (fun h => hne (congrArg Fin.val h))
         have hu_eq : (⟨par.getD c 0, hp_lt⟩ : Fin D.k) = u := Fin.ext hpc
-        rw [hu_eq] at hdist_c; omega
+        rw [hu_eq] at hdist_c; wr_omega
       · exact hbag_path hv_u hv_w hsuf
     · rintro ⟨hv_c, hv_u⟩
       exact ⟨Finset.mem_biUnion.mpr ⟨⟨c, hc⟩, mem_rocSubNodes_self hT r ⟨c, hc⟩, hv_c⟩, hv_u⟩
@@ -446,7 +446,7 @@ theorem rocSubV_child_inter {G : Graph} {D : TreeDecomp} {X : List ℕ}
         have h3 := dist_add_dist_of_mem_treePath hT hx_rw
         have hxu_pos : 0 < D.tree.dist u x := by
           by_contra h0
-          have heq := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp (by omega)).resolve_right
+          have heq := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp (by wr_omega)).resolve_right
             (fun hnr => hnr (hT.connected u x))
           exact hxu heq.symm
         have hsp_x := treePath_split hT hx_rw
@@ -460,15 +460,15 @@ theorem rocSubV_child_inter {G : Graph} {D : TreeDecomp} {X : List ℕ}
             have h4 := dist_add_dist_of_mem_treePath hT hsuf
             have hux_pos : 0 < D.tree.dist x u := by
               rw [SimpleGraph.dist_comm]; exact hxu_pos
-            omega
+            wr_omega
         have h4 := dist_add_dist_of_mem_treePath hT hxu_mem
-        omega
+        wr_omega
       have hx_sp : x ∈ ((treePath hT r ⟨c, hc⟩).append (treePath hT ⟨c, hc⟩ w)).support := by
         rw [hsp_c]; exact hx_rw
       rw [SimpleGraph.Walk.mem_support_append_iff] at hx_sp
       rcases hx_sp with hpre | hsuf
       · have hle := dist_le_of_mem_treePath hT hpre
-        have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by omega)
+        have heq := eq_of_mem_treePath_of_dist_ge hT hpre (by wr_omega)
         subst heq; exact SimpleGraph.Walk.end_mem_support _
       · have hsp_x := treePath_split hT hx_rw
         have hc_on_x : (⟨c, hc⟩ : Fin D.k) ∈
@@ -479,7 +479,7 @@ theorem rocSubV_child_inter {G : Graph} {D : TreeDecomp} {X : List ℕ}
         · exact hpre
         · have h1 := dist_add_dist_of_mem_treePath hT hsuf'
           have h2 := dist_add_dist_of_mem_treePath hT hsuf
-          have h0 : D.tree.dist x ⟨c, hc⟩ = 0 := by omega
+          have h0 : D.tree.dist x ⟨c, hc⟩ = 0 := by wr_omega
           have heq := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp h0).resolve_right
             (fun hnr => hnr (hT.connected x ⟨c, hc⟩))
           subst heq; exact SimpleGraph.Walk.end_mem_support _
@@ -650,7 +650,7 @@ theorem rocShortcutDisjointPathsIn {G H : Graph} {U S Z₁ Z₂ : Finset ℕ} {k
           rw [SimpleGraph.Walk.support_nil, List.mem_singleton] at hv
           subst hv; exact ⟨List.mem_cons_self, ha⟩⟩
       | @cons _ a₂ _ hadj rest =>
-        have hlen_r : rest.length ≤ n := by simp at hlen; omega
+        have hlen_r : rest.length ≤ n := by simp at hlen; wr_omega
         by_cases ha₂ : a₂ ∈ U
         · obtain ⟨w', hw'⟩ := ih rest hlen_r ha₂ hb
           have hstep : (addCliqueGraph H S).adj.Adj a a₂ := by
@@ -776,7 +776,7 @@ theorem rocSubGraph_adj_iff {G : Graph} {D : TreeDecomp} (hG : G.IsValid)
       x ≠ y ∧ ∃ j ∈ rocSubE G hD.2.2.1 r dist high u,
         Joins (G.edges.getD j (0, 0))
           ((rocSubVertList hD.2.2.1 r u).getD x 0) ((rocSubVertList hD.2.2.1 r u).getD y 0) := by
-  set L := rocSubVertList hD.2.2.1 r u
+  wr_set L := rocSubVertList hD.2.2.1 r u
   have hLnd : L.Nodup := rocSubVertList_nodup hD.2.2.1 r u hBnd
   have hLfin : L.toFinset = rocSubV hD.2.2.1 r u := rocSubVertList_toFinset hD.2.2.1 r u
   have hval := rocSubGraph_isValid hG hD r hdist hhigh u
@@ -812,7 +812,7 @@ theorem hasMinor_G_of_rocSubGraph {G : Graph} {D : TreeDecomp} (hG : G.IsValid)
     (hmin : (completeGraph h).HasMinor (rocSubGraph G hD.2.2.1 r dist high u)) :
     (completeGraph h).HasMinor G := by
   classical
-  set L := rocSubVertList hD.2.2.1 r u
+  wr_set L := rocSubVertList hD.2.2.1 r u
   have hLnd : L.Nodup := rocSubVertList_nodup hD.2.2.1 r u hBnd
   have hLfin : L.toFinset = rocSubV hD.2.2.1 r u := rocSubVertList_toFinset hD.2.2.1 r u
   have hbasic := rocSubGraphOrig_basic hG hD r hdist hhigh u
@@ -949,7 +949,7 @@ theorem rocSubGraph_root_folio {G : Graph} {D : TreeDecomp} {X : List ℕ}
         have hb' := getD_idxOf_of_mem (hXsub b (List.mem_toFinset.mp hb))
         rw [← ha', ← hb', hEq]) d' =
       folio G X.toFinset d' := by
-  set L := rocSubVertList hD.2.2.1 r r
+  wr_set L := rocSubVertList hD.2.2.1 r r
   have hLnd : L.Nodup := rocSubVertList_nodup hD.2.2.1 r r hBnd
   have hroot := rocSubGraphOrig_root hG hD r hdist hhigh
   have hLfin : L.toFinset = Finset.range G.n := by
@@ -1066,8 +1066,8 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
       (rocTrueChildPiece hG hD r hpar hdist hhigh hBnd u) := by
   classical
   intro B ownedE chSeps hOE
-  set C := childrenFun par r.1 D.k u.1
-  set Lu := rocSubVertList hD.2.2.1 r u
+  wr_set C := childrenFun par r.1 D.k u.1
+  wr_set Lu := rocSubVertList hD.2.2.1 r u
   have hLu_nd : Lu.Nodup := rocSubVertList_nodup hD.2.2.1 r u (hBnd u.1 u.2)
   have hLu_fin : Lu.toFinset = rocSubV hD.2.2.1 r u := rocSubVertList_toFinset hD.2.2.1 r u
   have hpart := rocSubVE_partition (dist := dist) (high := high) hD r hpar u
@@ -1111,7 +1111,7 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
           hchild_subV i (rocSubVertList_toFinset hD.2.2.1 r (childOf i) ▸ List.mem_toFinset.mpr hxm)
         exact List.idxOf_lt_length_of_mem (List.mem_toFinset.mp (hLu_fin ▸ hxv))
       emb_inj := fun i x₁ hx₁ x₂ hx₂ hEq => by
-        set Lc := rocSubVertList hD.2.2.1 r (childOf i)
+        wr_set Lc := rocSubVertList hD.2.2.1 r (childOf i)
         have hLc_nd : Lc.Nodup := rocSubVertList_nodup hD.2.2.1 r (childOf i)
           (hBnd (childOf i).1 (childOf i).2)
         have hm₁ : Lc.getD x₁ 0 ∈ Lu := List.mem_toFinset.mp (hLu_fin ▸ hchild_subV i
@@ -1139,8 +1139,8 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
         exact rocSubVertList_idxOf_bag hD.2.2.1 r u (hsc_sub_B i v hv')
       emb_mem_ctx := fun i x hx => by
         have hi : i.1 < C.length := by simpa [chSeps] using i.2
-        set Lc := rocSubVertList hD.2.2.1 r (childOf i)
-        set v := Lc.getD x 0
+        wr_set Lc := rocSubVertList hD.2.2.1 r (childOf i)
+        wr_set v := Lc.getD x 0
         constructor
         · intro hctx
           have hv_c_mem : v ∈ Lc := hgetD_mem hx
@@ -1181,10 +1181,10 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
       private_disjoint := fun i j hij x hx y hy hEq => by
         have hi : i.1 < C.length := by simpa [chSeps] using i.2
         have hj : j.1 < C.length := by simpa [chSeps] using j.2
-        set Li := rocSubVertList hD.2.2.1 r (childOf i)
-        set Lj := rocSubVertList hD.2.2.1 r (childOf j)
-        set v₁ := Li.getD x 0
-        set v₂ := Lj.getD y 0
+        wr_set Li := rocSubVertList hD.2.2.1 r (childOf i)
+        wr_set Lj := rocSubVertList hD.2.2.1 r (childOf j)
+        wr_set v₁ := Li.getD x 0
+        wr_set v₂ := Lj.getD y 0
         have hv₁_c : v₁ ∈ rocSubV hD.2.2.1 r (childOf i) :=
           rocSubVertList_toFinset hD.2.2.1 r (childOf i) ▸ List.mem_toFinset.mpr (hgetD_mem hx)
         have hv₂_c : v₂ ∈ rocSubV hD.2.2.1 r (childOf j) :=
@@ -1201,7 +1201,7 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
         rw [rocSubVertList_idxOf_bag hD.2.2.1 r u hv_B]
         exact Finset.mem_range.mpr (List.idxOf_lt_length_of_mem hv_B)
       vert_cover := fun x hx => by
-        set v := Lu.getD x 0
+        wr_set v := Lu.getD x 0
         have hv_sub : v ∈ rocSubV hD.2.2.1 r u :=
           hLu_fin ▸ List.mem_toFinset.mpr (hgetD_mem hx)
         rw [hpart.2.2.1, Finset.mem_union] at hv_sub
@@ -1220,7 +1220,7 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
             have hget : C.getD i_n 0 = C[i_n]'hi_C := List.getD_eq_getElem _ _ hi_C
             have hv_ci : v ∈ rocSubV hD.2.2.1 r (childOf i) :=
               (show (⟨C.getD i_n 0, _⟩ : Fin D.k) = childOf i from Fin.ext hget) ▸ hv_i
-            set Lc := rocSubVertList hD.2.2.1 r (childOf i)
+            wr_set Lc := rocSubVertList hD.2.2.1 r (childOf i)
             have hv_Lc : v ∈ Lc := List.mem_toFinset.mp (rocSubVertList_toFinset hD.2.2.1 r (childOf i) ▸ hv_ci)
             refine ⟨i, Lc.idxOf v, List.idxOf_lt_length_of_mem hv_Lc, ?_⟩
             change Lu.idxOf (Lc.getD (Lc.idxOf v) 0) = x
@@ -1259,7 +1259,7 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
               have hj_ci : j ∈ rocSubE G hD.2.2.1 r dist high (childOf i) :=
                 (show (⟨C.getD i_n 0, _⟩ : Fin D.k) = childOf i from Fin.ext hget) ▸ hj_i
               have hend := (rocSubGraphOrig_basic hG hD r hdist hhigh (childOf i)).2.2.1 j hj_ci
-              set Lc := rocSubVertList hD.2.2.1 r (childOf i)
+              wr_set Lc := rocSubVertList hD.2.2.1 r (childOf i)
               have hLc_fin := rocSubVertList_toFinset hD.2.2.1 r (childOf i)
               have h1_c : (G.edges.getD j (0, 0)).1 ∈ Lc := List.mem_toFinset.mp (hLc_fin ▸ hend.1)
               have h2_c : (G.edges.getD j (0, 0)).2 ∈ Lc := List.mem_toFinset.mp (hLc_fin ▸ hend.2)
@@ -1307,7 +1307,7 @@ noncomputable def rocTrueSubAssembly {G : Graph} {D : TreeDecomp} {X : List ℕ}
                 by rw [← hy]; exact (getD_idxOf_of_mem h2).symm⟩
           · obtain ⟨_, _, hne_ab, j, hj_ci, hj⟩ :=
               (rocSubGraph_adj_iff hG hD r hdist hhigh (hBnd (childOf i).1 (childOf i).2)).mp hadj_c
-            set Lc := rocSubVertList hD.2.2.1 r (childOf i)
+            wr_set Lc := rocSubVertList hD.2.2.1 r (childOf i)
             have hi : i.1 < C.length := by simpa [chSeps] using i.2
             have hget : C.getD i.1 0 = C[i.1]'hi := List.getD_eq_getElem _ _ hi
             have hj_u : j ∈ rocSubE G hD.2.2.1 r dist high u := by
@@ -1357,10 +1357,10 @@ theorem rocSubGraph_linked_on_bag {G : Graph} {D : TreeDecomp} {X : List ℕ} {m
   classical
   intro B S hD_G Z₁ Z₂ hZ₁ hZ₂ hZ₁c hZ₂c
   have hT := hD_G.2.2.1
-  set GX := addCliqueGraph G X.toFinset
-  set U := rocSubV hT r u
-  set H_orig := rocSubGraphOrig G hT r dist high u
-  set Lu := rocSubVertList hT r u
+  wr_set GX := addCliqueGraph G X.toFinset
+  wr_set U := rocSubV hT r u
+  wr_set H_orig := rocSubGraphOrig G hT r dist high u
+  wr_set Lu := rocSubVertList hT r u
   have hLu_nd : Lu.Nodup := rocSubVertList_nodup hT r u (hBnd u.1 u.2)
   have hLu_fin : Lu.toFinset = U := rocSubVertList_toFinset hT r u
   have hbasic := rocSubGraphOrig_basic hG hD_G r hdist hhigh u
@@ -1425,7 +1425,7 @@ theorem rocSubGraph_linked_on_bag {G : Graph} {D : TreeDecomp} {X : List ℕ} {m
         have h3 := dist_add_dist_of_mem_treePath hT h
         have h4 := dist_add_dist_of_mem_treePath hT hu_on_w1
         have h5 := dist_add_dist_of_mem_treePath hT hanc₁
-        have h0 : D.tree.dist u (highestBag hLean.1 r v hv_lt) = 0 := by omega
+        have h0 : D.tree.dist u (highestBag hLean.1 r v hv_lt) = 0 := by wr_omega
         have hEq := (SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp h0).resolve_right
           (fun hnr => hnr (hT.connected _ _))
         exact absurd hEq.symm hhb_ne_u))
@@ -1440,7 +1440,7 @@ theorem rocSubGraph_linked_on_bag {G : Graph} {D : TreeDecomp} {X : List ℕ} {m
           have h2 : D.tree.dist r (highestBag hLean.1 r v hv_lt) ≠ D.tree.dist r u := fun hEq =>
             hhb_ne_u (eq_of_mem_treePath_of_dist_eq hT hhb_on_ru hEq)
           have hdp : D.tree.dist r p + 1 = D.tree.dist r u := hdist_p
-          omega
+          wr_omega
         have hpeq := eq_of_mem_treePath_of_dist_ge hT hpre hdist_hb_le
         rw [hpeq]; exact SimpleGraph.Walk.start_mem_support _
       · exact hsuf
@@ -1519,7 +1519,7 @@ theorem rocSubGraph_linked_on_bag {G : Graph} {D : TreeDecomp} {X : List ℕ} {m
   obtain ⟨Q, hQdisj, hQinU⟩ := rocShortcutDisjointPathsIn (G := GX) (H := H_orig) (U := U) (S := S.toFinset)
     rfl hbasic.1 (hZ₁'_sub.trans hbag_sub_U) (hZ₂'_sub.trans hbag_sub_U) hexit hinside hdp_GX
   -- Map each path `Q i` (vertices in `U`) via `Lu.idxOf` into `addCliqueGraph (rocSubGraph u) S_ren`!
-  set S_ren := (S.map fun v => B.idxOf v).toFinset
+  wr_set S_ren := (S.map fun v => B.idxOf v).toFinset
   have hadj_trans : ∀ {a b : ℕ}, a ∈ U → b ∈ U →
       (addCliqueGraph H_orig S.toFinset).adj.Adj a b →
       (addCliqueGraph (rocSubGraph G hT r dist high u) S_ren).adj.Adj (Lu.idxOf a) (Lu.idxOf b) := by
@@ -1696,7 +1696,7 @@ theorem rocBagStep_props {G : Graph} {D : TreeDecomp} {X : List ℕ} {h m d' eMa
     have hi_C : i.1 < (childrenFun par r.1 D.k u.1).length := by simpa [chSeps] using i.2
     let c : Fin D.k := ⟨(childrenFun par r.1 D.k u.1)[i.1]'hi_C,
       (mem_childrenFun_iff.mp (List.getElem_mem hi_C)).1⟩
-    set sc := sepFun X r.1 high (bagFun D) c.1
+    wr_set sc := sepFun X r.1 high (bagFun D) c.1
     have hsc_eq : chSeps.getD i.1 [] = sc := by
       dsimp only [chSeps, sc, c]
       rw [List.getD_eq_getElem _ _ i.2, List.getElem_map]
@@ -1839,7 +1839,7 @@ theorem rocAssembledGraph_size_le_deg {G : Graph} {B ownedE : List ℕ}
     | cons H tl ih =>
       have hH := hchSimple H List.mem_cons_self
       have hHm : H.m ≤ eMax * eMax := le_trans hH.1.m_le_n_sq (Nat.mul_le_mul hH.2 hH.2)
-      have hHs : H.size ≤ eMax + eMax * eMax := by unfold Graph.size; omega
+      have hHs : H.size ≤ eMax + eMax * eMax := by unfold Graph.size; wr_omega
       have htl := ih (fun x hx => hchSimple x (List.mem_cons_of_mem _ hx))
       simp only [List.length_cons, List.range_succ_eq_map, List.map_cons, List.sum_cons,
         List.map_map, Function.comp_def]
@@ -1851,7 +1851,7 @@ theorem rocAssembledGraph_size_le_deg {G : Graph} {B ownedE : List ℕ}
           tl.length * (eMax + eMax * eMax) + (eMax + eMax * eMax) := by
         rw [Nat.add_mul, Nat.one_mul]
       change H.size + _ ≤ _
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 end MinorDecomp

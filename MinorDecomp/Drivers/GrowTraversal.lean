@@ -123,7 +123,7 @@ theorem traverseGrowChildren_meets {w capacity : ℕ} {p : Program} {f visitP : 
     sep_step from (J, P, L, N, count, c, curIds, labels)
     · dsimp only [C]
       push_cast
-      omega
+      wr_omega
     · simpa only [length_setIdsStep] using hinv_1
   · have hzero : remainingVisitCost C count count = 0 := by
       unfold remainingVisitCost
@@ -132,6 +132,6 @@ theorem traverseGrowChildren_meets {w capacity : ℕ} {p : Program} {f visitP : 
     rw [hzero]
     sep_run
   · simp [remainingVisitCost, C]
-    omega
+    wr_omega
 
 end MinorDecomp

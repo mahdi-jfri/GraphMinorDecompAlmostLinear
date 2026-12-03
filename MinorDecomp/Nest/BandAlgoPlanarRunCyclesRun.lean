@@ -212,14 +212,14 @@ private theorem lpRunCycRun_fits {w : ℕ} (y : LpRunCycRunIn) {pCyl pSel pBlk p
   have hn := hx.hn
   have hnl : y.x.nLev = 3 * y.x.n + 2 := rfl
   have hsp : y.space = 6 * (y.x.nLev * y.cap + y.x.nLev + 1) + y.x.nLev * (27 * y.cap) := rfl
-  have hcv : y.cap ≤ y.x.nLev * y.cap := Nat.le_mul_of_pos_left _ (by omega)
+  have hcv : y.cap ≤ y.x.nLev * y.cap := Nat.le_mul_of_pos_left _ (by wr_omega)
   have h27 : i * (27 * y.cap) + 27 * y.cap ≤ y.x.nLev * (27 * y.cap) := by
     rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hi
-  have hn27 : y.x.nLev ≤ y.x.nLev * (27 * y.cap) := Nat.le_mul_of_pos_right _ (by omega)
-  refine ⟨⟨h1, h2, h3, h4, h5, h6, h7, show 8 * y.x.n < 2 ^ w by omega⟩, ?_⟩
+  have hn27 : y.x.nLev ≤ y.x.nLev * (27 * y.cap) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  refine ⟨⟨h1, h2, h3, h4, h5, h6, h7, show 8 * y.x.n < 2 ^ w by wr_omega⟩, ?_⟩
   unfold LpRunCycPairFits
   simp only [LpRunCycIn.levelIn]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 public theorem lpRunCyclesRun_meets {w : ℕ} {p : Program} {fn loopP descP : ℕ}

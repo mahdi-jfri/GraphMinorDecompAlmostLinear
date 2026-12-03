@@ -64,7 +64,7 @@ private noncomputable def l107Stage2SetsRest (s : L107CylCoreInput) (bSets : ℕ
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -117,8 +117,8 @@ private lemma l107_split_outReg_ve (hp nV nE outReg vLen eLen : ℕ)
       Assn.list (hp + 8) (List.replicate vLen 0) *
       Assn.list (hp + 8 + vLen) (List.replicate eLen 0) *
       Assn.free (hp + 8 + vLen + eLen) (outReg - (vLen + eLen)) := by
-  rw [l107_free_split_sub (hp + 8) vLen outReg (by omega),
-      l107_free_split_sub (hp + 8 + vLen) eLen (outReg - vLen) (by omega),
+  rw [l107_free_split_sub (hp + 8) vLen outReg (by wr_omega),
+      l107_free_split_sub (hp + 8 + vLen) eLen (outReg - vLen) (by wr_omega),
       Nat.sub_sub, ← mul_assoc]
   rfl
 
@@ -164,7 +164,7 @@ private noncomputable def s2BSOutHeap (s : L107BuildSetsInput) (sphLen : ℕ)
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -260,8 +260,8 @@ private lemma l107Stage2_wrap_buildSets {w : ℕ} {p : Program} {buildSetsP : �
   let nE := s.S.graph.m
   let nC := B.cells.length
   let sphLen := B.words.length
-  have hF : B.M.F ≤ sphLen := by have := B.sph_F_le_words; omega
-  have hC : nC ≤ sphLen := by have := B.sph_cells_le_words; omega
+  have hF : B.M.F ≤ sphLen := by have := B.sph_F_le_words; wr_omega
+  have hC : nC ≤ sphLen := by have := B.sph_cells_le_words; wr_omega
   have hbase := htri s args
   let fr : Assn :=
     Assn.free (bSets + 4 * nV + 4 * nE + nC) (sphLen - nC) *
@@ -309,8 +309,8 @@ private lemma l107Stage2_wrap_buildSets {w : ℕ} {p : Program} {buildSetsP : �
       change bPeel + (17 * sphLen + 3) < 2 ^ w at hbPeel
       change bSets + (4 * nV + 4 * nE + 2 * sphLen + 5 + l107ChildBuildSetsScratch nV nE sphLen) < 2 ^ w at hbSets
       exact ⟨hargs, hGv, hw2, hkop, hnV1, hnE1, hgeP, hregVP, hregEP, hcoreVP, hcoreEP,
-        hz2P, hsideP, hsphP, by omega, by omega, by omega, by omega, by omega, by omega,
-        by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+        hz2P, hsideP, hsphP, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+        by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
       (le_iSup_of_le gEdgesP <| le_iSup_of_le regVP <| le_iSup_of_le regEP <|
        le_iSup_of_le coreVP <| le_iSup_of_le coreEP <| le_iSup_of_le z2P <|
@@ -362,33 +362,33 @@ public theorem l107ChildCylStage2_meets {w : ℕ} {p : Program} {f buildSetsP co
   have hp1_get : (encodeCylinder s.T s.hR s.arcChoice s.hN s.P).getD 2 0 =
       partStart (cylParts s.T s.hR s.arcChoice s.hN s.P) 1 := hmeta.2.1
   have hp1_lt : 2 < (encodeCylinder s.T s.hR s.arcChoice s.hN s.P).length := by
-    have := hmeta.2.2.2.2.2.2.1; omega
+    have := hmeta.2.2.2.2.2.2.1; wr_omega
   have hp1_add : partStart (cylParts s.T s.hR s.arcChoice s.hN s.P) 1 + 2 + 2 * s.S.graph.m ≤
       (encodeCylinder s.T s.hR s.arcChoice s.hN s.P).length := by
-    have h1 : 1 < (cylParts s.T s.hR s.arcChoice s.hN s.P).length := by rw [cylParts_length]; omega
+    have h1 : 1 < (cylParts s.T s.hR s.arcChoice s.hN s.P).length := by rw [cylParts_length]; wr_omega
     have hle := partStart_add_le (cylParts s.T s.hR s.arcChoice s.hN s.P) h1
     rw [cylParts_getD_graph] at hle
     have hfm : (s.S.graph.edges.flatMap fun p => [p.1, p.2]).length = 2 * s.S.graph.m := by
       dsimp only [Graph.m]
-      induction s.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
+      induction s.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
     have hgl : s.S.graph.encode.length = 2 + 2 * s.S.graph.m := by
-      simp only [Graph.encode, encPairs, List.length_cons, hfm]; omega
-    change _ ≤ (encParts (cylParts s.T s.hR s.arcChoice s.hN s.P)).length; omega
+      simp only [Graph.encode, encPairs, List.length_cons, hfm]; wr_omega
+    change _ ≤ (encParts (cylParts s.T s.hR s.arcChoice s.hN s.P)).length; wr_omega
   clear hmeta
-  set p1v := partStart (cylParts s.T s.hR s.arcChoice s.hN s.P) 1 with hp1v
-  set cylW := encodeCylinder s.T s.hR s.arcChoice s.hN s.P with hcylW
-  set cylLen := cylW.length with hcylLen
-  set sphW := (s.d.sph s.o).words with hsphW
-  set sphLen := sphW.length with hsphLen
-  set nV := s.S.graph.n with hnV
-  set nE := s.S.graph.m with hnE
-  set outReg := s.outReg with houtReg
+  wr_set p1v := partStart (cylParts s.T s.hR s.arcChoice s.hN s.P) 1 with hp1v
+  wr_set cylW := encodeCylinder s.T s.hR s.arcChoice s.hN s.P with hcylW
+  wr_set cylLen := cylW.length with hcylLen
+  wr_set sphW := (s.d.sph s.o).words with hsphW
+  wr_set sphLen := sphW.length with hsphLen
+  wr_set nV := s.S.graph.n with hnV
+  wr_set nE := s.S.graph.m with hnE
+  wr_set outReg := s.outReg with houtReg
   have houtReg_ge : nV + nE ≤ outReg := by
-    rw [houtReg]; dsimp only [L107CylCoreInput.outReg]; omega
+    rw [houtReg]; dsimp only [L107CylCoreInput.outReg]; wr_omega
   clear_value p1v cylW cylLen sphW sphLen nV nE outReg
   have hbPeel' : bPeel + (17 * sphLen + 3) < 2 ^ w := hbPeel
   have hbSets' : bSets + (4 * nV + 4 * nE + 2 * sphLen + 5 + 32 * (nV + nE + sphLen + 1)) < 2 ^ w := hbSets
-  have hw37 : 37 < 2 ^ w := by omega
+  have hw37 : 37 < 2 ^ w := by wr_omega
   -- Hide all non-cylP Assn.lists before `p1 := mem[cylP + 2]`
   sep_apply (show Assn.list sphP sphW *
       Assn.list regVP (setMask nV (s.d.regV s.m)) *
@@ -445,7 +445,7 @@ public theorem l107ChildCylStage2_meets {w : ℕ} {p : Program} {f buildSetsP co
     rw [hnV, hnE]; dsimp only [l107Stage2InputsHide, s2BSInHeap, bsIn]; ac_rfl)
   have hpre : S2BSPre w bsIn sphLen (cylP + p1v + 2) regVP regEP coreVP coreEP z2P sideP sphP bPeel bSets :=
     ⟨by rw [hsphLen, hsphW], hGv, hw2, hkop, by rw [← hnV]; exact hnV1, by rw [← hnE]; exact hnE1,
-     by rw [← hnE]; omega, by rw [← hnV]; exact hregVP, by rw [← hnE]; exact hregEP,
+     by rw [← hnE]; wr_omega, by rw [← hnV]; exact hregVP, by rw [← hnE]; exact hregEP,
      by rw [← hnV]; exact hcoreVP, by rw [← hnE]; exact hcoreEP,
      by rw [← hnV]; exact hz2P, by rw [← hnV]; exact hsideP, hsphP, hbPeel,
      by rw [← hnV, ← hnE]; exact hbSets⟩
@@ -479,8 +479,8 @@ public theorem l107ChildCylStage2_meets {w : ℕ} {p : Program} {f buildSetsP co
   dsimp only [List.getElem_cons_zero, List.getElem_cons_succ] at hvLen heLen
   subst vLen eLen
   -- Unwrap vList & eList behind opaque variables, split outReg, call copyP twice!
-  set vL := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o) with hvL_def
-  set eL := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o) with heL_def
+  wr_set vL := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o) with hvL_def
+  wr_set eL := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o) with heL_def
   have hvL_le : vL.length ≤ nV := by
     rw [hvL_def]; exact (List.length_filter_le _ _).trans (by simp)
   have heL_le : eL.length ≤ nE := by
@@ -509,7 +509,7 @@ public theorem l107ChildCylStage2_meets {w : ℕ} {p : Program} {f buildSetsP co
   rw [show bsIn.S.graph.n = nV from hnV.symm, show bsIn.S.graph.m = nE from hnE.symm]
   have hcred : (0 : ℤ) ≤ ↑(l107ChildBuildSetsCost nV nE sphLen + 17 * nV + 17 * nE + 300) - 133 -
       ↑(l107ChildBuildSetsCost nV nE sphLen) - 39 - ↑(17 * vL.length + 10) - 7 -
-      ↑(17 * eL.length + 10) - 9 := by omega
+      ↑(17 * eL.length + 10) - 9 := by wr_omega
   clear hvL_le heL_le houtReg_ge hbPeel hbPeel' hbSets hbSets' hw37 hregVP hregEP hcoreVP hcoreEP
     hz2P hsideP hcylP hsphP hhp hw2 hCopy
   subst hsphLen hcylLen hcylW hsphW hvL_def heL_def hnV hnE houtReg

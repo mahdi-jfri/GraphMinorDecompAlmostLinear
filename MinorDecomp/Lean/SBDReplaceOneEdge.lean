@@ -65,42 +65,42 @@ def sumLeafInc (S St : SBDState) : ℕ → ℕ
 
 lemma countIntEdges_le (St : SBDState) : ∀ k, countIntEdges St k ≤ k
   | 0 => le_rfl
-  | k + 1 => by simp only [countIntEdges]; split_ifs <;> have := countIntEdges_le St k <;> omega
+  | k + 1 => by simp only [countIntEdges]; split_ifs <;> have := countIntEdges_le St k <;> wr_omega
 
 lemma countIntEdges_mono (St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     countIntEdges St a ≤ countIntEdges St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [countIntEdges]; split_ifs <;> omega
+  | step _ ih => simp only [countIntEdges]; split_ifs <;> wr_omega
 
 lemma countIntEdges_lt (St : SBDState) {a b : ℕ} (hab : a < b) (ha : isIntTE St a) :
     countIntEdges St a < countIntEdges St b := by
   have h1 : countIntEdges St (a + 1) = countIntEdges St a + 1 := by
     rw [countIntEdges, ite_eq_left ha]
-  have h2 := countIntEdges_mono St (show a + 1 ≤ b by omega)
-  omega
+  have h2 := countIntEdges_mono St (show a + 1 ≤ b by wr_omega)
+  wr_omega
 
 lemma sumIntEdgeAdh_mono (St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     sumIntEdgeAdh St a ≤ sumIntEdgeAdh St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [sumIntEdgeAdh]; split_ifs <;> omega
+  | step _ ih => simp only [sumIntEdgeAdh]; split_ifs <;> wr_omega
 
 lemma countLeaves_le (St : SBDState) : ∀ k, countLeaves St k ≤ k
   | 0 => le_rfl
-  | k + 1 => by simp only [countLeaves]; split_ifs <;> have := countLeaves_le St k <;> omega
+  | k + 1 => by simp only [countLeaves]; split_ifs <;> have := countLeaves_le St k <;> wr_omega
 
 lemma countLeaves_mono (St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     countLeaves St a ≤ countLeaves St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [countLeaves]; split_ifs <;> omega
+  | step _ ih => simp only [countLeaves]; split_ifs <;> wr_omega
 
 lemma sumLeafInc_mono (S St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     sumLeafInc S St a ≤ sumLeafInc S St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [sumLeafInc]; split_ifs <;> omega
+  | step _ ih => simp only [sumLeafInc]; split_ifs <;> wr_omega
 
 /-! ## Helper 5a: `sbdCopyOneIntEdge` (`O(|adh(te)| + 1)`) -/
 
@@ -273,18 +273,18 @@ lemma isIntTE_active {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G_t)
     (St.hg.toHGraph.inc (St.hTorsoE.getD (2 * te + 1) 0)).card = St.teAdhLen.getD te 0 := by
   have hte : St.isActiveTE te := ⟨hint.1, hint.2.1, hint.2.2.1⟩
   have hv := hVt.te_valid te hte
-  set u := St.hNode.getD (2 * te) 0
-  set v := St.hNode.getD (2 * te + 1) 0
+  wr_set u := St.hNode.getD (2 * te) 0
+  wr_set v := St.hNode.getD (2 * te + 1) 0
   have hu_lt : u < St.capN := lt_of_lt_of_le hv.1 hVt.nodeNext_le
   have hv_lt : v < St.capN := lt_of_lt_of_le hv.2.2.1 hVt.nodeNext_le
   have hu_deg : 2 ≤ St.activeTree.degree ⟨u, hu_lt, hv.2.1⟩ := by
     by_contra hlt
-    have h1 := (hVt.leaf_flag ⟨u, hu_lt, hv.2.1⟩).1.mpr (by omega)
-    dsimp only [u] at h1; have := hint.2.2.2.1; omega
+    have h1 := (hVt.leaf_flag ⟨u, hu_lt, hv.2.1⟩).1.mpr (by wr_omega)
+    dsimp only [u] at h1; have := hint.2.2.2.1; wr_omega
   have hv_deg : 2 ≤ St.activeTree.degree ⟨v, hv_lt, hv.2.2.2.1⟩ := by
     by_contra hlt
-    have h1 := (hVt.leaf_flag ⟨v, hv_lt, hv.2.2.2.1⟩).1.mpr (by omega)
-    dsimp only [v] at h1; have := hint.2.2.2.2; omega
+    have h1 := (hVt.leaf_flag ⟨v, hv_lt, hv.2.2.2.1⟩).1.mpr (by wr_omega)
+    dsimp only [v] at h1; have := hint.2.2.2.2; wr_omega
   have h2_mem : 2 * te ∈ St.nodeHalfEdges u :=
     ((hVt.node_dll u hu_lt hv.2.1).2.2.1 (2 * te)).mpr ⟨⟨by rw [hv.2.2.2.2.2.2.2.1]; exact hte,
       Or.inl (by rw [hv.2.2.2.2.2.2.2.1])⟩, rfl⟩
@@ -315,7 +315,7 @@ private lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {
     (heq : ∀ s ∈ slots, p2.getD s 0 = p1.getD s 0 ∧ n2.getD s 0 = n1.getD s 0) :
     ValidDLL head p2 n2 cap slots :=
   ⟨⟨h.nodup, h.bounds, h.head_eq,
-    fun j hj => by rw [(heq _ (List.getElem_mem (by omega))).2]; exact h.step j hj,
+    fun j hj => by rw [(heq _ (List.getElem_mem (by wr_omega))).2]; exact h.step j hj,
     fun hne => by rw [(heq _ (List.getLast_mem hne)).2]; exact h.last_zero hne⟩,
    fun hne => by rw [(heq _ (List.head_mem hne)).1]; exact h.first_prv hne,
    fun j hj => by rw [(heq _ (List.getElem_mem hj)).1]; exact h.step_prv j hj⟩
@@ -401,8 +401,8 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
     ⟨hVt.len_teAdhHead, hVt.len_aVert, hVt.len_aNext⟩
   have hD23_S := hAdS.descP; have hH5_S := hAdS.hdrP; have hD23_St := hAdSt.descP
   have hte_lt_St : I.te < I.St.capTE := lt_of_lt_of_le hte_act.2.1 hVt.teNext_le
-  have hteAh_g : I.St.teAdhHead[I.te]'(by omega) = (I.St.teAdhSlots I.te).headD 0 := by
-    rw [← hsllSt.head_eq]; exact (List.getD_eq_getElem I.St.teAdhHead 0 (by omega)).symm
+  have hteAh_g : I.St.teAdhHead[I.te]'(by wr_omega) = (I.St.teAdhSlots I.te).headD 0 := by
+    rw [← hsllSt.head_eq]; exact (List.getD_eq_getElem I.St.teAdhHead 0 (by wr_omega)).symm
   sep_apply (sbdAssn_unfold I.L I.S)
   sep_apply (sbd_list_23_eq I.L)
   sep_step; try subst hhdrP
@@ -437,7 +437,7 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
   sep_step; sep_step
   sep_step; try subst hh0
   sep_step; try subst hh1
-  have hh0_eq : I.S.teNext + I.S.teNext = 2 * I.S.teNext := by omega
+  have hh0_eq : I.S.teNext + I.S.teNext = 2 * I.S.teNext := by wr_omega
   rw [hh0_eq]
   sep_step; sep_step; sep_step; sep_step
   sep_apply (sbdEdgeAssn_unfold I.Lt I.St)
@@ -459,7 +459,7 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
   have hav_len_eq : I.St.aVert.length = I.St.aNext.length := by rw [hVt.len_aVert, hVt.len_aNext]
   have hlv_vgD : ∀ s ∈ I.St.teAdhSlots I.te, I.St.aVert.getD s 0 < I.S.vGlob.length := fun s hs => by
     rw [hS.len_vGlob]; exact hadhV s hs
-  have hlenSt_W : (I.St.teAdhSlots I.te).length < 2 ^ w := by rw [hlenSt]; omega
+  have hlenSt_W : (I.St.teAdhSlots I.te).length < 2 ^ w := by rw [hlenSt]; wr_omega
   sep_step from (I.S.teAdhHead, I.S.teAdhLen, I.S.aVert, I.S.aNext, I.S.vGlob, I.St.aVert, I.St.aNext,
     I.S.adhNext, I.S.teNext, I.St.teAdhSlots I.te)
   try subst adhNext1
@@ -468,21 +468,21 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
   sep_apply (sbdAssn_unfold I.Lt I.St).symm
   sep_apply (sbdArenaAssn_unfold I.L I.S).symm
   have hadhNext1_W : I.S.adhNext + (I.St.teAdhSlots I.te).length < 2 ^ w := by
-    rw [hlenSt]; have := hAdS.aVertP; omega
+    rw [hlenSt]; have := hAdS.aVertP; wr_omega
   sep_step -- mem[hdrP + 2] := adhNext1
   sep_apply (sbdNodeAssn_unfold I.L I.S)
   have hA_nEH : I.L.nEdgeHeadP + I.S.nEdgeHead.length < 2 ^ w := by rw [hS.len_nEdgeHead]; exact hAdS.nEdgeHeadP
   have hA_hN : I.L.hNodeP + I.S.hNode.length < 2 ^ w := by rw [hS.len_hNode]; exact hAdS.hNodeP
   have hA_hP : I.L.hPrevP + I.S.hPrev.length < 2 ^ w := by rw [hS.len_hPrev]; exact hAdS.hPrevP
   have hA_hX : I.L.hNextP + I.S.hNext.length < 2 ^ w := by rw [hS.len_hNext]; exact hAdS.hNextP
-  have hdllU' := validDLL_weaken_bound hdllU (show 2 * I.S.teNext ≤ 2 * (I.S.teNext + 1) by omega)
-  have h2t_not_U : 2 * I.S.teNext ∉ I.slotsU := fun hm => by have := (hdllU.bounds _ hm).2; omega
-  have h2t_pos : 1 ≤ 2 * I.S.teNext := by omega
-  have h2t_lt : 2 * I.S.teNext < 2 * (I.S.teNext + 1) := by omega
+  have hdllU' := validDLL_weaken_bound hdllU (show 2 * I.S.teNext ≤ 2 * (I.S.teNext + 1) by wr_omega)
+  have h2t_not_U : 2 * I.S.teNext ∉ I.slotsU := fun hm => by have := (hdllU.bounds _ hm).2; wr_omega
+  have h2t_pos : 1 ≤ 2 * I.S.teNext := by wr_omega
+  have h2t_lt : 2 * I.S.teNext < 2 * (I.S.teNext + 1) := by wr_omega
   have hu_lt_eh : I.uNew < I.S.nEdgeHead.length := by rw [hS.len_nEdgeHead]; exact huLt
-  have h2te_le_hN : 2 * (I.S.teNext + 1) ≤ I.S.hNode.length := by rw [hS.len_hNode]; omega
-  have h2te_le_hP : 2 * (I.S.teNext + 1) ≤ I.S.hPrev.length := by rw [hS.len_hPrev]; omega
-  have h2te_le_hX : 2 * (I.S.teNext + 1) ≤ I.S.hNext.length := by rw [hS.len_hNext]; omega
+  have h2te_le_hN : 2 * (I.S.teNext + 1) ≤ I.S.hNode.length := by rw [hS.len_hNode]; wr_omega
+  have h2te_le_hP : 2 * (I.S.teNext + 1) ≤ I.S.hPrev.length := by rw [hS.len_hPrev]; wr_omega
+  have h2te_le_hX : 2 * (I.S.teNext + 1) ≤ I.S.hNext.length := by rw [hS.len_hNext]; wr_omega
   sep_step from (I.S.nEdgeHead, I.S.hNode, I.S.hPrev, I.S.hNext, 2 * (I.S.teNext + 1), I.uNew,
     2 * I.S.teNext, I.slotsU)
   clear hA_nEH hA_hN hA_hP hA_hX hdllU' h2t_not_U h2t_pos h2t_lt hu_lt_eh h2te_le_hN h2te_le_hP h2te_le_hX
@@ -496,19 +496,19 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
   have hdllU1 : ValidDLL (nEdgeHead'.getD I.uNew 0) hPrev' hNext' (2 * (I.S.teNext + 1)) (2 * I.S.teNext :: I.slotsU) := by assumption
   have hdllV1 : ValidDLL (nEdgeHead'.getD I.vNew 0) hPrev' hNext' (2 * (I.S.teNext + 1)) I.slotsV := by
     rw [hnEH1_o I.vNew huvNe.symm]
-    exact validDLL_of_eq (validDLL_weaken_bound hdllV (by omega))
-      fun s hs => hpres1 s (by have := (hdllV.bounds s hs).2; omega) (fun hm => hdisjUV s hm hs)
+    exact validDLL_of_eq (validDLL_weaken_bound hdllV (by wr_omega))
+      fun s hs => hpres1 s (by have := (hdllV.bounds s hs).2; wr_omega) (fun hm => hdisjUV s hm hs)
   have hA_nEH1 : I.L.nEdgeHeadP + nEdgeHead'.length < 2 ^ w := by rw [hnEH1_len, hS.len_nEdgeHead]; exact hAdS.nEdgeHeadP
   have hA_hN1 : I.L.hNodeP + hNode'.length < 2 ^ w := by rw [hhN1_eq, List.length_set, hS.len_hNode]; exact hAdS.hNodeP
   have hA_hP1 : I.L.hPrevP + hPrev'.length < 2 ^ w := by rw [hhP1_len, hS.len_hPrev]; exact hAdS.hPrevP
   have hA_hX1 : I.L.hNextP + hNext'.length < 2 ^ w := by rw [hhX1_len, hS.len_hNext]; exact hAdS.hNextP
-  have h2t1_not_V : 2 * I.S.teNext + 1 ∉ I.slotsV := fun hm => by have := (hdllV.bounds _ hm).2; omega
-  have h2t1_pos : 1 ≤ 2 * I.S.teNext + 1 := by omega
-  have h2t1_lt : 2 * I.S.teNext + 1 < 2 * (I.S.teNext + 1) := by omega
+  have h2t1_not_V : 2 * I.S.teNext + 1 ∉ I.slotsV := fun hm => by have := (hdllV.bounds _ hm).2; wr_omega
+  have h2t1_pos : 1 ≤ 2 * I.S.teNext + 1 := by wr_omega
+  have h2t1_lt : 2 * I.S.teNext + 1 < 2 * (I.S.teNext + 1) := by wr_omega
   have hv_lt_eh : I.vNew < nEdgeHead'.length := by rw [hnEH1_len, hS.len_nEdgeHead]; exact hvLt
-  have h2te_le_hN1 : 2 * (I.S.teNext + 1) ≤ hNode'.length := by rw [hhN1_eq, List.length_set, hS.len_hNode]; omega
-  have h2te_le_hP1 : 2 * (I.S.teNext + 1) ≤ hPrev'.length := by rw [hhP1_len, hS.len_hPrev]; omega
-  have h2te_le_hX1 : 2 * (I.S.teNext + 1) ≤ hNext'.length := by rw [hhX1_len, hS.len_hNext]; omega
+  have h2te_le_hN1 : 2 * (I.S.teNext + 1) ≤ hNode'.length := by rw [hhN1_eq, List.length_set, hS.len_hNode]; wr_omega
+  have h2te_le_hP1 : 2 * (I.S.teNext + 1) ≤ hPrev'.length := by rw [hhP1_len, hS.len_hPrev]; wr_omega
+  have h2te_le_hX1 : 2 * (I.S.teNext + 1) ≤ hNext'.length := by rw [hhX1_len, hS.len_hNext]; wr_omega
   sep_step from (nEdgeHead', hNode', hPrev', hNext', 2 * (I.S.teNext + 1), I.vNew,
     2 * I.S.teNext + 1, I.slotsV)
   clear hA_nEH1 hA_hN1 hA_hP1 hA_hX1 hdllV1 h2t1_not_V h2t1_pos h2t1_lt hv_lt_eh
@@ -525,9 +525,9 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
     rw [hnEH2_o I.uNew huvNe]
     exact validDLL_of_eq hdllU1 fun s hs => by
       rcases List.mem_cons.mp hs with rfl | hs
-      · exact hpres2 _ (by omega) (fun hm => by have := (hdllV.bounds _ hm).2; omega)
-      · exact hpres2 s (by have := (hdllU.bounds s hs).2; omega) (hdisjUV s hs)
-  set S1 : SBDState :=
+      · exact hpres2 _ (by wr_omega) (fun hm => by have := (hdllV.bounds _ hm).2; wr_omega)
+      · exact hpres2 s (by have := (hdllU.bounds s hs).2; wr_omega) (hdisjUV s hs)
+  wr_set S1 : SBDState :=
     { I.S with
       teNext := I.S.teNext + 1
       adhNext := I.S.adhNext + (I.St.teAdhSlots I.te).length
@@ -559,8 +559,8 @@ theorem sbdCopyOneIntEdgeMeta_meets {w : ℕ} {p : Program} {f copyAdhP linkHalf
        by dsimp only [S1]; rw [hhX2_len, hhX1_len, hS.len_hNext],
        hS.len_hTorsoE, by dsimp only [S1]; rw [‹aVD'.length = I.S.aVert.length›, hS.len_aVert],
        by dsimp only [S1]; rw [‹aND'.length = I.S.aNext.length›, hS.len_aNext],
-       hS.len_vGlob, hS.len_eToH, hS.len_gMark, hS.nodeNext_le, by dsimp only [S1]; omega,
-       by dsimp only [S1]; omega, by dsimp only [S1]; omega, by dsimp only [S1]; rw [hlenSt]; exact hadhCap,
+       hS.len_vGlob, hS.len_eToH, hS.len_gMark, hS.nodeNext_le, by dsimp only [S1]; wr_omega,
+       by dsimp only [S1]; wr_omega, by dsimp only [S1]; wr_omega, by dsimp only [S1]; rw [hlenSt]; exact hadhCap,
        hS.vNext_le, hS.hg_valid, hS.gMark_zero⟩
     refine ⟨hSV1, ⟨rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, by dsimp only [S1]; rw [hlenSt], rfl, rfl⟩,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,

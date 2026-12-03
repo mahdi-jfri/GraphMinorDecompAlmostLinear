@@ -103,14 +103,14 @@ lemma edgeCells_append (E F : List (ℕ × ℕ)) : edgeCells (E ++ F) = edgeCell
   simp [edgeCells]
 
 lemma edgeCells_length (E : List (ℕ × ℕ)) : (edgeCells E).length = 2 * E.length := by
-  rw [length_edgeCells]; omega
+  rw [length_edgeCells]; wr_omega
 
 /-- Two writes at the end of the written part of a list of zeros. -/
 lemma set_two_replicate (X : List ℕ) (m a c : ℕ) :
     ((X ++ List.replicate (m + 2) 0).set X.length a).set (X.length + 1) c =
       (X ++ [a, c]) ++ List.replicate m 0 := by
   rw [List.set_append_right _ _ (le_refl _), Nat.sub_self,
-    List.set_append_right _ _ (by simp), show X.length + 1 - X.length = 1 by omega]
+    List.set_append_right _ _ (by simp), show X.length + 1 - X.length = 1 by wr_omega]
   simp [List.replicate_succ]
 
 /-! ## The groups -/
@@ -162,7 +162,7 @@ lemma length_bucketsOf_le_flatten (G : ℕ → List ℕ) (u : ℕ) :
     have h1 := List.length_pos_of_ne_nil (hne C List.mem_cons_self)
     have h2 := ih fun C' h => hne C' (List.mem_cons_of_mem _ h)
     simp only [List.length_cons, List.flatten_cons, List.length_append]
-    omega
+    wr_omega
 
 /-- The adjacency lists of a list of pairs list their second entries, grouped by the first. -/
 lemma targets_adjOf_perm {E : List (ℕ × ℕ)} {n : ℕ} (hE : ∀ x ∈ E, x.1 < n) :
@@ -178,7 +178,7 @@ lemma targets_adjOf_perm {E : List (ℕ × ℕ)} {n : ℕ} (hE : ∀ x ∈ E, x.
         (targets m (adjOf (x :: E))).Perm (x.2 :: targets m (adjOf E)) := by
       intro m hm
       induction m with
-      | zero => omega
+      | zero => wr_omega
       | succ m ihm =>
         rw [targets_succ, targets_succ]
         by_cases hxm : x.1 = m
@@ -188,7 +188,7 @@ lemma targets_adjOf_perm {E : List (ℕ × ℕ)} {n : ℕ} (hE : ∀ x ∈ E, x.
             intro u hu
             have hun : u < m := List.mem_range.mp hu
             simp only [adjOf, List.filter_cons]
-            have : decide (x.1 = u) = false := by simp; omega
+            have : decide (x.1 = u) = false := by simp; wr_omega
             simp [this]
           have hb : adjOf (x :: E) m = x.2 :: adjOf E m := by
             simp [adjOf, List.filter_cons, hxm]
@@ -197,7 +197,7 @@ lemma targets_adjOf_perm {E : List (ℕ × ℕ)} {n : ℕ} (hE : ∀ x ∈ E, x.
         · have hb : adjOf (x :: E) m = adjOf E m := by
             simp [adjOf, List.filter_cons, hxm]
           rw [hb]
-          exact (ihm (by omega)).append_right _
+          exact (ihm (by wr_omega)).append_right _
     exact (hstep n hx).trans ((ih hE').cons _)
 
 /-! ## The loop over the labels -/
@@ -242,8 +242,8 @@ theorem scKeys_meets {w : ℕ} {p : Program} {f ekP : ℕ}
   sep_enter ⟨L, S, A, ep, lab⟩ with hok hsub hlab hlt haP hkP
   have hok' := hok
   obtain ⟨hV, he, hbw, hdesc, -, -, -, -⟩ := hok'
-  set b := (S.toHGraph.inc ep).card with hb_def
-  set vsp := slotVerts S ep with hvsp
+  wr_set b := (S.toHGraph.inc ep).card with hb_def
+  wr_set vsp := slotVerts S ep with hvsp
   have hkw : ∀ Q : ℕ → Bool, posKey vsp Q < 2 ^ b := fun Q =>
     lt_of_lt_of_le (posKey_lt _ _) (by rw [hvsp, length_slotVerts hV he])
   rw [← keyArr_zero S.toHGraph vsp A lab A.length]
@@ -253,7 +253,7 @@ theorem scKeys_meets {w : ℕ} {p : Program} {f ekP : ℕ}
       [hgAssn L S, Assn.list aP A, Assn.list labP lab,
         Assn.list kP (keyArr S.toHGraph vsp A lab A.length i)]⟩) with ⟨e0, x0, l0, y0⟩
   · have hAi : A[i] ∈ S.toHGraph.edges := hsub _ (List.getElem_mem hhi)
-    have hil : i < lab.length := by omega
+    have hil : i < lab.length := by wr_omega
     have hlg : lab[i] = lab.getD i 0 := (List.getD_eq_getElem _ _ hil).symm
     have hl := hlt i hhi
     have hAg : A[i] = A.getD i 0 := (List.getD_eq_getElem _ _ hhi).symm
@@ -275,10 +275,10 @@ theorem scKeys_meets {w : ℕ} {p : Program} {f ekP : ℕ}
     sep_run
     all_goals first
       | (rw [hx, hy, ← List.getD_eq_getElem _ 0 hlk, hAg]; exact hset)
-      | (rw [hds]; push_cast; nlinarith)
+      | (rw [hds]; push_cast; wr_nlinarith)
   · rw [List.drop_length]
     sep_run
-  · simp only [List.drop_zero, Nat.sub_zero]; push_cast; ring_nf; omega
+  · simp only [List.drop_zero, Nat.sub_zero]; push_cast; ring_nf; wr_omega
 
 /-! ## The loop that writes the pairs -/
 
@@ -324,17 +324,17 @@ theorem scPairs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       [Assn.list aP A, Assn.list labP lab, Assn.list kP K,
         Assn.list pP (edgeCells (pairList K A lab i) ++
           List.replicate (2 * (A.length - i)) 0)]⟩) with ⟨l0, y0, e0⟩
-  · have hil : i < lab.length := by omega
+  · have hil : i < lab.length := by wr_omega
     have hlg : lab[i] = lab.getD i 0 := (List.getD_eq_getElem _ _ hil).symm
     have hl := hlt i hhi
     have hAg : A[i] = A.getD i 0 := (List.getD_eq_getElem _ _ hhi).symm
     have hXl : (edgeCells (pairList K A lab i)).length = 2 * i := by
       rw [edgeCells_length, length_pairList]
-    have hrep : 2 * (A.length - i) = 2 * (A.length - (i + 1)) + 2 := by omega
+    have hrep : 2 * (A.length - i) = 2 * (A.length - (i + 1)) + 2 := by wr_omega
     rw [hrep]
     have hlen2 : (edgeCells (pairList K A lab i) ++
         List.replicate (2 * (A.length - (i + 1)) + 2) 0).length = 2 * A.length := by
-      simp only [List.length_append, hXl, List.length_replicate]; omega
+      simp only [List.length_append, hXl, List.length_replicate]; wr_omega
     have hKg : K[lab.getD i 0]'hl = K.getD (lab.getD i 0) 0 := (List.getD_eq_getElem _ _ hl).symm
     have hfin := set_two_replicate' hXl (2 * (A.length - (i + 1))) (K.getD (lab.getD i 0) 0)
       (A.getD i 0)
@@ -352,7 +352,7 @@ theorem scPairs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     sep_run
     all_goals first
       | (rw [hy, hnext, ← hfin, hKg, hAg])
-      | omega
+      | wr_omega
   · rw [Nat.sub_self, Nat.mul_zero, List.replicate_zero, List.append_nil]
     sep_run
 
@@ -390,13 +390,13 @@ lemma length_bucketsOf_mono (G : ℕ → List ℕ) {u v : ℕ} (h : u ≤ v) :
   | zero => rw [Nat.le_zero.mp h]
   | succ v ih =>
     rcases Nat.lt_or_ge u (v + 1) with h1 | h1
-    · have := ih (by omega)
-      rw [bucketsOf_succ, List.length_append]; omega
-    · rw [show u = v + 1 by omega]
+    · have := ih (by wr_omega)
+      rw [bucketsOf_succ, List.length_append]; wr_omega
+    · rw [show u = v + 1 by wr_omega]
 
 lemma set_len_append_drop {L zs : List ℕ} {i : ℕ} (hL : L.length = i) (hi : i < zs.length)
     (v : ℕ) : (L ++ zs.drop i).set i v = (L ++ [v]) ++ zs.drop (i + 1) := by
-  rw [List.set_append_right _ _ (by omega), hL, Nat.sub_self, List.drop_eq_getElem_cons hi,
+  rw [List.set_append_right _ _ (by wr_omega), hL, Nat.sub_self, List.drop_eq_getElem_cons hi,
     List.set_cons_zero]
   simp
 
@@ -412,15 +412,15 @@ theorem scEnds_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       [Assn.list hd (offsets nb G),
         Assn.list outP (pwEnds 0 (bucketsOf G u) ++ o.drop (bucketsOf G u).length)]⟩)
     with ⟨s0, s1⟩
-  · have hl0 : (offsets nb G).getD u 0 = start G u := offsets_getD G (by omega)
-    have hl1 : (offsets nb G).getD (u + 1) 0 = start G (u + 1) := offsets_getD G (by omega)
+  · have hl0 : (offsets nb G).getD u 0 = start G u := offsets_getD G (by wr_omega)
+    have hl1 : (offsets nb G).getD (u + 1) 0 = start G (u + 1) := offsets_getD G (by wr_omega)
     have hlo : (offsets nb G).length = nb + 1 := length_offsets nb G
-    have hg0 : (offsets nb G)[u]'(by omega) = start G u := by
+    have hg0 : (offsets nb G)[u]'(by wr_omega) = start G u := by
       rw [← List.getD_eq_getElem _ 0]; exact hl0
-    have hg1 : (offsets nb G)[u + 1]'(by omega) = start G (u + 1) := by
+    have hg1 : (offsets nb G)[u + 1]'(by wr_omega) = start G (u + 1) := by
       rw [← List.getD_eq_getElem _ 0]; exact hl1
     have hss := start_succ G u
-    have hmono := length_bucketsOf_mono G (show u + 1 ≤ nb by omega)
+    have hmono := length_bucketsOf_mono G (show u + 1 ≤ nb by wr_omega)
     have hsu := bucketsOf_succ G u
     have hfl := length_flatten_bucketsOf G u
     sep_step
@@ -431,12 +431,12 @@ theorem scEnds_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     · -- A non-empty list: write its end.
       have hne : (G u).isEmpty = false := by
         cases h : (G u) with
-        | nil => simp [h] at hss; omega
+        | nil => simp [h] at hss; wr_omega
         | cons _ _ => rfl
       rw [hne] at hsu
       simp only [Bool.false_eq_true, ↓reduceIte] at hsu
       have hlt' : (bucketsOf G u).length < o.length := by
-        rw [hsu, List.length_append] at hmono; simp at hmono; omega
+        rw [hsu, List.length_append] at hmono; simp at hmono; wr_omega
       have hpl : (pwEnds 0 (bucketsOf G u)).length = (bucketsOf G u).length := length_pwEnds _ _
       have hset := set_len_append_drop hpl hlt' (start G (u + 1))
       have hend : pwEnds 0 (bucketsOf G (u + 1)) =
@@ -450,18 +450,18 @@ theorem scEnds_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       all_goals first
         | (subst_vars; rw [hset, hend, hlen1])
         | (rw [hlen1])
-        | omega
+        | wr_omega
     · -- An empty list: nothing to write.
       have he : (G u).isEmpty = true := by
         cases h : (G u) with
         | nil => rfl
-        | cons _ _ => simp [h] at hss; omega
+        | cons _ _ => simp [h] at hss; wr_omega
       rw [he] at hsu
       simp only [↓reduceIte, List.append_nil] at hsu
       sep_run
       all_goals first
         | rw [hsu]
-        | omega
+        | wr_omega
   · sep_run
 
 /-! ## The groups are the unions of internal components with the same boundary -/

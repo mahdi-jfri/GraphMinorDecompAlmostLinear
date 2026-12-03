@@ -95,18 +95,18 @@ theorem growNodeSetup_meets {w : ℕ} {p : Program} {f markP incP bucketsP : ℕ
     cases E <;> simp [splitWords, splitDrawingWords, suffix, List.append_assoc]
   have hprel : (encList K).length ≤ (splitWords K edges E).length := by
     rw [henc, List.length_append]
-    omega
-  have hkfit : s + (encList K).length < 2 ^ w := by omega
+    wr_omega
+  have hkfit : s + (encList K).length < 2 ^ w := by wr_omega
   have hmLen : M.length = J.n := growCentreMask_length ..
   have hmask := markSet_growCentreMask hK hX
   have hiDef : I = J.n + 1 + (J.m + J.m) + (J.m + J.m) := rfl
   have hsDef : growNodeSetupTank J = J.n + (I + B) := rfl
   have hfit : h + J.n + I + B + bucketSpace J.n J.m J.n < 2 ^ w := by
     rw [hsDef] at hspace
-    omega
+    wr_omega
   have hj2 : j + 1 + 1 < 2 ^ w := by
     have hjl : 2 ≤ J.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   sep_apply list_encode_eq j J
   sep_step
   sep_step
@@ -121,9 +121,9 @@ theorem growNodeSetup_meets {w : ℕ} {p : Program} {f markP incP bucketsP : ℕ
   sep_step
   rw [ho]
   sep_step from (J, B)
-  have hwk : work = h + J.n + I := by rw [hiDef]; omega
+  have hwk : work = h + J.n + I := by rw [hiDef]; wr_omega
   rw [hwk]
-  have hspaceBase : h + growNodeSetupTank J = h + J.n + I + B := by rw [hsDef]; omega
+  have hspaceBase : h + growNodeSetupTank J = h + J.n + I + B := by rw [hsDef]; wr_omega
   rw [hspaceBase]
   sep_apply list_encode_eq j J
   sep_apply incAssn_eq (h + J.n) (h + J.n + J.n + 1) (h + J.n + J.n + 1 + (J.m + J.m)) J
@@ -170,8 +170,8 @@ theorem growNodeSetup_meets {w : ℕ} {p : Program} {f markP incP bucketsP : ℕ
     calc _ ≤ Assn.block h J.n * Assn.block (h + J.n) I *
               Assn.block cp (growCompSpace J.n J.m + bucketSpace J.n J.m J.n) := by gcongr
       _ = Assn.block h (growNodeSetupSpace J) := by
-          rw [block_merge_eq rfl, block_merge_eq (by dsimp only [cp]; omega)]
-          exact congrArg (Assn.block h) (by unfold growNodeSetupSpace growNodeSetupTank; omega)
+          rw [block_merge_eq rfl, block_merge_eq (by dsimp only [cp]; wr_omega)]
+          exact congrArg (Assn.block h) (by unfold growNodeSetupSpace growNodeSetupTank; wr_omega)
   sep_apply (show incAssn (h + J.n) (h + J.n + J.n + 1) (h + J.n + J.n + 1 + (J.m + J.m)) J *
       Assn.list cp L * growDead Dead = growDead DeadNode from hDeadNode_eq.symm)
   sep_run

@@ -39,7 +39,7 @@ namespace MinorDecomp
 lemma slBlock_tank (h u T : ℕ) (hu : u ≤ T) :
     Assn.block h u * Assn.tank (h + u) (T - u) ≤ Assn.block h T * $ ((T - u : ℕ) : ℤ) := by
   unfold Assn.tank
-  have e : T = u + (T - u) := by omega
+  have e : T = u + (T - u) := by wr_omega
   calc Assn.block h u * (Assn.free (h + u) (T - u) * $ ((T - u : ℕ) : ℤ))
       = (Assn.block h u * Assn.free (h + u) (T - u)) * $ ((T - u : ℕ) : ℤ) := by
         rw [mul_assoc]
@@ -85,7 +85,7 @@ lemma wcOff_slWl_le {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G)
         rw [wcW_slWl hD t₁ t₂ (Finset.mem_range.mp hu)]
         unfold TreeDecomp.slWeight
         have := D.vDist_lt_k hD.2.2.1 t₁ t₂ u
-        omega
+        wr_omega
     _ = D.k * G.n * (G.n + 1) := by
         rw [Finset.sum_const, Finset.card_range, smul_eq_mul]; ring
 
@@ -105,7 +105,7 @@ lemma slMinSpace_ge {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G)
   generalize slCutN G.n D.k = N₀ at *
   have h2 := Nat.mul_le_mul hN hN
   have h3 := Nat.mul_le_mul_left G.m h2
-  constructor <;> omega
+  constructor <;> wr_omega
 
 /-- The cost of `wcCut` does not depend on its arguments in memory. -/
 lemma wcCutCost_args (x : Flow.WcCutArg) (a b : List ℕ) : Flow.wcCutCost x a = Flow.wcCutCost x b :=
@@ -217,11 +217,11 @@ lemma slMinCost_le {x : SlMinArg} (hG : x.G.IsValid) (hD : x.D.IsTreeDecompositi
     have h2 := Nat.mul_le_mul hN hN
     have h3 := Nat.mul_le_mul_left x.G.m h2
     have h4 : N + m' + x.G.m + x.G.n + 1 ≤ N₀ + x.G.m * (N₀ * N₀) + x.G.m + x.G.n + 1 := by
-      omega
+      wr_omega
     exact Nat.mul_le_mul (Nat.mul_le_mul_left 1500 (Nat.add_le_add_right hN 1)) h4
   unfold slMinCost slMinBound
   rw [← hT]
-  linarith
+  wr_linarith
 
 set_option maxHeartbeats 1600000 in
 theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : ℕ}
@@ -239,12 +239,12 @@ theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : �
     (horr : Meets w p orr ((slOrSpec w).withCost fun x _ => 30 * x.1 + 20)) :
     Meets w p f ((slMinSpec w).withCost fun x _ => slMinCost x) := by
   sep_enter ⟨G, D, t₁, t₂, R, S, T⟩ with hG hD hfit hwc hfs hhT hw15
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   have hT : D.tree.IsTree := hD.2.2.1
   have hKn := hfit.mul_n
-  have hk : 1 ≤ D.k := by have := t₁.2; omega
-  have hKn' : D.k * G.n < 2 ^ w := by omega
-  have hnw : G.n < 2 ^ w := by nlinarith
+  have hk : 1 ≤ D.k := by have := t₁.2; wr_omega
+  have hKn' : D.k * G.n < 2 ^ w := by wr_omega
+  have hnw : G.n < 2 ^ w := by wr_nlinarith
   have hb₁ := TreeDecomp.bag_subset_range hD t₁
   have hb₂ := TreeDecomp.bag_subset_range hD t₂
   have hY₁ : D.bag t₁ ∩ R ⊆ Finset.range G.n := Finset.inter_subset_left.trans hb₁
@@ -270,13 +270,13 @@ theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : �
   sep_apply (free_le_tank h T)
   sep_step from (G.n, C)
   sep_apply (show Assn.tank h T = Assn.tank h (Flow.flowSpace G.n + (T - Flow.flowSpace G.n)) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (⟨G, wsMarks G.n (D.bag t₁ ∩ R), wsMarks G.n (D.bag t₂ ∩ ((Finset.range G.n \ R) ∪ S)),
     wsMarks G.n (Finset.range G.n \ C), 1, T - Flow.flowSpace G.n⟩ : Flow.FlowInput)
   obtain ⟨A, hout, hAn, hsep⟩ := slSepThrough_of_answer hY₁ hY₂ h_4 h_9
   subst hout
   have hAl : A.length + 3 ≤ 3 * G.n + 3 := by
-    have := h_8; simp [encList] at this; omega
+    have := h_8; simp [encList] at this; wr_omega
   have hfs' : Flow.flowSpace G.n = 14 * G.n + 5 := rfl
   have eR : List.replicate (wsMarks G.n R).length 0 = wsMarks G.n ∅ := by
     simp [wsMarks_empty, length_wsMarks]
@@ -293,7 +293,7 @@ theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : �
   sep_step from (G.n, (∅ : Finset ℕ), C)
   rw [Finset.empty_union]
   have hle : (1 :: encList [] ++ encList A).length ≤ Flow.flowSpace G.n := by
-    simp [encList, Flow.flowSpace]; omega
+    simp [encList, Flow.flowSpace]; wr_omega
   sep_apply (slBlock_join h (Flow.flowSpace G.n) hle)
   sep_apply (show Assn.block h (Flow.flowSpace G.n) =
     ⨆ L : List ℕ, ⌜L.length = Flow.flowSpace G.n⌝ * Assn.list h L from rfl)
@@ -304,7 +304,7 @@ theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : �
   sep_apply (free_le_tank h (Flow.flowSpace G.n))
   sep_apply (slTank_join h (Flow.flowSpace G.n) (T - Flow.flowSpace G.n))
   sep_apply (show Assn.tank h (Flow.flowSpace G.n + (T - Flow.flowSpace G.n)) = Assn.tank h T by
-    congr 1; omega)
+    congr 1; wr_omega)
   have e1 : List.replicate (wsMarks G.n C).length 0 = List.replicate G.n 0 := by
     simp [length_wsMarks]
   have e2 : List.replicate (wsMarks G.n (D.bag t₁ ∩ R)).length 0 = wsMarks G.n ∅ := by
@@ -331,7 +331,7 @@ theorem slMin_meets {w : ℕ} {p : Program} {f an anb wt cut fi cm fl sd orr : �
     simp only [slMinCost, SlMinArg.Y₁, SlMinArg.Y₂, length_wsMarks, List.length_nil, hL,
       Nat.cast_sub huT]
     push_cast
-    omega
+    wr_omega
   · exact ⟨h_4, hCmin, hsep⟩
 
 /-! ## The minimal witness -/

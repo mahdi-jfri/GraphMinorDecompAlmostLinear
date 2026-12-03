@@ -58,15 +58,15 @@ lemma refTorsoPhaseWords_mono {M w nX nX' c c' : ℕ} (hn : nX ≤ nX') (hc : c 
     refTorsoPhaseWords M w nX c ≤ refTorsoPhaseWords M w nX' c' := by
   have hb : refTorsoBud M nX c ≤ refTorsoBud M nX' c' := by
     unfold refTorsoBud
-    exact Nat.add_le_add (Nat.mul_le_mul_left _ (by omega)) (Nat.mul_le_mul_left _ (by omega))
+    exact Nat.add_le_add (Nat.mul_le_mul_left _ (by wr_omega)) (Nat.mul_le_mul_left _ (by wr_omega))
   have h1 := refShallowWordsB_mono (w := w) hb
   have h2 : refTorsoLookupWords w nX (refTorsoBud M nX c) ≤
       refTorsoLookupWords w nX' (refTorsoBud M nX' c') := by
     unfold refTorsoLookupWords
     have := Nat.mul_le_mul_right ((9 * w + 9) * (9 * w + 9)) (Nat.mul_le_mul_left 4 hb)
-    omega
+    wr_omega
   unfold refTorsoPhaseWords refTorsoScrWords
-  omega
+  wr_omega
 
 /-! ## The procedure -/
 
@@ -255,14 +255,14 @@ lemma refFront_memLo {hp capRaw nX pOutPar : ℕ} {G : Graph} (hm : G.m ≤ capR
       Assn.block hp (pOutPar - hp) := by
     unfold refTorsoHs at hle ⊢
     rw [refBlock_cat (a := hp) (b := hp + 2 + 2 * G.m) (n := 2 * G.m + 2)
-        (k := 2 * (capRaw - G.m)) (by omega),
+        (k := 2 * (capRaw - G.m)) (by wr_omega),
       refBlock_cat (a := hp) (b := hp + (2 + 2 * capRaw)) (n := 2 * G.m + 2 + 2 * (capRaw - G.m))
-        (k := refTorsoScrWords nX capRaw) (by omega),
+        (k := refTorsoScrWords nX capRaw) (by wr_omega),
       refBlock_cat (a := hp) (b := hp + (2 + 2 * capRaw) + refTorsoScrWords nX capRaw)
         (n := 2 * G.m + 2 + 2 * (capRaw - G.m) + refTorsoScrWords nX capRaw)
-        (k := pOutPar - (hp + (2 + 2 * capRaw) + refTorsoScrWords nX capRaw)) (by omega)]
+        (k := pOutPar - (hp + (2 + 2 * capRaw) + refTorsoScrWords nX capRaw)) (by wr_omega)]
     congr 1
-    omega
+    wr_omega
   rw [← h2]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 le_rfl) le_rfl)
     le_rfl
@@ -290,20 +290,20 @@ lemma refFront_memHi {e0 e c nX bb t r a S : ℕ} {dep top edges : List ℕ}
         Assn.block t r =
       Assn.block e0 (t + r - e0) := by
     simp only [← mul_assoc]
-    rw [refBlock_cat (a := e0) (b := e) (n := e - e0) (k := c) (by omega),
-      refBlock_cat (a := e0) (b := e + c) (n := e - e0 + c) (k := c) (by omega),
-      refBlock_cat (a := e0) (b := e + c + c) (n := e - e0 + c + c) (k := c) (by omega),
-      refBlock_cat (a := e0) (b := e + c + c + c) (n := e - e0 + c + c + c) (k := nX) (by omega),
+    rw [refBlock_cat (a := e0) (b := e) (n := e - e0) (k := c) (by wr_omega),
+      refBlock_cat (a := e0) (b := e + c) (n := e - e0 + c) (k := c) (by wr_omega),
+      refBlock_cat (a := e0) (b := e + c + c) (n := e - e0 + c + c) (k := c) (by wr_omega),
+      refBlock_cat (a := e0) (b := e + c + c + c) (n := e - e0 + c + c + c) (k := nX) (by wr_omega),
       refBlock_cat (a := e0) (b := e + c + c + c + nX) (n := e - e0 + c + c + c + nX)
-        (k := c * bb) (by omega),
+        (k := c * bb) (by wr_omega),
       refBlock_cat (a := e0) (b := e + c + c + c + nX + c * bb)
         (n := e - e0 + c + c + c + nX + c * bb) (k := t - (e + c + c + c + nX + c * bb))
-        (by omega),
+        (by wr_omega),
       refBlock_cat (a := e0) (b := t)
         (n := e - e0 + c + c + c + nX + c * bb + (t - (e + c + c + c + nX + c * bb))) (k := r)
-        (by omega)]
+        (by wr_omega)]
     congr 1
-    omega
+    wr_omega
   rw [← h3]
   calc _ = Assn.block e0 (e - e0) * Assn.block e c * Assn.block (e + c) c *
         (Assn.list (e + c + c) dep * Assn.list (e + c + c + c) top *
@@ -334,7 +334,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
       Assn.block pTabs (refZetaTabWords d.k d.h) *
       Assn.block (pTabs + refZetaTabWords d.k d.h) (refFrontTorsoMax d.M d.k d.h d.s.n) from
     Assn.block_add _ _ _)
-  have hwsCl : pTabs + refClosureWords d.k d.h d.s.n d.m d.Wl.length < 2 ^ ws := by omega
+  have hwsCl : pTabs + refClosureWords d.k d.h d.s.n d.m d.Wl.length < 2 ^ ws := by wr_omega
   sep_step from d with hAnd hAmem hAlen hisL hfin
   sep_apply (Assn.block_add pTabs (refZetaTabWords d.k d.h)
     (refFrontTorsoMax d.M d.k d.h d.s.n)).symm
@@ -343,33 +343,33 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
   have hMvE : refFrontMv d.k = d.h.cCl + d.h.ell_aut + 1 := by
     unfold refFrontMv clMaxVerts; rw [hcCl, hell]
   have hMv2 : refFrontMv d.k * refFrontMv d.k ≤ refClosureWords d.k d.h d.s.n d.m d.Wl.length := by
-    unfold refClosureWords refFrontMv clMaxVerts; dsimp only; omega
+    unfold refClosureWords refFrontMv clMaxVerts; dsimp only; wr_omega
   have hkMv : 2 * d.k + 1 ≤ refFrontMv d.k := by
-    unfold refFrontMv clMaxVerts dynEllAut leanDynWidth; omega
+    unfold refFrontMv clMaxVerts dynEllAut leanDynWidth; wr_omega
   have hMv1 : refFrontMv d.k ≤ refFrontMv d.k * refFrontMv d.k :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hcapB : (A.length + d.Wl.length) * (refFrontMv d.k * refFrontMv d.k) ≤
       refFrontTorsoMax d.M d.k d.h d.s.n := by
     have h1 : (A.length + d.Wl.length) * (refFrontMv d.k * refFrontMv d.k) ≤
         3 * d.h.cap * (refFrontMv d.k * refFrontMv d.k) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     unfold refFrontTorsoMax refTorsoPhaseWords
-    omega
+    wr_omega
   have hVW : refFrontTorsoMax d.M d.k d.h d.s.n ≤ refFrontVWords d.M d.k d.h d.s.n := by
-    unfold refFrontVWords; omega
+    unfold refFrontVWords; wr_omega
   have hW1 : 1 ≤ d.Wl.length := List.length_pos_iff.mpr hW.ne
   have hMvT : refFrontMv d.k * refFrontMv d.k ≤
       (A.length + d.Wl.length) * (refFrontMv d.k * refFrontMv d.k) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hW3 : 3 * d.Wl.length ≤ refClosureWords d.k d.h d.s.n d.m d.Wl.length := by
-    unfold refClosureWords; dsimp only; omega
+    unfold refClosureWords; dsimp only; wr_omega
   rw [hMvE] at hMv2 hkMv hMv1 hcapB hMvT
-  have hb0 : A.length + d.Wl.length < 2 ^ ws := by omega
-  have hb1 : 2 * d.h.k + 1 < 2 ^ ws := by omega
+  have hb0 : A.length + d.Wl.length < 2 ^ ws := by wr_omega
+  have hb1 : 2 * d.h.k + 1 < 2 ^ ws := by wr_omega
   have hb2 : (d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1) +
-      (d.h.cCl + d.h.ell_aut + 1) + 2 < 2 ^ ws := by omega
+      (d.h.cCl + d.h.ell_aut + 1) + 2 < 2 ^ ws := by wr_omega
   have hb3 : (A.length + d.Wl.length) *
-      ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)) < 2 ^ ws := by omega
+      ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)) < 2 ^ ws := by wr_omega
   sep_step -- nApp
   sep_step -- nX
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hnApp hnX
@@ -403,7 +403,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
       refFrontTorsoMax d.M d.k d.h d.s.n := by
     unfold refFrontTorsoMax
     rw [hMvE]
-    exact refTorsoPhaseWords_mono hnX (Nat.mul_le_mul_right _ (by omega))
+    exact refTorsoPhaseWords_mono hnX (Nat.mul_le_mul_right _ (by wr_omega))
   let TC := refFrontTC d hv' hW' pIsApp isAppF A tabsF lensF esOf qsOf
   have htcV' : TC.Valid ws := htcV
   have hord' : IsBottomUpDPOrder TC.ctx.AT TC.ctx.Tpref (A ++ d.Wl) := hord
@@ -430,7 +430,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     unfold refClosureWords; dsimp only
     rw [hrw]
     unfold clMaxVerts
-    omega
+    wr_omega
   have hwsT : (A ++ d.Wl).length + TC.ctx.cfg.cap * ((TC.ctx.ell + 1) * (TC.ctx.ell + 1)) +
       TC.ctx.cfg.cap * clStateRowWords TC.ctx.c TC.ctx.ell +
       clMaxVerts TC.ctx.c TC.ctx.ell * clMaxVerts TC.ctx.c TC.ctx.ell + TC.n +
@@ -444,7 +444,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     have hAW : A.length + d.Wl.length ≤ (A.length + d.Wl.length) *
         ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)) :=
       Nat.le_mul_of_pos_right _ (by positivity)
-    omega
+    wr_omega
   obtain ⟨hpreT, hcanT⟩ := refTorso_pre htcV' hord' hlamL' hlam' hmark' hraw hwsT
   have htwT : ∀ G : Graph, G.n = xToVF.length → G.IsSimple →
       (∀ a b, G.adj.Adj a b ↔ RefTorsoAdj (refTorsoIn TC (A ++ d.Wl) lamIdxF inXF xToVF vToXF
@@ -459,7 +459,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     hcanT i (by rw [List.length_map] at hi; exact hi)
   have hwsP : pTabs + 2 * refTorsoPhaseWords d.M (2 * d.k + 1) xToVF.length
       ((A.length + d.Wl.length) * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1))) +
-      512 < 2 ^ ws := by omega
+      512 < 2 ^ ws := by wr_omega
   sep_apply (show Assn.block pTabs (refZetaTabWords d.k d.h + refFrontTorsoMax d.M d.k d.h d.s.n) =
       Assn.block pTabs (refTorsoPhaseWords d.M (2 * d.k + 1) xToVF.length
         ((A.length + d.Wl.length) * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)))) *
@@ -469,7 +469,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
           refTorsoPhaseWords d.M (2 * d.k + 1) xToVF.length
             ((A.length + d.Wl.length) *
               ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)))) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   have hpreT' : RefCollectTorsoIn.Pre ws ⟨leanSmallClosureC d.k, dynEllAut d.k, d.h.cap, d.s.n,
       (A.length + d.Wl.length) * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)),
       (A ++ d.Wl).map d.nid, isAppF, d.a.bagLen, d.a.bag, d.a.edges, d.a.clState, lamIdxF, vToXF,
@@ -495,7 +495,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     have h4 : clMaxVerts TC.ctx.c TC.ctx.ell = d.h.cCl + d.h.ell_aut + 1 := hMvE'
     rw [h2, h3, h4] at h1
     calc xToVF.length ≤ (d.Wl.length + A.length) * (d.h.cCl + d.h.ell_aut + 1) := h1
-      _ ≤ 3 * d.Wl.length * (d.h.cCl + d.h.ell_aut + 1) := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ 3 * d.Wl.length * (d.h.cCl + d.h.ell_aut + 1) := Nat.mul_le_mul_right _ (by wr_omega)
   have hGadj : ∀ G : Graph, (∀ a b, G.adj.Adj a b ↔ RefTorsoAdj
         ⟨⟨leanSmallClosureC d.k, dynEllAut d.k, d.h.cap, d.s.n,
         (A.length + d.Wl.length) * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1)),
@@ -525,12 +525,12 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
         ((A.length + d.Wl.length) * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1))) ≤
         refTorsoPhaseWords d.M (2 * d.k + 1) (3 * d.Wl.length * (d.h.cCl + d.h.ell_aut + 1))
           (3 * d.Wl.length * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1))) :=
-      refTorsoPhaseWords_mono hXc (Nat.mul_le_mul_right _ (by omega))
+      refTorsoPhaseWords_mono hXc (Nat.mul_le_mul_right _ (by wr_omega))
     have h2 : (A.length + d.Wl.length) *
         ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1) + 1) ≤
         3 * d.Wl.length * ((d.h.cCl + d.h.ell_aut + 1) * (d.h.cCl + d.h.ell_aut + 1) + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
-    omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   clear hpreT hcanT htwT htcV hselL hlamL hlam htr hmark hlamOn htwX hmin htcV' hord' hlamL'
     hlam' htwX' hraw hcw hwsT hord hmark'
   sep_step from (⟨⟨⟨leanSmallClosureC d.k, dynEllAut d.k, d.h.cap, d.s.n,
@@ -547,7 +547,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
   clear ha1 ha2 ha3 ha4 ha5 ha6 ha7
   obtain ⟨hTopL, hDepL, hBLL, hBagLL, hEdgesL, hlvW⟩ := id hlv
   have hbs : d.h.ell_aut = 9 * (2 * d.k + 1) + 9 := by
-    rw [hell]; unfold dynEllAut leanDynWidth; omega
+    rw [hell]; unfold dynEllAut leanDynWidth; wr_omega
   sep_step -- pDepL
   sep_step -- pTopL
   sep_step -- pEdgesL
@@ -571,26 +571,26 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     rw [hGn]; exact hpm
   have hcB : d.h.cap * (dynEllAut d.k + 1) ≤
       d.h.cap * ((dynEllAut d.k + 1) * (dynEllAut d.k + 1)) :=
-    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
-  have hcB2 : d.h.cap ≤ d.h.cap * (dynEllAut d.k + 1) := Nat.le_mul_of_pos_right _ (by omega)
+    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by wr_omega))
+  have hcB2 : d.h.cap ≤ d.h.cap * (dynEllAut d.k + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hcB3 : (dynEllAut d.k + 1) * (dynEllAut d.k + 1) ≤
       d.h.cap * ((dynEllAut d.k + 1) * (dynEllAut d.k + 1)) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hB2 : dynEllAut d.k + 1 + 1 ≤ (dynEllAut d.k + 1) * (dynEllAut d.k + 1) := by
-    unfold dynEllAut leanDynWidth; nlinarith
+    unfold dynEllAut leanDynWidth; wr_nlinarith
   have hcB4 : d.h.cap * (dynEllAut d.k + 1) + d.h.cap ≤
       d.h.cap * ((dynEllAut d.k + 1) * (dynEllAut d.k + 1)) := by
     have := Nat.mul_le_mul_left d.h.cap hB2
     rw [Nat.mul_add, Nat.mul_one] at this
     exact this
   have hwP1 : pOutPar_1 + 4 * capOut_1 + capOut_1 * (9 * (2 * d.k + 1) + 9) < 2 ^ ws := by
-    omega
+    wr_omega
   have hwP2 : 2 * (d.h.cap * (dynEllAut d.k + 1)) + (d.Wl.map d.nid).length + d.h.cap + 16 <
       2 ^ ws := by
-    rw [List.length_map]; omega
+    rw [List.length_map]; wr_omega
   have hwP3 : d.h.cap * ((dynEllAut d.k + 1) * (dynEllAut d.k + 1)) + (d.Wl.map d.nid).length +
       (dynEllAut d.k + 1) * (dynEllAut d.k + 1) + 32 < 2 ^ ws := by
-    rw [List.length_map]; omega
+    rw [List.length_map]; wr_omega
   sep_step from (⟨d.Wl.map d.nid, d.a.bagLen, d.a.bag, vToXF, d.h.cap, dynEllAut d.k + 1, out,
     capOut_1, 9 * (2 * d.k + 1) + 9, G.n, topList, depList, edgesFlat, G.adj⟩ : RefPrefPhaseIn)
     with hq1 hq2 hq3 hprofL hrows
@@ -615,7 +615,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     (a := pOutPar_1 + 4 * capOut_1 + capOut_1 * d.h.ell_aut)
     (S := pTabs + refFrontVWords d.M d.k d.h d.s.n -
       (pOutPar_1 + 4 * capOut_1 + capOut_1 * d.h.ell_aut))
-    hDepL' hTopL' hEdgesL' hend1 hend3 (by omega) (by unfold refFrontVWords; omega))
+    hDepL' hTopL' hEdgesL' hend1 hend3 (by wr_omega) (by unfold refFrontVWords; wr_omega))
   -- The facts of the post.
   have hKle' : K ≤ leanBudget (C (2 * d.k + 3)) C' G := by
     rw [show 2 * d.k + 3 = 2 * d.k + 1 + 2 by ring]; exact hKle
@@ -626,8 +626,8 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
       G_simple := hGs, G_tw := htwT' G hGn hGs hGadjT, K_pos := hK1, K_le := hKle',
       ms_pos := hms1, ms_le := hmsle,
       capOut_le := hcapK, root_par := hroot
-      tabs_le := by unfold refTorsoHs at hhs; omega
-      end_le := by unfold refFrontVWords; omega
+      tabs_le := by unfold refTorsoHs at hhs; wr_omega
+      end_le := by unfold refFrontVWords; wr_omega
       shallow := hsh, prof_len := hprofL
       zeta := ⟨hv', hW', esOf, qsOf, hZ, hGadj G hGadjT,
         refFront_rowValid hv rfl hmarkL hsubX (pd := ⟨d.Wl.map d.nid, d.a.bagLen, d.a.bag, vToXF,
@@ -666,16 +666,16 @@ theorem refRefineFront_meetsO (Kc Kt Kp : ℕ) :
   refine ⟨Kc + Kt + Kp + 200, fun hf hKc hKt hKp =>
     (refRefineFront_meets hf hKc hKt hKp).withCost_mono fun d _ => ?_⟩
   unfold refFrontCost
-  have hc1 : 1 ≤ refFrontPrefCost d.k d.Wl.length := by unfold refFrontPrefCost; omega
-  set a := refClosurePhaseCost d
-  set b := refFrontTorsoCost d.M d.k d.Wl.length
-  set c := refFrontPrefCost d.k d.Wl.length
-  have ha : Kc * a ≤ Kc * (a + b + c) := Nat.mul_le_mul_left _ (by omega)
-  have hb : Kt * b ≤ Kt * (a + b + c) := Nat.mul_le_mul_left _ (by omega)
-  have hc : Kp * c ≤ Kp * (a + b + c) := Nat.mul_le_mul_left _ (by omega)
+  have hc1 : 1 ≤ refFrontPrefCost d.k d.Wl.length := by unfold refFrontPrefCost; wr_omega
+  wr_set a := refClosurePhaseCost d
+  wr_set b := refFrontTorsoCost d.M d.k d.Wl.length
+  wr_set c := refFrontPrefCost d.k d.Wl.length
+  have ha : Kc * a ≤ Kc * (a + b + c) := Nat.mul_le_mul_left _ (by wr_omega)
+  have hb : Kt * b ≤ Kt * (a + b + c) := Nat.mul_le_mul_left _ (by wr_omega)
+  have hc : Kp * c ≤ Kp * (a + b + c) := Nat.mul_le_mul_left _ (by wr_omega)
   have hR : (Kc + Kt + Kp + 200) * (a + b + c) =
       Kc * (a + b + c) + Kt * (a + b + c) + Kp * (a + b + c) + 200 * (a + b + c) := by ring
-  omega
+  wr_omega
 
 end RefFront
 

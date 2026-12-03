@@ -31,24 +31,24 @@ namespace MinorDecomp.Mso
 /-! ## Indexing helpers for `bagOffsets` and `D.bags.flatten` -/
 
 theorem bagOffsets_succ (D : TreeDecomp) {t : ℕ} (ht : t < D.k) :
-    (bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; omega) =
-      (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega) + (D.bags[t]'ht).length := by
-  rw [bagOffsets_getElem D (by omega), bagOffsets_getElem D (by omega)]
+    (bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; wr_omega) =
+      (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega) + (D.bags[t]'ht).length := by
+  rw [bagOffsets_getElem D (by wr_omega), bagOffsets_getElem D (by wr_omega)]
   rw [List.take_add_one, List.getElem?_eq_getElem ht, Option.toList_some,
     List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
 
 theorem bagOffsets_le_total (D : TreeDecomp) {t : ℕ} (ht : t ≤ D.k) :
-    (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega) ≤ bagTotalSize D := by
+    (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega) ≤ bagTotalSize D := by
   rw [bagOffsets_getElem D ht]
   unfold bagTotalSize
   have hsplit : D.bags = D.bags.take t ++ D.bags.drop t := (List.take_append_drop t D.bags).symm
   conv_rhs => rw [hsplit]
   rw [List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 theorem flatten_bags_slice (D : TreeDecomp) {t : ℕ} (ht : t < D.k) :
-    let bStart := (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega)
-    let bEnd := (bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; omega)
+    let bStart := (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega)
+    let bEnd := (bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; wr_omega)
     (D.bags.flatten.drop bStart).take (bEnd - bStart) = D.bags[t]'ht := by
   intro bStart bEnd
   have h1 : D.bags = D.bags.take t ++ D.bags[t]'ht :: D.bags.drop (t + 1) := by
@@ -57,11 +57,11 @@ theorem flatten_bags_slice (D : TreeDecomp) {t : ℕ} (ht : t < D.k) :
     rw [hdrop] at hsplit
     exact hsplit
   have hbs : bStart = (D.bags.take t).flatten.length := by
-    change (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega) = (D.bags.take t).flatten.length
-    rw [bagOffsets_getElem D (by omega), List.length_flatten]
+    change (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega) = (D.bags.take t).flatten.length
+    rw [bagOffsets_getElem D (by wr_omega), List.length_flatten]
   have hbe : bEnd - bStart = (D.bags[t]'ht).length := by
     have := bagOffsets_succ D ht
-    dsimp only [bStart, bEnd] at *; omega
+    dsimp only [bStart, bEnd] at *; wr_omega
   have hf : D.bags.flatten = (D.bags.take t).flatten ++ (D.bags[t]'ht ++ (D.bags.drop (t + 1)).flatten) := by
     conv_lhs => rw [h1]
     simp [List.flatten_append, List.flatten_cons]
@@ -69,18 +69,18 @@ theorem flatten_bags_slice (D : TreeDecomp) {t : ℕ} (ht : t < D.k) :
 
 theorem flatten_bags_getElem (D : TreeDecomp) {t j : ℕ} (ht : t < D.k)
     (hj : j < (D.bags[t]'ht).length) :
-    let bStart := (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega)
+    let bStart := (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega)
     D.bags.flatten[bStart + j]'(by
       rw [length_flatten_bags]
       have h1 := bagOffsets_succ D ht
-      have h2 := bagOffsets_le_total D (show t + 1 ≤ D.k by omega)
-      dsimp only [bStart]; omega) = (D.bags[t]'ht)[j]'hj := by
+      have h2 := bagOffsets_le_total D (show t + 1 ≤ D.k by wr_omega)
+      dsimp only [bStart]; wr_omega) = (D.bags[t]'ht)[j]'hj := by
   intro bStart
   have hsl := flatten_bags_slice D ht
   dsimp only [bStart] at hsl ⊢
-  have hget : ((D.bags.flatten.drop ((bagOffsets D)[t]'(by rw [length_bagOffsets]; omega))).take
-      ((bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; omega) -
-        (bagOffsets D)[t]'(by rw [length_bagOffsets]; omega)))[j]'(by rw [hsl]; exact hj) =
+  have hget : ((D.bags.flatten.drop ((bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega))).take
+      ((bagOffsets D)[t + 1]'(by rw [length_bagOffsets]; wr_omega) -
+        (bagOffsets D)[t]'(by rw [length_bagOffsets]; wr_omega)))[j]'(by rw [hsl]; exact hj) =
       (D.bags[t]'ht)[j]'hj := by
     simp only [hsl]
   rw [List.getElem_take, List.getElem_drop] at hget
@@ -102,7 +102,7 @@ private theorem getD_set_ne (xs : List ℕ) {i j : ℕ} (hne : i ≠ j) (v d : �
   by_cases hj : j < xs.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj,
       List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-! ## Pure functional greedy coloring -/
 
@@ -126,17 +126,17 @@ theorem firstZeroAux_spec (U : List ℕ) (fuel : ℕ) (hf : fuel ≤ U.length) :
   induction fuel with
   | zero =>
     dsimp only [firstZeroAux]
-    exact ⟨le_rfl, le_rfl, fun j h1 h2 => by omega, fun h => by omega⟩
+    exact ⟨le_rfl, le_rfl, fun j h1 h2 => by wr_omega, fun h => by wr_omega⟩
   | succ f ih =>
     dsimp only [firstZeroAux]
     split_ifs with h0
-    · refine ⟨le_rfl, by omega, fun j hj1 hj2 => by omega, fun _ => h0⟩
-    · have ⟨h1, h2, h3, h4⟩ := ih (by omega)
-      refine ⟨by omega, h2, ?_, h4⟩
+    · refine ⟨le_rfl, by wr_omega, fun j hj1 hj2 => by wr_omega, fun _ => h0⟩
+    · have ⟨h1, h2, h3, h4⟩ := ih (by wr_omega)
+      refine ⟨by wr_omega, h2, ?_, h4⟩
       intro j hj1 hj2
       by_cases hj : j = U.length - (f + 1)
       · subst hj; exact h0
-      · exact h3 j (by omega) hj2
+      · exact h3 j (by wr_omega) hj2
 
 theorem firstZero_spec (U : List ℕ) :
     firstZero U ≤ U.length ∧
@@ -151,8 +151,8 @@ theorem firstZero_lt_of_exists (U : List ℕ) (h : ∃ c < U.length, U.getD c 1 
   obtain ⟨c, hc, hzc⟩ := h
   have ⟨hle, hne, _⟩ := firstZero_spec U
   by_contra hge
-  have heq : firstZero U = U.length := by omega
-  exact hne c (by omega) hzc
+  have heq : firstZero U = U.length := by wr_omega
+  exact hne c (by wr_omega) hzc
 
 /-- Pure functional pass 1 on bag entries `xs`: mark colors of already-visited vertices. -/
 def markInheritedFold (visited col : List ℕ) (xs : List ℕ) (used bs : List ℕ) :
@@ -225,7 +225,7 @@ theorem markInheritedFold_spec (visited col xs : List ℕ) (kPlus1 : ℕ)
           (b.set (col.getD v 0) 1).getD c 0 = (u.set (col.getD v 0) 1).getD c 0 := by
         intro c hc
         by_cases hce : col.getD v 0 = c
-        · rw [hce, getD_set_self u (by omega), getD_set_self b (by omega)]
+        · rw [hce, getD_set_self u (by wr_omega), getD_set_self b (by wr_omega)]
           exact ⟨Or.inr rfl, rfl⟩
         · rw [getD_set_ne u hce, getD_set_ne b hce]
           exact hub c hc
@@ -236,7 +236,7 @@ theorem markInheritedFold_spec (visited col xs : List ℕ) (kPlus1 : ℕ)
       refine ⟨?_, hrc.2.1, hrc.2.2⟩
       rw [hrc.1]
       by_cases hce : col.getD v 0 = c
-      · rw [hce, getD_set_self u (by omega)]
+      · rw [hce, getD_set_self u (by wr_omega)]
         simp only [true_or, true_iff]
         right; exact ⟨v, List.mem_cons_self .., hvis, hce⟩
       · rw [getD_set_ne u hce]
@@ -339,35 +339,35 @@ theorem packBagListAux_eq_packTernary (bs : List ℕ) (hb : ∀ x ∈ bs, x < 3)
     (j : ℕ) (hj : j ≤ bs.length) :
     packBagListAux bs j =
       packTernary (fun i : Fin j =>
-        ⟨bs[bs.length - j + i.1]'(by omega), hb _ (List.getElem_mem _)⟩) := by
+        ⟨bs[bs.length - j + i.1]'(by wr_omega), hb _ (List.getElem_mem _)⟩) := by
   induction j with
   | zero => rfl
   | succ j ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     have hstep : packBagListAux bs (j + 1) =
         packBagListAux bs j + packBagListAux bs j + packBagListAux bs j +
           bs.getD (bs.length - 1 - j) 0 := rfl
     rw [hstep, hprev]
     simp only [packTernary]
-    have h0 : bs.getD (bs.length - 1 - j) 0 = bs[bs.length - (j + 1) + 0]'(by omega) := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      congr 1; omega
+    have h0 : bs.getD (bs.length - 1 - j) 0 = bs[bs.length - (j + 1) + 0]'(by wr_omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      congr 1; wr_omega
     rw [h0]
     have hfun : (fun i : Fin j =>
-        (⟨bs[bs.length - j + i.1]'(by omega), hb _ (List.getElem_mem _)⟩ : Fin 3)) =
+        (⟨bs[bs.length - j + i.1]'(by wr_omega), hb _ (List.getElem_mem _)⟩ : Fin 3)) =
         (fun i : Fin j =>
-        (⟨bs[bs.length - (j + 1) + i.succ.1]'(by omega), hb _ (List.getElem_mem _)⟩ : Fin 3)) := by
+        (⟨bs[bs.length - (j + 1) + i.succ.1]'(by wr_omega), hb _ (List.getElem_mem _)⟩ : Fin 3)) := by
       funext i; apply Fin.ext; dsimp only; congr 1
       have hi2 : i.1 < j := i.2
-      simp only [Fin.val_succ]; omega
+      simp only [Fin.val_succ]; wr_omega
     rw [hfun]
     simp only [Fin.val_zero]
-    omega
+    wr_omega
 
 theorem packBagList_eq_packTernary {k : ℕ} (bs : List ℕ) (hlen : bs.length = k + 1)
     (hb : ∀ x ∈ bs, x < 3) :
     packBagList bs =
-      packTernary (fun c : Fin (k + 1) => ⟨bs[c.1]'(by omega), hb _ (List.getElem_mem _)⟩) := by
+      packTernary (fun c : Fin (k + 1) => ⟨bs[c.1]'(by wr_omega), hb _ (List.getElem_mem _)⟩) := by
   unfold packBagList
   rw [packBagListAux_eq_packTernary bs hb bs.length le_rfl]
   have hcast : ∀ (n m : ℕ) (hnm : n = m) (f : Fin n → Fin 3) (g : Fin m → Fin 3),
@@ -376,7 +376,7 @@ theorem packBagList_eq_packTernary {k : ℕ} (bs : List ℕ) (hlen : bs.length =
     intro n m hnm; subst hnm; intro f g hfg
     congr 1; funext i; exact hfg i.1 i.2
   refine hcast bs.length (k + 1) hlen _ _ fun i hi => ?_
-  apply Fin.ext; dsimp only; congr 1; omega
+  apply Fin.ext; dsimp only; congr 1; wr_omega
 
 /-- Process one bag `t` in `colorAllBags`. -/
 def colorBagStep (k lv : ℕ) (D : TreeDecomp) (vLabel : List ℕ) (st : ColorState) (t : ℕ) :
@@ -428,7 +428,7 @@ theorem isLeftChain_congr {tLeft tLeft' : List ℕ} {maxNodes head : ℕ} {us : 
   | nil => exact hch
   | cons u rest ih =>
     obtain ⟨heq, hult, hrest⟩ := hch
-    refine ⟨heq, by omega, ?_⟩
+    refine ⟨heq, by wr_omega, ?_⟩
     rw [hag u (List.mem_cons_self ..)]
     exact ih hrest fun x hx => hag x (List.mem_cons_of_mem u hx)
 
@@ -490,9 +490,9 @@ structure ColorInv (L : LabelledGraph) (D : TreeDecomp) (lv le k maxNodes : ℕ)
     st.tLabel.getD (ord[j]'hjl) 0 =
       packTernary (fun c : Fin (k + 1) =>
         if ∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st.col.getD v.1 0 = c.1 ∧
-            st.birth.getD v.1 0 = ord[j]'hjl then ⟨2, by omega⟩
-        else if ∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st.col.getD v.1 0 = c.1 then ⟨1, by omega⟩
-        else ⟨0, by omega⟩)
+            st.birth.getD v.1 0 = ord[j]'hjl then ⟨2, by wr_omega⟩
+        else if ∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st.col.getD v.1 0 = c.1 then ⟨1, by wr_omega⟩
+        else ⟨0, by wr_omega⟩)
   unseen_left : ∀ t : Fin D.k, (∀ j < idx, ∀ hj : j < ord.length, ord[j]'hj ≠ t.1) →
     st.tLeft.getD t.1 0 = maxNodes
   vertChains : ∀ t : Fin D.k, ∃ vs : List (Fin L.graph.n),
@@ -517,23 +517,23 @@ theorem initColorState_inv (L : LabelledGraph) (D : TreeDecomp) (lv le k maxNode
   vis_bool v := Or.inl (getD_replicate v.2 0 0)
   vis_iff v := by
     simp only [initColorState, getD_replicate v.2 0 0, zero_ne_one, false_iff, not_exists]
-    intro j hj; omega
-  birth_lt v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  birth_seen v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  birth_mem v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  birth_anc v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  col_lt v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  col_inj_seen _ hj := by omega
-  vertNode_range v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  vertNode_inj u _ hu := by simp only [initColorState, getD_replicate u.2 0 0] at hu; omega
-  vertLabel v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; omega
-  bagLabel_seen _ hj := by omega
-  unseen_left t _ := getD_replicate (by omega : t.1 < maxNodes) maxNodes 0
+    intro j hj; wr_omega
+  birth_lt v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  birth_seen v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  birth_mem v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  birth_anc v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  col_lt v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  col_inj_seen _ hj := by wr_omega
+  vertNode_range v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  vertNode_inj u _ hu := by simp only [initColorState, getD_replicate u.2 0 0] at hu; wr_omega
+  vertLabel v hv := by simp only [initColorState, getD_replicate v.2 0 0] at hv; wr_omega
+  bagLabel_seen _ hj := by wr_omega
+  unseen_left t _ := getD_replicate (by wr_omega : t.1 < maxNodes) maxNodes 0
   vertChains t := by
     refine ⟨[], List.nodup_nil, fun v => ?_, ?_⟩
     · simp only [List.not_mem_nil, initColorState, getD_replicate v.2 0 0, zero_ne_one,
         false_and, iff_self]
-    · exact getD_replicate (by omega : t.1 < maxNodes) maxNodes 0
+    · exact getD_replicate (by wr_omega : t.1 < maxNodes) maxNodes 0
 
 /-- Inner invariant during pass 2 (`assignBornFold`) on bag `t = ord[idx]`. -/
 private structure InnerBagInv (L : LabelledGraph) (D : TreeDecomp) (lv le k maxNodes : ℕ)
@@ -615,19 +615,19 @@ private theorem firstZero_used_lt {L : LabelledGraph} {D : TreeDecomp} {lv le k 
   have hsub : Finset.range (k + 1) ⊆ S.image (fun u => st.col.getD u 0) := by
     intro c hc
     have hclt : c < k + 1 := Finset.mem_range.mp hc
-    have hne : st.used.getD c 1 ≠ 0 := hnone c (by omega)
+    have hne : st.used.getD c 1 ≠ 0 := hnone c (by wr_omega)
     have hget : st.used.getD c 0 = st.used.getD c 1 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     have hu1 : st.used.getD c 0 = 1 := by
       rcases (hinv.used_iff c hclt).2 with h0 | h1
-      · omega
+      · wr_omega
       · exact h1
     obtain ⟨u, hut, huv, huc⟩ := (hinv.used_iff c hclt).1.mp hu1
     exact Finset.mem_image.mpr ⟨u.1, Finset.mem_filter.mpr ⟨hut, huv⟩, huc⟩
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_range] at hcard
   have himg := Finset.card_image_le (f := fun u => st.col.getD u 0) (s := S)
-  omega
+  wr_omega
 
 /-- One step of `assignBornStep` preserves `InnerBagInv`. -/
 private theorem assignBornStep_preserves_inner
@@ -645,7 +645,7 @@ private theorem assignBornStep_preserves_inner
   let vf : Fin L.graph.n := ⟨v, hv_lt⟩
   unfold assignBornStep
   split_ifs with hv0
-  · set c := firstZero st.used
+  · wr_set c := firstZero st.used
     have hclt : c < k + 1 := firstZero_used_lt hW hinv (v := vf) hv_bag hv0
     have hc_free : st.used.getD c 0 = 0 := by
       have hz := (firstZero_spec st.used).2.2 (by rw [hinv.len_used]; exact hclt)
@@ -659,19 +659,19 @@ private theorem assignBornStep_preserves_inner
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, vf, hv0, zero_ne_one] at hmem
       have := Finset.card_lt_card hsub
       simpa [Fintype.card_fin] using this
-    have hnxt_lt : st.nxt < maxNodes := by have := hinv.nxt_eq; omega
-    have hnxt_ge_k : D.k ≤ st.nxt := by have := hinv.nxt_eq; omega
-    have ht_lt : t.1 < maxNodes := by omega
-    have ht_ne_nxt : t.1 ≠ st.nxt := by omega
+    have hnxt_lt : st.nxt < maxNodes := by have := hinv.nxt_eq; wr_omega
+    have hnxt_ge_k : D.k ≤ st.nxt := by have := hinv.nxt_eq; wr_omega
+    have ht_lt : t.1 < maxNodes := by wr_omega
+    have ht_ne_nxt : t.1 ≠ st.nxt := by wr_omega
     have hv0_st0 : st0.visited.getD v 0 = 0 := by
       rcases h0_bool vf with h0 | h1
       · exact h0
-      · have h1' := hinv.vis_mono vf h1; dsimp only [vf] at h1'; omega
+      · have h1' := hinv.vis_mono vf h1; dsimp only [vf] at h1'; wr_omega
     have hc_not_used : ∀ u : Fin L.graph.n, u.1 ∈ D.bag t → st.visited.getD u.1 0 = 1 →
         st.col.getD u.1 0 ≠ c := by
       intro u hut huv huc
       have h1 : st.used.getD c 0 = 1 := (hinv.used_iff c hclt).1.mpr ⟨u, hut, huv, huc⟩
-      omega
+      wr_omega
     have hfilt_eq : ((Finset.univ : Finset (Fin L.graph.n)).filter fun u => (st.visited.set v 1).getD u.1 0 = 1) =
         insert vf ((Finset.univ : Finset (Fin L.graph.n)).filter fun u => st.visited.getD u.1 0 = 1) := by
       ext u
@@ -685,7 +685,7 @@ private theorem assignBornStep_preserves_inner
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, vf, hv0, zero_ne_one, not_false_eq_true]
     have hnxt_eq' : st.nxt + 1 = D.k + ((Finset.univ : Finset (Fin L.graph.n)).filter
         fun u => (st.visited.set v 1).getD u.1 0 = 1).card := by
-      rw [hfilt_eq, Finset.card_insert_of_notMem hvf_not_filt, hinv.nxt_eq]; omega
+      rw [hfilt_eq, Finset.card_insert_of_notMem hvf_not_filt, hinv.nxt_eq]; wr_omega
     have hcol_lt' : ∀ u : Fin L.graph.n, (st.visited.set v 1).getD u.1 0 = 1 → (st.col.set v c).getD u.1 0 < k + 1 := by
       intro u hu
       by_cases huv : u.1 = v
@@ -725,7 +725,7 @@ private theorem assignBornStep_preserves_inner
           · simp only [List.mem_singleton] at h2; subst h2
             rw [getD_set_self st.visited (by rw [hinv.len_vis]; exact hv_lt)]
         old_unchanged := fun u hu0 => by
-          have hne : v ≠ u.1 := fun h => by rw [h] at hv0_st0; omega
+          have hne : v ≠ u.1 := fun h => by rw [h] at hv0_st0; wr_omega
           rw [getD_set_ne st.birth hne, getD_set_ne st.col hne, getD_set_ne st.vertNode hne]
           exact hinv.old_unchanged u hu0
         new_birth := fun u hu0 hu1 => by
@@ -765,7 +765,7 @@ private theorem assignBornStep_preserves_inner
             rw [(hinv.used_iff c' hc').1]
             constructor
             · rintro ⟨u, hut, huv, huc⟩
-              have hne : v ≠ u.1 := fun h => by rw [← h] at huv; omega
+              have hne : v ≠ u.1 := fun h => by rw [← h] at huv; wr_omega
               exact ⟨u, hut, by rw [getD_set_ne st.visited hne]; exact huv,
                 by rw [getD_set_ne st.col hne]; exact huc⟩
             · rintro ⟨u, hut, huv, huc⟩
@@ -795,7 +795,7 @@ private theorem assignBornStep_preserves_inner
                 (st.col.set v c).getD u.1 0 = c' ∧ (st.birth.set v t.1).getD u.1 0 = t.1) := by
               constructor
               · rintro ⟨u, hut, huv, huc, hub⟩
-                have hne : v ≠ u.1 := fun h => by rw [← h] at huv; omega
+                have hne : v ≠ u.1 := fun h => by rw [← h] at huv; wr_omega
                 exact ⟨u, hut, by rw [getD_set_ne st.visited hne]; exact huv,
                   by rw [getD_set_ne st.col hne]; exact huc,
                   by rw [getD_set_ne st.birth hne]; exact hub⟩
@@ -813,7 +813,7 @@ private theorem assignBornStep_preserves_inner
                 (st.col.set v c).getD u.1 0 = c') := by
               constructor
               · rintro ⟨u, hut, huv, huc⟩
-                have hne : v ≠ u.1 := fun h => by rw [← h] at huv; omega
+                have hne : v ≠ u.1 := fun h => by rw [← h] at huv; wr_omega
                 exact ⟨u, hut, by rw [getD_set_ne st.visited hne]; exact huv,
                   by rw [getD_set_ne st.col hne]; exact huc⟩
               · rintro ⟨u, hut, huv, huc⟩
@@ -839,18 +839,18 @@ private theorem assignBornStep_preserves_inner
             · rw [hu, getD_set_self st.vertNode (by rw [hinv.len_vertNode]; exact hv_lt),
                 getD_set_ne st.vertNode (Ne.symm hw)] at heq
               rw [getD_set_ne st.visited (Ne.symm hw)] at hwv
-              have := (hinv.vertNode_range w hwv).2; omega
+              have := (hinv.vertNode_range w hwv).2; wr_omega
           · by_cases hw : w.1 = v
             · rw [hw, getD_set_self st.vertNode (by rw [hinv.len_vertNode]; exact hv_lt),
                 getD_set_ne st.vertNode (Ne.symm hu)] at heq
               rw [getD_set_ne st.visited (Ne.symm hu)] at huv
-              have := (hinv.vertNode_range u huv).2; omega
+              have := (hinv.vertNode_range u huv).2; wr_omega
             · rw [getD_set_ne st.visited (Ne.symm hu)] at huv
               rw [getD_set_ne st.visited (Ne.symm hw)] at hwv
               rw [getD_set_ne st.vertNode (Ne.symm hu), getD_set_ne st.vertNode (Ne.symm hw)] at heq
               exact hinv.vertNode_inj u w huv hwv heq
         tLabel_old := fun i hi => by
-          rw [getD_set_ne st.tLabel (by have := hinv.nxt_ge; omega)]
+          rw [getD_set_ne st.tLabel (by have := hinv.nxt_ge; wr_omega)]
           exact hinv.tLabel_old i hi
         vertLabel := fun u hu hvl hlv => by
           simp only [codeVert]
@@ -865,17 +865,17 @@ private theorem assignBornStep_preserves_inner
           · rw [getD_set_ne st.visited (Ne.symm huv)] at hu
             have hvn_lt : st.vertNode.getD u.1 0 < st.nxt := (hinv.vertNode_range u hu).2
             rw [getD_set_ne st.vertNode (Ne.symm huv),
-              getD_set_ne st.tLabel (by omega),
+              getD_set_ne st.tLabel (by wr_omega),
               getD_set_ne st.col (Ne.symm huv)]
             exact hinv.vertLabel u hu hvl hlv
         tLeft_other := fun i hi hit => by
-          have hine : st.nxt ≠ i := by have := hinv.nxt_ge; omega
+          have hine : st.nxt ≠ i := by have := hinv.nxt_ge; wr_omega
           rw [getD_set_ne _ (Ne.symm hit), getD_set_ne _ hine]
           exact hinv.tLeft_other i hi hit
         chain_t := by
           obtain ⟨vs, hnd, hmem, hch⟩ := hinv.chain_t
           have hvf_not : vf ∉ vs := fun h => by
-            have h2 := ((hmem vf).mp h).2; dsimp only [vf] at h2; omega
+            have h2 := ((hmem vf).mp h).2; dsimp only [vf] at h2; wr_omega
           have hmap_eq : vs.map (fun u : Fin L.graph.n => (st.vertNode.set v st.nxt).getD u.1 0) =
               vs.map (fun u : Fin L.graph.n => st.vertNode.getD u.1 0) := by
             refine List.map_congr_left fun u hu => ?_
@@ -886,13 +886,13 @@ private theorem assignBornStep_preserves_inner
             intro u hu heq
             have h1 := ((hmem u).mp hu).2
             have := (hinv.vertNode_range u h1).2
-            omega
+            wr_omega
           have ht_not : t.1 ∉ vs.map (fun u : Fin L.graph.n => st.vertNode.getD u.1 0) := by
             simp only [List.mem_map, not_exists, not_and]
             intro u hu heq
             have h1 := ((hmem u).mp hu).2
             have := (hinv.vertNode_range u h1).1
-            omega
+            wr_omega
           refine ⟨vf :: vs, List.nodup_cons.mpr ⟨hvf_not, hnd⟩, fun u => ?_, ?_⟩
           · simp only [List.mem_cons]
             constructor
@@ -951,12 +951,12 @@ private theorem assignBornFold_take_inner
   induction i with
   | zero => simpa [assignBornFold] using hinit
   | succ i ih =>
-    have hlt : i < (D.bags.getD t.1 []).length := by omega
+    have hlt : i < (D.bags.getD t.1 []).length := by wr_omega
     rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some]
     simp only [assignBornFold, List.foldl_append, List.foldl_cons, List.foldl_nil]
     have hv_bag : (D.bags.getD t.1 [])[i]'hlt ∈ D.bag t := by
       simp [TreeDecomp.bag, List.getElem_mem hlt]
-    exact assignBornStep_preserves_inner hL hD hW hmax h0_bool (ih (by omega)) hv_bag
+    exact assignBornStep_preserves_inner hL hD hW hmax h0_bool (ih (by wr_omega)) hv_bag
 
 /-- One outer step `colorBagStep` preserves `ColorInv` and ensures `AssignBornSafe`! -/
 theorem colorBagStep_preserves_inv
@@ -973,20 +973,20 @@ theorem colorBagStep_preserves_inv
         R.depth ⟨ord[j]'hj, hord_lt _ (List.getElem_mem hj)⟩)
     (hidx : idx < D.k)
     (hinv : ColorInv L D lv le k maxNodes R ord idx st) :
-    let t : Fin D.k := ⟨ord[idx]'(by omega), hord_lt _ (List.getElem_mem _)⟩
+    let t : Fin D.k := ⟨ord[idx]'(by wr_omega), hord_lt _ (List.getElem_mem _)⟩
     let xs := D.bags.getD t.1 []
     let (u1, b1) := markInheritedFold st.visited st.col xs
       (List.replicate (k + 1) 0) (List.replicate (k + 1) 0)
     AssignBornSafe w lv (3 ^ (k + 1) + 1) t.1 L.vLabel xs { st with used := u1, bs := b1 } ∧
     ColorInv L D lv le k maxNodes R ord (idx + 1) (colorBagStep k lv D L.vLabel st t.1) := by
   intro t xs
-  set u1 := (markInheritedFold st.visited st.col xs (List.replicate (k + 1) 0) (List.replicate (k + 1) 0)).1
-  set b1 := (markInheritedFold st.visited st.col xs (List.replicate (k + 1) 0) (List.replicate (k + 1) 0)).2
+  wr_set u1 := (markInheritedFold st.visited st.col xs (List.replicate (k + 1) 0) (List.replicate (k + 1) 0)).1
+  wr_set b1 := (markInheritedFold st.visited st.col xs (List.replicate (k + 1) 0) (List.replicate (k + 1) 0)).2
   have ht_unseen : ∀ j < idx, ∀ hj : j < ord.length, ord[j]'hj ≠ t.1 := by
     intro j hj hjl heq
-    have h1 := (List.nodup_iff_injective_getElem.mp hord_nd) (a₁ := ⟨j, hjl⟩) (a₂ := ⟨idx, by omega⟩) heq
+    have h1 := (List.nodup_iff_injective_getElem.mp hord_nd) (a₁ := ⟨j, hjl⟩) (a₂ := ⟨idx, by wr_omega⟩) heq
     have h2 : j = idx := congrArg Fin.val h1
-    omega
+    wr_omega
   -- Key property: if `u ∈ D.bag t` is already visited (`st.visited[u] = 1`), then `t ≠ root` and
   -- `u ∈ D.bag (R.parent t)`, and `R.parent t` appeared strictly before `idx` in `ord`!
   have hparent_seen : ∀ u : Fin L.graph.n, u.1 ∈ D.bag t → st.visited.getD u.1 0 = 1 →
@@ -1004,17 +1004,17 @@ theorem colorBagStep_preserves_inv
     have htr : t ≠ R.root := by
       intro htr
       have hlt := R.depth_lt_of_isProperAncestor hprop
-      rw [htr, R.depth_root] at hlt; omega
+      rw [htr, R.depth_root] at hlt; wr_omega
     have hdp := R.depth_parent t htr
     obtain ⟨jp, hjp_l, hjp_eq⟩ := List.getElem_of_mem (hord_mem (R.parent t).1 (R.parent t).2)
     have hjp_lt : jp < idx := by
       by_contra hge
-      have hle := hord_mono idx jp (by omega) hjp_l (by omega)
+      have hle := hord_mono idx jp (by wr_omega) hjp_l (by wr_omega)
       have hpeq : (⟨ord[jp]'hjp_l, hord_lt _ (List.getElem_mem hjp_l)⟩ : Fin D.k) = R.parent t :=
         Fin.ext hjp_eq
       rw [hpeq] at hle
       change R.depth t ≤ R.depth (R.parent t) at hle
-      omega
+      wr_omega
     exact ⟨jp, hjp_lt, hjp_l, hjp_eq, hup⟩
   have hcol_xs : ∀ v ∈ xs, st.visited.getD v 0 = 1 → st.col.getD v 0 < k + 1 := by
     intro v hv hvis
@@ -1038,10 +1038,10 @@ theorem colorBagStep_preserves_inv
       nxt_eq := hinv.nxt_eq
       vis_bool := hinv.vis_bool
       vis_mono := fun _ h => h
-      vis_new_in_bag := fun _ h0 h1 => by dsimp only [st1] at h1; omega
+      vis_new_in_bag := fun _ h0 h1 => by dsimp only [st1] at h1; wr_omega
       vis_processed := fun _ h => by cases h
       old_unchanged := fun _ _ => ⟨rfl, rfl, rfl⟩
-      new_birth := fun _ h0 h1 => by dsimp only [st1] at h1; omega
+      new_birth := fun _ h0 h1 => by dsimp only [st1] at h1; wr_omega
       col_lt := hinv.col_lt
       col_inj_t := fun u v hut hvt huv hvv hce => by
         obtain ⟨jp, hjp, hjpl, hjp_eq, hup⟩ := hparent_seen u hut huv
@@ -1084,14 +1084,14 @@ theorem colorBagStep_preserves_inv
       vertLabel := hinv.vertLabel
       tLeft_other := fun _ _ _ => rfl
       chain_t := ⟨[], List.nodup_nil, fun v => ⟨fun h => (by cases h), fun ⟨h0, h1⟩ =>
-        (by dsimp only [st1] at h1; omega)⟩, hinv.unseen_left t ht_unseen⟩ }
+        (by dsimp only [st1] at h1; wr_omega)⟩, hinv.unseen_left t ht_unseen⟩ }
   -- 1. Prove `AssignBornSafe`
   have hsafe : AssignBornSafe w lv (3 ^ (k + 1) + 1) t.1 L.vLabel xs st1 := by
     unfold AssignBornSafe
     dsimp only
     intro i hi hvis0
     have hxs_eq : xs = D.bags.getD t.1 [] := rfl
-    have hi_le : i ≤ (D.bags.getD t.1 []).length := by rw [← hxs_eq]; omega
+    have hi_le : i ≤ (D.bags.getD t.1 []).length := by rw [← hxs_eq]; wr_omega
     have hinner_i := assignBornFold_take_inner hL hD hW hmax hinv.vis_bool hinit_inner i hi_le
     rw [← hxs_eq] at hinner_i
     have hv_bag : xs[i]'hi ∈ D.bag t := by
@@ -1116,26 +1116,26 @@ theorem colorBagStep_preserves_inv
       rw [List.getD_eq_getElem _ _ hvl]
       exact (codeVert (k := k) (lv := lv) (le := le) ⟨_, hc_lt⟩ ⟨_, hlv⟩).2
     refine ⟨by rw [hinner_i.len_used]; exact hc_lt,
-      by rw [hinner_i.len_tLabel, hinner_i.nxt_eq]; omega,
-      by rw [hinner_i.nxt_eq]; omega,
+      by rw [hinner_i.len_tLabel, hinner_i.nxt_eq]; wr_omega,
+      by rw [hinner_i.nxt_eq]; wr_omega,
       lt_trans hcode_lt hw⟩
   -- 2. Prove `ColorInv` at `idx + 1`!
   have hfinal_inner := assignBornFold_take_inner hL hD hW hmax hinv.vis_bool hinit_inner (D.bags.getD t.1 []).length le_rfl
   rw [List.take_length] at hfinal_inner
-  set st2 := assignBornFold lv (3 ^ (k + 1) + 1) t.1 L.vLabel xs st1
+  wr_set st2 := assignBornFold lv (3 ^ (k + 1) + 1) t.1 L.vLabel xs st1
   have hbs_lt3 : ∀ x ∈ st2.bs, x < 3 := by
     intro x hx
     obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hx
     have hclt : c < k + 1 := by rw [← hfinal_inner.len_bs]; exact hc
     have heq := hfinal_inner.bs_eq c hclt
     rw [List.getD_eq_getElem _ _ hc] at heq
-    rw [heq]; split_ifs <;> omega
+    rw [heq]; split_ifs <;> wr_omega
   have hpack_eq : packBagList st2.bs =
       packTernary (fun c : Fin (k + 1) =>
         if ∃ v : Fin L.graph.n, v.1 ∈ D.bag t ∧ st2.col.getD v.1 0 = c.1 ∧
-            st2.birth.getD v.1 0 = t.1 then ⟨2, by omega⟩
-        else if ∃ v : Fin L.graph.n, v.1 ∈ D.bag t ∧ st2.col.getD v.1 0 = c.1 then ⟨1, by omega⟩
-        else ⟨0, by omega⟩) := by
+            st2.birth.getD v.1 0 = t.1 then ⟨2, by wr_omega⟩
+        else if ∃ v : Fin L.graph.n, v.1 ∈ D.bag t ∧ st2.col.getD v.1 0 = c.1 then ⟨1, by wr_omega⟩
+        else ⟨0, by wr_omega⟩) := by
     rw [packBagList_eq_packTernary st2.bs hfinal_inner.len_bs hbs_lt3]
     congr 1; funext c; apply Fin.ext
     have heq := hfinal_inner.bs_eq c.1 c.2
@@ -1159,14 +1159,14 @@ theorem colorBagStep_preserves_inv
     constructor
     · intro hv1
       rcases hinv.vis_bool v with h0 | h1
-      · exact ⟨idx, by omega, by omega, hfinal_inner.vis_new_in_bag v h0 hv1⟩
+      · exact ⟨idx, by wr_omega, by wr_omega, hfinal_inner.vis_new_in_bag v h0 hv1⟩
       · obtain ⟨j, hj, hjl, hmem⟩ := (hinv.vis_iff v).mp h1
-        exact ⟨j, by omega, hjl, hmem⟩
+        exact ⟨j, by wr_omega, hjl, hmem⟩
     · rintro ⟨j, hj, hjl, hmem⟩
       by_cases hje : j = idx
       · subst hje
         exact hfinal_inner.vis_processed v.1 (by simpa [TreeDecomp.bag, xs, t] using hmem)
-      · exact hfinal_inner.vis_mono v ((hinv.vis_iff v).mpr ⟨j, by omega, hjl, hmem⟩)
+      · exact hfinal_inner.vis_mono v ((hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hmem⟩)
   have hbirth_lt' : ∀ v : Fin L.graph.n, st2.visited.getD v.1 0 = 1 → st2.birth.getD v.1 0 < D.k := by
     intro v hv1
     rcases hinv.vis_bool v with h0 | h1
@@ -1181,14 +1181,14 @@ theorem colorBagStep_preserves_inv
       rw [hbt]
       -- Use `TreeRooting.ancestor_of_first_in_order`!
       refine R.ancestor_of_first_in_order hD R.depth
-        (fun u hu => by have := R.depth_parent u hu; omega)
+        (fun u hu => by have := R.depth_parent u hu; wr_omega)
         v.2 (hfinal_inner.vis_new_in_bag v h0 hv1) (fun u huv => ?_) hvs
       obtain ⟨ju, hju_l, hju_eq⟩ := List.getElem_of_mem (hord_mem u.1 u.2)
       have hju_ge : idx ≤ ju := by
         by_contra hlt
-        have := (hinv.vis_iff v).mpr ⟨ju, by omega, hju_l, hju_eq ▸ huv⟩
-        omega
-      have hle := hord_mono idx ju (by omega) hju_l hju_ge
+        have := (hinv.vis_iff v).mpr ⟨ju, by wr_omega, hju_l, hju_eq ▸ huv⟩
+        wr_omega
+      have hle := hord_mono idx ju (by wr_omega) hju_l hju_ge
       have hueq : (⟨ord[ju]'hju_l, hord_lt _ (List.getElem_mem hju_l)⟩ : Fin D.k) = u :=
         Fin.ext hju_eq
       rw [hueq] at hle; exact hle
@@ -1197,7 +1197,7 @@ theorem colorBagStep_preserves_inv
         Fin.ext (hfinal_inner.old_unchanged v h1).1
       rw [hbeq]
       exact hinv.birth_anc v h1 s hvs
-  have ht_lt_max : t.1 < maxNodes := by omega
+  have ht_lt_max : t.1 < maxNodes := by wr_omega
   refine ⟨hsafe, ?_⟩
   change ColorInv L D lv le k maxNodes R ord (idx + 1)
     { visited := st2.visited, birth := st2.birth, col := st2.col,
@@ -1217,9 +1217,9 @@ theorem colorBagStep_preserves_inv
       birth_lt := hbirth_lt'
       birth_seen := fun v hv1 => by
         rcases hinv.vis_bool v with h0 | h1
-        · exact ⟨idx, by omega, by omega, (hfinal_inner.new_birth v h0 hv1).symm⟩
+        · exact ⟨idx, by wr_omega, by wr_omega, (hfinal_inner.new_birth v h0 hv1).symm⟩
         · obtain ⟨j, hj, hjl, hje⟩ := hinv.birth_seen v h1
-          exact ⟨j, by omega, hjl, hje.trans (hfinal_inner.old_unchanged v h1).1.symm⟩
+          exact ⟨j, by wr_omega, hjl, hje.trans (hfinal_inner.old_unchanged v h1).1.symm⟩
       birth_mem := fun v hv1 => by
         rcases hinv.vis_bool v with h0 | h1
         · rw [hfinal_inner.new_birth v h0 hv1]; exact hfinal_inner.vis_new_in_bag v h0 hv1
@@ -1232,16 +1232,16 @@ theorem colorBagStep_preserves_inv
           exact hfinal_inner.col_inj_t u v hu hv
             (hfinal_inner.vis_processed u.1 (by simpa [TreeDecomp.bag, xs, t] using hu))
             (hfinal_inner.vis_processed v.1 (by simpa [TreeDecomp.bag, xs, t] using hv)) hce
-        · have hu1 : st.visited.getD u.1 0 = 1 := (hinv.vis_iff u).mpr ⟨j, by omega, hjl, hu⟩
-          have hv1 : st.visited.getD v.1 0 = 1 := (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hv⟩
+        · have hu1 : st.visited.getD u.1 0 = 1 := (hinv.vis_iff u).mpr ⟨j, by wr_omega, hjl, hu⟩
+          have hv1 : st.visited.getD v.1 0 = 1 := (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hv⟩
           rw [(hfinal_inner.old_unchanged u hu1).2.1, (hfinal_inner.old_unchanged v hv1).2.1] at hce
-          exact hinv.col_inj_seen j (by omega) hjl u v hu hv hce
+          exact hinv.col_inj_seen j (by wr_omega) hjl u v hu hv hce
       vertNode_range := hfinal_inner.vertNode_range
       vertNode_inj := hfinal_inner.vertNode_inj
       vertLabel := fun v hv1 hvl hlv => by
         change (st2.tLabel.set t.1 (packBagList st2.bs)).getD (st2.vertNode.getD v.1 0) 0 = _
         have hvn_ge : D.k ≤ st2.vertNode.getD v.1 0 := (hfinal_inner.vertNode_range v hv1).1
-        rw [getD_set_ne st2.tLabel (by omega)]
+        rw [getD_set_ne st2.tLabel (by wr_omega)]
         exact hfinal_inner.vertLabel v hv1 hvl hlv
       bagLabel_seen := fun j hj hjl => by
         change (st2.tLabel.set t.1 (packBagList st2.bs)).getD (ord[j]'hjl) 0 = _
@@ -1249,33 +1249,33 @@ theorem colorBagStep_preserves_inv
         · subst hje
           rw [getD_set_self st2.tLabel (by rw [hfinal_inner.len_tLabel]; exact ht_lt_max)]
           exact hpack_eq
-        · have hne : t.1 ≠ ord[j]'hjl := fun h => ht_unseen j (by omega) hjl h.symm
+        · have hne : t.1 ≠ ord[j]'hjl := fun h => ht_unseen j (by wr_omega) hjl h.symm
           have ho_lt : ord[j]'hjl < st.nxt := lt_of_lt_of_le (hord_lt _ (List.getElem_mem hjl)) hinv.nxt_ge
-          rw [getD_set_ne st2.tLabel hne, hfinal_inner.tLabel_old _ ho_lt, hinv.bagLabel_seen j (by omega) hjl]
+          rw [getD_set_ne st2.tLabel hne, hfinal_inner.tLabel_old _ ho_lt, hinv.bagLabel_seen j (by wr_omega) hjl]
           congr 1; funext c
           have h2 : (∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st.col.getD v.1 0 = c.1 ∧
               st.birth.getD v.1 0 = ord[j]'hjl) ↔
               (∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st2.col.getD v.1 0 = c.1 ∧
               st2.birth.getD v.1 0 = ord[j]'hjl) := by
             constructor <;> rintro ⟨v, hvb, hvc, hvbir⟩
-            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hvb⟩
+            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hvb⟩
               exact ⟨v, hvb, (hfinal_inner.old_unchanged v hv1).2.1.trans hvc,
                 (hfinal_inner.old_unchanged v hv1).1.trans hvbir⟩
-            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hvb⟩
+            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hvb⟩
               exact ⟨v, hvb, (hfinal_inner.old_unchanged v hv1).2.1.symm.trans hvc,
                 (hfinal_inner.old_unchanged v hv1).1.symm.trans hvbir⟩
           have h1 : (∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st.col.getD v.1 0 = c.1) ↔
               (∃ v : Fin L.graph.n, v.1 ∈ D.bag (ord[j]'hjl) ∧ st2.col.getD v.1 0 = c.1) := by
             constructor <;> rintro ⟨v, hvb, hvc⟩
-            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hvb⟩
+            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hvb⟩
               exact ⟨v, hvb, (hfinal_inner.old_unchanged v hv1).2.1.trans hvc⟩
-            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hvb⟩
+            · have hv1 := (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hvb⟩
               exact ⟨v, hvb, (hfinal_inner.old_unchanged v hv1).2.1.symm.trans hvc⟩
           simp only [h2, h1]
       unseen_left := fun s hs => by
-        have hne : s.1 ≠ t.1 := fun h => hs idx (by omega) (by omega) h.symm
+        have hne : s.1 ≠ t.1 := fun h => hs idx (by wr_omega) (by wr_omega) h.symm
         rw [hfinal_inner.tLeft_other s.1 (lt_of_lt_of_le s.2 hinv.nxt_ge) hne]
-        exact hinv.unseen_left s fun j hj hjl => hs j (by omega) hjl
+        exact hinv.unseen_left s fun j hj hjl => hs j (by wr_omega) hjl
       vertChains := fun s => by
         by_cases hst : s = t
         · subst hst
@@ -1309,7 +1309,7 @@ theorem colorBagStep_preserves_inv
             refine isLeftChain_congr hch (by rw [hfinal_inner.len_tLeft, hinv.len_tLeft]) fun u hu => ?_
             obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hu
             have hvr := hinv.vertNode_range v ((hmem v).mp hv).1
-            exact hfinal_inner.tLeft_other _ hvr.2 (by omega) }
+            exact hfinal_inner.tLeft_other _ hvr.2 (by wr_omega) }
 
 /-- Full induction: after processing any prefix `ord.take idx`, `ColorInv` holds. -/
 theorem colorAllBagsFold_take_inv
@@ -1329,13 +1329,13 @@ theorem colorAllBagsFold_take_inv
       (colorAllBagsFold k lv D L.vLabel (ord.take idx) (initColorState L.graph.n D.k maxNodes)) := by
   induction idx with
   | zero =>
-    simpa [colorAllBagsFold] using initColorState_inv L D lv le k maxNodes R ord (by omega)
+    simpa [colorAllBagsFold] using initColorState_inv L D lv le k maxNodes R ord (by wr_omega)
   | succ idx ih =>
-    have hlt : idx < ord.length := by omega
+    have hlt : idx < ord.length := by wr_omega
     rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some]
     simp only [colorAllBagsFold, List.foldl_append, List.foldl_cons, List.foldl_nil]
     exact (colorBagStep_preserves_inv hL hD hW hmax hmax_w hw hord_len hord_nd hord_lt hord_mem hord_mono
-      (by omega) (ih (by omega))).2
+      (by wr_omega) (ih (by wr_omega))).2
 
 /-- At the end (`idx = D.k`), every vertex `v < n` is visited and `nxt = D.k + n`. -/
 theorem colorInv_final_all_visited
@@ -1349,7 +1349,7 @@ theorem colorInv_final_all_visited
     intro v
     obtain ⟨t, hvt⟩ := hD.2.2.2.2.2.1 v.1 v.2
     obtain ⟨j, hjl, hje⟩ := List.getElem_of_mem (hord_mem t.1 t.2)
-    exact (hinv.vis_iff v).mpr ⟨j, by omega, hjl, hje.symm ▸ hvt⟩
+    exact (hinv.vis_iff v).mpr ⟨j, by wr_omega, hjl, hje.symm ▸ hvt⟩
   refine ⟨hall, ?_⟩
   rw [hinv.nxt_eq]
   have hfilt : (Finset.univ : Finset (Fin L.graph.n)).filter (fun v => st.visited.getD v.1 0 = 1) =
@@ -1382,9 +1382,9 @@ theorem fillConst_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
     ⟨[arr, xs.length, val, i], i ≤ xs.length, 20 * (xs.length - i) + 10,
       [Assn.list arr (List.replicate i val ++ xs.drop i)]⟩)
   · sep_run
-    have hdrop : xs.drop i = xs[i]'(by omega) :: xs.drop (i + 1) := List.drop_eq_getElem_cons (by omega)
+    have hdrop : xs.drop i = xs[i]'(by wr_omega) :: xs.drop (i + 1) := List.drop_eq_getElem_cons (by wr_omega)
     have hrl : (List.replicate i val).length = i := List.length_replicate
-    rw [hdrop, List.set_append_right _ _ (by omega), hrl, Nat.sub_self, List.set_cons_zero,
+    rw [hdrop, List.set_append_right _ _ (by wr_omega), hrl, Nat.sub_self, List.set_cons_zero,
       List.replicate_succ', List.append_assoc, List.singleton_append]
   · sep_run
 
@@ -1423,13 +1423,13 @@ theorem findFreeColor_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
   · sep_run
     · by_cases hlt : c < firstZero U
       · have hne : U.getD c 1 ≠ 0 := hfz.2.1 c hlt
-        rw [List.getD_eq_getElem _ _ (by omega)] at hne
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hne
         exact absurd (by assumption) hne
-      · omega
+      · wr_omega
     · by_contra hgt
-      have heq : c = firstZero U := by omega
-      have hz := hfz.2.2 (by omega)
-      rw [← heq, List.getD_eq_getElem _ _ (by omega)] at hz
+      have heq : c = firstZero U := by wr_omega
+      have hz := hfz.2.2 (by wr_omega)
+      rw [← heq, List.getD_eq_getElem _ _ (by wr_omega)] at hz
       exact (by assumption : U[c] ≠ 0) hz
   · sep_run
 
@@ -1466,13 +1466,13 @@ theorem packBagCode_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
       40 * (bs.length - j) + 10,
       [Assn.list bagState bs]⟩)
     with ⟨c, trit⟩
-  · have hprev_lt : packBagListAux bs j < 3 ^ j := packBagListAux_lt bs hb j (by omega)
-    have htrit_lt : bs[bs.length - 1 - j]'(by omega) < 3 := hb _ (List.getElem_mem _)
-    have hpow_le : 3 ^ (j + 1) ≤ 3 ^ bs.length := Nat.pow_le_pow_right (by omega) (by omega)
+  · have hprev_lt : packBagListAux bs j < 3 ^ j := packBagListAux_lt bs hb j (by wr_omega)
+    have htrit_lt : bs[bs.length - 1 - j]'(by wr_omega) < 3 := hb _ (List.getElem_mem _)
+    have hpow_le : 3 ^ (j + 1) ≤ 3 ^ bs.length := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     have hpow_s : 3 ^ (j + 1) = 3 * 3 ^ j := by rw [Nat.pow_succ, Nat.mul_comm]
     sep_run
     subst hc_1
-    simp only [packBagListAux, List.getD_eq_getElem _ _ (by omega : bs.length - 1 - j < bs.length)]
+    simp only [packBagListAux, List.getD_eq_getElem _ _ (by wr_omega : bs.length - 1 - j < bs.length)]
   · sep_run
 
 /-- Pass 1 on bag slice `be[bStart .. bEnd)`: mark colors of already-visited vertices. -/
@@ -1509,11 +1509,11 @@ def markInheritedSpec : Spec (List ℕ × ℕ × ℕ × List ℕ × List ℕ × 
 
 private theorem slice_take_succ (be : List ℕ) {bStart j : ℕ} (hlo : bStart ≤ j) (hj : j < be.length) :
     (be.drop bStart).take (j + 1 - bStart) = (be.drop bStart).take (j - bStart) ++ [be[j]'hj] := by
-  have heq : j + 1 - bStart = (j - bStart) + 1 := by omega
+  have heq : j + 1 - bStart = (j - bStart) + 1 := by wr_omega
   rw [heq, List.take_add_one]
-  have hlt : j - bStart < (be.drop bStart).length := by simp; omega
+  have hlt : j - bStart < (be.drop bStart).length := by simp; wr_omega
   rw [List.getElem?_eq_getElem hlt, Option.toList_some, List.getElem_drop]
-  have hidx : bStart + (j - bStart) = j := by omega
+  have hidx : bStart + (j - bStart) = j := by wr_omega
   simp only [hidx]
 
 theorem markInherited_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
@@ -1535,36 +1535,36 @@ theorem markInherited_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
        Assn.list uAddr res.1, Assn.list bsAddr res.2]⟩)
     with ⟨v, vs, c⟩
   · obtain ⟨hlen1, hlen2⟩ := length_markInheritedFold vis col ((be.drop bStart).take (j - bStart)) used bs
-    have hv_lt : be[j]'(by omega) < vis.length := by
-      have := hdom j hlo hhi; rwa [List.getD_eq_getElem _ _ (by omega)] at this
-    have hcol_lt : vis[be[j]'(by omega)]'(by omega) = 1 → col[be[j]'(by omega)]'(by omega) < used.length := by
+    have hv_lt : be[j]'(by wr_omega) < vis.length := by
+      have := hdom j hlo hhi; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+    have hcol_lt : vis[be[j]'(by wr_omega)]'(by wr_omega) = 1 → col[be[j]'(by wr_omega)]'(by wr_omega) < used.length := by
       intro h1
       have := hcolb j hlo hhi
-      have h1' : be.getD j 0 = be[j]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-      rw [h1', List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at this
+      have h1' : be.getD j 0 = be[j]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+      rw [h1', List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at this
       exact this h1
     sep_step
     sep_step
     sep_step
-    · have hvis_eq : vis[be[j]'(by omega)]'(by omega) = 1 := by rw [← hvis_1]; exact hcond
-      have hcl : col[be[j]'(by omega)]'(by omega) < used.length := hcol_lt hvis_eq
+    · have hvis_eq : vis[be[j]'(by wr_omega)]'(by wr_omega) = 1 := by rw [← hvis_1]; exact hcond
+      have hcl : col[be[j]'(by wr_omega)]'(by wr_omega) < used.length := hcol_lt hvis_eq
       sep_step
       sep_step
       sep_step
       sep_run
       all_goals (
         try rw [hc_1]
-        rw [slice_take_succ be hlo (by omega)]
+        rw [slice_take_succ be hlo (by wr_omega)]
         simp only [markInheritedFold, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          List.getD_eq_getElem _ _ (by omega : be[j] < vis.length),
-          List.getD_eq_getElem _ _ (by omega : be[j] < col.length), hvis_eq, ↓reduceIte]
+          List.getD_eq_getElem _ _ (by wr_omega : be[j] < vis.length),
+          List.getD_eq_getElem _ _ (by wr_omega : be[j] < col.length), hvis_eq, ↓reduceIte]
       )
-    · have hvis_ne : vis[be[j]'(by omega)]'(by omega) ≠ 1 := by rw [← hvis_1]; exact hcond
+    · have hvis_ne : vis[be[j]'(by wr_omega)]'(by wr_omega) ≠ 1 := by rw [← hvis_1]; exact hcond
       sep_run
       all_goals (
-        rw [slice_take_succ be hlo (by omega)]
+        rw [slice_take_succ be hlo (by wr_omega)]
         simp only [markInheritedFold, List.foldl_append, List.foldl_cons, List.foldl_nil,
-          List.getD_eq_getElem _ _ (by omega : be[j] < vis.length), hvis_ne, ↓reduceIte]
+          List.getD_eq_getElem _ _ (by wr_omega : be[j] < vis.length), hvis_ne, ↓reduceIte]
       )
   · sep_run
 
@@ -1678,31 +1678,31 @@ theorem assignBorn_meets {w : ℕ} {p : Program} {f findP lv baseVert : ℕ}
     have hl6 : cur.tLabel.length = x.st.tLabel.length := hlens.2.2.2.2.2.1
     have hl7 : cur.tLeft.length = x.st.tLeft.length := hlens.2.2.2.2.2.2.1
     have hl8 : cur.vertNode.length = x.st.vertNode.length := hlens.2.2.2.2.2.2.2
-    have hv_lt : x.be[j]'(by omega) < x.vLabel.length := by
-      have := hdom j hlo hhi; rwa [List.getD_eq_getElem _ _ (by omega)] at this
+    have hv_lt : x.be[j]'(by wr_omega) < x.vLabel.length := by
+      have := hdom j hlo hhi; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
     have htake_eq : ((x.be.drop x.bStart).take (x.bEnd - x.bStart)).take (j - x.bStart) =
         (x.be.drop x.bStart).take (j - x.bStart) := by
-      rw [List.take_take, Nat.min_eq_left (by omega)]
-    have hget_xs : ((x.be.drop x.bStart).take (x.bEnd - x.bStart))[j - x.bStart]'(by simp; omega) =
-        x.be[j]'(by omega) := by
+      rw [List.take_take, Nat.min_eq_left (by wr_omega)]
+    have hget_xs : ((x.be.drop x.bStart).take (x.bEnd - x.bStart))[j - x.bStart]'(by simp; wr_omega) =
+        x.be[j]'(by wr_omega) := by
       rw [List.getElem_take, List.getElem_drop]
-      have : x.bStart + (j - x.bStart) = j := by omega
+      have : x.bStart + (j - x.bStart) = j := by wr_omega
       simp only [this]
-    have hsafe_j : cur.visited[x.be[j]'(by omega)]'(by omega) = 0 →
+    have hsafe_j : cur.visited[x.be[j]'(by wr_omega)]'(by wr_omega) = 0 →
         firstZero cur.used < cur.used.length ∧ cur.nxt < cur.tLabel.length ∧
         cur.nxt + 1 < 2 ^ w ∧
-        baseVert + firstZero cur.used * lv + x.vLabel[x.be[j]'(by omega)]'(by omega) < 2 ^ w := by
+        baseVert + firstZero cur.used * lv + x.vLabel[x.be[j]'(by wr_omega)]'(by wr_omega) < 2 ^ w := by
       intro hz
-      have hs := hsafe (j - x.bStart) (by simp; omega)
+      have hs := hsafe (j - x.bStart) (by simp; wr_omega)
       rw [htake_eq, hget_xs, hcur] at hs
-      have hz' : cur.visited.getD (x.be[j]'(by omega)) 0 = 0 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hz
+      have hz' : cur.visited.getD (x.be[j]'(by wr_omega)) 0 = 0 := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hz
       have hres := hs hz'
       rw [List.getD_eq_getElem _ _ hv_lt] at hres
       exact hres
     have hstep_fold : assignBornFold lv baseVert x.t x.vLabel ((x.be.drop x.bStart).take (j + 1 - x.bStart)) x.st =
-        assignBornStep lv baseVert x.t x.vLabel cur (x.be[j]'(by omega)) := by
-      rw [slice_take_succ x.be hlo (by omega)]
+        assignBornStep lv baseVert x.t x.vLabel cur (x.be[j]'(by wr_omega)) := by
+      rw [slice_take_succ x.be hlo (by wr_omega)]
       simp only [assignBornFold, List.foldl_append, List.foldl_cons, List.foldl_nil]
       rw [← hcur]; rfl
     sep_step
@@ -1710,29 +1710,29 @@ theorem assignBorn_meets {w : ℕ} {p : Program} {f findP lv baseVert : ℕ}
     sep_step
     sep_step
     · -- `vis == 0`: newly born vertex!
-      have hvis0 : cur.visited[x.be[j]'(by omega)]'(by omega) = 0 := by
+      have hvis0 : cur.visited[x.be[j]'(by wr_omega)]'(by wr_omega) = 0 := by
         rw [← hvis]; exact hcond
       have hsf := hsafe_j hvis0
-      have hfc : firstZero cur.used < x.st.used.length := by omega
+      have hfc : firstZero cur.used < x.st.used.length := by wr_omega
       have hnxt_w : cur.nxt + 1 < 2 ^ w := hsf.2.2.1
-      have hclv_w : firstZero cur.used * lv < 2 ^ w := by omega
-      have hadd1_w : baseVert + firstZero cur.used * lv < 2 ^ w := by omega
+      have hclv_w : firstZero cur.used * lv < 2 ^ w := by wr_omega
+      have hadd1_w : baseVert + firstZero cur.used * lv < 2 ^ w := by wr_omega
       have hstep_eq : assignBornFold lv baseVert x.t x.vLabel ((x.be.drop x.bStart).take (j + 1 - x.bStart)) x.st =
-          { visited := cur.visited.set (x.be[j]'(by omega)) 1
-            birth := cur.birth.set (x.be[j]'(by omega)) x.t
-            col := cur.col.set (x.be[j]'(by omega)) (firstZero cur.used)
+          { visited := cur.visited.set (x.be[j]'(by wr_omega)) 1
+            birth := cur.birth.set (x.be[j]'(by wr_omega)) x.t
+            col := cur.col.set (x.be[j]'(by wr_omega)) (firstZero cur.used)
             used := cur.used.set (firstZero cur.used) 1
             bs := cur.bs.set (firstZero cur.used) 2
-            tLabel := cur.tLabel.set cur.nxt (baseVert + firstZero cur.used * lv + x.vLabel[x.be[j]'(by omega)]'(by omega))
-            tLeft := (cur.tLeft.set cur.nxt (cur.tLeft[x.t]'(by omega))).set x.t cur.nxt
-            vertNode := cur.vertNode.set (x.be[j]'(by omega)) cur.nxt
+            tLabel := cur.tLabel.set cur.nxt (baseVert + firstZero cur.used * lv + x.vLabel[x.be[j]'(by wr_omega)]'(by wr_omega))
+            tLeft := (cur.tLeft.set cur.nxt (cur.tLeft[x.t]'(by wr_omega))).set x.t cur.nxt
+            vertNode := cur.vertNode.set (x.be[j]'(by wr_omega)) cur.nxt
             nxt := cur.nxt + 1 } := by
         rw [hstep_fold]
         unfold assignBornStep
-        have hz' : cur.visited.getD (x.be[j]'(by omega)) 0 = 0 := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hvis0
+        have hz' : cur.visited.getD (x.be[j]'(by wr_omega)) 0 = 0 := by
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hvis0
         simp only [hz', ↓reduceIte, List.getD_eq_getElem _ _ hv_lt,
-          List.getD_eq_getElem _ _ (by omega : x.t < cur.tLeft.length)]
+          List.getD_eq_getElem _ _ (by wr_omega : x.t < cur.tLeft.length)]
       rw [hstep_eq]
       dsimp only
       sep_step from cur.used
@@ -1754,13 +1754,13 @@ theorem assignBorn_meets {w : ℕ} {p : Program} {f findP lv baseVert : ℕ}
       sep_step -- mem[vertNode + v] := nxt
       sep_step -- nxt := nxt + 1
     · -- `vis ≠ 0`: already visited vertex!
-      have hvis_ne : cur.visited[x.be[j]'(by omega)]'(by omega) ≠ 0 := by
+      have hvis_ne : cur.visited[x.be[j]'(by wr_omega)]'(by wr_omega) ≠ 0 := by
         rw [← hvis]; exact hcond
       have hstep_eq : assignBornFold lv baseVert x.t x.vLabel ((x.be.drop x.bStart).take (j + 1 - x.bStart)) x.st = cur := by
         rw [hstep_fold]
         unfold assignBornStep
-        have hnz : cur.visited.getD (x.be[j]'(by omega)) 0 ≠ 0 := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hvis_ne
+        have hnz : cur.visited.getD (x.be[j]'(by wr_omega)) 0 ≠ 0 := by
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hvis_ne
         simp only [hnz, ↓reduceIte]
       rw [hstep_eq]
       sep_run
@@ -1890,9 +1890,9 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
   have hbo_len := length_bagOffsets x.D
   have hbe_len := length_flatten_bags x.D
   have hck_entry : (120 * (k + 1) + 290) * x.D.k ≤ (120 * (k + 1) + 300) * x.D.k :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have hcb_entry : (40 * (k + 1) + 290) * remBagSum x.D x.ord 0 ≤ (40 * (k + 1) + 300) * bagTotalSize x.D := by
-    rw [hrem0]; exact Nat.mul_le_mul_right _ (by omega)
+    rw [hrem0]; exact Nat.mul_le_mul_right _ (by wr_omega)
   sep_step
   -- Convert initial `Assn.free` arrays to `Assn.list` matching `initColorState`
   sep_apply (show Assn.free visAddr x.L.graph.n = Assn.list visAddr (List.replicate x.L.graph.n 0) from rfl)
@@ -1902,12 +1902,16 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
   sep_apply (show Assn.free bsAddr (k + 1) = Assn.list bsAddr (List.replicate (k + 1) 0) from rfl)
   sep_apply (show Assn.free tlAddr x.maxNodes = Assn.list tlAddr (List.replicate x.maxNodes 0) from rfl)
   sep_apply (show Assn.free vnAddr x.L.graph.n = Assn.list vnAddr (List.replicate x.L.graph.n 0) from rfl)
-  have h3pos : 0 < 3 ^ (k + 1) := Nat.pow_pos (by omega)
+  have h3pos : 0 < 3 ^ (k + 1) := Nat.pow_pos (by wr_omega)
   have hlv_w : lv < 2 ^ w := by
     unfold treeAlphabetSize at htw
-    have : lv ≤ (k + 1) * lv := Nat.le_mul_of_pos_left lv (by omega)
-    omega
-  have hbv_w : 3 ^ (k + 1) + 1 < 2 ^ w := by unfold treeAlphabetSize at htw; omega
+    have : lv ≤ (k + 1) * lv := Nat.le_mul_of_pos_left lv (by wr_omega)
+    wr_omega
+  have hbv_w : 3 ^ (k + 1) + 1 < 2 ^ w := by unfold treeAlphabetSize at htw; wr_omega
+  -- initial `nxt` matches the empty fold state
+  have hnxt0 : nxt = (colorAllBagsFold k lv x.D x.L.vLabel (List.take 0 x.ord)
+      (initColorState x.L.graph.n x.D.k x.maxNodes)).nxt := by
+    rw [‹nxt = _›]; rfl
   sep_for (fun idx (ubt : List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     let cur := colorAllBagsFold k lv x.D x.L.vLabel (x.ord.take idx)
       (initColorState x.L.graph.n x.D.k x.maxNodes)
@@ -1928,34 +1932,34 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
     have hinv_idx : ColorInv x.L x.D lv le k x.maxNodes x.R x.ord idx cur := by
       rw [← hcur]
       exact colorAllBagsFold_take_inv hL hD hW hmax hmax_w htw hord_len hord_nd hord_lt hord_mem
-        (fun i j hi hj hij => hord_mono i j hi hj _ _ hij) idx (by omega)
+        (fun i j hi hj hij => hord_mono i j hi hj _ _ hij) idx (by wr_omega)
     have hpres := colorBagStep_preserves_inv hL hD hW hmax hmax_w htw hord_len hord_nd hord_lt hord_mem
       (fun i j hi hj hij => hord_mono i j hi hj _ _ hij) hhi hinv_idx
-    have ht_lt : x.ord[idx]'(by omega) < x.D.k := hord_lt _ (List.getElem_mem _)
+    have ht_lt : x.ord[idx]'(by wr_omega) < x.D.k := hord_lt _ (List.getElem_mem _)
     have hbo_succ := bagOffsets_succ x.D ht_lt
-    have hbo_tot := bagOffsets_le_total x.D (show x.ord[idx]'(by omega) + 1 ≤ x.D.k by omega)
+    have hbo_tot := bagOffsets_le_total x.D (show x.ord[idx]'(by wr_omega) + 1 ≤ x.D.k by wr_omega)
     have hsl := flatten_bags_slice x.D ht_lt
-    have hgetD_bag : x.D.bags.getD (x.ord[idx]'(by omega)) [] = x.D.bags[x.ord[idx]'(by omega)]'ht_lt :=
+    have hgetD_bag : x.D.bags.getD (x.ord[idx]'(by wr_omega)) [] = x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt :=
       List.getD_eq_getElem _ _ ht_lt
-    have hrem_st := remBagSum_step x.D x.ord (by omega : idx < x.ord.length)
+    have hrem_st := remBagSum_step x.D x.ord (by wr_omega : idx < x.ord.length)
     rw [hgetD_bag] at hrem_st
-    have hdom_slice : ∀ j, (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega) ≤ j →
-        j < (bagOffsets x.D)[x.ord[idx]'(by omega) + 1]'(by omega) →
+    have hdom_slice : ∀ j, (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega) ≤ j →
+        j < (bagOffsets x.D)[x.ord[idx]'(by wr_omega) + 1]'(by wr_omega) →
         x.D.bags.flatten.getD j 0 < x.L.graph.n := by
       intro j hj1 hj2
-      have hsub_lt : j - (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega) < (x.D.bags[x.ord[idx]'(by omega)]'ht_lt).length := by omega
+      have hsub_lt : j - (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega) < (x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt).length := by wr_omega
       have hf := flatten_bags_getElem x.D ht_lt hsub_lt
-      have heq_idx : (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega) +
-          (j - (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega)) = j := by omega
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hmem : x.D.bags.flatten[j]'(by omega) ∈ x.D.bag (x.ord[idx]'(by omega)) := by
+      have heq_idx : (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega) +
+          (j - (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega)) = j := by wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hmem : x.D.bags.flatten[j]'(by wr_omega) ∈ x.D.bag (x.ord[idx]'(by wr_omega)) := by
         simp only [TreeDecomp.bag, hgetD_bag, List.mem_toFinset]
-        have : x.D.bags.flatten[j]'(by omega) = (x.D.bags[x.ord[idx]'(by omega)]'ht_lt)[j - (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega)]'hsub_lt := by
+        have : x.D.bags.flatten[j]'(by wr_omega) = (x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt)[j - (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega)]'hsub_lt := by
           simpa [heq_idx] using hf
         rw [this]; exact List.getElem_mem hsub_lt
-      exact hD.2.2.2.2.1 ⟨x.ord[idx]'(by omega), ht_lt⟩ _ hmem
-    have hcol_slice : ∀ j, (bagOffsets x.D)[x.ord[idx]'(by omega)]'(by omega) ≤ j →
-        j < (bagOffsets x.D)[x.ord[idx]'(by omega) + 1]'(by omega) →
+      exact hD.2.2.2.2.1 ⟨x.ord[idx]'(by wr_omega), ht_lt⟩ _ hmem
+    have hcol_slice : ∀ j, (bagOffsets x.D)[x.ord[idx]'(by wr_omega)]'(by wr_omega) ≤ j →
+        j < (bagOffsets x.D)[x.ord[idx]'(by wr_omega) + 1]'(by wr_omega) →
         cur.visited.getD (x.D.bags.flatten.getD j 0) 0 = 1 →
         cur.col.getD (x.D.bags.flatten.getD j 0) 0 < k + 1 := by
       intro j hj1 hj2 hvis
@@ -1971,10 +1975,10 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
     sep_step -- bStart := mem[boAddr + t]
     sep_step -- bEnd := mem[boAddr + t + 1]
     have hdom_1 : ∀ j, bStart_1 ≤ j → j < bEnd_1 → x.D.bags.flatten.getD j 0 < cur.visited.length := by
-      intro j hj1 hj2; rw [hcur_vlen]; exact hdom_slice j (by omega) (by omega)
+      intro j hj1 hj2; rw [hcur_vlen]; exact hdom_slice j (by wr_omega) (by wr_omega)
     have hcol_1 : ∀ j, bStart_1 ≤ j → j < bEnd_1 → cur.visited.getD (x.D.bags.flatten.getD j 0) 0 = 1 →
         cur.col.getD (x.D.bags.flatten.getD j 0) 0 < curU.length := by
-      intro j hj1 hj2 hv; rw [hinv_1]; exact hcol_slice j (by omega) (by omega) hv
+      intro j hj1 hj2 hv; rw [hinv_1]; exact hcol_slice j (by wr_omega) (by wr_omega) hv
     sep_step from (curU, 0) -- fillP(usedColor, k+1, 0)
     sep_step from (curBs, 0) -- fillP(bagState, k+1, 0)
     have hcu_len : curU.length = k + 1 := hinv_1
@@ -1984,7 +1988,7 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
     generalize hmarkRes : markInheritedFold cur.visited cur.col
       ((x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1))
       (List.replicate curU.length 0) (List.replicate curBs.length 0) = markRes
-    have hslice_eq : (x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1) = x.D.bags.getD (x.ord[idx]'(by omega)) [] := by
+    have hslice_eq : (x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1) = x.D.bags.getD (x.ord[idx]'(by wr_omega)) [] := by
       rw [hbStart_1, hbEnd_1, hsl, hgetD_bag]
     have hmark_len : markRes.1.length = k + 1 ∧ markRes.2.length = k + 1 := by
       rw [← hmarkRes]
@@ -1993,7 +1997,7 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
         (List.replicate curU.length 0) (List.replicate curBs.length 0)
     have hml1 : markRes.1.length = k + 1 := hmark_len.1
     have hml2 : markRes.2.length = k + 1 := hmark_len.2
-    have hsafe' : AssignBornSafe w lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by omega)) x.L.vLabel
+    have hsafe' : AssignBornSafe w lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by wr_omega)) x.L.vLabel
         ((x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1))
         { cur with used := markRes.1, bs := markRes.2 } := by
       have hs0 := hpres.1
@@ -2001,25 +2005,25 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
       rw [← hmarkRes, hcu_len, hcb_len, hslice_eq]
       exact hs0
     have hdom_abi : ∀ j, bStart_1 ≤ j → j < bEnd_1 → x.D.bags.flatten.getD j 0 < x.L.vLabel.length := by
-      intro j hj1 hj2; rw [hvl_len]; exact hdom_slice j (by omega) (by omega)
+      intro j hj1 hj2; rw [hvl_len]; exact hdom_slice j (by wr_omega) (by wr_omega)
     let abi : AssignBornInput :=
-      { t := x.ord[idx]'(by omega), be := x.D.bags.flatten,
+      { t := x.ord[idx]'(by wr_omega), be := x.D.bags.flatten,
         bStart := bStart_1, bEnd := bEnd_1,
         vLabel := x.L.vLabel, st := { cur with used := markRes.1, bs := markRes.2 } }
-    have habi_le : abi.bStart ≤ abi.bEnd := by change bStart_1 ≤ bEnd_1; omega
-    have habi_be : abi.bEnd ≤ abi.be.length := by change bEnd_1 ≤ x.D.bags.flatten.length; omega
-    have habi_vl : abi.st.visited.length = abi.vLabel.length := by change cur.visited.length = x.L.vLabel.length; omega
-    have habi_bl : abi.st.birth.length = abi.vLabel.length := by change cur.birth.length = x.L.vLabel.length; omega
-    have habi_cl : abi.st.col.length = abi.vLabel.length := by change cur.col.length = x.L.vLabel.length; omega
-    have habi_vnl : abi.st.vertNode.length = abi.vLabel.length := by change cur.vertNode.length = x.L.vLabel.length; omega
-    have habi_ub : abi.st.bs.length = abi.st.used.length := by change markRes.2.length = markRes.1.length; omega
-    have habi_ll : abi.st.tLabel.length = abi.st.tLeft.length := by change cur.tLabel.length = cur.tLeft.length; omega
-    have habi_t : abi.t < abi.st.tLeft.length := by change x.ord[idx]'(by omega) < cur.tLeft.length; omega
+    have habi_le : abi.bStart ≤ abi.bEnd := by change bStart_1 ≤ bEnd_1; wr_omega
+    have habi_be : abi.bEnd ≤ abi.be.length := by change bEnd_1 ≤ x.D.bags.flatten.length; wr_omega
+    have habi_vl : abi.st.visited.length = abi.vLabel.length := by change cur.visited.length = x.L.vLabel.length; wr_omega
+    have habi_bl : abi.st.birth.length = abi.vLabel.length := by change cur.birth.length = x.L.vLabel.length; wr_omega
+    have habi_cl : abi.st.col.length = abi.vLabel.length := by change cur.col.length = x.L.vLabel.length; wr_omega
+    have habi_vnl : abi.st.vertNode.length = abi.vLabel.length := by change cur.vertNode.length = x.L.vLabel.length; wr_omega
+    have habi_ub : abi.st.bs.length = abi.st.used.length := by change markRes.2.length = markRes.1.length; wr_omega
+    have habi_ll : abi.st.tLabel.length = abi.st.tLeft.length := by change cur.tLabel.length = cur.tLeft.length; wr_omega
+    have habi_t : abi.t < abi.st.tLeft.length := by change x.ord[idx]'(by wr_omega) < cur.tLeft.length; wr_omega
     have habi_ul : abi.st.used.length = k + 1 := hml1
     sep_step from abi
     dsimp only [abi] at *
     subst hnxt_1
-    generalize hst2 : assignBornFold lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by omega)) x.L.vLabel
+    generalize hst2 : assignBornFold lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by wr_omega)) x.L.vLabel
       ((x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1))
       { cur with used := markRes.1, bs := markRes.2 } = st2
     have hst2_lens : st2.visited.length = x.L.graph.n ∧ st2.birth.length = x.L.graph.n ∧
@@ -2027,7 +2031,7 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
         st2.tLabel.length = x.maxNodes ∧ st2.tLeft.length = x.maxNodes ∧
         st2.vertNode.length = x.L.graph.n := by
       rw [← hst2]
-      have h := assignBornFold_lengths lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by omega)) x.L.vLabel
+      have h := assignBornFold_lengths lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by wr_omega)) x.L.vLabel
         ((x.D.bags.flatten.drop bStart_1).take (bEnd_1 - bStart_1))
         { cur with used := markRes.1, bs := markRes.2 }
       refine ⟨h.1.trans hcur_vlen, h.2.1.trans hcur_blen, h.2.2.1.trans hcur_clen,
@@ -2040,19 +2044,19 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
       rw [← hst2]
       have hmark_lt3 : ∀ z ∈ markRes.2, z < 3 := by
         rw [← hmarkRes, hcu_len, hcb_len, hslice_eq]
-        have hcol_xs : ∀ v ∈ x.D.bags.getD (x.ord[idx]'(by omega)) [],
+        have hcol_xs : ∀ v ∈ x.D.bags.getD (x.ord[idx]'(by wr_omega)) [],
             cur.visited.getD v 0 = 1 → cur.col.getD v 0 < k + 1 := by
           intro v hv hvis
-          have hv_bag : v ∈ x.D.bag (x.ord[idx]'(by omega)) := by simpa [TreeDecomp.bag] using hv
-          exact hinv_idx.col_lt ⟨v, hD.2.2.2.2.1 ⟨x.ord[idx]'(by omega), ht_lt⟩ v hv_bag⟩ hvis
+          have hv_bag : v ∈ x.D.bag (x.ord[idx]'(by wr_omega)) := by simpa [TreeDecomp.bag] using hv
+          exact hinv_idx.col_lt ⟨v, hD.2.2.2.2.1 ⟨x.ord[idx]'(by wr_omega), ht_lt⟩ v hv_bag⟩ hvis
         have hm := markInheritedFold_spec cur.visited cur.col _ (k + 1) hcol_xs
         intro z hz
         obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hz
         have hc' := hm.2.2 c (by rw [← hm.2.1]; exact hc)
         rw [List.getD_eq_getElem _ _ hc] at hc'
-        rcases hc'.2.1 with h0 | h1 <;> omega
+        rcases hc'.2.1 with h0 | h1 <;> wr_omega
       suffices ∀ (ys : List ℕ) (st : BagAssignState), (∀ z ∈ st.bs, z < 3) →
-          ∀ z ∈ (assignBornFold lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by omega)) x.L.vLabel ys st).bs, z < 3 from
+          ∀ z ∈ (assignBornFold lv (3 ^ (k + 1) + 1) (x.ord[idx]'(by wr_omega)) x.L.vLabel ys st).bs, z < 3 from
         this _ _ hmark_lt3
       intro ys
       induction ys with
@@ -2065,25 +2069,25 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
         split_ifs at hz
         · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hz
           by_cases hic : firstZero st.used = i
-          · subst hic; rw [List.getElem_set_self]; omega
+          · subst hic; rw [List.getElem_set_self]; wr_omega
           · rw [List.getElem_set_ne hic]
             exact h _ (List.getElem_mem (by simp at hi; exact hi))
         · exact h z hz
     have h3pow_lt : 3 ^ st2.bs.length < 2 ^ w := by
       rw [hst2_b]
-      unfold treeAlphabetSize at htw; omega
+      unfold treeAlphabetSize at htw; wr_omega
     have hstep_bag : colorAllBagsFold k lv x.D x.L.vLabel (x.ord.take (idx + 1))
         (initColorState x.L.graph.n x.D.k x.maxNodes) =
         { visited := st2.visited, birth := st2.birth, col := st2.col,
-          tLabel := st2.tLabel.set (x.ord[idx]'(by omega)) (packBagList st2.bs),
+          tLabel := st2.tLabel.set (x.ord[idx]'(by wr_omega)) (packBagList st2.bs),
           tLeft := st2.tLeft, vertNode := st2.vertNode, nxt := st2.nxt } := by
-      have htake_s : x.ord.take (idx + 1) = x.ord.take idx ++ [x.ord[idx]'(by omega)] := by
-        rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some]
+      have htake_s : x.ord.take (idx + 1) = x.ord.take idx ++ [x.ord[idx]'(by wr_omega)] := by
+        rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some]
       rw [htake_s]
       simp only [colorAllBagsFold, List.foldl_append, List.foldl_cons, List.foldl_nil]
       change colorBagStep k lv x.D x.L.vLabel
         (colorAllBagsFold k lv x.D x.L.vLabel (x.ord.take idx)
-          (initColorState x.L.graph.n x.D.k x.maxNodes)) (x.ord[idx]'(by omega)) = _
+          (initColorState x.L.graph.n x.D.k x.maxNodes)) (x.ord[idx]'(by wr_omega)) = _
       rw [hcur]
       unfold colorBagStep
       have hm' : markInheritedFold cur.visited cur.col
@@ -2092,39 +2096,39 @@ theorem colorAllBags_meets {w lv le k : ℕ} {p : Program} {f fillP markP assign
         simpa [hcu_len, hcb_len] using hmarkRes
       simp only [← hslice_eq, hm', hst2]
     have hrem_mul : (40 * (k + 1) + 290) * remBagSum x.D x.ord idx =
-        (40 * (k + 1) + 290) * (x.D.bags[x.ord[idx]'(by omega)]'ht_lt).length +
+        (40 * (k + 1) + 290) * (x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt).length +
         (40 * (k + 1) + 290) * remBagSum x.D x.ord (idx + 1) := by
       rw [hrem_st, Nat.mul_add]
     have hk_mul : (120 * (k + 1) + 290) * (x.D.k - idx) =
         (120 * (k + 1) + 290) + (120 * (k + 1) + 290) * (x.D.k - (idx + 1)) := by
-      rw [show x.D.k - idx = 1 + (x.D.k - (idx + 1)) by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.D.k - idx = 1 + (x.D.k - (idx + 1)) by wr_omega, Nat.mul_add, Nat.mul_one]
     have hcmul_le : (40 * markRes.1.length + 180) * (bEnd_1 - bStart_1) + 70 * (bEnd_1 - bStart_1) ≤
-        (40 * (k + 1) + 290) * (x.D.bags[x.ord[idx]'(by omega)]'ht_lt).length := by
-      have hb_len : bEnd_1 - bStart_1 = (x.D.bags[x.ord[idx]'(by omega)]'ht_lt).length := by omega
+        (40 * (k + 1) + 290) * (x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt).length := by
+      have hb_len : bEnd_1 - bStart_1 = (x.D.bags[x.ord[idx]'(by wr_omega)]'ht_lt).length := by wr_omega
       rw [hml1, hb_len, ← Nat.add_mul]
-      exact Nat.mul_le_mul_right _ (by omega)
+      exact Nat.mul_le_mul_right _ (by wr_omega)
     rw [hstep_bag]
     dsimp only
     sep_step from st2.bs
     subst hcode_1
     sep_step
     zify at hk_mul hrem_mul hcmul_le
-    simp only [Nat.cast_sub (by omega : idx ≤ x.D.k), Nat.cast_sub (by omega : idx + 1 ≤ x.D.k),
+    simp only [Nat.cast_sub (by wr_omega : idx ≤ x.D.k), Nat.cast_sub (by wr_omega : idx + 1 ≤ x.D.k),
       Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at hk_mul hrem_mul hcmul_le ⊢
-    omega
+    wr_omega
   · rw [show x.ord.take x.D.k = x.ord by rw [← hord_len, List.take_length]]
     sep_apply (show Assn.list uAddr curU ≤ Assn.block uAddr (k + 1) * Assn.gc from
-      le_trans (Assn.list_le_block (by omega)) (Assn.le_mul_gc _))
+      le_trans (Assn.list_le_block (by wr_omega)) (Assn.le_mul_gc _))
     sep_apply (show Assn.list bsAddr curBs ≤ Assn.block bsAddr (k + 1) * Assn.gc from
-      le_trans (Assn.list_le_block (by omega)) (Assn.le_mul_gc _))
+      le_trans (Assn.list_le_block (by wr_omega)) (Assn.le_mul_gc _))
     sep_run
   · unfold colorAllBagsCost
     have h1 : (120 * (k + 1) + 290) * x.D.k + 9 * x.D.k ≤ (120 * (k + 1) + 300) * x.D.k := by
-      rw [← Nat.add_mul]; exact Nat.mul_le_mul_right _ (by omega)
+      rw [← Nat.add_mul]; exact Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (40 * (k + 1) + 290) * remBagSum x.D x.ord 0 ≤ (40 * (k + 1) + 300) * bagTotalSize x.D := hcb_entry
     zify at h1 h2
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat, Nat.cast_one] at h1 h2 ⊢
-    omega
+    wr_omega
 
 end MinorDecomp.Mso

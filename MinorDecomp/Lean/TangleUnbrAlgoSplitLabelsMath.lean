@@ -57,14 +57,14 @@ theorem connChipSplitInversePrefix_getD {R A : List ℕ} {n i : ℕ}
     (hidx : ∀ j < n, A.getD j 0 < R.length) (hi : i < n) :
     (connChipSplitInversePrefix R A n).getD (A.getD i 0) 0 = i := by
   induction n generalizing i with
-  | zero => omega
+  | zero => wr_omega
   | succ n ih =>
     by_cases hieq : i = n
     · subst i
       rw [connChipSplitInversePrefix,hg_getD_set_self]
       rw [connChipSplitInversePrefix_length]
       exact hidx n (Nat.lt_succ_self n)
-    · have hi' : i < n := by omega
+    · have hi' : i < n := by wr_omega
       have hne : A.getD n 0 ≠ A.getD i 0 := fun heq => hieq
         (prefix_getD_inj hn hnd (Nat.lt_succ_self n) hi heq).symm
       rw [connChipSplitInversePrefix,hg_getD_set_ne hne]
@@ -126,6 +126,6 @@ theorem connChipSplitLabels_child_boundary {A D : List ℕ} {n cArena : ℕ}
     ((A.take n ++ D.drop n).set n cArena).getD n 0 = cArena := by
   apply hg_getD_set_self
   simp only [List.length_append,List.length_take,Nat.min_eq_left hn,List.length_drop]
-  omega
+  wr_omega
 
 end MinorDecomp

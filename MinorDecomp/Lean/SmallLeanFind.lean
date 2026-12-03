@@ -54,7 +54,7 @@ lemma slFind_none {G : Graph} {s k : ℕ} {D : TreeDecomp} (hc : SlCond G s k D)
   intro A B x y hw
   obtain ⟨A₀, B₀, x₀, y₀, hw₀, hT₀, -⟩ :=
     TreeDecomp.exists_minDist_slTested hks hD hunbr hadh ⟨A, B, x, y, hw⟩
-  exact hinv x₀ y₀ (D.tdist_lt hD.2.2.1 x₀ y₀ (by have := x₀.2; omega)) hT₀ A₀ B₀ hw₀
+  exact hinv x₀ y₀ (D.tdist_lt hD.2.2.1 x₀ y₀ (by have := x₀.2; wr_omega)) hT₀ A₀ B₀ hw₀
 
 /-! ## The program -/
 
@@ -146,10 +146,10 @@ theorem slFind_meets {w : ℕ} {p : Program} {f ly mn : ℕ} (hp : p.procs[f]? =
   have hD := hc.2.1
   obtain ⟨hfit, hh, hkw, hsw, hw15⟩ := hwd
   have hfs : Flow.flowSpace G.n ≤ slMinSpace G.n G.m D.k := by
-    unfold Flow.flowSpace slMinSpace; omega
+    unfold Flow.flowSpace slMinSpace; wr_omega
   sep_apply (show Assn.tank h (slMinSpace G.n G.m D.k) = Assn.tank h (Flow.flowSpace G.n) *
       Assn.tank (h + Flow.flowSpace G.n) (slMinSpace G.n G.m D.k - Flow.flowSpace G.n) by
-    rw [slTank_join]; congr 1; omega)
+    rw [slTank_join]; congr 1; wr_omega)
   sep_for (fun j (q : SlScratch × List ℕ) => ⟨[bm, dm, G.n, D.k, s, k, o, nb, xm, st, dP, nm,
       obP, vl, l1, l2, dg, mA, mB, mV, mR, mS, io, ib, ie, h, res, ge, wa, out,
       slMinSpace G.n G.m D.k, j, 0, 0, 0, 0],
@@ -173,7 +173,7 @@ theorem slFind_meets {w : ℕ} {p : Program} {f ly mn : ℕ} (hp : p.procs[f]? =
     sep_step
     · rcases h_2 with ⟨-, a, b, hrs', hd, hwit⟩ | ⟨h0, -⟩
       swap
-      · omega
+      · wr_omega
       subst hrs'
       sep_step
       sep_step
@@ -183,11 +183,11 @@ theorem slFind_meets {w : ℕ} {p : Program} {f ly mn : ℕ} (hp : p.procs[f]? =
       sep_apply (slTank_join h (Flow.flowSpace G.n) (slMinSpace G.n G.m D.k - Flow.flowSpace G.n))
       sep_apply (show Assn.tank h (Flow.flowSpace G.n +
           (slMinSpace G.n G.m D.k - Flow.flowSpace G.n)) = Assn.tank h (slMinSpace G.n G.m D.k) by
-        congr 1; omega)
+        congr 1; wr_omega)
       obtain ⟨hwc, -⟩ := slMinSpace_ge hD a b
       sep_step from (⟨G, D, a, b, R, S, slMinSpace G.n G.m D.k⟩ : SlMinArg)
       have hmc := slMinCost_le (x := ⟨G, D, a, b, R, S, slMinSpace G.n G.m D.k⟩) hG hD rfl
-      have h1 : (1 : ℤ) ≤ ↑D.k - ↑d := by omega
+      have h1 : (1 : ℤ) ≤ ↑D.k - ↑d := by wr_omega
       have h2 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℤ) ≤ ↑W + 40)
       have hmc' : (slMinCost ⟨G, D, a, b, R, S, slMinSpace G.n G.m D.k⟩ : ℤ) ≤ M := by
         rw [← hM]; exact_mod_cast hmc
@@ -206,7 +206,7 @@ theorem slFind_meets {w : ℕ} {p : Program} {f ly mn : ℕ} (hp : p.procs[f]? =
   · sep_apply (slTank_join h (Flow.flowSpace G.n) (slMinSpace G.n G.m D.k - Flow.flowSpace G.n))
     sep_apply (show Assn.tank h (Flow.flowSpace G.n +
         (slMinSpace G.n G.m D.k - Flow.flowSpace G.n)) = Assn.tank h (slMinSpace G.n G.m D.k) by
-      congr 1; omega)
+      congr 1; wr_omega)
     sep_run
     exact Or.inr ⟨rfl, rfl, rfl, hinv_2, slFind_none hc fun a b hlt hT A B => hinv_3 a b hlt hT A B⟩
 

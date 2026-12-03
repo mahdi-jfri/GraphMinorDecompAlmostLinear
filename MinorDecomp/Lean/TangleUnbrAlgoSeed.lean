@@ -35,12 +35,12 @@ theorem connChipSeed_meets {w : ℕ} {prog : Program} {f enumP scanP pairP : ℕ
   have hrk : x.enum.S.toHGraph.rank ≤ x.enum.r := hOk.hrk
   have haddrs : LcAddrs w x.enum.L x.enum.S := hOk.hA
   have hwk : x.enum.kB + 2 < 2 ^ w := hOk.hwk
-  have hs : 1 ≤ x.enum.s := by omega
+  have hs : 1 ≤ x.enum.s := by wr_omega
   have hT : 3 * x.enum.s ^ x.enum.r ≤ 3 * (x.enum.s + 1) ^ x.enum.r :=
-    Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+    Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by wr_omega) _)
   have hT2 : 2 ≤ 3 * (x.enum.s + 1) ^ x.enum.r := by
-    have := one_le_pow₀ (n := x.enum.r) (show 1 ≤ x.enum.s + 1 by omega)
-    omega
+    have := one_le_pow₀ (n := x.enum.r) (show 1 ≤ x.enum.s + 1 by wr_omega)
+    wr_omega
   unfold connChipSeedCost
   sep_step
   sep_step from x.enum with hi hx hv hb hc hm hq ho hresult
@@ -75,10 +75,10 @@ theorem connChipSeed_meets {w : ℕ} {prog : Program} {f enumP scanP pairP : ℕ
         x.seed (x.enum.orest.drop (lcEnc As).length)) with hsargs hbit hno hyes
       sep_run
       sep_exists emAP, emP, cntP, out, ptr, C
-    · omega
+    · wr_omega
   · rcases hresult with ⟨htag, _⟩ | ⟨htag, hnd, hviol⟩
-    · omega
-    · have hw2 : 2 < 2 ^ w := by omega
+    · wr_omega
+    · have hw2 : 2 < 2 ^ w := by wr_omega
       sep_step
       sep_step from (x.enum.S.toHGraph, mb', x.pairDst)
         with hpairnd hpaircard hpairsub hpairco hpairdwl hpairlam
@@ -91,10 +91,11 @@ theorem connChipSeed_meets {w : ℕ} {prog : Program} {f enumP scanP pairP : ℕ
           2 ≤ (x.enum.S.toHGraph.compl (mb'.take 2).toFinset).card ∧
           x.enum.S.toHGraph.IsDoublyWellLinked (mb'.take 2).toFinset ∧
           x.enum.S.toHGraph.lam (mb'.take 2).toFinset ≤ max x.enum.kB x.enum.r :=
-        ⟨hpairnd, by omega, hpairsub, by omega, hpairco, hpairdwl,
+        ⟨hpairnd, by wr_omega, hpairsub, by wr_omega, hpairco, hpairdwl,
           hpairlam.trans (hrk.trans (le_max_right _ _))⟩
       sep_apply (Assn.noDebt_tank work
         (24 * x.W * chipTreeMaxNodes (x.enum.s + 1) (x.enum.kB + 1))).le_gc
       sep_run
+      exact fun _ => hfound
 
 end MinorDecomp

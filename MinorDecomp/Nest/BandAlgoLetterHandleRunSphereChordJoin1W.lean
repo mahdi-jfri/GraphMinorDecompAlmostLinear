@@ -134,7 +134,7 @@ private lemma list3_join_j1 (p a0 a1 a2 : ℕ) :
 private lemma free_peel2_j1 (b lv le rem : ℕ) (hle : lv + le ≤ rem) :
     Assn.free b rem =
       Assn.free b lv * Assn.free (b + lv) le * Assn.free (b + (lv + le)) (rem - (lv + le)) := by
-  conv_lhs => rw [show rem = lv + (le + (rem - (lv + le))) by omega]
+  conv_lhs => rw [show rem = lv + (le + (rem - (lv + le))) by wr_omega]
   rw [Assn.free_add' b lv (le + (rem - (lv + le))),
     Assn.free_add' (b + lv) le (rem - (lv + le)), ← mul_assoc, Nat.add_assoc]
 
@@ -151,7 +151,7 @@ theorem lhRunSphChordJoin1W_meets {w : ℕ} {p : Program} {fn joinP : ℕ}
   rcases hV with ⟨hi1, hi2, hLeg1, hLeg2, hArc, hCap, hpRVP, hpREP, hpAx, hpF,
     hr1V, hr1E, hr2V, hr2E, hpArcV, hpArcE, hpO, hpB, hw2⟩
   dsimp only [lhRunSphChordJoin1WCost, lhRunSphChordJoin1WOut] at *
-  set P := lcChordPathDet r1 (ax.getD i1 0) (fs.getD i1 0) arc r2 (ax.getD i2 0) (fs.getD i2 0)
+  wr_set P := lcChordPathDet r1 (ax.getD i1 0) (fs.getD i1 0) arc r2 (ax.getD i2 0) (fs.getD i2 0)
   have hPE : P.edges.length =
       (fs.getD i1 0 - ax.getD i1 0) + arc.edges.length + (fs.getD i2 0 - ax.getD i2 0) :=
     lcChordPathDet_edges_length _ _ _ _ _ _ _
@@ -162,27 +162,27 @@ theorem lhRunSphChordJoin1W_meets {w : ℕ} {p : Program} {fn joinP : ℕ}
   sep_step; sep_step; sep_step; sep_step
   simp only [← List.getD_eq_getElem _ 0] at *
   sep_step -- le
-  have hleEq : le = P.edges.length := by omega
+  have hleEq : le = P.edges.length := by wr_omega
   rw [hleEq]
-  sep_apply free_peel2_j1 pBuf P.verts.length P.edges.length cap (by omega)
+  sep_apply free_peel2_j1 pBuf P.verts.length P.edges.length cap (by wr_omega)
   sep_apply (show Assn.free (pBuf + P.verts.length) P.edges.length =
-      Assn.free (pBuf + P.edges.length + 1) P.edges.length by congr 1; omega)
+      Assn.free (pBuf + P.edges.length + 1) P.edges.length by congr 1; wr_omega)
   sep_step from (⟨r1, ax.getD i1 0, fs.getD i1 0, arc, r2, ax.getD i2 0, fs.getD i2 0,
     P.verts.length, P.edges.length⟩ : ChordPathJoinInput)
   sep_apply (show Assn.list (pBuf + P.edges.length + 1) P.edges =
-      Assn.list (pBuf + P.verts.length) P.edges by congr 1; omega)
+      Assn.list (pBuf + P.verts.length) P.edges by congr 1; wr_omega)
   sep_apply free3_split_j1 pOut3
   sep_step; sep_step; sep_step; sep_step
   have hPV' : P.edges.length + 1 = P.verts.length := hPV.symm
   rw [hPV']
   sep_apply list3_join_j1 pOut3 pBuf P.verts.length (pBuf + P.verts.length)
   refine SE.ret (v := pBuf + (P.verts.length + P.edges.length)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pRadVP, pRadEP, pAx, pF, pArcV, pArcE, pOut3, pBuf
   dsimp only [lhRunSphChordJoin1WOut, P]
   simp only [Nat.sub_self, Assn.free_zero, mul_one, one_mul]
   sep_entail
-  dsimp only [lcChordPathJoinCost, P] at *; omega
+  dsimp only [lcChordPathJoinCost, P] at *; wr_omega
 
 end
 

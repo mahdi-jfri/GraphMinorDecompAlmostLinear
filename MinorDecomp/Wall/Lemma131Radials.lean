@@ -79,11 +79,11 @@ private lemma orientEdgePath_spec {H : SimpleGraph ℕ} {VH : Finset ℕ} {G : G
     have hne := hP.1.1
     by_contra hlt
     have h1 : (S.edgePath s(u, v)).verts.length = 1 := by
-      have := List.length_pos_of_ne_nil hne; omega
+      have := List.length_pos_of_ne_nil hne; wr_omega
     have hf := path_verts_getElem_zero' hne
     have hl := path_verts_getElem_last' hne
     rw [← hf, ← hl] at hfl
-    exact hfl (by congr 1; omega)
+    exact hfl (by congr 1; wr_omega)
   dsimp only [Subdivision.orientEdgePath]
   split_ifs with hf
   · rcases hP.2 with ⟨_, h2⟩ | ⟨h1, _⟩
@@ -98,7 +98,7 @@ private lemma orientEdgePath_spec {H : SimpleGraph ℕ} {VH : Finset ℕ} {G : G
         have hlen_e : (S.edgePath s(u, v)).rev.edges.length = (S.edgePath s(u, v)).edges.length :=
           List.length_reverse
         have hi : i.1 < (S.edgePath s(u, v)).edges.length := hlen_e ▸ i.2
-        have hrev_i : (S.edgePath s(u, v)).edges.length - 1 - i.1 < (S.edgePath s(u, v)).edges.length := by omega
+        have hrev_i : (S.edgePath s(u, v)).edges.length - 1 - i.1 < (S.edgePath s(u, v)).edges.length := by wr_omega
         obtain ⟨helt, hmem, hjoins⟩ := hP.1.2.2.2.2 ⟨(S.edgePath s(u, v)).edges.length - 1 - i.1, hrev_i⟩
         have he' : (S.edgePath s(u, v)).rev.edges[i] =
             (S.edgePath s(u, v)).edges[(S.edgePath s(u, v)).edges.length - 1 - i.1]'hrev_i := by
@@ -108,14 +108,14 @@ private lemma orientEdgePath_spec {H : SimpleGraph ℕ} {VH : Finset ℕ} {G : G
         have hvlen := hP.1.2.2.1
         have h1' : (S.edgePath s(u, v)).rev.verts.getD i.1 0 =
             (S.edgePath s(u, v)).verts.getD ((S.edgePath s(u, v)).edges.length - 1 - i.1 + 1) 0 := by
-          rw [list_getD_eq_getElem _ _ (by simp [Path.rev]; omega),
-              list_getD_eq_getElem _ _ (by omega)]
-          simp only [Path.rev, List.getElem_reverse]; congr 1; omega
+          rw [list_getD_eq_getElem _ _ (by simp [Path.rev]; wr_omega),
+              list_getD_eq_getElem _ _ (by wr_omega)]
+          simp only [Path.rev, List.getElem_reverse]; congr 1; wr_omega
         have h2' : (S.edgePath s(u, v)).rev.verts.getD (i.1 + 1) 0 =
             (S.edgePath s(u, v)).verts.getD ((S.edgePath s(u, v)).edges.length - 1 - i.1) 0 := by
-          rw [list_getD_eq_getElem _ _ (by simp [Path.rev]; omega),
-              list_getD_eq_getElem _ _ (by omega)]
-          simp only [Path.rev, List.getElem_reverse]; congr 1; omega
+          rw [list_getD_eq_getElem _ _ (by simp [Path.rev]; wr_omega),
+              list_getD_eq_getElem _ _ (by wr_omega)]
+          simp only [Path.rev, List.getElem_reverse]; congr 1; wr_omega
         rw [h1', h2']
         have hge : G.edge ⟨(S.edgePath s(u, v)).rev.edges[i], helt'⟩ =
             G.edge ⟨(S.edgePath s(u, v)).edges[(S.edgePath s(u, v)).edges.length - 1 - i.1]'hrev_i, helt⟩ := by
@@ -142,21 +142,21 @@ precisely at indices in `[s m, e m]` (resp. `[s m, e m)`). -/
 lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G : Graph}
     (S : Subdivision H VH G) (vs : List ℕ)
     (hvs_ne : vs ≠ []) (hvs_V : ∀ u ∈ vs, u ∈ VH) (hvs_nd : vs.Nodup)
-    (hvs_adj : ∀ i (hi : i + 1 < vs.length), H.Adj (vs[i]'(by omega)) (vs[i + 1]'hi)) :
+    (hvs_adj : ∀ i (hi : i + 1 < vs.length), H.Adj (vs[i]'(by wr_omega)) (vs[i + 1]'hi)) :
     let P := S.liftElemPath vs
     ∃ pos : Fin vs.length → ℕ,
       pos ⟨0, List.length_pos_of_ne_nil hvs_ne⟩ = 0 ∧
-      pos ⟨vs.length - 1, by have := List.length_pos_of_ne_nil hvs_ne; omega⟩ = P.verts.length - 1 ∧
+      pos ⟨vs.length - 1, by have := List.length_pos_of_ne_nil hvs_ne; wr_omega⟩ = P.verts.length - 1 ∧
       StrictMono pos ∧
       (∀ i : Fin vs.length, ∃ hlt : pos i < P.verts.length,
         P.verts[pos i]'hlt = S.vertMap (vs[i.1]'i.2)) ∧
       (∀ (m : ℕ) (hm : m + 1 < vs.length),
-        let a := pos ⟨m, by omega⟩
+        let a := pos ⟨m, by wr_omega⟩
         let b := pos ⟨m + 1, hm⟩
         (∀ k (hk : k < P.verts.length),
-          P.verts[k]'hk ∈ (S.edgePath s(vs[m]'(by omega), vs[m + 1]'hm)).verts ↔ a ≤ k ∧ k ≤ b) ∧
+          P.verts[k]'hk ∈ (S.edgePath s(vs[m]'(by wr_omega), vs[m + 1]'hm)).verts ↔ a ≤ k ∧ k ≤ b) ∧
         (∀ k (hk : k < P.edges.length),
-          P.edges[k]'hk ∈ (S.edgePath s(vs[m]'(by omega), vs[m + 1]'hm)).edges ↔ a ≤ k ∧ k < b)) := by
+          P.edges[k]'hk ∈ (S.edgePath s(vs[m]'(by wr_omega), vs[m + 1]'hm)).edges ↔ a ≤ k ∧ k < b)) := by
   induction vs with
   | nil => exact (hvs_ne rfl).elim
   | cons u rest ih =>
@@ -164,7 +164,7 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
     | nil =>
       refine ⟨fun _ => 0, rfl, rfl, fun i j hij => by
           have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2
-          have : i.1 < j.1 := hij; omega,
+          have : i.1 < j.1 := hij; wr_omega,
         fun i => ⟨by simp [Subdivision.liftElemPath], by
           simp [Subdivision.liftElemPath]⟩,
         fun m hm => by simp at hm⟩
@@ -173,21 +173,21 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
       have hvV : v ∈ VH := hvs_V v (List.mem_cons_of_mem _ (List.mem_cons_self ..))
       have hadj0 : H.Adj u v := hvs_adj 0 (by simp)
       have hP0 := orientEdgePath_spec S huV hvV hadj0
-      set P0 := S.orientEdgePath u v
-      set Q := S.liftElemPath (v :: tl)
+      wr_set P0 := S.orientEdgePath u v
+      wr_set Q := S.liftElemPath (v :: tl)
       have htl_V : ∀ w ∈ v :: tl, w ∈ VH := fun w hw => hvs_V w (List.mem_cons_of_mem _ hw)
       have htl_nd : (v :: tl).Nodup := (List.nodup_cons.mp hvs_nd).2
       have htl_adj : ∀ i (hi : i + 1 < (v :: tl).length),
-          H.Adj ((v :: tl)[i]'(by omega)) ((v :: tl)[i + 1]'hi) :=
+          H.Adj ((v :: tl)[i]'(by wr_omega)) ((v :: tl)[i + 1]'hi) :=
         fun i hi => hvs_adj (i + 1) (by simpa using hi)
       obtain ⟨posQ, hposQ0, hposQl, hposQ_mono, hposQ_v, hposQ_seg⟩ :=
         ih (List.cons_ne_nil _ _) htl_V htl_nd htl_adj
       have hQspec := S.liftElemPath_spec (v :: tl) (List.cons_ne_nil _ _) htl_V htl_nd htl_adj
       have hPspec := S.liftElemPath_spec (u :: v :: tl) hvs_ne hvs_V hvs_nd hvs_adj
       have hshift : P0.verts.dropLast.length = P0.edges.length := by
-        rw [List.length_dropLast]; have := hP0.1.2.2.1; omega
+        rw [List.length_dropLast]; have := hP0.1.2.2.1; wr_omega
       have hshift_pos : 0 < P0.verts.dropLast.length := by
-        rw [List.length_dropLast]; have := hP0.2.2.2.1; omega
+        rw [List.length_dropLast]; have := hP0.2.2.2.1; wr_omega
       let d := P0.verts.dropLast.length
       let pos : Fin (u :: v :: tl).length → ℕ := fun i =>
         match i with
@@ -207,51 +207,51 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
         intro ⟨n, hn⟩
         cases n with
         | zero =>
-          refine ⟨by change 0 < _; omega, ?_⟩
+          refine ⟨by change 0 < _; wr_omega, ?_⟩
           simp only [pos, hP_eq, List.getElem_append_left hshift_pos, List.getElem_dropLast]
           exact (path_verts_getElem_zero' hP0.1.1).trans hP0.2.1
         | succ k =>
           have hkQ : k < (v :: tl).length := by simpa using hn
           obtain ⟨hltQ, hgetQ⟩ := hposQ_v ⟨k, hkQ⟩
-          refine ⟨by change d + posQ ⟨k, hkQ⟩ < _; omega, ?_⟩
+          refine ⟨by change d + posQ ⟨k, hkQ⟩ < _; wr_omega, ?_⟩
           simp only [pos, hP_eq]
           rw [List.getElem_append_right (Nat.le_add_right d _)]
           simpa only [d, Nat.add_sub_cancel_left, List.getElem_cons_succ] using hgetQ
       have hleft_P0 : ∀ k (hk : k < d),
-          (S.liftElemPath (u :: v :: tl)).verts[k]'(by omega) = P0.verts[k]'(by
+          (S.liftElemPath (u :: v :: tl)).verts[k]'(by wr_omega) = P0.verts[k]'(by
             have : d = P0.verts.length - 1 := by dsimp only [d]; rw [List.length_dropLast]
-            omega) := by
+            wr_omega) := by
         intro k hk
         simp only [hP_eq, List.getElem_append_left hk, List.getElem_dropLast]
       have hright_Q : ∀ r (hr : r < Q.verts.length),
-          (S.liftElemPath (u :: v :: tl)).verts[d + r]'(by omega) = Q.verts[r]'hr := by
+          (S.liftElemPath (u :: v :: tl)).verts[d + r]'(by wr_omega) = Q.verts[r]'hr := by
         intro r hr
         simp only [hP_eq, d, List.getElem_append_right (Nat.le_add_right _ r), Nat.add_sub_cancel_left]
       have hright_Qe : ∀ r (hr : r < Q.edges.length),
-          (S.liftElemPath (u :: v :: tl)).edges[d + r]'(by omega) = Q.edges[r]'hr := by
+          (S.liftElemPath (u :: v :: tl)).edges[d + r]'(by wr_omega) = Q.edges[r]'hr := by
         intro r hr
-        have hle : P0.edges.length ≤ d + r := by omega
+        have hle : P0.edges.length ≤ d + r := by wr_omega
         simp only [hP_eq, List.getElem_append_right hle]
-        congr 1; omega
+        congr 1; wr_omega
       have hpos1_eq : pos ⟨1, by simp⟩ = d := by
-        change d + posQ ⟨0, by simp⟩ = d; rw [hposQ0]; omega
-      have hP0_last_eq : (S.liftElemPath (u :: v :: tl)).verts[d]'(by omega) = S.vertMap v := by
+        change d + posQ ⟨0, by simp⟩ = d; rw [hposQ0]; wr_omega
+      have hP0_last_eq : (S.liftElemPath (u :: v :: tl)).verts[d]'(by wr_omega) = S.vertMap v := by
         obtain ⟨hlt1, hget1⟩ := hpos_v ⟨1, by simp⟩
-        have heq : (S.liftElemPath (u :: v :: tl)).verts[d]'(by omega) =
+        have heq : (S.liftElemPath (u :: v :: tl)).verts[d]'(by wr_omega) =
             (S.liftElemPath (u :: v :: tl)).verts[pos ⟨1, by simp⟩]'hlt1 := by
           congr 1; exact hpos1_eq.symm
         rw [heq]; exact hget1
       refine ⟨pos, rfl, ?_, ?_, hpos_v, ?_⟩
-      · have hfin : (⟨(u :: v :: tl).length - 1, by have := List.length_pos_of_ne_nil hvs_ne; omega⟩ :
+      · have hfin : (⟨(u :: v :: tl).length - 1, by have := List.length_pos_of_ne_nil hvs_ne; wr_omega⟩ :
             Fin (u :: v :: tl).length) =
             ⟨((v :: tl).length - 1) + 1, by simp⟩ := Fin.ext (by simp)
-        rw [hfin]; simp only [pos, hposQl, hPv_len]; omega
+        rw [hfin]; simp only [pos, hposQl, hPv_len]; wr_omega
       · intro ⟨n1, h1⟩ ⟨n2, h2⟩ hlt
         cases n1 with
         | zero =>
           cases n2 with
           | zero => exact (Nat.lt_irrefl 0 hlt).elim
-          | succ k2 => simp only [pos]; omega
+          | succ k2 => simp only [pos]; wr_omega
         | succ k1 =>
           cases n2 with
           | zero => exact (Nat.not_lt_zero _ hlt).elim
@@ -259,7 +259,7 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
             simp only [pos]
             have : posQ ⟨k1, by simpa using h1⟩ < posQ ⟨k2, by simpa using h2⟩ :=
               hposQ_mono (Fin.mk_lt_mk.mpr (Nat.lt_of_succ_lt_succ hlt))
-            omega
+            wr_omega
       · intro m hm
         cases m with
         | zero =>
@@ -273,27 +273,27 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
             · intro hmem
               refine ⟨Nat.zero_le k, ?_⟩
               by_contra hgt
-              have hkd : d < k := by omega
+              have hkd : d < k := by wr_omega
               -- `P.verts[k]` is in `Q.verts` at index `k - d > 0`, contradicting `P.verts.Nodup` or `edgePath` membership!
               have hmemP0 : (S.liftElemPath (u :: v :: tl)).verts[k]'hk ∈ P0.verts :=
                 (hP0.2.2.2.2.1 _).mpr hmem
               rcases List.mem_iff_getElem.mp hmemP0 with ⟨r, hr, hreq⟩
               by_cases hr_last : r = P0.verts.length - 1
               · have heq_v : (S.liftElemPath (u :: v :: tl)).verts[k]'hk =
-                    (S.liftElemPath (u :: v :: tl)).verts[d]'(by omega) := by
+                    (S.liftElemPath (u :: v :: tl)).verts[d]'(by wr_omega) := by
                   rw [hP0_last_eq, ← hP0.2.2.1, ← path_verts_getElem_last' hP0.1.1, ← hreq]
                   congr 1
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_v; omega
-              · have hrd : r < d := by dsimp only [d]; rw [List.length_dropLast]; omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_v; wr_omega
+              · have hrd : r < d := by dsimp only [d]; rw [List.length_dropLast]; wr_omega
                 have heq_r : (S.liftElemPath (u :: v :: tl)).verts[k]'hk =
-                    (S.liftElemPath (u :: v :: tl)).verts[r]'(by omega) := by
+                    (S.liftElemPath (u :: v :: tl)).verts[r]'(by wr_omega) := by
                   rw [hleft_P0 r hrd, hreq]
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_r; omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_r; wr_omega
             · rintro ⟨_, hk_le⟩
               by_cases hkd : k < d
               · rw [hleft_P0 k hkd]
                 exact (hP0.2.2.2.2.1 _).mp (List.getElem_mem _)
-              · have hkeq : k = d := by omega
+              · have hkeq : k = d := by wr_omega
                 subst hkeq
                 rw [hP0_last_eq, ← hP0.2.2.1, ← path_verts_getElem_last' hP0.1.1]
                 exact (hP0.2.2.2.2.1 _).mp (List.getElem_mem _)
@@ -302,7 +302,7 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
             · intro hmem
               refine ⟨Nat.zero_le k, ?_⟩
               by_contra hge
-              have hkd : d ≤ k := by omega
+              have hkd : d ≤ k := by wr_omega
               have hends := hPspec.1.2.2.2.2 ⟨k, hk⟩
               have he_in_P0 : (S.liftElemPath (u :: v :: tl)).edges[k]'hk ∈ P0.edges :=
                 (hP0.2.2.2.2.2 _).mpr hmem
@@ -314,10 +314,10 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
               simp only [Fin.getElem_fin] at hjoins
               rw [hjeq] at hjoins
               have hk1_lt : k + 1 < (S.liftElemPath (u :: v :: tl)).verts.length := by
-                have := hPspec.1.2.2.1; omega
-              have hr_lt : r < P0.verts.length := by have := hP0.1.2.2.1; omega
-              have hr1_lt : r + 1 < P0.verts.length := by have := hP0.1.2.2.1; omega
-              rw [list_getD_eq_getElem _ _ (by omega : k < (S.liftElemPath (u :: v :: tl)).verts.length),
+                have := hPspec.1.2.2.1; wr_omega
+              have hr_lt : r < P0.verts.length := by have := hP0.1.2.2.1; wr_omega
+              have hr1_lt : r + 1 < P0.verts.length := by have := hP0.1.2.2.1; wr_omega
+              rw [list_getD_eq_getElem _ _ (by wr_omega : k < (S.liftElemPath (u :: v :: tl)).verts.length),
                   list_getD_eq_getElem _ _ hk1_lt] at hjoins
               have hjoins0 := hends0.2.2
               simp only [Fin.getElem_fin] at hjoins0
@@ -331,17 +331,17 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
               rcases List.mem_iff_getElem.mp hk1_in with ⟨r', hr', hr'eq⟩
               by_cases hr'l : r' = P0.verts.length - 1
               · have heq_v : (S.liftElemPath (u :: v :: tl)).verts[k + 1]'hk1_lt =
-                    (S.liftElemPath (u :: v :: tl)).verts[d]'(by omega) := by
+                    (S.liftElemPath (u :: v :: tl)).verts[d]'(by wr_omega) := by
                   rw [hP0_last_eq, ← hP0.2.2.1, ← path_verts_getElem_last' hP0.1.1, ← hr'eq]
                   congr 1
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_v; omega
-              · have hr'd : r' < d := by dsimp only [d]; rw [List.length_dropLast]; omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_v; wr_omega
+              · have hr'd : r' < d := by dsimp only [d]; rw [List.length_dropLast]; wr_omega
                 have heq_r : (S.liftElemPath (u :: v :: tl)).verts[k + 1]'hk1_lt =
-                    (S.liftElemPath (u :: v :: tl)).verts[r']'(by omega) := by
+                    (S.liftElemPath (u :: v :: tl)).verts[r']'(by wr_omega) := by
                   rw [hleft_P0 r' hr'd, hr'eq]
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_r; omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq_r; wr_omega
             · rintro ⟨_, hkd⟩
-              have hkP0 : k < P0.edges.length := by omega
+              have hkP0 : k < P0.edges.length := by wr_omega
               have heq : (S.liftElemPath (u :: v :: tl)).edges[k]'hk = P0.edges[k]'hkP0 := by
                 simp only [hP_eq, List.getElem_append_left hkP0]
               rw [heq]; exact (hP0.2.2.2.2.2 _).mp (List.getElem_mem hkP0)
@@ -349,16 +349,16 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
           have hm' : m' + 1 < (v :: tl).length := by simpa using hm
           have hsegQ := hposQ_seg m' hm'
           dsimp only at hsegQ
-          have ha_eq : pos ⟨m' + 1, by omega⟩ = d + posQ ⟨m', by omega⟩ := rfl
+          have ha_eq : pos ⟨m' + 1, by wr_omega⟩ = d + posQ ⟨m', by wr_omega⟩ := rfl
           have hb_eq : pos ⟨m' + 2, hm⟩ = d + posQ ⟨m' + 1, hm'⟩ := rfl
           change (∀ k (hk : k < (S.liftElemPath (u :: v :: tl)).verts.length),
               (S.liftElemPath (u :: v :: tl)).verts[k]'hk ∈
-                (S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).verts ↔
-                d + posQ ⟨m', by omega⟩ ≤ k ∧ k ≤ d + posQ ⟨m' + 1, hm'⟩) ∧
+                (S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).verts ↔
+                d + posQ ⟨m', by wr_omega⟩ ≤ k ∧ k ≤ d + posQ ⟨m' + 1, hm'⟩) ∧
             (∀ k (hk : k < (S.liftElemPath (u :: v :: tl)).edges.length),
               (S.liftElemPath (u :: v :: tl)).edges[k]'hk ∈
-                (S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).edges ↔
-                d + posQ ⟨m', by omega⟩ ≤ k ∧ k < d + posQ ⟨m' + 1, hm'⟩)
+                (S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).edges ↔
+                d + posQ ⟨m', by wr_omega⟩ ≤ k ∧ k < d + posQ ⟨m' + 1, hm'⟩)
           constructor
           · intro k hk
             by_cases hkd : k < d
@@ -369,43 +369,43 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
                   exact Or.inr ⟨m', hm', hmem⟩
                 rcases List.mem_iff_getElem.mp hQmem with ⟨r, hr, hreq⟩
                 have heq : (S.liftElemPath (u :: v :: tl)).verts[k]'hk =
-                    (S.liftElemPath (u :: v :: tl)).verts[d + r]'(by omega) :=
+                    (S.liftElemPath (u :: v :: tl)).verts[d + r]'(by wr_omega) :=
                   hreq.symm.trans (hright_Q r hr).symm
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq; omega
-              · intro ⟨h1, _⟩; omega
-            · have hkQ : k - d < Q.verts.length := by omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq; wr_omega
+              · intro ⟨h1, _⟩; wr_omega
+            · have hkQ : k - d < Q.verts.length := by wr_omega
               have hget : (S.liftElemPath (u :: v :: tl)).verts[k]'hk = Q.verts[k - d]'hkQ := by
                 have h1 := hright_Q (k - d) hkQ
-                have h2 : d + (k - d) = k := by omega
+                have h2 : d + (k - d) = k := by wr_omega
                 simpa only [h2] using h1
-              rw [hget, hsegQ.1 (k - d) hkQ]; omega
+              rw [hget, hsegQ.1 (k - d) hkQ]; wr_omega
           · intro k hk
             by_cases hkd : k < d
             · constructor
               · intro hmem
                 have hends := hPspec.1.2.2.2.2 ⟨k, hk⟩
-                have hEP := S.edgePath_valid _ (htl_V _ (List.getElem_mem (by omega : m' < (v :: tl).length)))
+                have hEP := S.edgePath_valid _ (htl_V _ (List.getElem_mem (by wr_omega : m' < (v :: tl).length)))
                   _ (htl_V _ (List.getElem_mem hm')) (htl_adj m' hm')
                 rcases List.mem_iff_getElem.mp hmem with ⟨r, hr, hreq⟩
                 have hendsE := hEP.1.2.2.2.2 ⟨r, hr⟩
                 have hjeq : G.edge ⟨(S.liftElemPath (u :: v :: tl)).edges[k]'hk, hends.1⟩ =
-                    G.edge ⟨(S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).edges[r]'hr, hendsE.1⟩ := by
+                    G.edge ⟨(S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).edges[r]'hr, hendsE.1⟩ := by
                   congr 1; exact Fin.ext hreq.symm
                 have hjoins := hends.2.2
                 simp only [Fin.getElem_fin] at hjoins
                 rw [hjeq] at hjoins
-                have hk_lt : k < (S.liftElemPath (u :: v :: tl)).verts.length := by have := hPspec.1.2.2.1; omega
+                have hk_lt : k < (S.liftElemPath (u :: v :: tl)).verts.length := by have := hPspec.1.2.2.1; wr_omega
                 have hlenE := hEP.1.2.2.1
-                have hr_lt : r < (S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).verts.length := by
-                  omega
-                have hr1_lt : r + 1 < (S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).verts.length := by
-                  omega
-                rw [list_getD_eq_getElem _ _ hk_lt, list_getD_eq_getElem _ _ (by omega : k + 1 < (S.liftElemPath (u :: v :: tl)).verts.length)] at hjoins
+                have hr_lt : r < (S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).verts.length := by
+                  wr_omega
+                have hr1_lt : r + 1 < (S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).verts.length := by
+                  wr_omega
+                rw [list_getD_eq_getElem _ _ hk_lt, list_getD_eq_getElem _ _ (by wr_omega : k + 1 < (S.liftElemPath (u :: v :: tl)).verts.length)] at hjoins
                 have hjoinsE := hendsE.2.2
                 simp only [Fin.getElem_fin] at hjoinsE
                 rw [list_getD_eq_getElem _ _ hr_lt, list_getD_eq_getElem _ _ hr1_lt] at hjoinsE
                 have hk_in_ep : (S.liftElemPath (u :: v :: tl)).verts[k]'hk_lt ∈
-                    (S.edgePath s((v :: tl)[m']'(by omega), (v :: tl)[m' + 1]'hm')).verts := by
+                    (S.edgePath s((v :: tl)[m']'(by wr_omega), (v :: tl)[m' + 1]'hm')).verts := by
                   rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hjoinsE with ⟨g1, g2⟩ | ⟨g1, g2⟩
                   · rw [← h1, g1]; exact List.getElem_mem _
                   · rw [← h1, g1]; exact List.getElem_mem _
@@ -415,16 +415,16 @@ lemma liftElemPath_segment_intervals {H : SimpleGraph ℕ} {VH : Finset ℕ} {G 
                   hQspec.2.2.2.1 _ |>.mpr (Or.inr ⟨m', hm', hk_in_ep⟩)
                 rcases List.mem_iff_getElem.mp hQmem with ⟨r', hr', hr'eq⟩
                 have heq : (S.liftElemPath (u :: v :: tl)).verts[k]'hk_lt =
-                    (S.liftElemPath (u :: v :: tl)).verts[d + r']'(by omega) :=
+                    (S.liftElemPath (u :: v :: tl)).verts[d + r']'(by wr_omega) :=
                   hr'eq.symm.trans (hright_Q r' hr').symm
-                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq; omega
-              · intro ⟨h1, _⟩; omega
-            · have hkQ : k - d < Q.edges.length := by omega
+                have := (List.Nodup.getElem_inj_iff hP_nodup).mp heq; wr_omega
+              · intro ⟨h1, _⟩; wr_omega
+            · have hkQ : k - d < Q.edges.length := by wr_omega
               have hget : (S.liftElemPath (u :: v :: tl)).edges[k]'hk = Q.edges[k - d]'hkQ := by
                 have h1 := hright_Qe (k - d) hkQ
-                have h2 : d + (k - d) = k := by omega
+                have h2 : d + (k - d) = k := by wr_omega
                 simpa only [h2] using h1
-              rw [hget, hsegQ.2 (k - d) hkQ]; omega
+              rw [hget, hsegQ.2 (k - d) hkQ]; wr_omega
 
 /-- In an odd `h × h` wall `W`, for `0 < r < h - 1`, `jLo ≤ jHi < 2 * h`, and any layer `ℓ` with
 `2 * ℓ + 2 < h`, `ℓ < r < h - 1 - ℓ`, `jLo ≤ 2 * ℓ`, and `2 * ℓ + 1 ≤ jHi < 2 * (h - 1 - ℓ)`,
@@ -436,62 +436,62 @@ lemma rowSubpathLeft_layer_intervals {G : Graph} {h r jHi jLo : ℕ}
     (W : Wall G h h) :
     let P := W.rowSubpathLeft r jHi jLo
     ∃ pos : Fin (jHi - jLo + 1) → ℕ,
-      pos ⟨0, by omega⟩ = 0 ∧
-      pos ⟨jHi - jLo, by omega⟩ = P.verts.length - 1 ∧
+      pos ⟨0, by wr_omega⟩ = 0 ∧
+      pos ⟨jHi - jLo, by wr_omega⟩ = P.verts.length - 1 ∧
       StrictMono pos ∧
       (∀ t : Fin (jHi - jLo + 1), ∃ hlt : pos t < P.verts.length,
         P.verts[pos t]'hlt = W.subdiv.vertMap (gridVertex (2 * h) r (jHi - t.1))) ∧
       (∀ ℓ (hl : 2 * ℓ + 2 < h) (hr1 : ℓ < r) (hr2 : r < h - 1 - ℓ)
           (hloℓ : jLo ≤ 2 * ℓ) (hhi1 : 2 * ℓ + 1 ≤ jHi) (hhi2 : jHi < 2 * (h - 1 - ℓ)),
         let m := jHi - (2 * ℓ + 1)
-        let a := pos ⟨m, by omega⟩
-        let b := pos ⟨m + 1, by omega⟩
+        let a := pos ⟨m, by wr_omega⟩
+        let b := pos ⟨m + 1, by wr_omega⟩
         (∀ k (hk : k < P.verts.length), P.verts[k]'hk ∈ (W.layerCycle ℓ).verts ↔ a ≤ k ∧ k ≤ b) ∧
         (∀ k (hk : k < P.edges.length), P.edges[k]'hk ∈ (W.layerCycle ℓ).edges ↔ a ≤ k ∧ k < b)) := by
   let vs := (List.range (jHi - jLo + 1)).map fun k => gridVertex (2 * h) r (jHi - k)
   have hvs_len : vs.length = jHi - jLo + 1 := by simp [vs]
   have hnc : ∀ j < 2 * h, isElemWallCorner h h r j = false := fun j _ => by
-    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨_, _⟩ => by omega, fun ⟨_, _⟩ => by omega⟩
+    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨_, _⟩ => by wr_omega, fun ⟨_, _⟩ => by wr_omega⟩
   have hvs_V : ∀ u ∈ vs, u ∈ elemWallVerts h h := fun u hu => by
     simp only [vs, List.mem_map, List.mem_range] at hu
     rcases hu with ⟨k, hk, rfl⟩
-    exact gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc _ (by omega))
+    exact gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) (hnc _ (by wr_omega))
   have hvs_nd : vs.Nodup :=
     List.nodup_range.map_on fun a ha b hb hab => by
       simp only [List.mem_range] at ha hb
-      have := (gridVertex_inj (by omega) (by omega) hab).2; omega
-  have hvs_adj : ∀ i (hi : i + 1 < vs.length), (elemWallAdj h h).Adj (vs[i]'(by omega)) (vs[i + 1]'hi) := by
+      have := (gridVertex_inj (by wr_omega) (by wr_omega) hab).2; wr_omega
+  have hvs_adj : ∀ i (hi : i + 1 < vs.length), (elemWallAdj h h).Adj (vs[i]'(by wr_omega)) (vs[i + 1]'hi) := by
     intro i hi
     simp only [vs, List.length_map, List.length_range] at hi
     simp only [vs, List.getElem_map, List.getElem_range]
-    exact ⟨r, jHi - i, r, jHi - (i + 1), rfl, rfl, by omega, by omega, by omega, by omega,
-      hnc _ (by omega), hnc _ (by omega), Or.inl ⟨rfl, Or.inr (by omega)⟩⟩
+    exact ⟨r, jHi - i, r, jHi - (i + 1), rfl, rfl, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      hnc _ (by wr_omega), hnc _ (by wr_omega), Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩
   obtain ⟨pos0, h0, hl, hmono, hv, hseg⟩ :=
     liftElemPath_segment_intervals W.subdiv vs (by simp [vs]) hvs_V hvs_nd hvs_adj
   let pos : Fin (jHi - jLo + 1) → ℕ := fun t => pos0 ⟨t.1, hvs_len.symm ▸ t.2⟩
   have hPspec := W.rowSubpathLeft_spec hr0 hrh hlo hhi
   refine ⟨pos, h0, ?_, fun a b hab => hmono (Fin.mk_lt_mk.mpr hab), fun t => ?_, ?_⟩
-  · have : (⟨jHi - jLo, hvs_len.symm ▸ (by omega : jHi - jLo < jHi - jLo + 1)⟩ : Fin vs.length) =
-        ⟨vs.length - 1, by omega⟩ := Fin.ext (by dsimp only; omega)
+  · have : (⟨jHi - jLo, hvs_len.symm ▸ (by wr_omega : jHi - jLo < jHi - jLo + 1)⟩ : Fin vs.length) =
+        ⟨vs.length - 1, by wr_omega⟩ := Fin.ext (by dsimp only; wr_omega)
     dsimp only [pos]; rw [this]; exact hl
   · obtain ⟨hlt, hget⟩ := hv ⟨t.1, hvs_len.symm ▸ t.2⟩
     refine ⟨hlt, ?_⟩
     change (W.subdiv.liftElemPath vs).verts[pos0 ⟨t.1, hvs_len.symm ▸ t.2⟩]'hlt = _
     simpa [vs] using hget
   · intro ℓ hℓ hr1 hr2 hloℓ hhi1 hhi2
-    set m := jHi - (2 * ℓ + 1)
-    have hm : m + 1 < vs.length := by omega
+    wr_set m := jHi - (2 * ℓ + 1)
+    have hm : m + 1 < vs.length := by wr_omega
     have hsm := hseg m hm
-    have hvsm1 : vs[m]'(by omega) = gridVertex (2 * h) r (2 * ℓ + 1) := by
-      simp only [vs, List.getElem_map, List.getElem_range]; congr 1; omega
+    have hvsm1 : vs[m]'(by wr_omega) = gridVertex (2 * h) r (2 * ℓ + 1) := by
+      simp only [vs, List.getElem_map, List.getElem_range]; congr 1; wr_omega
     have hvsm2 : vs[m + 1]'hm = gridVertex (2 * h) r (2 * ℓ) := by
-      simp only [vs, List.getElem_map, List.getElem_range]; congr 1; omega
+      simp only [vs, List.getElem_map, List.getElem_range]; congr 1; wr_omega
     dsimp only at hsm
     simp only [hvsm1, hvsm2] at hsm
     -- Show that the horizontal edge `s((r, 2*ℓ+1), (r, 2*ℓ))` is one of the edges of `elemWallLayerVerts h ℓ`!
     have hpair_in_layer : ∃ idx : ℕ, ∃ hidx : idx < (elemWallLayerVerts h ℓ).length,
         s((elemWallLayerVerts h ℓ)[idx]'hidx,
-          (elemWallLayerVerts h ℓ)[(idx + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (by omega))) =
+          (elemWallLayerVerts h ℓ)[(idx + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (by wr_omega))) =
         s(gridVertex (2 * h) r (2 * ℓ + 1), gridVertex (2 * h) r (2 * ℓ)) := by
       -- Look at `left` in `elemWallLayerCoords h ℓ`: row `r` gives `[(r, 2*ℓ+p), (r, 2*ℓ+q)]` or `[(r, 2*ℓ+q), (r, 2*ℓ+p)]`!
       let t := ℓ
@@ -514,63 +514,63 @@ lemma rowSubpathLeft_layer_intervals {G : Graph} {h r jHi jLo : ℕ}
         | zero => simp
         | succ m ihm =>
           rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append,
-            ihm (fun k hk => hf k (by omega)), hf m (by omega)]; omega
+            ihm (fun k hk => hf k (by wr_omega)), hf m (by wr_omega)]; wr_omega
       have hleft_get : ∀ (n : ℕ) (f : ℕ → List (ℕ × ℕ)) (hf : ∀ k < n, (f k).length = 2) (k : ℕ) (hk : k < n),
-          ((List.range n).flatMap f)[2 * k]'(by rw [hleft_len n f hf]; omega) = (f k)[0]'(by rw [hf k hk]; omega) ∧
-          ((List.range n).flatMap f)[2 * k + 1]'(by rw [hleft_len n f hf]; omega) = (f k)[1]'(by rw [hf k hk]; omega) := by
+          ((List.range n).flatMap f)[2 * k]'(by rw [hleft_len n f hf]; wr_omega) = (f k)[0]'(by rw [hf k hk]; wr_omega) ∧
+          ((List.range n).flatMap f)[2 * k + 1]'(by rw [hleft_len n f hf]; wr_omega) = (f k)[1]'(by rw [hf k hk]; wr_omega) := by
         intro n f hf
         induction n with
-        | zero => intro k hk; omega
+        | zero => intro k hk; wr_omega
         | succ m ihm =>
           intro k hk
-          have hlen_m := hleft_len m f (fun j hj => hf j (by omega))
+          have hlen_m := hleft_len m f (fun j hj => hf j (by wr_omega))
           by_cases hkm : k < m
-          · have ihk := ihm (fun j hj => hf j (by omega)) k hkm
+          · have ihk := ihm (fun j hj => hf j (by wr_omega)) k hkm
             constructor
-            · simp only [List.range_succ, List.flatMap_append, List.getElem_append_left (by omega : 2 * k < ((List.range m).flatMap f).length)]
+            · simp only [List.range_succ, List.flatMap_append, List.getElem_append_left (by wr_omega : 2 * k < ((List.range m).flatMap f).length)]
               exact ihk.1
-            · simp only [List.range_succ, List.flatMap_append, List.getElem_append_left (by omega : 2 * k + 1 < ((List.range m).flatMap f).length)]
+            · simp only [List.range_succ, List.flatMap_append, List.getElem_append_left (by wr_omega : 2 * k + 1 < ((List.range m).flatMap f).length)]
               exact ihk.2
-          · have hkeq : k = m := by omega
+          · have hkeq : k = m := by wr_omega
             subst hkeq
             constructor
             · simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
-                List.getElem_append_right (by omega : ((List.range k).flatMap f).length ≤ 2 * k)]
-              congr 1; omega
+                List.getElem_append_right (by wr_omega : ((List.range k).flatMap f).length ≤ 2 * k)]
+              congr 1; wr_omega
             · simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
-                List.getElem_append_right (by omega : ((List.range k).flatMap f).length ≤ 2 * k + 1)]
-              congr 1; omega
+                List.getElem_append_right (by wr_omega : ((List.range k).flatMap f).length ≤ 2 * k + 1)]
+              congr 1; wr_omega
       let fL : ℕ → List (ℕ × ℕ) := fun k =>
         let i := b - 1 - k
         if i % 2 = p then [(i, 2 * t + p), (i, 2 * t + q)] else [(i, 2 * t + q), (i, 2 * t + p)]
       have hfL : ∀ k < b - t - 1, (fL k).length = 2 := fun k _ => by dsimp only [fL]; split_ifs <;> rfl
-      have hkr : b - 1 - r < b - t - 1 := by omega
+      have hkr : b - 1 - r < b - t - 1 := by wr_omega
       have hgetL := hleft_get (b - t - 1) fL hfL (b - 1 - r) hkr
-      set pref := (top ++ right ++ bottom).length
-      set idx := pref + 2 * (b - 1 - r)
+      wr_set pref := (top ++ right ++ bottom).length
+      wr_set idx := pref + 2 * (b - 1 - r)
       have hleft_L : left.length = 2 * (b - t - 1) := hleft_len _ fL hfL
       have hidx_lt : idx < (elemWallLayerCoords h ℓ).length := by
-        rw [hcoords_eq, List.length_append]; omega
+        rw [hcoords_eq, List.length_append]; wr_omega
       have hidx1_lt : idx + 1 < (elemWallLayerCoords h ℓ).length := by
-        rw [hcoords_eq, List.length_append]; omega
-      have hle0 : (top ++ right ++ bottom).length ≤ idx := by dsimp only [idx, pref]; omega
-      have hle1 : (top ++ right ++ bottom).length ≤ idx + 1 := by dsimp only [idx, pref]; omega
-      have hc0 : (elemWallLayerCoords h ℓ)[idx]'hidx_lt = (fL (b - 1 - r))[0]'(by rw [hfL _ hkr]; omega) := by
+        rw [hcoords_eq, List.length_append]; wr_omega
+      have hle0 : (top ++ right ++ bottom).length ≤ idx := by dsimp only [idx, pref]; wr_omega
+      have hle1 : (top ++ right ++ bottom).length ≤ idx + 1 := by dsimp only [idx, pref]; wr_omega
+      have hc0 : (elemWallLayerCoords h ℓ)[idx]'hidx_lt = (fL (b - 1 - r))[0]'(by rw [hfL _ hkr]; wr_omega) := by
         simp only [hcoords_eq, List.getElem_append_right hle0]
-        have hsub : idx - (top ++ right ++ bottom).length = 2 * (b - 1 - r) := by dsimp only [idx, pref]; omega
+        have hsub : idx - (top ++ right ++ bottom).length = 2 * (b - 1 - r) := by dsimp only [idx, pref]; wr_omega
         simpa only [left, hsub] using hgetL.1
-      have hc1 : (elemWallLayerCoords h ℓ)[idx + 1]'hidx1_lt = (fL (b - 1 - r))[1]'(by rw [hfL _ hkr]; omega) := by
+      have hc1 : (elemWallLayerCoords h ℓ)[idx + 1]'hidx1_lt = (fL (b - 1 - r))[1]'(by rw [hfL _ hkr]; wr_omega) := by
         simp only [hcoords_eq, List.getElem_append_right hle1]
-        have hsub : idx + 1 - (top ++ right ++ bottom).length = 2 * (b - 1 - r) + 1 := by dsimp only [idx, pref]; omega
+        have hsub : idx + 1 - (top ++ right ++ bottom).length = 2 * (b - 1 - r) + 1 := by dsimp only [idx, pref]; wr_omega
         simpa only [left, hsub] using hgetL.2
       have hvlen : (elemWallLayerVerts h ℓ).length = (elemWallLayerCoords h ℓ).length := List.length_map _
       refine ⟨idx, hvlen.symm ▸ hidx_lt, ?_⟩
-      have hmod : (elemWallLayerVerts h ℓ)[(idx + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (by omega)) =
+      have hmod : (elemWallLayerVerts h ℓ)[(idx + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (by wr_omega)) =
           (elemWallLayerVerts h ℓ)[idx + 1]'(hvlen.symm ▸ hidx1_lt) := by
         congr 1; exact Nat.mod_eq_of_lt (hvlen.symm ▸ hidx1_lt)
       rw [hmod]
       simp only [elemWallLayerVerts, List.getElem_map, hc0, hc1]
-      have hsub_r : b - 1 - (b - 1 - r) = r := by omega
+      have hsub_r : b - 1 - (b - 1 - r) = r := by wr_omega
       have hfl_r : fL (b - 1 - r) =
           if r % 2 = p then [(r, 2 * t + p), (r, 2 * t + q)] else [(r, 2 * t + q), (r, 2 * t + p)] := by
         dsimp only [fL]; rw [hsub_r]
@@ -592,8 +592,8 @@ lemma rowSubpathLeft_layer_intervals {G : Graph} {h r jHi jLo : ℕ}
       constructor
       · intro hmem
         -- Both endpoints of `P.edges[k]` lie in `P.verts ∩ (W.layerCycle ℓ).verts`, hence in `[a, b]`!
-        have hk1 : k < (W.rowSubpathLeft r jHi jLo).verts.length := by have := hPspec.1.2.2.1; omega
-        have hk2 : k + 1 < (W.rowSubpathLeft r jHi jLo).verts.length := by have := hPspec.1.2.2.1; omega
+        have hk1 : k < (W.rowSubpathLeft r jHi jLo).verts.length := by have := hPspec.1.2.2.1; wr_omega
+        have hk2 : k + 1 < (W.rowSubpathLeft r jHi jLo).verts.length := by have := hPspec.1.2.2.1; wr_omega
         have hEP_spec := hPspec.1.2.2.2.2 ⟨k, hk⟩
         rcases List.mem_iff_getElem.mp hmem with ⟨rE, hrE, hrE_eq⟩
         obtain ⟨hLc_lt, hjoinsL⟩ := hLspec.1.2.2.2.2.2 ⟨rE, hrE⟩
@@ -605,7 +605,7 @@ lemma rowSubpathLeft_layer_intervals {G : Graph} {h r jHi jLo : ℕ}
         rw [hjeq, list_getD_eq_getElem _ _ hk1, list_getD_eq_getElem _ _ hk2] at hjoins
         have hrE_v : rE < (W.layerCycle ℓ).verts.length := hLspec.1.2.1 ▸ hrE
         have hrE_v2 : (rE + 1) % (W.layerCycle ℓ).verts.length < (W.layerCycle ℓ).verts.length :=
-          Nat.mod_lt _ (by omega)
+          Nat.mod_lt _ (by wr_omega)
         rw [list_getD_eq_getElem _ _ hrE_v, list_getD_eq_getElem _ _ hrE_v2] at hjoinsL
         have hv1L : (W.rowSubpathLeft r jHi jLo).verts[k]'hk1 ∈ (W.layerCycle ℓ).verts := by
           rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hjoinsL with ⟨g1, g2⟩ | ⟨g1, g2⟩
@@ -623,7 +623,7 @@ lemma rowSubpathLeft_layer_intervals {G : Graph} {h r jHi jLo : ℕ}
           (List.getElem_mem hk1) hv1L)
         have h2ab := (hsm.1 (k + 1) hk2).mp (W.rowSubpathLeft_inter_layerCycle hodd hℓ hr1 hr2 hloℓ hhi1 hhi2
           (List.getElem_mem hk2) hv2L)
-        exact (hsm.2 k hk).mpr ⟨h1ab.1, by omega⟩
+        exact (hsm.2 k hk).mpr ⟨h1ab.1, by wr_omega⟩
       · intro hmem
         exact hLspec.2.2 _ |>.mpr ⟨idx, hidx, hpair_eq.symm ▸ hmem⟩
 
@@ -659,29 +659,29 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
     | zero => simp
     | succ m ihm =>
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append,
-        ihm (fun k hk => hf k (by omega)), hf m (by omega)]; omega
+        ihm (fun k hk => hf k (by wr_omega)), hf m (by wr_omega)]; wr_omega
   have hleft_get : ∀ (n : ℕ) (f : ℕ → List (ℕ × ℕ)) (hf : ∀ k < n, (f k).length = 2) (k : ℕ) (hk : k < n),
-      ((List.range n).flatMap f)[2 * k]'(by rw [hleft_len n f hf]; omega) = (f k)[0]'(by rw [hf k hk]; omega) ∧
-      ((List.range n).flatMap f)[2 * k + 1]'(by rw [hleft_len n f hf]; omega) = (f k)[1]'(by rw [hf k hk]; omega) := by
+      ((List.range n).flatMap f)[2 * k]'(by rw [hleft_len n f hf]; wr_omega) = (f k)[0]'(by rw [hf k hk]; wr_omega) ∧
+      ((List.range n).flatMap f)[2 * k + 1]'(by rw [hleft_len n f hf]; wr_omega) = (f k)[1]'(by rw [hf k hk]; wr_omega) := by
     intro n f hf; induction n with
-    | zero => intro k hk; omega
+    | zero => intro k hk; wr_omega
     | succ m ihm =>
       intro k hk
-      have hlen_m := hleft_len m f (fun j hj => hf j (by omega))
+      have hlen_m := hleft_len m f (fun j hj => hf j (by wr_omega))
       by_cases hkm : k < m
-      · have ihk := ihm (fun j hj => hf j (by omega)) k hkm
+      · have ihk := ihm (fun j hj => hf j (by wr_omega)) k hkm
         exact ⟨by simp only [List.range_succ, List.flatMap_append,
-            List.getElem_append_left (by omega : 2 * k < ((List.range m).flatMap f).length)]; exact ihk.1,
+            List.getElem_append_left (by wr_omega : 2 * k < ((List.range m).flatMap f).length)]; exact ihk.1,
           by simp only [List.range_succ, List.flatMap_append,
-            List.getElem_append_left (by omega : 2 * k + 1 < ((List.range m).flatMap f).length)]; exact ihk.2⟩
-      · have hkeq : k = m := by omega
+            List.getElem_append_left (by wr_omega : 2 * k + 1 < ((List.range m).flatMap f).length)]; exact ihk.2⟩
+      · have hkeq : k = m := by wr_omega
         subst hkeq
         exact ⟨by simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
-            List.getElem_append_right (by omega : ((List.range k).flatMap f).length ≤ 2 * k)]; congr 1; omega,
+            List.getElem_append_right (by wr_omega : ((List.range k).flatMap f).length ≤ 2 * k)]; congr 1; wr_omega,
           by simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
-            List.getElem_append_right (by omega : ((List.range k).flatMap f).length ≤ 2 * k + 1)]; congr 1; omega⟩
-  set vs := elemWallLayerVerts h ℓ
-  set pref := (top ++ right ++ bottom).length
+            List.getElem_append_right (by wr_omega : ((List.range k).flatMap f).length ≤ 2 * k + 1)]; congr 1; wr_omega⟩
+  wr_set vs := elemWallLayerVerts h ℓ
+  wr_set pref := (top ++ right ++ bottom).length
   have hLlen : left.length = 2 * (b - t - 1) := hleft_len _ fL hfL
   have hvs_len : vs.length = (elemWallLayerCoords h ℓ).length := List.length_map _
   have hcoords_len : (elemWallLayerCoords h ℓ).length = pref + 2 * (b - t - 1) := by
@@ -698,27 +698,27 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
       v ∈ (W.subdiv.edgePath s(gridVertex (2 * h) r (2 * ℓ + 1), gridVertex (2 * h) r (2 * ℓ))).verts →
       ∃ j : Fin vs.length, (j.1 = idxOfRow r ∨ j.1 = idxOfRow r + 1) ∧ v ∈ seg j := by
     intro r hrA hrB v hv
-    have hkr : b - 1 - r < b - t - 1 := by omega
-    have hj0 : idxOfRow r < vs.length := by dsimp only [idxOfRow]; omega
-    have hj1 : idxOfRow r + 1 < vs.length := by dsimp only [idxOfRow]; omega
+    have hkr : b - 1 - r < b - t - 1 := by wr_omega
+    have hj0 : idxOfRow r < vs.length := by dsimp only [idxOfRow]; wr_omega
+    have hj1 : idxOfRow r + 1 < vs.length := by dsimp only [idxOfRow]; wr_omega
     have hgetL := hleft_get (b - t - 1) fL hfL (b - 1 - r) hkr
-    have hle0 : (top ++ right ++ bottom).length ≤ idxOfRow r := by dsimp only [idxOfRow, pref]; omega
-    have hle1 : (top ++ right ++ bottom).length ≤ idxOfRow r + 1 := by dsimp only [idxOfRow, pref]; omega
-    have hc0 : (elemWallLayerCoords h ℓ)[idxOfRow r]'(by omega) = (fL (b - 1 - r))[0]'(by rw [hfL _ hkr]; omega) := by
+    have hle0 : (top ++ right ++ bottom).length ≤ idxOfRow r := by dsimp only [idxOfRow, pref]; wr_omega
+    have hle1 : (top ++ right ++ bottom).length ≤ idxOfRow r + 1 := by dsimp only [idxOfRow, pref]; wr_omega
+    have hc0 : (elemWallLayerCoords h ℓ)[idxOfRow r]'(by wr_omega) = (fL (b - 1 - r))[0]'(by rw [hfL _ hkr]; wr_omega) := by
       simp only [hcoords_eq, List.getElem_append_right hle0]
-      have hsub : idxOfRow r - (top ++ right ++ bottom).length = 2 * (b - 1 - r) := by dsimp only [idxOfRow, pref]; omega
+      have hsub : idxOfRow r - (top ++ right ++ bottom).length = 2 * (b - 1 - r) := by dsimp only [idxOfRow, pref]; wr_omega
       simpa only [left, hsub] using hgetL.1
-    have hc1 : (elemWallLayerCoords h ℓ)[idxOfRow r + 1]'(by omega) = (fL (b - 1 - r))[1]'(by rw [hfL _ hkr]; omega) := by
+    have hc1 : (elemWallLayerCoords h ℓ)[idxOfRow r + 1]'(by wr_omega) = (fL (b - 1 - r))[1]'(by rw [hfL _ hkr]; wr_omega) := by
       simp only [hcoords_eq, List.getElem_append_right hle1]
-      have hsub : idxOfRow r + 1 - (top ++ right ++ bottom).length = 2 * (b - 1 - r) + 1 := by dsimp only [idxOfRow, pref]; omega
+      have hsub : idxOfRow r + 1 - (top ++ right ++ bottom).length = 2 * (b - 1 - r) + 1 := by dsimp only [idxOfRow, pref]; wr_omega
       simpa only [left, hsub] using hgetL.2
-    have hpair : s(vs[idxOfRow r]'hj0, vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (by omega))) =
+    have hpair : s(vs[idxOfRow r]'hj0, vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (by wr_omega))) =
         s(gridVertex (2 * h) r (2 * ℓ + 1), gridVertex (2 * h) r (2 * ℓ)) := by
-      have hmod : vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (by omega)) = vs[idxOfRow r + 1]'hj1 := by
+      have hmod : vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (by wr_omega)) = vs[idxOfRow r + 1]'hj1 := by
         congr 1; exact Nat.mod_eq_of_lt hj1
       rw [hmod]
       simp only [vs, elemWallLayerVerts, List.getElem_map, hc0, hc1]
-      have hsub_r : b - 1 - (b - 1 - r) = r := by omega
+      have hsub_r : b - 1 - (b - 1 - r) = r := by wr_omega
       have hfl_r : fL (b - 1 - r) =
           if r % 2 = p then [(r, 2 * t + p), (r, 2 * t + q)] else [(r, 2 * t + q), (r, 2 * t + p)] := by
         dsimp only [fL]; rw [hsub_r]
@@ -732,7 +732,7 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
     have hv_in_P0 : v ∈ (W.subdiv.orientEdgePath (vs[idxOfRow r]'hj0)
         (vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hj0)))).verts :=
       (hP0.2.2.2.2.1 v).mpr (hpair.symm ▸ hv)
-    set Q0 := W.subdiv.orientEdgePath (vs[idxOfRow r]'hj0)
+    wr_set Q0 := W.subdiv.orientEdgePath (vs[idxOfRow r]'hj0)
       (vs[(idxOfRow r + 1) % vs.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hj0)))
     have hsplitQ : Q0.verts = Q0.verts.dropLast ++ [Q0.last] := by
       have hne := hP0.1.1
@@ -747,12 +747,12 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
         (elemWallLayerVerts_mem_verts hodd hl (List.getElem_mem (Nat.mod_lt _ (Nat.zero_lt_of_lt hj1))))
         (elemWallLayerVerts_adj hodd hl (idxOfRow r + 1) hj1)
       have hfirst1 : (W.subdiv.orientEdgePath (vs[idxOfRow r + 1]'hj1)
-          (vs[(idxOfRow r + 1 + 1) % vs.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hj1)))).verts[0]'(by have := hP1.2.2.2.1; omega) =
+          (vs[(idxOfRow r + 1 + 1) % vs.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hj1)))).verts[0]'(by have := hP1.2.2.2.1; wr_omega) =
           Q0.last := by
         rw [path_verts_getElem_zero' hP1.1.1, hP1.2.1, hP0.2.2.1]
         congr 2; exact (Nat.mod_eq_of_lt hj1).symm
       have h0lt : 0 < (seg ⟨idxOfRow r + 1, hj1⟩).length := by
-        dsimp only [seg]; rw [List.length_dropLast]; have := hP1.2.2.2.1; omega
+        dsimp only [seg]; rw [List.length_dropLast]; have := hP1.2.2.2.1; wr_omega
       have hget0 : (seg ⟨idxOfRow r + 1, hj1⟩)[0]'h0lt = Q0.last := by
         dsimp only [seg]; rw [List.getElem_dropLast]; exact hfirst1
       rw [← hget0]; exact List.getElem_mem h0lt
@@ -771,7 +771,7 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
     have hx1_L : x₁ ∈ ((List.finRange vs.length).take j₂.1).flatMap seg := by
       refine List.mem_flatMap.mpr ⟨j₁, ?_, hx1⟩
       rw [List.mem_iff_getElem]
-      refine ⟨j₁.1, by simp; omega, by simp⟩
+      refine ⟨j₁.1, by simp; wr_omega, by simp⟩
     have hx2_R : x₂ ∈ ((List.finRange vs.length).drop j₂.1).flatMap seg := by
       refine List.mem_flatMap.mpr ⟨j₂, ?_, hx2⟩
       rw [List.mem_iff_getElem]
@@ -791,12 +791,12 @@ lemma layerCycle_left_row_idxOf_mono {G : Graph} {h ℓ r₁ r₂ : ℕ}
         (((List.finRange vs.length).take j₂.1).flatMap seg).length +
         (((List.finRange vs.length).drop j₂.1).flatMap seg).idxOf x₂ := by
       rw [List.idxOf_append_of_notMem hx2_notL]
-    rw [hsplit, h2, h3]; omega
-  obtain ⟨j₁, hj1_eq, hv1_seg⟩ := hmem_block r₁ (by omega) hr1 v₁ hv1
-  obtain ⟨j₂, hj2_eq, hv2_seg⟩ := hmem_block r₂ hr2 (by omega) v₂ hv2
+    rw [hsplit, h2, h3]; wr_omega
+  obtain ⟨j₁, hj1_eq, hv1_seg⟩ := hmem_block r₁ (by wr_omega) hr1 v₁ hv1
+  obtain ⟨j₂, hj2_eq, hv2_seg⟩ := hmem_block r₂ hr2 (by wr_omega) v₂ hv2
   have hj12 : j₁.1 < j₂.1 := by
-    have : idxOfRow r₁ + 1 < idxOfRow r₂ := by dsimp only [idxOfRow]; omega
-    rcases hj1_eq with h1 | h1 <;> rcases hj2_eq with h2 | h2 <;> omega
+    have : idxOfRow r₁ + 1 < idxOfRow r₂ := by dsimp only [idxOfRow]; wr_omega
+    rcases hj1_eq with h1 | h1 <;> rcases hj2_eq with h2 | h2 <;> wr_omega
   exact hflat_idxOf j₁ j₂ v₁ v₂ hj12 hv1_seg hv2_seg
 
 /-! ## Section 3: Annulus reachability and lifting cycles/paths into `S_work` -/
@@ -834,10 +834,10 @@ lemma annulus_reach_side {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
       T.onOuterSide Γ_w (T.shrunkFace (fun _ => false) c)) := by
   let B_Z := B.toDeleteVerts hdisjZ
   let h := 6 * σ + 21
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
-  set Γ_e := T.fullTrace hR_cyl hGe hAve
-  set Γ_3 := T.fullTrace hR_cyl hG3 hAv3
-  set Γ_w := T.fullTrace hR_cyl hGw hAvw
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
+  wr_set Γ_e := T.fullTrace hR_cyl hGe hAve
+  wr_set Γ_3 := T.fullTrace hR_cyl hG3 hAv3
+  wr_set Γ_w := T.fullTrace hR_cyl hGw hAvw
   have hΓe_cyc := T.fullTrace_isCycle hR_cyl hGe hAve
   have hΓ3_cyc := T.fullTrace_isCycle hR_cyl hG3 hAv3
   have hΓw_cyc := T.fullTrace_isCycle hR_cyl hGw hAvw
@@ -846,17 +846,17 @@ lemma annulus_reach_side {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   obtain ⟨v₀, hv0_lab⟩ := hlab_3 _ hz0_mem
   have hv0_C3 : v₀ ∈ C_3.verts := T.trackNodes_fullTrace_subset hR_cyl hG3 hAv3 ⟨_, hz0_mem, hv0_lab⟩
   have hC3_nt_e : ∀ x ∈ C_3.verts, x ∉ T.trackNodes Γ_e := fun x hx htr =>
-    Set.disjoint_left.mp (B_Z.layerCycle_disjoint hodd (by omega : 2 * 3 + 2 < h) (by omega : 2 * 2 + 2 < h) (by omega))
+    Set.disjoint_left.mp (B_Z.layerCycle_disjoint hodd (by wr_omega : 2 * 3 + 2 < h) (by wr_omega : 2 * 2 + 2 < h) (by wr_omega))
       (hC3_v ▸ hx) (hCe_v ▸ T.trackNodes_fullTrace_subset hR_cyl hGe hAve htr)
   have hC3_nt_w : ∀ x ∈ C_3.verts, x ∉ T.trackNodes Γ_w := fun x hx htr =>
-    Set.disjoint_left.mp (B_Z.layerCycle_disjoint hodd (by omega : 2 * 3 + 2 < h) (by omega : 2 * (σ + 5) + 2 < h) (by omega))
+    Set.disjoint_left.mp (B_Z.layerCycle_disjoint hodd (by wr_omega : 2 * 3 + 2 < h) (by wr_omega : 2 * (σ + 5) + 2 < h) (by wr_omega))
       (hC3_v ▸ hx) (hCw_v ▸ T.trackNodes_fullTrace_subset hR_cyl hGw hAvw htr)
   have hr_e' : Relation.ReflTransGen (AdjAvoid T Γ_e) v₀ v :=
     (adjAvoid_of_cycle T hC3_c hC3_nt_e hv0_C3 hu0).trans hr_e
   have hres_e := reach_avoids_track_on_side hR_cyl hCyl T hΓe_cyc (fun _ => false)
     (hC3_nt_e v₀ hv0_C3) hv0_lab (h3_in_e _ hz0_mem).symm hr_e'
-  have hC3_out_w := Wall.layer_on_outer_side_of_deeper hσ B_Z hR_cyl hCyl T (by omega : 1 ≤ 3)
-    (by omega : 3 < σ + 5) (by omega) hC3_v hC3_c hCw_v hGw hAvw
+  have hC3_out_w := Wall.layer_on_outer_side_of_deeper hσ B_Z hR_cyl hCyl T (by wr_omega : 1 ≤ 3)
+    (by wr_omega : 3 < σ + 5) (by wr_omega) hC3_v hC3_c hCw_v hGw hAvw
   have hres_w := reach_avoids_track_on_side hR_cyl hCyl T hΓw_cyc (fun _ => false)
     (hC3_nt_w v₀ hv0_C3) hv0_lab ((hC3_out_w v₀ hv0_C3).2.1 _ hv0_lab).symm
     ((adjAvoid_of_cycle T hC3_c hC3_nt_w hv0_C3 hu0).trans hr_w)
@@ -943,9 +943,9 @@ lemma liftCycleWork_spec {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       change Joins (D.S_work.graph.edge _) _ _
       rw [hedge]
       have hk_v : k.1 < C.verts.length := hC.2.1 ▸ hk
-      have hk1_v : (k.1 + 1) % C.verts.length < C.verts.length := Nat.mod_lt _ (by omega)
+      have hk1_v : (k.1 + 1) % C.verts.length < C.verts.length := Nat.mod_lt _ (by wr_omega)
       rw [list_getD_eq_getElem _ _ hk_v, list_getD_eq_getElem _ _ hk1_v] at hjoins
-      rw [list_getD_eq_getElem _ _ (by simp [liftCycleWork]; omega),
+      rw [list_getD_eq_getElem _ _ (by simp [liftCycleWork]; wr_omega),
           list_getD_eq_getElem _ _ (by simp [liftCycleWork]; exact hk1_v)]
       simp only [liftCycleWork, List.getElem_map, List.length_map]
       rcases hjoins with ⟨g1, g2⟩ | ⟨g1, g2⟩
@@ -1034,8 +1034,8 @@ lemma liftPathWork_spec {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       rcases hjoins with ⟨g1, _⟩ | ⟨_, g2⟩
       · rw [← g1]; exact h1
       · rw [← g2]; exact h2
-    · have hk1 : k - 1 < P.edges.length := by have := hP.2.2.1; omega
-      have hk_eq : k - 1 + 1 = k := by omega
+    · have hk1 : k - 1 < P.edges.length := by have := hP.2.2.1; wr_omega
+      have hk_eq : k - 1 + 1 = k := by wr_omega
       obtain ⟨helt, _, hjoins⟩ := hP.2.2.2.2 ⟨k - 1, hk1⟩
       have ha := hann ⟨_, helt⟩ (List.getElem_mem hk1)
       obtain ⟨_, h1, h2, _, _⟩ := D.hannEdgeMap_spec hR_cyl ⟨_, helt⟩ ha.1 ha.2
@@ -1072,8 +1072,8 @@ lemma liftPathWork_spec {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       rw [hfin]; exact hedge_eq
     change Joins (D.S_work.graph.edge _) _ _
     rw [hedge]
-    have hkv1 : k.1 < P.verts.length := by have := hP.2.2.1; omega
-    have hkv2 : k.1 + 1 < P.verts.length := by have := hP.2.2.1; omega
+    have hkv1 : k.1 < P.verts.length := by have := hP.2.2.1; wr_omega
+    have hkv2 : k.1 + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
     rw [list_getD_eq_getElem _ _ hkv1, list_getD_eq_getElem _ _ hkv2] at hjoins
     rw [list_getD_eq_getElem _ _ (by simp [liftPathWork]; exact hkv1),
         list_getD_eq_getElem _ _ (by simp [liftPathWork]; exact hkv2)]
@@ -1105,45 +1105,45 @@ lemma pathSlice_spec {G : Graph} {P : Path}
     Q.IsPathIn G {v | v < G.n} {e | e < G.m} ∧
     Q.verts.length = b - a + 1 ∧
     Q.edges.length = b - a ∧
-    (∀ k (hk : k < Q.verts.length), Q.verts[k]'hk = P.verts[a + k]'(by simp [Q, pathSlice] at hk; omega)) ∧
-    (∀ k (hk : k < Q.edges.length), Q.edges[k]'hk = P.edges[a + k]'(by simp [Q, pathSlice] at hk; have := hP.2.2.1; omega)) ∧
-    Q.first = P.verts[a]'(by omega) ∧
+    (∀ k (hk : k < Q.verts.length), Q.verts[k]'hk = P.verts[a + k]'(by simp [Q, pathSlice] at hk; wr_omega)) ∧
+    (∀ k (hk : k < Q.edges.length), Q.edges[k]'hk = P.edges[a + k]'(by simp [Q, pathSlice] at hk; have := hP.2.2.1; wr_omega)) ∧
+    Q.first = P.verts[a]'(by wr_omega) ∧
     Q.last = P.verts[b]'hb := by
   have hvl : (pathSlice P a b).verts.length = b - a + 1 := by
-    simp only [pathSlice, List.length_take, List.length_drop]; omega
+    simp only [pathSlice, List.length_take, List.length_drop]; wr_omega
   have hel : (pathSlice P a b).edges.length = b - a := by
-    simp only [pathSlice, List.length_take, List.length_drop]; have := hP.2.2.1; omega
+    simp only [pathSlice, List.length_take, List.length_drop]; have := hP.2.2.1; wr_omega
   have hvg : ∀ k (hk : k < (pathSlice P a b).verts.length),
-      (pathSlice P a b).verts[k]'hk = P.verts[a + k]'(by omega) := fun k hk => by
+      (pathSlice P a b).verts[k]'hk = P.verts[a + k]'(by wr_omega) := fun k hk => by
     simp only [pathSlice, List.getElem_take, List.getElem_drop]
   have heg : ∀ k (hk : k < (pathSlice P a b).edges.length),
-      (pathSlice P a b).edges[k]'hk = P.edges[a + k]'(by have := hP.2.2.1; omega) := fun k hk => by
+      (pathSlice P a b).edges[k]'hk = P.edges[a + k]'(by have := hP.2.2.1; wr_omega) := fun k hk => by
     simp only [pathSlice, List.getElem_take, List.getElem_drop]
   have hQin : (pathSlice P a b).IsPathIn G {v | v < G.n} {e | e < G.m} := by
-    refine ⟨List.ne_nil_of_length_pos (by omega),
+    refine ⟨List.ne_nil_of_length_pos (by wr_omega),
       (hP.2.1.sublist (List.drop_sublist a P.verts)).sublist (List.take_sublist _ _),
-      by omega,
+      by wr_omega,
       fun v hv => hP.2.2.2.1 v (List.mem_of_mem_drop (List.mem_of_mem_take hv)),
       fun k => ?_⟩
-    have hke : a + k.1 < P.edges.length := by have := hP.2.2.1; omega
+    have hke : a + k.1 < P.edges.length := by have := hP.2.2.1; wr_omega
     obtain ⟨helt, hmem, hjoins⟩ := hP.2.2.2.2 ⟨a + k.1, hke⟩
     have heq : (pathSlice P a b).edges[k] = P.edges[a + k.1]'hke := by
       rw [Fin.getElem_fin]; exact heg k.1 k.2
     refine ⟨by rw [heq]; exact helt, by rw [heq]; exact hmem, ?_⟩
     have h1 : (pathSlice P a b).verts.getD k.1 0 = P.verts.getD (a + k.1) 0 := by
-      rw [list_getD_eq_getElem _ _ (by omega), list_getD_eq_getElem _ _ (by omega)]
-      exact hvg k.1 (by omega)
+      rw [list_getD_eq_getElem _ _ (by wr_omega), list_getD_eq_getElem _ _ (by wr_omega)]
+      exact hvg k.1 (by wr_omega)
     have h2 : (pathSlice P a b).verts.getD (k.1 + 1) 0 = P.verts.getD (a + k.1 + 1) 0 := by
-      rw [list_getD_eq_getElem _ _ (by omega), list_getD_eq_getElem _ _ (by omega)]
-      simpa [Nat.add_assoc] using hvg (k.1 + 1) (by omega)
+      rw [list_getD_eq_getElem _ _ (by wr_omega), list_getD_eq_getElem _ _ (by wr_omega)]
+      simpa [Nat.add_assoc] using hvg (k.1 + 1) (by wr_omega)
     have hedge : G.edge ⟨(pathSlice P a b).edges[k], by rw [heq]; exact helt⟩ =
         G.edge ⟨P.edges[a + k.1]'hke, helt⟩ := by congr 1; exact Fin.ext heq
     change Joins (G.edge _) _ _
     rw [hedge, h1, h2]; exact hjoins
   refine ⟨hQin, hvl, hel, hvg, heg, ?_, ?_⟩
-  · rw [← path_verts_getElem_zero' hQin.1, hvg 0 (by omega)]; simp
-  · rw [← path_verts_getElem_last' hQin.1, hvg ((pathSlice P a b).verts.length - 1) (by omega)]
-    congr 1; omega
+  · rw [← path_verts_getElem_zero' hQin.1, hvg 0 (by wr_omega)]; simp
+  · rw [← path_verts_getElem_last' hQin.1, hvg ((pathSlice P a b).verts.length - 1) (by wr_omega)]
+    congr 1; wr_omega
 
 /-- Given a simple path `Q` in `B_Z.compassGraph` from `u₀` (not on `C_target` and not on `C_other`)
 to `u₁ ∈ C_target.verts` whose vertices before `u₁` avoid `C_target.verts` and whose entire vertex
@@ -1155,7 +1155,7 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
     {Q : Path} (hQ : Q.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m})
     (hQ_ne : Q.edges ≠ [])
     (hQl : Q.last ∈ C_t.verts)
-    (hQ_miss : ∀ k (hk : k + 1 < Q.verts.length), Q.verts[k]'(by omega) ∉ C_t.verts) :
+    (hQ_miss : ∀ k (hk : k + 1 < Q.verts.length), Q.verts[k]'(by wr_omega) ∉ C_t.verts) :
     let Γ_t := T.fullTrace hR hGt hAvt
     ∃ P : Path,
       P.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} ∧
@@ -1163,7 +1163,7 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
       P.first = Q.first ∧
       P.last ∈ T.trackNodes Γ_t ∧
       (∀ v ∈ P.verts, v ∈ Q.verts ∨ v ∈ C_t.verts) ∧
-      (∀ k (hk : k + 1 < P.verts.length), P.verts[k]'(by omega) ∉ T.trackNodes Γ_t) := by
+      (∀ k (hk : k + 1 < P.verts.length), P.verts[k]'(by wr_omega) ∉ T.trackNodes Γ_t) := by
   let Γ_t := T.fullTrace hR hGt hAvt
   have hCt := hGt.1
   have htrack_sub : T.trackNodes Γ_t ⊆ {v | v ∈ C_t.verts} := T.trackNodes_fullTrace_subset hR hGt hAvt
@@ -1183,30 +1183,30 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
     obtain ⟨v_any, hv_anyC, hv_anyT⟩ := htr_ex
     rcases List.mem_iff_getElem.mp hv_anyC with ⟨p₁, hp₁, rfl⟩
     have hstep_ex : ∃ d < C_t.verts.length,
-        C_t.verts[(p₀ + d) % C_t.verts.length]'(Nat.mod_lt _ (by omega)) ∈ T.trackNodes Γ_t := by
+        C_t.verts[(p₀ + d) % C_t.verts.length]'(Nat.mod_lt _ (by wr_omega)) ∈ T.trackNodes Γ_t := by
       let d := (p₁ + C_t.verts.length - p₀) % C_t.verts.length
-      refine ⟨d, Nat.mod_lt _ (by omega), ?_⟩
+      refine ⟨d, Nat.mod_lt _ (by wr_omega), ?_⟩
       have hmod : (p₀ + d) % C_t.verts.length = p₁ := by
         dsimp only [d]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-        have : p₀ + (p₁ + C_t.verts.length - p₀) = p₁ + C_t.verts.length := by omega
+        have : p₀ + (p₁ + C_t.verts.length - p₀) = p₁ + C_t.verts.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hp₁]
       simpa only [hmod] using hv_anyT
     let d₀ := Nat.find hstep_ex
     have hd₀_lt : d₀ < C_t.verts.length := (Nat.find_spec hstep_ex).1
-    have hd₀_tr : C_t.verts[(p₀ + d₀) % C_t.verts.length]'(Nat.mod_lt _ (by omega)) ∈ T.trackNodes Γ_t :=
+    have hd₀_tr : C_t.verts[(p₀ + d₀) % C_t.verts.length]'(Nat.mod_lt _ (by wr_omega)) ∈ T.trackNodes Γ_t :=
       (Nat.find_spec hstep_ex).2
     have hd₀_pos : 0 < d₀ := by
       by_contra h0
-      have hd0 : d₀ = 0 := by omega
+      have hd0 : d₀ = 0 := by wr_omega
       simp only [hd0, Nat.add_zero, Nat.mod_eq_of_lt hp₀, hp₀_eq] at hd₀_tr
       exact hl_tr hd₀_tr
     have hd₀_min : ∀ s < d₀,
-        C_t.verts[(p₀ + s) % C_t.verts.length]'(Nat.mod_lt _ (by omega)) ∉ T.trackNodes Γ_t :=
-      fun s hs => fun h => Nat.find_min hstep_ex hs ⟨by omega, h⟩
+        C_t.verts[(p₀ + s) % C_t.verts.length]'(Nat.mod_lt _ (by wr_omega)) ∉ T.trackNodes Γ_t :=
+      fun s hs => fun h => Nat.find_min hstep_ex hs ⟨by wr_omega, h⟩
     -- Build the cyclic arc `A` of `C_t` of length `d₀ + 1` starting at `p₀`!
     let A : Path :=
-      { verts := (List.range (d₀ + 1)).map fun s => C_t.verts[(p₀ + s) % C_t.verts.length]'(Nat.mod_lt _ (by omega))
-        edges := (List.range d₀).map fun s => C_t.edges[(p₀ + s) % C_t.edges.length]'(Nat.mod_lt _ (by rw [hCt.2.1]; omega)) }
+      { verts := (List.range (d₀ + 1)).map fun s => C_t.verts[(p₀ + s) % C_t.verts.length]'(Nat.mod_lt _ (by wr_omega))
+        edges := (List.range d₀).map fun s => C_t.edges[(p₀ + s) % C_t.edges.length]'(Nat.mod_lt _ (by rw [hCt.2.1]; wr_omega)) }
     have hA_in : A.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := by
       refine ⟨by simp [A],
         List.nodup_range.map_on fun s₁ hs₁ s₂ hs₂ heq => by
@@ -1214,36 +1214,36 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
           have hmod := (List.Nodup.getElem_inj_iff hCt.2.2.1).mp heq
           have : (p₀ + s₁) % C_t.verts.length = (p₀ + s₂) % C_t.verts.length := hmod
           by_cases h1 : p₀ + s₁ < C_t.verts.length <;> by_cases h2 : p₀ + s₂ < C_t.verts.length
-          · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at this; omega
+          · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at this; wr_omega
           · rw [Nat.mod_eq_of_lt h1, show (p₀ + s₂) % C_t.verts.length = p₀ + s₂ - C_t.verts.length by
-              rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]] at this; omega
+              rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]] at this; wr_omega
           · rw [Nat.mod_eq_of_lt h2, show (p₀ + s₁) % C_t.verts.length = p₀ + s₁ - C_t.verts.length by
-              rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]] at this; omega
+              rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]] at this; wr_omega
           · rw [show (p₀ + s₁) % C_t.verts.length = p₀ + s₁ - C_t.verts.length by
-              rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)],
+              rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)],
               show (p₀ + s₂) % C_t.verts.length = p₀ + s₂ - C_t.verts.length by
-              rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]] at this; omega,
+              rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]] at this; wr_omega,
         by simp [A],
         fun v hv => by
           simp only [A, List.mem_map, List.mem_range] at hv
           rcases hv with ⟨s, _, rfl⟩; exact hCt.2.2.2.2.1 _ (List.getElem_mem _),
         fun k => ?_⟩
       have hk : k.1 < d₀ := by simpa [A] using k.2
-      have hk_e : (p₀ + k.1) % C_t.edges.length < C_t.edges.length := Nat.mod_lt _ (by rw [hCt.2.1]; omega)
+      have hk_e : (p₀ + k.1) % C_t.edges.length < C_t.edges.length := Nat.mod_lt _ (by rw [hCt.2.1]; wr_omega)
       obtain ⟨helt, hjoins⟩ := hCt.2.2.2.2.2 ⟨(p₀ + k.1) % C_t.edges.length, hk_e⟩
       have he_val : A.edges[k] = C_t.edges[(p₀ + k.1) % C_t.edges.length]'hk_e := by
         rw [Fin.getElem_fin]; simp [A]
       refine ⟨by rw [he_val]; exact helt, by rw [he_val]; exact helt, ?_⟩
       have hlen_eq : C_t.edges.length = C_t.verts.length := hCt.2.1
       have h1 : A.verts.getD k.1 0 = C_t.verts.getD ((p₀ + k.1) % C_t.edges.length) 0 := by
-        rw [list_getD_eq_getElem _ _ (by simp [A]; omega),
+        rw [list_getD_eq_getElem _ _ (by simp [A]; wr_omega),
             list_getD_eq_getElem _ _ (by rw [← hlen_eq]; exact hk_e)]
         simp only [A, List.getElem_map, List.getElem_range]
         congr 1; exact congrArg ((p₀ + k.1) % ·) hlen_eq.symm
       have h2 : A.verts.getD (k.1 + 1) 0 =
           C_t.verts.getD ((((p₀ + k.1) % C_t.edges.length) + 1) % C_t.verts.length) 0 := by
-        rw [list_getD_eq_getElem _ _ (by simp [A]; omega),
-            list_getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]
+        rw [list_getD_eq_getElem _ _ (by simp [A]; wr_omega),
+            list_getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]
         simp only [A, List.getElem_map, List.getElem_range]
         congr 1
         have hmod_e : (p₀ + k.1) % C_t.edges.length = (p₀ + k.1) % C_t.verts.length :=
@@ -1260,7 +1260,7 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
       rw [← path_verts_getElem_zero' hA_in.1]
       simp only [A, List.getElem_map, List.getElem_range, Nat.add_zero, Nat.mod_eq_of_lt hp₀]
       exact hp₀_eq
-    have hAl : A.last = C_t.verts[(p₀ + d₀) % C_t.verts.length]'(Nat.mod_lt _ (by omega)) := by
+    have hAl : A.last = C_t.verts[(p₀ + d₀) % C_t.verts.length]'(Nat.mod_lt _ (by wr_omega)) := by
       rw [← path_verts_getElem_last' hA_in.1]
       simp [A]
     let P : Path := ⟨Q.verts.dropLast ++ A.verts, Q.edges ++ A.edges⟩
@@ -1268,19 +1268,19 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
       intro v hvQ hvA
       rcases List.mem_iff_getElem.mp hvQ with ⟨k, hk, rfl⟩
       rw [List.length_dropLast] at hk
-      have hvC : Q.verts[k]'(by omega) ∈ C_t.verts := by
+      have hvC : Q.verts[k]'(by wr_omega) ∈ C_t.verts := by
         simp only [A, List.mem_map, List.mem_range] at hvA
         rcases hvA with ⟨s, _, hs⟩
-        rw [← List.getElem_dropLast (h := by rw [List.length_dropLast]; omega)]
+        rw [← List.getElem_dropLast (h := by rw [List.length_dropLast]; wr_omega)]
         rw [← hs]; exact List.getElem_mem _
-      exact hQ_miss k (by omega) hvC
+      exact hQ_miss k (by wr_omega) hvC
     have hQdl_len : Q.verts.dropLast.length = Q.edges.length := by
-      rw [List.length_dropLast]; have := hQ.2.2.1; omega
+      rw [List.length_dropLast]; have := hQ.2.2.1; wr_omega
     have hP_in : P.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := by
       refine ⟨by simp [P, hA_in.1],
         List.nodup_append.mpr ⟨hQ.2.1.sublist (List.dropLast_sublist _), hA_in.2.1,
           fun a ha b hb heq => hQA_disj a ha (heq ▸ hb)⟩,
-        by simp only [P, List.length_append, hQdl_len]; have := hA_in.2.2.1; omega,
+        by simp only [P, List.length_append, hQdl_len]; have := hA_in.2.2.1; wr_omega,
         fun v hv => by
           rcases List.mem_append.mp hv with h1 | h2
           · exact hQ.2.2.2.1 v (List.mem_of_mem_dropLast h1)
@@ -1294,39 +1294,39 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
         have hP_vlen : P.verts.length = Q.edges.length + A.verts.length := by
           simp only [P, List.length_append, hQdl_len]
         have hv1 : P.verts.getD k.1 0 = Q.verts.getD k.1 0 := by
-          rw [list_getD_eq_getElem _ _ (by have := List.length_pos_of_ne_nil hA_in.1; omega),
-              list_getD_eq_getElem _ _ (by have := hQ.2.2.1; omega)]
-          simp only [P, List.getElem_append_left (by omega : k.1 < Q.verts.dropLast.length), List.getElem_dropLast]
+          rw [list_getD_eq_getElem _ _ (by have := List.length_pos_of_ne_nil hA_in.1; wr_omega),
+              list_getD_eq_getElem _ _ (by have := hQ.2.2.1; wr_omega)]
+          simp only [P, List.getElem_append_left (by wr_omega : k.1 < Q.verts.dropLast.length), List.getElem_dropLast]
         have hv2 : P.verts.getD (k.1 + 1) 0 = Q.verts.getD (k.1 + 1) 0 := by
-          rw [list_getD_eq_getElem _ _ (by have := List.length_pos_of_ne_nil hA_in.1; omega),
-              list_getD_eq_getElem _ _ (by have := hQ.2.2.1; omega)]
+          rw [list_getD_eq_getElem _ _ (by have := List.length_pos_of_ne_nil hA_in.1; wr_omega),
+              list_getD_eq_getElem _ _ (by have := hQ.2.2.1; wr_omega)]
           by_cases hk1 : k.1 + 1 < Q.edges.length
-          · simp only [P, List.getElem_append_left (by omega : k.1 + 1 < Q.verts.dropLast.length), List.getElem_dropLast]
-          · simp only [P, List.getElem_append_right (by omega : Q.verts.dropLast.length ≤ k.1 + 1)]
-            have h0 : k.1 + 1 - Q.verts.dropLast.length = 0 := by omega
+          · simp only [P, List.getElem_append_left (by wr_omega : k.1 + 1 < Q.verts.dropLast.length), List.getElem_dropLast]
+          · simp only [P, List.getElem_append_right (by wr_omega : Q.verts.dropLast.length ≤ k.1 + 1)]
+            have h0 : k.1 + 1 - Q.verts.dropLast.length = 0 := by wr_omega
             simp only [h0, path_verts_getElem_zero' hA_in.1, hAf]
-            rw [← path_verts_getElem_last' hQ.1]; congr 1; have := hQ.2.2.1; omega
+            rw [← path_verts_getElem_last' hQ.1]; congr 1; have := hQ.2.2.1; wr_omega
         have hedge : S.graph.edge ⟨P.edges[k], by rw [he_val]; exact helt⟩ = S.graph.edge ⟨Q.edges[k.1]'hk, helt⟩ := by
           congr 1; exact Fin.ext he_val
         change Joins (S.graph.edge _) _ _
         rw [hedge, hv1, hv2]; exact hjoins
       · have hkA : k.1 - Q.edges.length < A.edges.length := by
-          have := k.2; simp only [P, List.length_append] at this; omega
+          have := k.2; simp only [P, List.length_append] at this; wr_omega
         obtain ⟨helt, hmem, hjoins⟩ := hA_in.2.2.2.2 ⟨k.1 - Q.edges.length, hkA⟩
         have he_val : P.edges[k] = A.edges[k.1 - Q.edges.length]'hkA := by
-          rw [Fin.getElem_fin]; simp only [P, List.getElem_append_right (by omega : Q.edges.length ≤ k.1)]
+          rw [Fin.getElem_fin]; simp only [P, List.getElem_append_right (by wr_omega : Q.edges.length ≤ k.1)]
         refine ⟨by rw [he_val]; exact helt, by rw [he_val]; exact hmem, ?_⟩
         have hP_vlen : P.verts.length = Q.edges.length + A.verts.length := by
           simp only [P, List.length_append, hQdl_len]
         have hv1 : P.verts.getD k.1 0 = A.verts.getD (k.1 - Q.edges.length) 0 := by
-          rw [list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; omega),
-              list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; omega)]
-          simp only [P, List.getElem_append_right (by omega : Q.verts.dropLast.length ≤ k.1), hQdl_len]
+          rw [list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; wr_omega),
+              list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; wr_omega)]
+          simp only [P, List.getElem_append_right (by wr_omega : Q.verts.dropLast.length ≤ k.1), hQdl_len]
         have hv2 : P.verts.getD (k.1 + 1) 0 = A.verts.getD (k.1 - Q.edges.length + 1) 0 := by
-          rw [list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; omega),
-              list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; omega)]
-          simp only [P, List.getElem_append_right (by omega : Q.verts.dropLast.length ≤ k.1 + 1), hQdl_len]
-          congr 1; omega
+          rw [list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; wr_omega),
+              list_getD_eq_getElem _ _ (by have := hA_in.2.2.1; wr_omega)]
+          simp only [P, List.getElem_append_right (by wr_omega : Q.verts.dropLast.length ≤ k.1 + 1), hQdl_len]
+          congr 1; wr_omega
         have hedge : S.graph.edge ⟨P.edges[k], by rw [he_val]; exact helt⟩ =
             S.graph.edge ⟨A.edges[k.1 - Q.edges.length]'hkA, helt⟩ := by
           congr 1; exact Fin.ext he_val
@@ -1338,7 +1338,7 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
       simp only [P, List.getElem_append_left h0, List.getElem_dropLast]
     · rw [← path_verts_getElem_last' hP_in.1]
       have hlP : P.verts.length - 1 = Q.verts.dropLast.length + (A.verts.length - 1) := by
-        simp only [P, List.length_append]; have := List.length_pos_of_ne_nil hA_in.1; omega
+        simp only [P, List.length_append]; have := List.length_pos_of_ne_nil hA_in.1; wr_omega
       simp only [P, hlP, List.getElem_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
       rw [path_verts_getElem_last' hA_in.1, hAl]; exact hd₀_tr
     · intro v hv
@@ -1349,12 +1349,12 @@ lemma extend_path_to_boundary_track {S : Society} {R : Rendition}
     · intro k hk
       by_cases hkq : k < Q.verts.dropLast.length
       · simp only [P, List.getElem_append_left hkq, List.getElem_dropLast]
-        exact fun htr => hQ_miss k (by rw [List.length_dropLast] at hkq; omega) (htrack_sub htr)
-      · simp only [P, List.getElem_append_right (by omega : Q.verts.dropLast.length ≤ k)]
+        exact fun htr => hQ_miss k (by rw [List.length_dropLast] at hkq; wr_omega) (htrack_sub htr)
+      · simp only [P, List.getElem_append_right (by wr_omega : Q.verts.dropLast.length ≤ k)]
         have hkA : k - Q.verts.dropLast.length < d₀ := by
           simp only [P, List.length_append] at hk
           have hAlen : A.verts.length = d₀ + 1 := by simp [A]
-          omega
+          wr_omega
         simp only [A, List.getElem_map, List.getElem_range]
         exact hd₀_min (k - Q.verts.dropLast.length) hkA
 

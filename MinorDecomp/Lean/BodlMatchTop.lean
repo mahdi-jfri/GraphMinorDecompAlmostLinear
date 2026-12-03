@@ -93,35 +93,35 @@ theorem mosOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       Assn.list out (mosIP x.G x.vl x.k x.marks v ++
         List.replicate (x.G.n - (mosIP x.G x.vl x.k x.marks v).length) 0)]⟩
   · have hle := length_mosIP_le x.G x.vl x.k x.marks v
-    have hmtv : (mmIdx x.G.n x.vl)[v]'(by omega) = if v ∈ x.vl then x.vl.idxOf v + 1 else 0 :=
+    have hmtv : (mmIdx x.G.n x.vl)[v]'(by wr_omega) = if v ∈ x.vl then x.vl.idxOf v + 1 else 0 :=
       mmIdx_getElem _
-    have hO0 : (offsets x.G.n (incNbrList x.G))[v]'(by omega) = start (incNbrList x.G) v := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets x.G.n (incNbrList x.G))[v + 1]'(by omega) =
+    have hO0 : (offsets x.G.n (incNbrList x.G))[v]'(by wr_omega) = start (incNbrList x.G) v := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets x.G.n (incNbrList x.G))[v + 1]'(by wr_omega) =
         start (incNbrList x.G) v + (incNbrList x.G v).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
     rw [mosIP_succ]
     sep_step
     · have hv : v ∉ x.vl := by
-        intro h; rw [hmtv, ite_eq_left h] at hcond; omega
+        intro h; rw [hmtv, ite_eq_left h] at hcond; wr_omega
       sep_step
       · rw [hO0, hO1, Nat.add_sub_cancel_left] at hcond_1
         sep_step
         · have hc : gsLow x.G x.vl x.k v ∧ x.marks.getD v 0 = 0 :=
-            ⟨⟨hv, by omega⟩, by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_2⟩
+            ⟨⟨hv, by wr_omega⟩, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_2⟩
           rw [ite_eq_left hc, List.length_append, List.length_singleton,
             show x.G.n - ((mosIP x.G x.vl x.k x.marks v).length + 1) =
-              x.G.n - (mosIP x.G x.vl x.k x.marks v).length - 1 by omega]
+              x.G.n - (mosIP x.G x.vl x.k x.marks v).length - 1 by wr_omega]
           sep_step
           sep_step
-          rw [gs_wf_write _ _ rfl (by omega)]
+          rw [gs_wf_write _ _ rfl (by wr_omega)]
         · have hc : ¬ (gsLow x.G x.vl x.k v ∧ x.marks.getD v 0 = 0) := fun h => hcond_2 (by
             rw [← List.getD_eq_getElem _ 0]; exact h.2)
           rw [ite_eq_right hc, List.append_nil]
           sep_run
       · rw [hO0, hO1, Nat.add_sub_cancel_left] at hcond_1
         have hc : ¬ (gsLow x.G x.vl x.k v ∧ x.marks.getD v 0 = 0) := fun h => by
-          have := h.1.2; omega
+          have := h.1.2; wr_omega
         rw [ite_eq_right hc, List.append_nil]
         sep_run
     · have hv : v ∈ x.vl := by
@@ -132,7 +132,7 @@ theorem mosOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   · rw [show mosIP x.G x.vl x.k x.marks x.G.n = mosI x.G x.vl x.k x.marks from rfl]
     sep_apply adj_eq o x.nb x.G.n (incNbrList x.G)
     sep_run
-  all_goals first | omega | (simp [mosIP]) | skip
+  all_goals first | wr_omega | (simp [mosIP]) | skip
 
 /-! ## The second case -/
 
@@ -149,8 +149,8 @@ lemma length_gsTriP_le {G : Graph} (vl : List ℕ) (k : ℕ) (v : ℕ) :
     rw [gsTriP_succ, List.length_append, length_gsTriW, start_succ, Nat.mul_add]
     split_ifs with h
     · have := Nat.mul_le_mul_right (incNbrList G v).length h.2
-      omega
-    · omega
+      wr_omega
+    · wr_omega
 
 /-- At most `8 k |E(G)|` triples, since each vertex of a triple has degree at most `4k`. -/
 lemma length_gsTri_le {G : Graph} (hG : G.IsValid) (vl : List ℕ) (k : ℕ) :
@@ -162,7 +162,7 @@ lemma length_gsTri_le {G : Graph} (hG : G.IsValid) (vl : List ℕ) (k : ℕ) :
 
 lemma niSparsifierTank_mono {n m n' m' : ℕ} (hn : n ≤ n') (hm : m ≤ m') :
     niSparsifierTank n m ≤ niSparsifierTank n' m' := by
-  unfold niSparsifierTank; omega
+  unfold niSparsifierTank; wr_omega
 
 /-- The room of the tank of `mosStar`: two incidence arrays, the sparsifier, and two lists. -/
 def mosY (n m k : ℕ) : ℕ :=
@@ -254,9 +254,9 @@ theorem mosStar_meets {w : ℕ} {p : Program} {f gsb inc spar mark outp : ℕ}
     simp [gsGraph, Graph.m]
   have hNi := niSparsifierTank_mono (n := (gsGraph x.G x.vl x.k).n)
     (m := (gsGraph x.G x.vl x.k).m) (n' := x.G.n) (m' := 8 * x.k * x.G.m + x.G.m)
-    (by rw [hGsn]; exact hvn) (by omega)
+    (by rw [hGsn]; exact hvn) (by wr_omega)
   have hNT0 : 6 ≤ niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) := by
-    unfold niSparsifierTank; omega
+    unfold niSparsifierTank; wr_omega
   unfold mosZ at hZw ⊢
   unfold mosY at hZw ⊢
   sep_apply ms_split4 Z x.G.n (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m) + 2)
@@ -274,7 +274,7 @@ theorem mosStar_meets {w : ℕ} {p : Program} {f gsb inc spar mark outp : ℕ}
   subst l gh wf
   sep_step from (⟨x.G, x.vl, x.k, 8 * x.k * x.G.m,
     8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)⟩ : GsBuildArg)
-  all_goals try omega
+  all_goals try wr_omega
   sep_step
   subst q
   sep_apply gs_encode_list x.G x.vl x.k (Z + x.G.n) (List.replicate
@@ -286,38 +286,40 @@ theorem mosStar_meets {w : ℕ} {p : Program} {f gsb inc spar mark outp : ℕ}
   simp only [List.set_cons_succ, List.set_cons_zero]
   sep_apply (show Assn.tank (Z + x.G.n + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m) + 2) + 8 * x.k * x.G.m) (2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) =
       Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m) ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)))) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   sep_apply (gs_encode_list x.G x.vl x.k (Z + x.G.n) (List.replicate
     (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m) - 2 * (gsTri x.G x.vl x.k).length - 2 * (gsOld x.G x.vl).length) 0)).symm
   sep_apply Assn.list_append (Z + x.G.n) (gsGraph x.G x.vl x.k).encode
   sep_step from (((gsGraph x.G x.vl x.k), (2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m))) : Graph × ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   subst t
   sep_apply (show Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m))) ((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m))) =
       Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m))
         (niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m + ((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m)) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   sep_step from (((gsGraph x.G x.vl x.k), 4 * x.k * x.k, (2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) : Graph × ℕ × ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   subst s
   simp only [niSparsifierAssn]
   sep_norm
   have hGssS := h
   have hGssP := h_1
   have hGssm := h_2
+  -- expose edge bound in terms of `x.vl.length`
+  have hGssm_vl : G'.m ≤ 4 * x.k * x.k * x.vl.length := hGssm
   have hGssm' := h_3
   clear h h_1 h_2 h_3
   have hGssn : G'.n = (gsGraph x.G x.vl x.k).n := hGssP.1.1
   have hGssv : G'.IsValid := hGssS.1
   sep_apply (show Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) ((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) =
       Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + (((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)))) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from ((G', ((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) : Graph × ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   subst u
   sep_apply (show Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m + (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) (((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) =
       Assn.tank (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) (x.vl.length + (x.G.n + ((((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) - x.vl.length - x.G.n))) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   sep_apply Assn.tank_take (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) x.vl.length (x.G.n + ((((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) - x.vl.length - x.G.n))
   sep_apply Assn.tank_take (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + x.vl.length) x.G.n ((((2 * (x.G.n + 1 + 4 * (8 * x.k * x.G.m + x.G.m)) + niSparsifierTank x.G.n (8 * x.k * x.G.m + x.G.m) + x.G.n + x.G.n) - ((gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m) + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) - niSparsifierTank (gsGraph x.G x.vl x.k).n (gsGraph x.G x.vl x.k).m) - (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) - x.vl.length - x.G.n)
   sep_apply incAssn_eq (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m) (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1) (Z + x.G.n + 2 + (8 * x.k * x.G.m + 8 * x.k * x.G.m + (x.G.m + x.G.m)) + 8 * x.k * x.G.m + (gsGraph x.G x.vl x.k).n + 1 + ((gsGraph x.G x.vl x.k).m + (gsGraph x.G x.vl x.k).m)) (gsGraph x.G x.vl x.k)
@@ -329,32 +331,32 @@ theorem mosStar_meets {w : ℕ} {p : Program} {f gsb inc spar mark outp : ℕ}
   rw [hGsn] at hNi
   have hWl : ((gsTri x.G x.vl x.k).map Prod.snd ++
       List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0).length = 8 * x.k * x.G.m := by
-    simp only [List.length_append, List.length_map, List.length_replicate]; omega
+    simp only [List.length_append, List.length_map, List.length_replicate]; wr_omega
   have hWg : ∀ j < (gsTri x.G x.vl x.k).length, ((gsTri x.G x.vl x.k).map Prod.snd ++
       List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0).getD j 0 =
       ((gsTri x.G x.vl x.k).map Prod.snd).getD j 0 := fun j hj => by
     rw [List.getD_append _ _ _ _ (by simpa using hj)]
   have hNs' : ∀ u < x.vl.length, ∀ v ∈ incNbrList G' u, v < x.vl.length := fun u _ v hv => by
-    have := incNbrList_lt hGssv hv; omega
+    have := incNbrList_lt hGssv hv; wr_omega
   have hInc' : ∀ u < x.vl.length, ∀ vj ∈ incidences (gsGraph x.G x.vl x.k) u, vj.1 < x.vl.length :=
     fun u _ vj hvj => by
-      have := incNbrList_lt hGsv (List.mem_map_of_mem (f := Prod.fst) hvj); omega
+      have := incNbrList_lt hGsv (List.mem_map_of_mem (f := Prod.fst) hvj); wr_omega
   have hW' : ∀ j < (gsTri x.G x.vl x.k).length, j < ((gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0).length ∧ ((gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0).getD j 0 < x.G.n :=
     fun j hj => by
-      refine ⟨by omega, ?_⟩
+      refine ⟨by wr_omega, ?_⟩
       rw [hWg j hj, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
       exact (mem_gsTri (List.getElem_mem _)).1
   sep_step from (⟨incNbrList G', incidences (gsGraph x.G x.vl x.k), x.vl.length, (gsTri x.G x.vl x.k).length, x.k,
     (gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0,
     x.G.n⟩ : MkPassArg)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hNs'
   all_goals try exact hInc'
   all_goals try exact hW'
   have hmk := (length_mkRun (incNbrList G') (incidences (gsGraph x.G x.vl x.k)) (gsTri x.G x.vl x.k).length x.k
     ((gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0) x.vl.length x.G.n x.vl.length).2
   sep_step from (⟨x.G, x.vl, x.k, (mkRun (incNbrList G') (incidences (gsGraph x.G x.vl x.k)) (gsTri x.G x.vl x.k).length x.k ((gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0) x.vl.length x.G.n x.vl.length).2, nb⟩ : MosOutArg)
-  all_goals try omega
+  all_goals try wr_omega
   have hmm : (mkRun (incNbrList G') (incidences (gsGraph x.G x.vl x.k)) (gsTri x.G x.vl x.k).length x.k ((gsTri x.G x.vl x.k).map Prod.snd ++ List.replicate (8 * x.k * x.G.m - (gsTri x.G x.vl x.k).length) 0) x.vl.length x.G.n x.vl.length).2 = mosMarks x.G G' x.vl x.k := by
     unfold mosMarks; rw [mkRun_congr hWg]
   have hS1 : start (incNbrList G') x.vl.length = G'.m + G'.m := by
@@ -365,7 +367,7 @@ theorem mosStar_meets {w : ℕ} {p : Program} {f gsb inc spar mark outp : ℕ}
   sep_run
   all_goals try sep_entail
   all_goals try (refine ms_le_gc ?_)
-  all_goals try (simp only [mosStarCost, mosY, mkPassCost, incBuildCost, hS1, hS2]; push_cast; omega)
+  all_goals try (simp only [mosStarCost, mosY, mkPassCost, incBuildCost, hS1, hS2]; push_cast; wr_omega)
 
 /-! ## Lemma 5.8 -/
 
@@ -445,13 +447,13 @@ theorem mos_meets {w : ℕ} {p : Program} {f inc mm star : ℕ}
       _ ≤ 64 * k * k * (k * (G.n + 1)) := Nat.mul_le_mul_left _ hk1
       _ = _ := by ring
   have hb3 : 64 * k * k * k * (mmVerts (mmRun G.edges)).length ≤ 64 * k * k * k * (G.n + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
-  have hb4 : 64 * k * k * k ≤ 64 * k * k * k * (G.n + 1) := Nat.le_mul_of_pos_right _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
+  have hb4 : 64 * k * k * k ≤ 64 * k * k * k * (G.n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hb5 : 2 * (G.n + 1) ≤ 64 * k * k * k * (G.n + 1) := by
     have hkkk : 1 ≤ k * k * k := Nat.one_le_iff_ne_zero.mpr (by positivity)
     exact Nat.mul_le_mul_right _ (by
       have : 64 * k * k * k = 64 * (k * k * k) := by ring
-      omega)
+      wr_omega)
   unfold mosWork at hWw ⊢
   sep_apply ms_split4 W (G.n + 1 + (G.m + G.m) + (G.m + G.m)) G.n G.n (mosZ G.n G.m k)
   refine MinorDecomp.SE.tl_tank_at 1 _ _ rfl ?_
@@ -463,21 +465,21 @@ theorem mos_meets {w : ℕ} {p : Program} {f inc mm star : ℕ}
   sep_step
   sep_apply (list_encode_two ge G).symm
   sep_step from ((G, 0) : Graph × ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   sep_apply tl_tank_zero (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)))
   subst t
   sep_apply list_encode_two ge G
   sep_apply (show Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m))) (List.replicate G.n 0) =
     Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m)) (List.replicate G.n 0) by
       rw [show W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) =
-        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by omega])
+        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by wr_omega])
   sep_apply (show Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n)
       (List.replicate G.n 0) =
     Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n) (List.replicate G.n 0) by
       rw [show W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) =
-        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by omega])
+        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by wr_omega])
   sep_step from G
-  all_goals try omega
+  all_goals try wr_omega
   subst c
   sep_step
   sep_step
@@ -488,64 +490,64 @@ theorem mos_meets {w : ℕ} {p : Program} {f inc mm star : ℕ}
       Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n + G.n)
         (List.replicate (mosZ G.n G.m k) 0) by
       rw [show W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) =
-        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by omega])
+        W + G.n + 1 + (G.m + G.m) + (G.m + G.m) by wr_omega])
     sep_step from (⟨G, mmVerts (mmRun G.edges), k⟩ : MosArg)
-    all_goals try omega
+    all_goals try wr_omega
     all_goals try exact hG.1
     all_goals try exact hcov
     have hsmall : 64 * k ^ 3 * (mmVerts (mmRun G.edges)).length < G.n := by
       have : 64 * k ^ 3 * (mmVerts (mmRun G.edges)).length = 64 * k * k * k * (mmVerts (mmRun G.edges)).length := by ring
-      omega
+      wr_omega
     have h4 : 4 * k * k = 4 * k ^ 2 := by ring
     rw [h4] at h_1 h_2
     obtain ⟨hI1, hI2, hI3, hI4⟩ := mos_simplicial hG hk hm hnd hvlt hcov hsmall h_1 h.1 h_2
     have hcase : MosCase G k (mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k)) :=
-      Or.inr ⟨by omega, hI1, hI2, hI3, hI4⟩
+      Or.inr ⟨by wr_omega, hI1, hI2, hI3, hI4⟩
     have hIne : mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k) ≠ [] :=
-      List.ne_nil_of_length_pos (by omega)
+      List.ne_nil_of_length_pos (by wr_omega)
     sep_apply (show Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n)
         (mmVerts (mmRun G.edges) ++ List.replicate (G.n - (mmVerts (mmRun G.edges)).length) 0) =
       Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n) (mmVerts (mmRun G.edges) ++ List.replicate (G.n - (mmVerts (mmRun G.edges)).length) 0) by
-      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by omega])
+      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by wr_omega])
     sep_apply (show Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n + G.n)
         (mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k) ++ List.replicate
           (G.n - (mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k)).length) 0) =
       Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n + G.n)
         (mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k) ++ List.replicate
           (G.n - (mosI G (mmVerts (mmRun G.edges)) k (mosMarks G Gss (mmVerts (mmRun G.edges)) k)).length) 0) by
-      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by omega])
+      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by wr_omega])
     sep_apply (incAssn_eq W (W + G.n + 1) (W + G.n + 1 + (G.m + G.m)) G).symm
     sep_apply (show Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m)) (mmIdx G.n (mmVerts (mmRun G.edges))) =
       Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m))) (mmIdx G.n (mmVerts (mmRun G.edges))) by
-      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by omega])
+      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by wr_omega])
     sep_run
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals try (simp only [mosCost]; push_cast; omega)
+    all_goals try (simp only [mosCost]; push_cast; wr_omega)
     all_goals try (rw [if_neg hIne])
     done
   · have hcase : MosCase G k [] := Or.inl ⟨rfl, by
       have : 64 * k ^ 3 * (mmVerts (mmRun G.edges)).length = 64 * k * k * k * (mmVerts (mmRun G.edges)).length := by ring
-      omega⟩
+      wr_omega⟩
     sep_apply (list_encode_two ge G).symm
     sep_apply (show Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n + G.n) (List.replicate (mosZ G.n G.m k) 0) =
         Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n + G.n) ([] ++ List.replicate (G.n - ([] : List ℕ).length) 0) *
         Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n + G.n + G.n) (List.replicate (mosZ G.n G.m k - G.n) 0) by
       rw [List.nil_append, List.length_nil, Nat.sub_zero, ← ms_split2,
-        show G.n + (mosZ G.n G.m k - G.n) = mosZ G.n G.m k by unfold mosZ; omega])
+        show G.n + (mosZ G.n G.m k - G.n) = mosZ G.n G.m k by unfold mosZ; wr_omega])
     sep_apply (show Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n)
         (mmVerts (mmRun G.edges) ++ List.replicate (G.n - (mmVerts (mmRun G.edges)).length) 0) =
       Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n) (mmVerts (mmRun G.edges) ++ List.replicate (G.n - (mmVerts (mmRun G.edges)).length) 0) by
-      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by omega])
+      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by wr_omega])
     sep_apply (show Assn.list (W + G.n + 1 + (G.m + G.m) + (G.m + G.m)) (mmIdx G.n (mmVerts (mmRun G.edges))) =
       Assn.list (W + (G.n + 1 + (G.m + G.m) + (G.m + G.m))) (mmIdx G.n (mmVerts (mmRun G.edges))) by
-      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by omega])
+      rw [show W + G.n + 1 + (G.m + G.m) + (G.m + G.m) = W + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) by wr_omega])
     sep_run
     sep_exists ge, W, ([] : List ℕ)
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals try (simp only [mosCost]; push_cast; omega)
+    all_goals try (simp only [mosCost]; push_cast; wr_omega)
     done
-  all_goals first | omega | exact hG.1
+  all_goals first | wr_omega | exact hG.1
 
 end MinorDecomp

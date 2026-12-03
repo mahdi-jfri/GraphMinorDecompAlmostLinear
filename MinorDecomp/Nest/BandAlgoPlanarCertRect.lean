@@ -58,7 +58,7 @@ private lemma lcNodeList_mem_iff (M : NodeMap) (v : ℕ) :
     by_cases h0 : M.labN z = 0
     · simp [h0] at hsome
     · simp only [h0, ↓reduceIte, Option.some.injEq] at hsome
-      have hsucc : M.labN z = v + 1 := by omega
+      have hsucc : M.labN z = v + 1 := by wr_omega
       exact ⟨⟨z, hz⟩, (labN_eq_succ_iff M (z := ⟨z, hz⟩)).mp hsucc⟩
   · rintro ⟨z, hz⟩
     refine ⟨z.1, z.2, ?_⟩
@@ -336,13 +336,13 @@ private theorem planarRectDet_cert_core {I : Lemma107PlanarInput} (cc : PlanarCr
       hVeq hE_iff hR_sub' hR_ord
   obtain ⟨hM_lift, hf_lift, hcells_lift, hvmask_lift, hemask_lift,
     hx1_lift, hxR_lift, hyR_lift, hy1_lift, hinX_lift, hinY_lift, hinR_lift, hinL_lift⟩ := hpeel
-  have hr1_eq : rc2.rails_g.getD 1 ⟨[], []⟩ = st_drawn.rails ⟨1, by omega⟩ := (hrails_g ⟨1, by omega⟩).symm
-  have hrR_eq : rc2.rails_g.getD (8 * I.n - 2) ⟨[], []⟩ = st_drawn.rails ⟨8 * I.n - 2, by omega⟩ :=
-    (hrails_g ⟨8 * I.n - 2, by omega⟩).symm
+  have hr1_eq : rc2.rails_g.getD 1 ⟨[], []⟩ = st_drawn.rails ⟨1, by wr_omega⟩ := (hrails_g ⟨1, by wr_omega⟩).symm
+  have hrR_eq : rc2.rails_g.getD (8 * I.n - 2) ⟨[], []⟩ = st_drawn.rails ⟨8 * I.n - 2, by wr_omega⟩ :=
+    (hrails_g ⟨8 * I.n - 2, by wr_omega⟩).symm
   have hout_eq : stripRectDet cr.S_g.graph st.M_V st.M_E st.XQ st.YQ st.R_st
       (rc2.rails_g.getD 1 ⟨[], []⟩) (rc2.rails_g.getD (8 * I.n - 2) ⟨[], []⟩) =
       stripRectDet Sg.graph st.M_V st.M_E st_drawn.X' st_drawn.Y' st.R_st
-        (st_drawn.rails ⟨1, by omega⟩) (st_drawn.rails ⟨8 * I.n - 2, by omega⟩) := by
+        (st_drawn.rails ⟨1, by wr_omega⟩) (st_drawn.rails ⟨8 * I.n - 2, by wr_omega⟩) := by
     rw [hS_g_eq, hXeq, hYeq, hr1_eq, hrR_eq]
   have hM_rect : rc2.M_rect = rectMapLift cc.rc rect := by
     rw [hM_lift, hout_eq, ← hM_r]
@@ -416,18 +416,18 @@ private theorem planarRectDet_cert_core {I : Lemma107PlanarInput} (cc : PlanarCr
     have hpos := List.length_pos_of_ne_nil (hst_paths k).1
     unfold Path.last
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by simp [SocietyEmbed.pushPath]; omega),
+      List.getElem?_eq_getElem (by simp [SocietyEmbed.pushPath]; wr_omega),
       List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega : (st_drawn.rails k).verts.length - 1 < (st_drawn.rails k).verts.length)]
+      List.getElem?_eq_getElem (by wr_omega : (st_drawn.rails k).verts.length - 1 < (st_drawn.rails k).verts.length)]
     simp [SocietyEmbed.pushPath]
   have hx1 : rc2.x1 = cc.rc.emb.vEmb rect.x1 := by
-    rw [hx1_lift, ← hrails_S ⟨1, by omega⟩, hpush_first, ← rect.hx1]
+    rw [hx1_lift, ← hrails_S ⟨1, by wr_omega⟩, hpush_first, ← rect.hx1]
   have hxR : rc2.xR = cc.rc.emb.vEmb rect.xR := by
-    rw [hxR_lift, ← hrails_S ⟨8 * I.n - 2, by omega⟩, hpush_first, ← rect.hxR]
+    rw [hxR_lift, ← hrails_S ⟨8 * I.n - 2, by wr_omega⟩, hpush_first, ← rect.hxR]
   have hyR : rc2.yR = cc.rc.emb.vEmb rect.yR := by
-    rw [hyR_lift, ← hrails_S ⟨8 * I.n - 2, by omega⟩, hpush_last, ← rect.hyR]
+    rw [hyR_lift, ← hrails_S ⟨8 * I.n - 2, by wr_omega⟩, hpush_last, ← rect.hyR]
   have hy1 : rc2.y1 = cc.rc.emb.vEmb rect.y1 := by
-    rw [hy1_lift, ← hrails_S ⟨1, by omega⟩, hpush_last, ← rect.hy1]
+    rw [hy1_lift, ← hrails_S ⟨1, by wr_omega⟩, hpush_last, ← rect.hy1]
   have hinX : rc2.inX = rect.inX.map cc.rc.emb.vEmb := by
     rw [hinX_lift, hout_eq, ← hinX_r]
     exact List.map_congr_left fun u hu => hkeptV u (st_drawn.hV_sub (st_drawn.hsites_in u (Or.inl (rect.hX_sub u hu)))).1
@@ -437,12 +437,12 @@ private theorem planarRectDet_cert_core {I : Lemma107PlanarInput} (cc : PlanarCr
   have hinR : rc2.inR = rect.inR.map cc.rc.emb.vEmb := by
     rw [hinR_lift, hout_eq, ← hinR_r]
     exact List.map_congr_left fun u hu =>
-      hkeptV u ((hst_paths ⟨8 * I.n - 2, by omega⟩).2.2.2.1 u
+      hkeptV u ((hst_paths ⟨8 * I.n - 2, by wr_omega⟩).2.2.2.1 u
         (List.mem_of_mem_tail ((List.dropLast_sublist _).subset (rect.hR_sub u hu))))
   have hinL : rc2.inL = rect.inL.map cc.rc.emb.vEmb := by
     rw [hinL_lift, hout_eq, ← hinL_r]
     exact List.map_congr_left fun u hu =>
-      hkeptV u ((hst_paths ⟨1, by omega⟩).2.2.2.1 u
+      hkeptV u ((hst_paths ⟨1, by wr_omega⟩).2.2.2.1 u
         (List.mem_of_mem_tail ((List.dropLast_sublist _).subset (rect.hL_sub u hu))))
   exact ⟨{
     rect := rect, hM_rect := hM_rect, hf_rect := hf_rect, hrectCells := hrectCells
@@ -507,7 +507,7 @@ private theorem planarRectDet_cert_aux {I : Lemma107PlanarInput} (cc : PlanarCro
     have hYlen : 8 * I.n ≤ st_drawn.Y'.length := by have := st_drawn.hY'_sub.length_le; simpa using this
     have hlen : S_st.sites.length = (st_drawn.X' ++ st_drawn.Y').length := by
       have := congrArg List.length embS.hsites; simpa [S_st, hXeq, hYeq] using this
-    simp only [List.length_append] at hlen; omega
+    simp only [List.length_append] at hlen; wr_omega
   have hS_valid_cr : (stripRenumberedSociety cr.S_g.graph st.M_V st.M_E st.XQ st.YQ).IsValid := by
     rw [hS_g_eq]; exact hS_st_valid
   have hR_sub_cr : st.R_st.IsRendition (stripRenumberedSociety cr.S_g.graph st.M_V st.M_E st.XQ st.YQ) := by

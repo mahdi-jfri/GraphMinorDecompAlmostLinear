@@ -47,12 +47,12 @@ theorem flatSimplePath_walk {V : Type*} {G : SimpleGraph V} {P : List V} {u v : 
 theorem flatEscapePath_simple {G : Graph} {S T B : Set ℕ} {vs : List ℕ}
     (h : IsEscapePath G S T B vs) : IsSimplePath G.adj vs := by
   obtain ⟨hlen, hnd, _, _, _, _, hedges⟩ := h
-  refine ⟨by intro heq; simp only [heq, List.length_nil] at hlen; omega, hnd, ?_⟩
+  refine ⟨by intro heq; simp only [heq, List.length_nil] at hlen; wr_omega, hnd, ?_⟩
   intro i hi
-  have hne : vs[i]'(by omega) ≠ vs[i + 1]'hi := by
+  have hne : vs[i]'(by wr_omega) ≠ vs[i + 1]'hi := by
     intro heq
     have := hnd.getElem_inj_iff.mp heq
-    omega
+    wr_omega
   exact Wram.adj_iff_mem_incNbrList.mpr
     ⟨hne, (mem_incNbrList_hasEdge_iff G _ _).mpr (hedges i hi)⟩
 

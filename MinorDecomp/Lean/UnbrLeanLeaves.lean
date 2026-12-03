@@ -157,13 +157,13 @@ theorem mlLeaves_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = 
       ring
     have e3 : (Ls.length + 1) * x.P = Ls.length * x.P + x.P := by ring
     have e4 : x.Xs.length * (2 * (x.P * x.P) + 2) = 2 * (x.Xs.length * (x.P * x.P + 1)) := by ring
-    have hLb' : x.P * x.s ≤ x.Lb - (mlBagCells Ls).length := by omega
-    have hLe' : 2 * (x.P * x.P) + 2 ≤ x.Le - 2 * (mergeEdges Ls 1).length := by omega
-    have hoc' : 1 + (mgKs Ls).sum + x.P < 2 ^ w := by omega
-    have hob' : ob + (mlBagCells Ls).length + (x.Lb - (mlBagCells Ls).length) < 2 ^ w := by omega
+    have hLb' : x.P * x.s ≤ x.Lb - (mlBagCells Ls).length := by wr_omega
+    have hLe' : 2 * (x.P * x.P) + 2 ≤ x.Le - 2 * (mergeEdges Ls 1).length := by wr_omega
+    have hoc' : 1 + (mgKs Ls).sum + x.P < 2 ^ w := by wr_omega
+    have hob' : ob + (mlBagCells Ls).length + (x.Lb - (mlBagCells Ls).length) < 2 ^ w := by wr_omega
     have hoe' : oe + 2 * (mergeEdges Ls 1).length + (x.Le - 2 * (mergeEdges Ls 1).length) <
-        2 ^ w := by omega
-    have hiw : Ls.length + 2 < 2 ^ w := by omega
+        2 ^ w := by wr_omega
+    have hiw : Ls.length + 2 < 2 ^ w := by wr_omega
     have hXn' := hXn _ hcond
     have hnd' := hnd _ hcond
     have hsz' := hsz _ hcond
@@ -201,7 +201,7 @@ theorem mlLeaves_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = 
         Assn.list_append oe (edgeCells (mergeEdges Ls 1)), length_edgeCells, List.length_append,
         show x.Le - 2 * (mergeEdges Ls 1).length - 2 * (mlEntryEdges (1 + (mgKs Ls).sum) L).length =
           x.Le - 2 * ((mergeEdges Ls 1).length + (mlEntryEdges (1 + (mgKs Ls).sum) L).length) by
-            omega]
+            wr_omega]
     sep_apply jb
     sep_apply je
     have hlenL : (Ls ++ [L]).length = Ls.length + 1 := by simp
@@ -210,7 +210,7 @@ theorem mlLeaves_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = 
       rw [mlBagCells_append, List.length_append]
     have hme : (mergeEdges (Ls ++ [L]) 1).length =
         (mergeEdges Ls 1).length + L.2.1.treeEdges.length + 1 := by
-      rw [mergeEdges_append, List.length_append, length_mlEntryEdges]; omega
+      rw [mergeEdges_append, List.length_append, length_mlEntryEdges]; wr_omega
     have hks' : (mgKs (Ls ++ [L])).sum = (mgKs Ls).sum + L.2.1.k := mgKs_append Ls L
     have hcst : ((x.Xs.length : ℤ) - (Ls.length : ℤ)) * ((mlLeafRunCost x.s x.k x.P : ℤ) + 80) =
         ((x.Xs.length : ℤ) - ((Ls.length + 1 : ℕ) : ℤ)) * ((mlLeafRunCost x.s x.k x.P : ℤ) + 80) +
@@ -218,16 +218,16 @@ theorem mlLeaves_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = 
     sep_exists (Ls ++ [L], [L.2.1.k, ((mgBags L).flatMap encList).length,
       L.2.1.treeEdges.length, L.2.2])
     all_goals first
-      | (rw [hlenL, hcst]; linarith)
-      | (rw [hlenL]; omega)
-      | omega
+      | (rw [hlenL, hcst]; wr_linarith)
+      | (rw [hlenL]; wr_omega)
+      | wr_omega
       | skip
     intro j hj
     rw [hlenL] at hj
     rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj | rfl
     · rw [List.getElem_append_left hj]; exact hinv_1 j hj
     · simpa [List.getElem_append_right] using h_1
-  · have hLn : Ls.length = x.Xs.length := by omega
+  · have hLn : Ls.length = x.Xs.length := by wr_omega
     obtain ⟨r0, r1, r2, r3, hr4⟩ := ml_list_four hinv_5
     subst hr4
     sep_step

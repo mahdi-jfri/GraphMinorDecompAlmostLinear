@@ -69,8 +69,8 @@ theorem flatAttachPath_meets {w : ℕ} {p : Program} {f attachP : ℕ}
     j ≤ verts.length - 1, 100 * ((verts.length - 1 : ℕ) - j) + 10,
     [Assn.list vp verts, Assn.list fp (flatPathParents parents verts j),
      Assn.list kp (flatPathKids kids verts j)]⟩
-  · have hj : j < verts.length := by omega
-    have hnext : j + 1 < verts.length := by omega
+  · have hj : j < verts.length := by wr_omega
+    have hnext : j + 1 < verts.length := by wr_omega
     have hg := List.getD_eq_getElem verts 0 hj
     have hgNext := List.getD_eq_getElem verts 0 hnext
     have hpv := hverts _ (List.getElem_mem hj)

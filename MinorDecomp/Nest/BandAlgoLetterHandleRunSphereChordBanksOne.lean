@@ -128,28 +128,28 @@ theorem lhRunSphChordBanksOne_meets {w : ℕ} {p : Program} {fn bankLamP : ℕ}
     hx1 hxR hyR hy1 hpR hpX hpRn hpY hpL hhpW hpL3 hpP3 hw2
   rcases x with ⟨rc, dRc, pInX, pInR, pInY, pInL⟩
   dsimp only [lhRunSphChordBanksOneSpace, lhRunSphChordBanksOneCost] at *
-  set Xb := [rc.x1] ++ rc.inX ++ [rc.xR]
-  set Yb := [rc.yR] ++ rc.inY ++ [rc.y1]
-  set Lam := Xb ++ rc.inR ++ Yb ++ rc.inL
+  wr_set Xb := [rc.x1] ++ rc.inX ++ [rc.xR]
+  wr_set Yb := [rc.yR] ++ rc.inY ++ [rc.y1]
+  wr_set Lam := Xb ++ rc.inR ++ Yb ++ rc.inL
   have hXbL : Xb.length = rc.inX.length + 2 := by simp [Xb]
   have hYbL : Yb.length = rc.inY.length + 2 := by simp [Yb]
   have hLamL : Lam.length =
       rc.inX.length + 2 + rc.inR.length + (rc.inY.length + 2) + rc.inL.length := by
-    simp [Lam, hXbL, hYbL]; omega
+    simp [Lam, hXbL, hYbL]; wr_omega
   have hget : ∀ (i : ℕ) (hi : i < dRc.length), dRc[i]'hi = dRc.getD i 0 :=
     fun i hi => (List.getD_eq_getElem dRc 0 hi).symm
-  have hd5 : dRc[5]'(by omega) = rc.x1 := by rw [hget _ (by omega), h5]
-  have hd6 : dRc[6]'(by omega) = rc.xR := by rw [hget _ (by omega), h6]
-  have hd7 : dRc[7]'(by omega) = rc.yR := by rw [hget _ (by omega), h7]
-  have hd8 : dRc[8]'(by omega) = rc.y1 := by rw [hget _ (by omega), h8]
-  have hd9 : dRc[9]'(by omega) = rc.inX.length := by rw [hget _ (by omega), h9]
-  have hd10 : dRc[10]'(by omega) = rc.inR.length := by rw [hget _ (by omega), h10]
-  have hd11 : dRc[11]'(by omega) = rc.inY.length := by rw [hget _ (by omega), h11]
-  have hd12 : dRc[12]'(by omega) = rc.inL.length := by rw [hget _ (by omega), h12]
-  have hd34 : dRc[34]'(by omega) = pInX := by rw [hget _ (by omega), h34]
-  have hd35 : dRc[35]'(by omega) = pInR := by rw [hget _ (by omega), h35]
-  have hd36 : dRc[36]'(by omega) = pInY := by rw [hget _ (by omega), h36]
-  have hd37 : dRc[37]'(by omega) = pInL := by rw [hget _ (by omega), h37]
+  have hd5 : dRc[5]'(by wr_omega) = rc.x1 := by rw [hget _ (by wr_omega), h5]
+  have hd6 : dRc[6]'(by wr_omega) = rc.xR := by rw [hget _ (by wr_omega), h6]
+  have hd7 : dRc[7]'(by wr_omega) = rc.yR := by rw [hget _ (by wr_omega), h7]
+  have hd8 : dRc[8]'(by wr_omega) = rc.y1 := by rw [hget _ (by wr_omega), h8]
+  have hd9 : dRc[9]'(by wr_omega) = rc.inX.length := by rw [hget _ (by wr_omega), h9]
+  have hd10 : dRc[10]'(by wr_omega) = rc.inR.length := by rw [hget _ (by wr_omega), h10]
+  have hd11 : dRc[11]'(by wr_omega) = rc.inY.length := by rw [hget _ (by wr_omega), h11]
+  have hd12 : dRc[12]'(by wr_omega) = rc.inL.length := by rw [hget _ (by wr_omega), h12]
+  have hd34 : dRc[34]'(by wr_omega) = pInX := by rw [hget _ (by wr_omega), h34]
+  have hd35 : dRc[35]'(by wr_omega) = pInR := by rw [hget _ (by wr_omega), h35]
+  have hd36 : dRc[36]'(by wr_omega) = pInY := by rw [hget _ (by wr_omega), h36]
+  have hd37 : dRc[37]'(by wr_omega) = pInL := by rw [hget _ (by wr_omega), h37]
   -- 12 descriptor loads
   sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
@@ -169,11 +169,11 @@ theorem lhRunSphChordBanksOne_meets {w : ℕ} {p : Program} {fn bankLamP : ℕ}
   sep_step; sep_step; sep_step
   sep_apply list3_eq_b1 pPtrs3 hp (hp + nXb) pLam
   sep_step -- ret := pLam + nLam
-  rw [show nXb = Xb.length by omega, show nYb = Yb.length by omega,
-    show nLam = Lam.length by omega,
-    show pLam = hp + Xb.length + Yb.length by omega]
+  rw [show nXb = Xb.length by wr_omega, show nYb = Yb.length by wr_omega,
+    show nLam = Lam.length by wr_omega,
+    show pLam = hp + Xb.length + Yb.length by wr_omega]
   sep_run
-  unfold lhRunSphChordBanksOneSpace; dsimp only; omega
+  unfold lhRunSphChordBanksOneSpace; dsimp only; wr_omega
 
 end
 

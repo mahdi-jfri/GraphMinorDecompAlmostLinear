@@ -52,7 +52,7 @@ theorem primrec_tower2 : Primrec₂ tower2 := by
 theorem tower2_mono_right {h b₁ b₂ : ℕ} (hb : b₁ ≤ b₂) : tower2 h b₁ ≤ tower2 h b₂ := by
   induction h with
   | zero => exact hb
-  | succ h ih => exact Nat.pow_le_pow_right (by omega) ih
+  | succ h ih => exact Nat.pow_le_pow_right (by wr_omega) ih
 
 theorem le_two_pow (n : ℕ) : n ≤ 2 ^ n :=
   le_of_lt Nat.lt_two_pow_self
@@ -76,10 +76,10 @@ theorem sq_le_two_pow {x : ℕ} (hx : 4 ≤ x) : x * x ≤ 2 ^ x := by
   induction k with
   | zero => decide
   | succ k ih =>
-    have h1 : (4 + (k + 1)) * (4 + (k + 1)) ≤ 2 * ((4 + k) * (4 + k)) := by nlinarith
+    have h1 : (4 + (k + 1)) * (4 + (k + 1)) ≤ 2 * ((4 + k) * (4 + k)) := by wr_nlinarith
     have h2 : 2 ^ (4 + (k + 1)) = 2 * 2 ^ (4 + k) := by
-      rw [show 4 + (k + 1) = (4 + k) + 1 by omega, Nat.pow_succ, Nat.mul_comm]
-    omega
+      rw [show 4 + (k + 1) = (4 + k) + 1 by wr_omega, Nat.pow_succ, Nat.mul_comm]
+    wr_omega
 
 theorem pow_four_le_two_pow {x : ℕ} (hx : 16 ≤ x) : x ^ 4 ≤ 2 ^ x := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hx
@@ -91,8 +91,8 @@ theorem pow_four_le_two_pow {x : ℕ} (hx : 16 ≤ x) : x ^ 4 ≤ 2 ^ x := by
           2 * (16 + k) ^ 4 := by ring
       exact Nat.le_of_add_right_le hdiff.le
     have h2 : 2 ^ (16 + (k + 1)) = 2 * 2 ^ (16 + k) := by
-      rw [show 16 + (k + 1) = (16 + k) + 1 by omega, Nat.pow_succ, Nat.mul_comm]
-    omega
+      rw [show 16 + (k + 1) = (16 + k) + 1 by wr_omega, Nat.pow_succ, Nat.mul_comm]
+    wr_omega
 
 theorem two_mul_le_two_pow {x : ℕ} (hx : 2 ≤ x) : 2 * x ≤ 2 ^ x := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hx
@@ -100,23 +100,23 @@ theorem two_mul_le_two_pow {x : ℕ} (hx : 2 ≤ x) : 2 * x ≤ 2 ^ x := by
   | zero => decide
   | succ k ih =>
     have h2 : 2 ^ (2 + (k + 1)) = 2 * 2 ^ (2 + k) := by
-      rw [show 2 + (k + 1) = (2 + k) + 1 by omega, Nat.pow_succ, Nat.mul_comm]
-    omega
+      rw [show 2 + (k + 1) = (2 + k) + 1 by wr_omega, Nat.pow_succ, Nat.mul_comm]
+    wr_omega
 
 theorem three_pow_le_tower2_two {x : ℕ} (hx : 2 ≤ x) : 3 ^ x ≤ tower2 2 x := by
-  have h1 : 3 ^ x ≤ 4 ^ x := Nat.pow_le_pow_left (by omega) x
+  have h1 : 3 ^ x ≤ 4 ^ x := Nat.pow_le_pow_left (by wr_omega) x
   have h2 : 4 ^ x = 2 ^ (2 * x) := by rw [show (4 : ℕ) = 2 ^ 2 by rfl, ← Nat.pow_mul]
   rw [h2] at h1
-  exact le_trans h1 (Nat.pow_le_pow_right (by omega) (two_mul_le_two_pow hx))
+  exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega) (two_mul_le_two_pow hx))
 
 theorem pow_le_tower2_add_two {h b e : ℕ} (hb : 4 ≤ b) (he : e ≤ tower2 h b) :
     (tower2 h b) ^ e ≤ tower2 (h + 2) b := by
-  set T := tower2 h b
+  wr_set T := tower2 h b
   have hT : 4 ≤ T := le_trans hb (le_tower2 h b)
   calc T ^ e ≤ (2 ^ T) ^ e := Nat.pow_le_pow_left (le_two_pow T) e
     _ = 2 ^ (T * e) := (Nat.pow_mul 2 T e).symm
-    _ ≤ 2 ^ (T * T) := Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left T he)
-    _ ≤ 2 ^ (2 ^ T) := Nat.pow_le_pow_right (by omega) (sq_le_two_pow hT)
+    _ ≤ 2 ^ (T * T) := Nat.pow_le_pow_right (by wr_omega) (Nat.mul_le_mul_left T he)
+    _ ≤ 2 ^ (2 ^ T) := Nat.pow_le_pow_right (by wr_omega) (sq_le_two_pow hT)
     _ = tower2 (h + 2) b := rfl
 
 /-! ## 2. `BagQuery` threshold function `bagQueryTheta` -/
@@ -163,7 +163,7 @@ theorem computable_bagQueryTheta : Computable bagQueryTheta := by
 theorem bagQueryTheta_contract_bound (k : ℕ) (code : List ℕ) (N : ℕ)
     (h : bagQueryTheta (k, code) ≤ N) :
     bagQueryTheta (k, code) * (N + 1) ≤ (N + 2) ^ 2 := by
-  nlinarith
+  wr_nlinarith
 
 /-- Time bound of `bagQueryFits`: linear in `N` with computable coefficient in `(k, code)`. -/
 def bagQueryFitsTime (p : ℕ × List ℕ) (N : ℕ) : ℕ :=
@@ -258,8 +258,8 @@ theorem cappedPow2_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step -- over := 0
   sep_step -- if N < 1
   · sep_step -- over := 1
-    have hN0 : N = 0 := by omega
-    have hcur0 : cur = 0 := by omega
+    have hN0 : N = 0 := by wr_omega
+    have hcur0 : cur = 0 := by wr_omega
     subst hN0; subst hcur0
     sep_for (fun j (p0 : ℕ) =>
       ⟨[0, 0, p0, 1, j],
@@ -267,7 +267,7 @@ theorem cappedPow2_meets {w : ℕ} {p : Program} {f : ℕ}
         20,
         []⟩)
       with p0
-    · omega
+    · wr_omega
     · sep_run
   · sep_step -- Stmt.nop
     sep_for (fun j (st : ℕ × ℕ) =>
@@ -280,15 +280,15 @@ theorem cappedPow2_meets {w : ℕ} {p : Program} {f : ℕ}
       · subst hov; subst hp_eq
         sep_step -- if over == 0
         sep_step -- if N - p < p
-        · have h2p : N < 2 ^ (j + 1) := by rw [Nat.pow_succ]; omega
+        · have h2p : N < 2 ^ (j + 1) := by rw [Nat.pow_succ]; wr_omega
           sep_run
-        · have h2p : 2 ^ j + 2 ^ j = 2 ^ (j + 1) := by rw [Nat.pow_succ]; omega
+        · have h2p : 2 ^ j + 2 ^ j = 2 ^ (j + 1) := by rw [Nat.pow_succ]; wr_omega
           sep_run
       · subst hov
         sep_step -- if over == 0
         have h2p : N < 2 ^ (j + 1) := by
-          have : 2 ^ j ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by omega) (by omega)
-          omega
+          have : 2 ^ j ≤ 2 ^ (j + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+          wr_omega
         sep_run
     · rcases hinv_1 with ⟨hov, hp_eq, hp_le⟩ | ⟨hov, hgt⟩
       · subst hov; subst hp_eq
@@ -320,12 +320,12 @@ theorem readGetD_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨xs, idx⟩ with hw1 hidx harr
   sep_words
   sep_step -- if idx < len
-  · have hget : xs[idx]'(by omega) = xs.getD idx 0 := (List.getD_eq_getElem xs 0 (by omega)).symm
-    have hlt : xs.getD idx 0 < 2 ^ w := hget ▸ hwords_1 _ (List.getElem_mem (by omega))
+  · have hget : xs[idx]'(by wr_omega) = xs.getD idx 0 := (List.getD_eq_getElem xs 0 (by wr_omega)).symm
+    have hlt : xs.getD idx 0 < 2 ^ w := hget ▸ hwords_1 _ (List.getElem_mem (by wr_omega))
     sep_step -- v := mem[arr + idx]
     rw [hget] at *
     sep_run
-  · have hdef : xs.getD idx 0 = 0 := List.getD_eq_default xs 0 (by omega)
+  · have hdef : xs.getD idx 0 = 0 := List.getD_eq_default xs 0 (by wr_omega)
     rw [hdef]
     sep_run
 
@@ -361,15 +361,15 @@ wram_def bagQueryFits (addP powP getP : ℕ) (k, phiAddr, len, N, h) {
 
 private theorem min_add_cap (a b N : ℕ) :
     min (min a (N + 1) + b) (N + 1) = min (a + b) (N + 1) := by
-  omega
+  wr_omega
 
 private theorem min_tower2_step (a N : ℕ) :
     (if min a (N + 1) ≤ N then min (2 ^ min a (N + 1)) (N + 1) else min a (N + 1)) =
       min (2 ^ a) (N + 1) := by
   split_ifs with h
-  · have ha : a ≤ N := by omega
-    rw [min_eq_left (by omega : a ≤ N + 1)]
-  · have ha : N + 1 ≤ a := by omega
+  · have ha : a ≤ N := by wr_omega
+    rw [min_eq_left (by wr_omega : a ≤ N + 1)]
+  · have ha : N + 1 ≤ a := by wr_omega
     rw [min_eq_right ha]
     have h2 : N + 1 ≤ 2 ^ a := le_trans ha (le_two_pow a)
     exact (min_eq_right h2).symm
@@ -379,18 +379,18 @@ private theorem fitsSpace2_5_bounds (k len N : ℕ) :
     8 * len + 24 < fitsSpace2 5 k len N ∧
     k + len + N + 2 ≤ fitsSpace2 5 k len N := by
   unfold fitsSpace2
-  set s := k + len + N + 2
-  have hs : 2 ≤ s := by omega
+  wr_set s := k + len + N + 2
+  have hs : 2 ≤ s := by wr_omega
   have h64 : 64 ≤ s ^ 6 := by
     calc (64 : ℕ) = 2 ^ 6 := by decide
       _ ≤ s ^ 6 := Nat.pow_le_pow_left hs 6
   have h2 : 8 * len + 24 < s ^ 6 := by
     have hs4 : 16 * s ≤ s ^ 6 := by
-      calc 16 * s ≤ 2 ^ 5 * s := by omega
+      calc 16 * s ≤ 2 ^ 5 * s := by wr_omega
         _ ≤ s ^ 5 * s := Nat.mul_le_mul_right s (Nat.pow_le_pow_left hs 5)
         _ = s ^ 6 := by ring
-    omega
-  have h3 : s ≤ s ^ 6 := le_self_pow₀ (by omega) (by omega)
+    wr_omega
+  have h3 : s ≤ s ^ 6 := le_self_pow₀ (by wr_omega) (by wr_omega)
   exact ⟨h64, h2, h3⟩
 
 theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
@@ -401,12 +401,12 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
     Meets w p f (bagQueryFitsSpec w bagQueryTheta 5 bagQueryFitsTime) := by
   sep_enter ⟨k, code, N, r⟩ with hphi_w hh_w
   obtain ⟨h64, hH_lt, hs_le⟩ := fitsSpace2_5_bounds k code.length N
-  have hN1_w : N + 1 < 2 ^ w := by omega
-  have hk_w : k < 2 ^ w := by omega
-  have hlen_w : code.length < 2 ^ w := by omega
-  have hH_w : 8 * code.length + 24 < 2 ^ w := by omega
-  have h64_w : 64 < 2 ^ w := by omega
-  set bud := fitsSpace2 5 k code.length N
+  have hN1_w : N + 1 < 2 ^ w := by wr_omega
+  have hk_w : k < 2 ^ w := by wr_omega
+  have hlen_w : code.length < 2 ^ w := by wr_omega
+  have hH_w : 8 * code.length + 24 < 2 ^ w := by wr_omega
+  have h64_w : 64 < 2 ^ w := by wr_omega
+  wr_set bud := fitsSpace2 5 k code.length N
   dsimp only [bagQueryFitsSpec]
   have htheta_eq : bagQueryTheta (k, code) = tower2 (bagQueryHeight code.length) (bagQueryBase k code) := rfl
   rw [htheta_eq]
@@ -416,7 +416,7 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
   sep_words
   sep_apply (show Assn.free h (bud + r) ≤
       (h ↦ 0) * Assn.free (h + 1) r * Assn.gc by
-    have h1 : bud + r = 1 + (r + (bud - 1)) := by omega
+    have h1 : bud + r = 1 + (r + (bud - 1)) := by wr_omega
     rw [h1, Assn.free_add', Assn.free_add']
     have hpt : Assn.free h 1 = (h ↦ 0) := by simp [Assn.free, Assn.list]
     rw [hpt]
@@ -444,7 +444,7 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
   sep_step from (min (16 + k + code.length + code.getD 0 0 + code.getD 1 0 + code.getD 4 0) (N + 1), code.getD 5 0, N) -- addP
   try subst cur; rw [min_add_cap]
   sep_step -- H := 8 * len + 24
-  have hH_eq : H_1 = H := by omega
+  have hH_eq : H_1 = H := by wr_omega
   clear hH_1; subst H_1
   have hcur_base : min (16 + k + code.length + code.getD 0 0 + code.getD 1 0 + code.getD 4 0 + code.getD 5 0) (N + 1) =
       min (tower2 0 base) (N + 1) := by rw [← hbase_def]; rfl
@@ -457,9 +457,9 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
     with c0
   · subst hinv_1
     have hstep_cost : (70 * N + 90) * (H - i) = (70 * N + 90) * (H - (i + 1)) + (70 * N + 90) := by
-      rw [show H - i = (H - (i + 1)) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show H - i = (H - (i + 1)) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_step -- if cur < N + 1
-    · have hle_N : min (tower2 i base) (N + 1) ≤ N := by omega
+    · have hle_N : min (tower2 i base) (N + 1) ≤ N := by wr_omega
       sep_step from (min (tower2 i base) (N + 1), N) -- powP
       try subst cur
       have hmin_eq : min (2 ^ min (tower2 i base) (N + 1)) (N + 1) = min (tower2 (i + 1) base) (N + 1) := by
@@ -467,7 +467,7 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
         simp only [hle_N, ↓reduceIte] at h1
         exact h1
       rw [hmin_eq]
-    · have hgt_N : ¬ min (tower2 i base) (N + 1) ≤ N := by omega
+    · have hgt_N : ¬ min (tower2 i base) (N + 1) ≤ N := by wr_omega
       have hmin_eq : min (tower2 i base) (N + 1) = min (tower2 (i + 1) base) (N + 1) := by
         have h1 := min_tower2_step (tower2 i base) N
         simp only [hgt_N, ↓reduceIte] at h1
@@ -476,21 +476,21 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
       try sep_run
   · subst hinv_1
     sep_step -- if cur < N + 1
-    · have hle : tower2 H base ≤ N := by omega
+    · have hle : tower2 H base ≤ N := by wr_omega
       simp only [hle, ↓reduceIte]
       sep_run
       rw [Nat.sub_self]
-      have h0 : (0 : ℤ) ≤ (70 * ↑N + 90) * (↑H - ↑H) + 30 - 14 := by omega
+      have h0 : (0 : ℤ) ≤ (70 * ↑N + 90) * (↑H - ↑H) + 30 - 14 := by wr_omega
       calc $ ((70 * ↑N + 90) * (↑H - ↑H) + 30 - 14)
           = Assn.list (h + 1) [] * $ ((70 * ↑N + 90) * (↑H - ↑H) + 30 - 14) := by
               simp [Assn.list_nil]
         _ ≤ Assn.block (h + 1) 0 * Assn.gc :=
               Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.credits_le_gc h0)
-    · have hgt : ¬ tower2 H base ≤ N := by omega
+    · have hgt : ¬ tower2 H base ≤ N := by wr_omega
       simp only [hgt, ↓reduceIte]
       sep_run
       rw [Nat.sub_self]
-      have h0 : (0 : ℤ) ≤ (70 * ↑N + 90) * (↑H - ↑H) + 30 - 14 := by omega
+      have h0 : (0 : ℤ) ≤ (70 * ↑N + 90) * (↑H - ↑H) + 30 - 14 := by wr_omega
       calc $ ((70 * ↑N + 90) * (↑H - ↑H) + 30 - 14)
           = Assn.list (h + 1) [] * $ ((70 * ↑N + 90) * (↑H - ↑H) + 30 - 14) := by
               simp [Assn.list_nil]
@@ -501,13 +501,13 @@ theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
     have hnat : (70 * N + 90) * H + 9 * H + 520 ≤ (90 * H + 100) * N + (120 * H + 600) := by
       have h1 : (70 * N + 90) * H = 70 * H * N + 90 * H := by ring
       have h2 : (90 * H + 100) * N = 90 * H * N + 100 * N := by ring
-      have h3 : 70 * H * N ≤ 90 * H * N := Nat.mul_le_mul_right N (Nat.mul_le_mul_right H (by omega))
-      omega
+      have h3 : 70 * H * N ≤ 90 * H * N := Nat.mul_le_mul_right N (Nat.mul_le_mul_right H (by wr_omega))
+      wr_omega
     have hz : (((70 * N + 90) * H + 9 * H + 520 : ℕ) : ℤ) ≤
         (((90 * H + 100) * N + (120 * H + 600) : ℕ) : ℤ) := by exact_mod_cast hnat
     push_cast at hz ⊢
     rw [sub_zero]
-    omega
+    wr_omega
 
 /-! ## 5. Linked deterministic module `bagQueryFitsMod` -/
 

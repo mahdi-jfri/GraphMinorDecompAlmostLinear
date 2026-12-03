@@ -55,7 +55,7 @@ theorem hΩ (_F : TwoChordFar ch1 ch2) : M.faceLabs f = Ω.map some := ch1.hΩ
 
 theorem hΩnd (_F : TwoChordFar ch1 ch2) : Ω.Nodup := ch1.hΩnd
 
-theorem hL_pos (_F : TwoChordFar ch1 ch2) : 0 < Ω.length := by have := ch1.hi₁; omega
+theorem hL_pos (_F : TwoChordFar ch1 ch2) : 0 < Ω.length := by have := ch1.hi₁; wr_omega
 
 variable (F : TwoChordFar ch1 ch2)
 
@@ -93,22 +93,22 @@ theorem off_lt (m : ℕ) : F.off m < Ω.length := Nat.mod_lt _ F.hL_pos
 theorem add_off_mod {m : ℕ} (hm : m < Ω.length) : (ch2.i₁ + F.off m) % Ω.length = m := by
   unfold off
   have h2 := ch2.hi₁
-  rcases letter_mod_lt_two (x := m + Ω.length - ch2.i₁) (L := Ω.length) (by omega) with
+  rcases letter_mod_lt_two (x := m + Ω.length - ch2.i₁) (L := Ω.length) (by wr_omega) with
     ⟨_, h⟩ | ⟨_, h⟩
   · rw [h]
     rcases letter_mod_lt_two (x := ch2.i₁ + (m + Ω.length - ch2.i₁)) (L := Ω.length)
-      (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> omega
+      (by wr_omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> wr_omega
   · rw [h]
     rcases letter_mod_lt_two (x := ch2.i₁ + (m + Ω.length - ch2.i₁ - Ω.length)) (L := Ω.length)
-      (by omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> omega
+      (by wr_omega) with ⟨_, h'⟩ | ⟨_, h'⟩ <;> wr_omega
 
 theorem off_add_mod {d : ℕ} (hd : d < Ω.length) : F.off ((ch2.i₁ + d) % Ω.length) = d := by
   unfold off
   have h2 := ch2.hi₁
-  rcases letter_mod_lt_two (x := ch2.i₁ + d) (L := Ω.length) (by omega) with ⟨_, h⟩ | ⟨_, h⟩
-  · rw [h, show ch2.i₁ + d + Ω.length - ch2.i₁ = d + Ω.length by omega,
+  rcases letter_mod_lt_two (x := ch2.i₁ + d) (L := Ω.length) (by wr_omega) with ⟨_, h⟩ | ⟨_, h⟩
+  · rw [h, show ch2.i₁ + d + Ω.length - ch2.i₁ = d + Ω.length by wr_omega,
       Nat.add_mod_right, Nat.mod_eq_of_lt hd]
-  · rw [h, show ch2.i₁ + d - Ω.length + Ω.length - ch2.i₁ = d by omega, Nat.mod_eq_of_lt hd]
+  · rw [h, show ch2.i₁ + d - Ω.length + Ω.length - ch2.i₁ = d by wr_omega, Nat.mod_eq_of_lt hd]
 
 theorem add_s12_s1 : (ch2.i₁ + (F.s12 + ch1.steps)) % Ω.length = ch1.i₁ := by
   rw [← Nat.add_assoc, ← Nat.mod_add_mod, F.s12_spec.2.2.1, ch1.steps_spec.2.2.1]
@@ -129,43 +129,43 @@ theorem mod_cases (m : ℕ) (hm : m < Ω.length) :
   by_cases h1 : t < F.s12
   · exact Or.inl ⟨t, h1, htm⟩
   by_cases h2 : t < F.s12 + ch1.steps
-  · refine Or.inr (Or.inl ⟨t - F.s12, by omega, ?_⟩)
-    rw [← F.s12_spec.2.2.1, Nat.mod_add_mod, show ch2.i₁ + F.s12 + (t - F.s12) = ch2.i₁ + t by omega,
+  · refine Or.inr (Or.inl ⟨t - F.s12, by wr_omega, ?_⟩)
+    rw [← F.s12_spec.2.2.1, Nat.mod_add_mod, show ch2.i₁ + F.s12 + (t - F.s12) = ch2.i₁ + t by wr_omega,
       htm]
   by_cases h3 : t < F.s12 + ch1.steps + F.s21
-  · refine Or.inr (Or.inr (Or.inl ⟨t - (F.s12 + ch1.steps), by omega, ?_⟩))
+  · refine Or.inr (Or.inr (Or.inl ⟨t - (F.s12 + ch1.steps), by wr_omega, ?_⟩))
     rw [← F.add_s12_s1, Nat.mod_add_mod,
-      show ch2.i₁ + (F.s12 + ch1.steps) + (t - (F.s12 + ch1.steps)) = ch2.i₁ + t by omega, htm]
-  · refine Or.inr (Or.inr (Or.inr ⟨t - (F.s12 + ch1.steps + F.s21), by omega, ?_⟩))
+      show ch2.i₁ + (F.s12 + ch1.steps) + (t - (F.s12 + ch1.steps)) = ch2.i₁ + t by wr_omega, htm]
+  · refine Or.inr (Or.inr (Or.inr ⟨t - (F.s12 + ch1.steps + F.s21), by wr_omega, ?_⟩))
     rw [← F.add_s12_s1_s21, Nat.mod_add_mod,
-      show ch2.i₁ + (F.s12 + ch1.steps + F.s21) + (t - (F.s12 + ch1.steps + F.s21)) = ch2.i₁ + t by omega,
+      show ch2.i₁ + (F.s12 + ch1.steps + F.s21) + (t - (F.s12 + ch1.steps + F.s21)) = ch2.i₁ + t by wr_omega,
       htm]
 
 /-- Offsets of the four arcs from `ch2.i₁` are pairwise disjoint intervals of `[0, Ω.length)`. -/
 theorem off_arc12 {d : ℕ} (hd : d < F.s12) :
     F.off ((ch2.i₁ + d) % Ω.length) = d :=
-  F.off_add_mod (by have := F.hsum; unfold s12 at *; omega)
+  F.off_add_mod (by have := F.hsum; unfold s12 at *; wr_omega)
 
 theorem off_ch1 {d : ℕ} (hd : d < ch1.steps) :
     F.off ((ch1.i₂ + d) % Ω.length) = F.s12 + d := by
   have h1 : (ch1.i₂ + d) % Ω.length = (ch2.i₁ + (F.s12 + d)) % Ω.length := by
     rw [← F.s12_spec.2.2.1, Nat.mod_add_mod, Nat.add_assoc]
   rw [h1]
-  exact F.off_add_mod (by have := F.hsum; unfold s12 at *; omega)
+  exact F.off_add_mod (by have := F.hsum; unfold s12 at *; wr_omega)
 
 theorem off_arc21 {d : ℕ} (hd : d < F.s21) :
     F.off ((ch1.i₁ + d) % Ω.length) = F.s12 + ch1.steps + d := by
   have h1 : (ch1.i₁ + d) % Ω.length = (ch2.i₁ + (F.s12 + ch1.steps + d)) % Ω.length := by
     rw [← F.add_s12_s1, Nat.mod_add_mod, Nat.add_assoc]
   rw [h1]
-  exact F.off_add_mod (by have := F.hsum; unfold s12 s21 at *; omega)
+  exact F.off_add_mod (by have := F.hsum; unfold s12 s21 at *; wr_omega)
 
 theorem off_ch2 {d : ℕ} (hd : d < ch2.steps) :
     F.off ((ch2.i₂ + d) % Ω.length) = F.s12 + ch1.steps + F.s21 + d := by
   have h1 : (ch2.i₂ + d) % Ω.length = (ch2.i₁ + (F.s12 + ch1.steps + F.s21 + d)) % Ω.length := by
     rw [← F.add_s12_s1_s21, Nat.mod_add_mod, Nat.add_assoc]
   rw [h1]
-  exact F.off_add_mod (by have := F.hsum; unfold s12 s21 at *; omega)
+  exact F.off_add_mod (by have := F.hsum; unfold s12 s21 at *; wr_omega)
 
 /-- The reversed flags of a chord path. -/
 def revFlags (Φ : List (Fin M.F)) : List (Fin M.F) := Φ.reverse.map M.t0
@@ -185,50 +185,50 @@ def ν : List ℕ :=
 def side (_F : TwoChordFar ch1 ch2) : Fin M.F := M.t2 (M.faceStep^[ch2.i₁] f)
 
 theorem C_length : F.C.length = F.s12 + ch1.Φ.length + F.s21 + ch2.Φ.length := by
-  simp [C, letterArcFlags, revFlags]; omega
+  simp [C, letterArcFlags, revFlags]; wr_omega
 
 theorem ν_length : F.ν.length = F.s12 + ch1.Φ.length + F.s21 + ch2.Φ.length := by
   simp only [ν, letterArcLabs, List.length_append, List.length_map, List.length_range,
     List.length_dropLast, List.length_reverse, ch1.hlen, ch2.hlen]
-  omega
+  wr_omega
 
 theorem len_eq : F.C.length = F.ν.length := by rw [F.C_length, F.ν_length]
 
 private theorem revFlags_getElem {Φ : List (Fin M.F)} {k : ℕ} (hk : k < Φ.length) :
-    (revFlags Φ)[k]'(by simp [revFlags, hk]) = M.t0 (Φ[Φ.length - 1 - k]'(by omega)) := by
+    (revFlags Φ)[k]'(by simp [revFlags, hk]) = M.t0 (Φ[Φ.length - 1 - k]'(by wr_omega)) := by
   simp [revFlags, List.getElem_reverse]
 
 private theorem dropLast_reverse_getElem {nds : List ℕ} {m k : ℕ}
     (hlen : nds.length = m + 1) (hk : k < m) :
-    nds.reverse.dropLast[k]'(by simp [hlen]; omega) = nds[m - k]'(by omega) := by
+    nds.reverse.dropLast[k]'(by simp [hlen]; wr_omega) = nds[m - k]'(by wr_omega) := by
   rw [List.getElem_dropLast, List.getElem_reverse]
-  congr 1; omega
+  congr 1; wr_omega
 
 private theorem rev_chord_lab (ch : LetterChord M f Ω) {k : ℕ} (hk : k < ch.Φ.length) :
     M.lab ((revFlags ch.Φ)[k]'(by simp [revFlags, hk])) =
-      some (ch.nds.reverse.dropLast[k]'(by simp [ch.hlen]; omega)) ∧
+      some (ch.nds.reverse.dropLast[k]'(by simp [ch.hlen]; wr_omega)) ∧
     M.lab (M.t0 ((revFlags ch.Φ)[k]'(by simp [revFlags, hk]))) =
-      some (ch.nds[ch.Φ.length - 1 - k]'(by have := ch.hlen; omega)) := by
+      some (ch.nds[ch.Φ.length - 1 - k]'(by have := ch.hlen; wr_omega)) := by
   rw [revFlags_getElem hk, dropLast_reverse_getElem ch.hlen hk]
-  have h1 := ch.hlab ⟨ch.Φ.length - 1 - k, by omega⟩
+  have h1 := ch.hlab ⟨ch.Φ.length - 1 - k, by wr_omega⟩
   simp only [Fin.getElem_fin] at h1
   refine ⟨?_, ?_⟩
-  · rw [h1.2]; congr 2; omega
+  · rw [h1.2]; congr 2; wr_omega
   · rw [ch.hM.1.t0_t0]
     exact h1.1
 
 private theorem mem_dropLast_reverse {nds : List ℕ} {m : ℕ} (hlen : nds.length = m + 1) {v : ℕ} :
-    v ∈ nds.reverse.dropLast ↔ ∃ k, ∃ (_ : 0 < k) (_ : k ≤ m), nds[k]'(by omega) = v := by
+    v ∈ nds.reverse.dropLast ↔ ∃ k, ∃ (_ : 0 < k) (_ : k ≤ m), nds[k]'(by wr_omega) = v := by
   constructor
   · intro hv
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hv
-    have hj' : j < m := by simp [hlen] at hj; omega
+    have hj' : j < m := by simp [hlen] at hj; wr_omega
     rw [dropLast_reverse_getElem hlen hj']
-    exact ⟨m - j, by omega, by omega, rfl⟩
+    exact ⟨m - j, by wr_omega, by wr_omega, rfl⟩
   · rintro ⟨k, hk0, hkm, rfl⟩
-    refine List.mem_iff_getElem.mpr ⟨m - k, by simp [hlen]; omega, ?_⟩
-    rw [dropLast_reverse_getElem hlen (by omega)]
-    congr 1; omega
+    refine List.mem_iff_getElem.mpr ⟨m - k, by simp [hlen]; wr_omega, ?_⟩
+    rw [dropLast_reverse_getElem hlen (by wr_omega)]
+    congr 1; wr_omega
 
 theorem mem_arcLabs (F : TwoChordFar ch1 ch2) {i₀ steps v : ℕ} :
     v ∈ letterArcLabs Ω i₀ steps ↔
@@ -252,16 +252,16 @@ private theorem arcLabs_nodup (F : TwoChordFar ch1 ch2) {i₀ steps : ℕ} (hs :
   have h1 := Nat.mod_lt i₀ F.hL_pos
   have h1' : (i₀ % Ω.length + x) % Ω.length = (i₀ % Ω.length + y) % Ω.length := by
     rwa [Nat.mod_add_mod, Nat.mod_add_mod]
-  rcases letter_mod_lt_two (x := i₀ % Ω.length + x) (L := Ω.length) (by omega) with ⟨_, ha⟩ | ⟨_, ha⟩ <;>
-  rcases letter_mod_lt_two (x := i₀ % Ω.length + y) (L := Ω.length) (by omega) with ⟨_, hb⟩ | ⟨_, hb⟩ <;>
-  omega
+  rcases letter_mod_lt_two (x := i₀ % Ω.length + x) (L := Ω.length) (by wr_omega) with ⟨_, ha⟩ | ⟨_, ha⟩ <;>
+  rcases letter_mod_lt_two (x := i₀ % Ω.length + y) (L := Ω.length) (by wr_omega) with ⟨_, hb⟩ | ⟨_, hb⟩ <;>
+  wr_omega
 
 theorem mem_ν_iff {v : ℕ} :
     v ∈ F.ν ↔
       (∃ d < F.s12, Ω[(ch2.i₁ + d) % Ω.length]'(Nat.mod_lt _ F.hL_pos) = v) ∨
-      (∃ k, ∃ (_ : 0 < k) (_ : k ≤ ch1.Φ.length), ch1.nds[k]'(by have := ch1.hlen; omega) = v) ∨
+      (∃ k, ∃ (_ : 0 < k) (_ : k ≤ ch1.Φ.length), ch1.nds[k]'(by have := ch1.hlen; wr_omega) = v) ∨
       (∃ d < F.s21, Ω[(ch1.i₁ + d) % Ω.length]'(Nat.mod_lt _ F.hL_pos) = v) ∨
-      (∃ k, ∃ (_ : 0 < k) (_ : k ≤ ch2.Φ.length), ch2.nds[k]'(by have := ch2.hlen; omega) = v) := by
+      (∃ k, ∃ (_ : 0 < k) (_ : k ≤ ch2.Φ.length), ch2.nds[k]'(by have := ch2.hlen; wr_omega) = v) := by
   simp only [ν, List.mem_append, F.mem_arcLabs, mem_dropLast_reverse ch1.hlen,
     mem_dropLast_reverse ch2.hlen, or_assoc]
 
@@ -290,7 +290,7 @@ theorem ν_nodup : F.ν.Nodup := by
     have := congrArg F.off hmod
     rw [F.off_arc21 hd2, F.off_arc12 hd1] at this
     have := ch1.steps_spec.1
-    omega
+    wr_omega
   have hc1_c2 : ∀ v ∈ ch1.nds.reverse.dropLast, v ∉ ch2.nds.reverse.dropLast := fun v h1 h2 =>
     F.hdisj v (List.mem_reverse.mp (List.dropLast_subset _ h1))
       (List.mem_reverse.mp (List.dropLast_subset _ h2))
@@ -306,7 +306,7 @@ theorem ν_nodup : F.ν.Nodup := by
         have := congrArg F.off heq
         rw [F.off_arc21 hd, show ch1.i₂ = (ch1.i₂ + 0) % Ω.length by
           rw [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₂], F.off_ch1 ch1.steps_spec.1] at this
-        have := ch1.steps_spec.1; omega) a hb ha
+        have := ch1.steps_spec.1; wr_omega) a hb ha
   · intro a ha b hb hab; subst hab
     rcases List.mem_append.mp ha with ha | ha
     · rcases List.mem_append.mp ha with ha | ha
@@ -314,7 +314,7 @@ theorem ν_nodup : F.ν.Nodup := by
           have := congrArg F.off heq
           rw [F.off_arc12 hd, show ch2.i₂ = (ch2.i₂ + 0) % Ω.length by
             rw [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₂], F.off_ch2 ch2.steps_spec.1] at this
-          have := ch1.steps_spec.1; have := F.s21_spec.1; omega) a ha hb
+          have := ch1.steps_spec.1; have := F.s21_spec.1; wr_omega) a ha hb
       · exact hc1_c2 a ha hb
     · exact hdisj_arc_ch ch2 F.s21_spec.2.2.2 a ha hb
 
@@ -323,24 +323,24 @@ private theorem getElem_append4 {α : Type*} (A B C D : List α) {i : ℕ}
     (hi : i < (A ++ B ++ C ++ D).length) :
     (∀ h : i < A.length, (A ++ B ++ C ++ D)[i] = A[i]'h) ∧
     (∀ (h1 : A.length ≤ i) (h2 : i < A.length + B.length),
-      (A ++ B ++ C ++ D)[i] = B[i - A.length]'(by omega)) ∧
+      (A ++ B ++ C ++ D)[i] = B[i - A.length]'(by wr_omega)) ∧
     (∀ (h1 : A.length + B.length ≤ i) (h2 : i < A.length + B.length + C.length),
-      (A ++ B ++ C ++ D)[i] = C[i - A.length - B.length]'(by omega)) ∧
+      (A ++ B ++ C ++ D)[i] = C[i - A.length - B.length]'(by wr_omega)) ∧
     (∀ (h1 : A.length + B.length + C.length ≤ i),
       (A ++ B ++ C ++ D)[i] = D[i - A.length - B.length - C.length]'(by
-        simp only [List.length_append] at hi; omega)) := by
+        simp only [List.length_append] at hi; wr_omega)) := by
   refine ⟨fun h => ?_, fun h1 h2 => ?_, fun h1 h2 => ?_, fun h1 => ?_⟩
-  · rw [List.getElem_append_left (by simp only [List.length_append]; omega),
-      List.getElem_append_left (by simp only [List.length_append]; omega),
+  · rw [List.getElem_append_left (by simp only [List.length_append]; wr_omega),
+      List.getElem_append_left (by simp only [List.length_append]; wr_omega),
       List.getElem_append_left h]
-  · rw [List.getElem_append_left (by simp only [List.length_append]; omega),
-      List.getElem_append_left (by simp only [List.length_append]; omega),
+  · rw [List.getElem_append_left (by simp only [List.length_append]; wr_omega),
+      List.getElem_append_left (by simp only [List.length_append]; wr_omega),
       List.getElem_append_right h1]
-  · rw [List.getElem_append_left (by simp only [List.length_append]; omega),
-      List.getElem_append_right (by simp only [List.length_append]; omega)]
-    congr 1; simp only [List.length_append]; omega
-  · rw [List.getElem_append_right (by simp only [List.length_append]; omega)]
-    congr 1; simp only [List.length_append]; omega
+  · rw [List.getElem_append_left (by simp only [List.length_append]; wr_omega),
+      List.getElem_append_right (by simp only [List.length_append]; wr_omega)]
+    congr 1; simp only [List.length_append]; wr_omega
+  · rw [List.getElem_append_right (by simp only [List.length_append]; wr_omega)]
+    congr 1; simp only [List.length_append]; wr_omega
 
 theorem lab_C (i : Fin F.C.length) :
     M.lab F.C[i] = some (F.ν[i.1]'(F.len_eq ▸ i.2)) := by
@@ -358,23 +358,23 @@ theorem lab_C (i : Fin F.C.length) :
   have hl3' : (letterArcLabs Ω ch1.i₁ F.s21).length = F.s21 := by simp [letterArcLabs]
   rw [Fin.getElem_fin]
   by_cases ha : i.1 < F.s12
-  · rw [show F.C[i.1] = _ from h1.1 (by omega), show F.ν[i.1] = _ from h2.1 (by omega)]
+  · rw [show F.C[i.1] = _ from h1.1 (by wr_omega), show F.ν[i.1] = _ from h2.1 (by wr_omega)]
     simp [letterArcFlags, letterArcLabs, letterLab_faceStep F.hM F.hΩ]
   by_cases hb : i.1 < F.s12 + ch1.Φ.length
-  · rw [show F.C[i.1] = _ from h1.2.1 (by omega) (by omega),
-      show F.ν[i.1] = _ from h2.2.1 (by omega) (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.1 (by wr_omega) (by wr_omega),
+      show F.ν[i.1] = _ from h2.2.1 (by wr_omega) (by wr_omega)]
     simp only [hl1, hl1']
-    exact (rev_chord_lab ch1 (k := i.1 - F.s12) (by omega)).1
+    exact (rev_chord_lab ch1 (k := i.1 - F.s12) (by wr_omega)).1
   by_cases hc : i.1 < F.s12 + ch1.Φ.length + F.s21
-  · rw [show F.C[i.1] = _ from h1.2.2.1 (by omega) (by omega),
-      show F.ν[i.1] = _ from h2.2.2.1 (by omega) (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.2.1 (by wr_omega) (by wr_omega),
+      show F.ν[i.1] = _ from h2.2.2.1 (by wr_omega) (by wr_omega)]
     simp only [hl1, hl2, hl1', hl2']
     simp [letterArcFlags, letterArcLabs, letterLab_faceStep F.hM F.hΩ]
-  · rw [show F.C[i.1] = _ from h1.2.2.2 (by omega),
-      show F.ν[i.1] = _ from h2.2.2.2 (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.2.2 (by wr_omega),
+      show F.ν[i.1] = _ from h2.2.2.2 (by wr_omega)]
     simp only [hl1, hl2, hl3, hl1', hl2', hl3']
     have hlt : i.1 - F.s12 - ch1.Φ.length - F.s21 < ch2.Φ.length := by
-      have := F.C_length; omega
+      have := F.C_length; wr_omega
     exact (rev_chord_lab ch2 hlt).1
 
 theorem isCycle : M.IsCycle F.C := by
@@ -382,10 +382,10 @@ theorem isCycle : M.IsCycle F.C := by
   have hClen := F.C_length
   have hνlen := F.ν_length
   have h3 : 3 ≤ F.ν.length := by
-    have := F.s12_spec.1; have := ch1.hΦ; have := F.s21_spec.1; have := ch2.hΦ; omega
+    have := F.s12_spec.1; have := ch1.hΦ; have := F.s21_spec.1; have := ch2.hΦ; wr_omega
   refine letterIsCycle_of_labels F.hM hlen h3 F.ν_nodup F.lab_C fun i => ?_
   have hiC := i.2
-  have hnext_lt : (i.1 + 1) % F.ν.length < F.ν.length := Nat.mod_lt _ (by omega)
+  have hnext_lt : (i.1 + 1) % F.ν.length < F.ν.length := Nat.mod_lt _ (by wr_omega)
   have h1 := getElem_append4 (letterArcFlags M.toMap f ch2.i₁ F.s12) (revFlags ch1.Φ)
     (letterArcFlags M.toMap f ch1.i₁ F.s21) (revFlags ch2.Φ) hiC
   have h2 := getElem_append4 (letterArcLabs Ω ch2.i₁ F.s12) ch1.nds.reverse.dropLast
@@ -398,73 +398,73 @@ theorem isCycle : M.IsCycle F.C := by
   have hl3' : (letterArcLabs Ω ch1.i₁ F.s21).length = F.s21 := by simp [letterArcLabs]
   rw [Fin.getElem_fin]
   by_cases ha : i.1 < F.s12
-  · rw [show F.C[i.1] = _ from h1.1 (by omega)]
+  · rw [show F.C[i.1] = _ from h1.1 (by wr_omega)]
     simp only [letterArcFlags, List.getElem_map, List.getElem_range, letterLab_t0_faceStep F.hM F.hΩ]
     by_cases ha' : i.1 + 1 < F.s12
-    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by omega)
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.1 (by omega)]
+    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.1 (by wr_omega)]
       simp [letterArcLabs, hmod, Nat.add_assoc]
     · have hmod : (i.1 + 1) % F.ν.length = F.s12 := by
-        rw [show i.1 + 1 = F.s12 by omega, Nat.mod_eq_of_lt (by have := ch1.hΦ; omega)]
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.1 (by omega) (by have := ch1.hΦ; omega)]
+        rw [show i.1 + 1 = F.s12 by wr_omega, Nat.mod_eq_of_lt (by have := ch1.hΦ; wr_omega)]
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.1 (by wr_omega) (by have := ch1.hΦ; wr_omega)]
       simp only [hl1', hmod, Nat.sub_self]
       rw [dropLast_reverse_getElem ch1.hlen ch1.hΦ]
       simp only [Nat.sub_zero, ch1.hlast,
-        show ch2.i₁ + i.1 + 1 = ch2.i₁ + F.s12 by omega, F.s12_spec.2.2.1,
+        show ch2.i₁ + i.1 + 1 = ch2.i₁ + F.s12 by wr_omega, F.s12_spec.2.2.1,
         List.getD_eq_getElem _ _ ch1.hi₂]
   by_cases hb : i.1 < F.s12 + ch1.Φ.length
-  · rw [show F.C[i.1] = _ from h1.2.1 (by omega) (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.1 (by wr_omega) (by wr_omega)]
     simp only [hl1]
-    rw [(rev_chord_lab ch1 (k := i.1 - F.s12) (by omega)).2]
+    rw [(rev_chord_lab ch1 (k := i.1 - F.s12) (by wr_omega)).2]
     by_cases hb' : i.1 + 1 < F.s12 + ch1.Φ.length
-    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by omega)
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.1 (by omega) (by omega)]
+    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.1 (by wr_omega) (by wr_omega)]
       simp only [hl1', hmod]
-      rw [dropLast_reverse_getElem ch1.hlen (by omega)]
-      congr 2; omega
+      rw [dropLast_reverse_getElem ch1.hlen (by wr_omega)]
+      congr 2; wr_omega
     · have hmod : (i.1 + 1) % F.ν.length = F.s12 + ch1.Φ.length := by
-        rw [show i.1 + 1 = F.s12 + ch1.Φ.length by omega,
-          Nat.mod_eq_of_lt (by have := F.s21_spec.1; omega)]
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.1 (by omega) (by have := F.s21_spec.1; omega)]
+        rw [show i.1 + 1 = F.s12 + ch1.Φ.length by wr_omega,
+          Nat.mod_eq_of_lt (by have := F.s21_spec.1; wr_omega)]
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.1 (by wr_omega) (by have := F.s21_spec.1; wr_omega)]
       simp only [hl2', hmod, letterArcLabs, List.getElem_map, List.getElem_range, List.length_map,
-        List.length_range, show F.s12 + ch1.Φ.length - F.s12 - ch1.Φ.length = 0 by omega,
+        List.length_range, show F.s12 + ch1.Φ.length - F.s12 - ch1.Φ.length = 0 by wr_omega,
         Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₁, List.getD_eq_getElem _ _ ch1.hi₁]
-      simp only [show ch1.Φ.length - 1 - (i.1 - F.s12) = 0 by omega, ch1.hfirst]
+      simp only [show ch1.Φ.length - 1 - (i.1 - F.s12) = 0 by wr_omega, ch1.hfirst]
   by_cases hc : i.1 < F.s12 + ch1.Φ.length + F.s21
-  · rw [show F.C[i.1] = _ from h1.2.2.1 (by omega) (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.2.1 (by wr_omega) (by wr_omega)]
     simp only [hl2, letterArcFlags, List.getElem_map, List.getElem_range,
       letterLab_t0_faceStep F.hM F.hΩ]
     by_cases hc' : i.1 + 1 < F.s12 + ch1.Φ.length + F.s21
-    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by omega)
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.1 (by omega) (by omega)]
+    · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.1 (by wr_omega) (by wr_omega)]
       simp only [hl2', hmod, letterArcLabs, List.getElem_map, List.getElem_range]
-      congr 3; simp only [List.length_map, List.length_range]; omega
+      congr 3; simp only [List.length_map, List.length_range]; wr_omega
     · have hmod : (i.1 + 1) % F.ν.length = F.s12 + ch1.Φ.length + F.s21 := by
-        rw [show i.1 + 1 = F.s12 + ch1.Φ.length + F.s21 by omega,
-          Nat.mod_eq_of_lt (by have := ch2.hΦ; omega)]
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.2 (by omega)]
+        rw [show i.1 + 1 = F.s12 + ch1.Φ.length + F.s21 by wr_omega,
+          Nat.mod_eq_of_lt (by have := ch2.hΦ; wr_omega)]
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.2 (by wr_omega)]
       simp only [hl1', hl2', hl3', hmod,
-        show F.s12 + ch1.Φ.length + F.s21 - F.s12 - ch1.Φ.length - F.s21 = 0 by omega]
+        show F.s12 + ch1.Φ.length + F.s21 - F.s12 - ch1.Φ.length - F.s21 = 0 by wr_omega]
       rw [dropLast_reverse_getElem ch2.hlen ch2.hΦ]
       simp only [Nat.sub_zero, ch2.hlast, List.length_map, List.length_range,
-        show ch1.i₁ + (i.1 - F.s12 - ch1.Φ.length) + 1 = ch1.i₁ + F.s21 by omega,
+        show ch1.i₁ + (i.1 - F.s12 - ch1.Φ.length) + 1 = ch1.i₁ + F.s21 by wr_omega,
         F.s21_spec.2.2.1, List.getD_eq_getElem _ _ ch2.hi₂]
-  · rw [show F.C[i.1] = _ from h1.2.2.2 (by omega)]
+  · rw [show F.C[i.1] = _ from h1.2.2.2 (by wr_omega)]
     simp only [hl1, hl2, hl3]
-    have hlt : i.1 - F.s12 - ch1.Φ.length - F.s21 < ch2.Φ.length := by omega
+    have hlt : i.1 - F.s12 - ch1.Φ.length - F.s21 < ch2.Φ.length := by wr_omega
     rw [(rev_chord_lab ch2 hlt).2]
     by_cases hd' : i.1 + 1 < F.ν.length
     · have hmod : (i.1 + 1) % F.ν.length = i.1 + 1 := Nat.mod_eq_of_lt hd'
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.2 (by omega)]
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.2.2.2 (by wr_omega)]
       simp only [hl1', hl2', hl3', hmod]
-      rw [dropLast_reverse_getElem ch2.hlen (by omega)]
-      congr 2; omega
+      rw [dropLast_reverse_getElem ch2.hlen (by wr_omega)]
+      congr 2; wr_omega
     · have hmod : (i.1 + 1) % F.ν.length = 0 := by
-        rw [show i.1 + 1 = F.ν.length by omega, Nat.mod_self]
-      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.1 (by have := F.s12_spec.1; omega)]
+        rw [show i.1 + 1 = F.ν.length by wr_omega, Nat.mod_self]
+      rw [show F.ν[(i.1 + 1) % F.ν.length] = _ from h2.1 (by have := F.s12_spec.1; wr_omega)]
       simp only [hmod, letterArcLabs, List.getElem_map, List.getElem_range, Nat.add_zero,
         Nat.mod_eq_of_lt ch2.hi₁, List.getD_eq_getElem _ _ ch2.hi₁]
-      simp only [show ch2.Φ.length - 1 - (i.1 - F.s12 - ch1.Φ.length - F.s21) = 0 by omega,
+      simp only [show ch2.Φ.length - 1 - (i.1 - F.s12 - ch1.Φ.length - F.s21) = 0 by wr_omega,
         ch2.hfirst]
 
 /-- Both ends of every edge of `F.C` carry labels in `F.ν`. -/
@@ -511,26 +511,26 @@ theorem ch1_ν_disj_ch2_ν (F : TwoChordFar ch1 ch2) {v : ℕ} (h1 : v ∈ ch1.�
     by_cases hkl : k = cB.Φ.length
     · subst hkl; rw [cB.hlast] at hkeq
       exact (hne d hd).2 ((List.Nodup.getElem_inj_iff F.hΩnd).mp hkeq.symm)
-    · have hklt : k < cB.Φ.length := by have := cB.hlen; omega
-      exact cB.hinner k (by omega) hklt (hkeq ▸ List.getElem_mem _)
+    · have hklt : k < cB.Φ.length := by have := cB.hlen; wr_omega
+      exact cB.hinner k (by wr_omega) hklt (hkeq ▸ List.getElem_mem _)
   have h1ne2 : ∀ d < ch1.steps, (ch1.i₂ + d) % Ω.length ≠ ch2.i₁ ∧ (ch1.i₂ + d) % Ω.length ≠ ch2.i₂ := by
     intro d hd
     have ho := F.off_ch1 hd
     have hsum := F.hsum; have hs12 := F.s12_spec.1; have hs21 := F.s21_spec.1
     refine ⟨fun h => ?_, fun h => ?_⟩
     · have := congrArg F.off h; rw [ho, show ch2.i₁ = (ch2.i₁ + 0) % Ω.length by
-        rw [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₁], F.off_arc12 hs12] at this; omega
+        rw [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₁], F.off_arc12 hs12] at this; wr_omega
     · have := congrArg F.off h; rw [ho, show ch2.i₂ = (ch2.i₂ + 0) % Ω.length by
-        rw [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₂], F.off_ch2 ch2.steps_spec.1] at this; omega
+        rw [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₂], F.off_ch2 ch2.steps_spec.1] at this; wr_omega
   have h2ne1 : ∀ d < ch2.steps, (ch2.i₂ + d) % Ω.length ≠ ch1.i₁ ∧ (ch2.i₂ + d) % Ω.length ≠ ch1.i₂ := by
     intro d hd
     have ho := F.off_ch2 hd
     have hsum := F.hsum; have hs12 := F.s12_spec.1; have hs21 := F.s21_spec.1
     refine ⟨fun h => ?_, fun h => ?_⟩
     · have := congrArg F.off h; rw [ho, show ch1.i₁ = (ch1.i₁ + 0) % Ω.length by
-        rw [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₁], F.off_arc21 hs21] at this; omega
+        rw [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₁], F.off_arc21 hs21] at this; wr_omega
     · have := congrArg F.off h; rw [ho, show ch1.i₂ = (ch1.i₂ + 0) % Ω.length by
-        rw [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₂], F.off_ch1 ch1.steps_spec.1] at this; omega
+        rw [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₂], F.off_ch1 ch1.steps_spec.1] at this; wr_omega
   rcases hmem ch1 h1 with h1' | ⟨d1, hd1, rfl⟩ <;> rcases hmem ch2 h2 with h2' | ⟨d2, hd2, heq⟩
   · exact F.hdisj v h1' h2'
   · exact harc_nds (fun w hw1 hw2 => F.hdisj w hw2 hw1) h2ne1 d2 hd2 (heq ▸ h1')
@@ -538,7 +538,7 @@ theorem ch1_ν_disj_ch2_ν (F : TwoChordFar ch1 ch2) {v : ℕ} (h1 : v ∈ ch1.�
   · have hmod := (List.Nodup.getElem_inj_iff F.hΩnd).mp heq
     have := congrArg F.off hmod
     rw [F.off_ch2 hd2, F.off_ch1 hd1] at this
-    have := F.s21_spec.1; omega
+    have := F.s21_spec.1; wr_omega
 
 /-- Every flag on `ch2.C` is off the kept side of `ch1`. -/
 theorem ch2_onCycle_not_ch1_side (F : TwoChordFar ch1 ch2) {z : Fin M.F} (hz : M.OnCycle ch2.C z) :
@@ -550,7 +550,7 @@ theorem ch2_onCycle_not_ch1_side (F : TwoChordFar ch1 ch2) {z : Fin M.F} (hz : M
     | zero => intro _; exact Relation.EqvGen.refl _
     | succ k ih =>
       intro hk
-      have hlink := ch2.isCycle.2.2.2 ⟨k, by omega⟩
+      have hlink := ch2.isCycle.2.2.2 ⟨k, by wr_omega⟩
       simp only [Fin.getElem_fin, Nat.mod_eq_of_lt hk] at hlink
       have hlab := ch2.lab_C ⟨k + 1, hk⟩
       simp only [Fin.getElem_fin] at hlab
@@ -564,7 +564,7 @@ theorem ch2_onCycle_not_ch1_side (F : TwoChordFar ch1 ch2) {z : Fin M.F} (hz : M
       have ht0_side : M.SameFaceSide ch1.C (M.t0 ch2.C[k]) ch2.C[k] :=
         Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl)))
       exact Relation.EqvGen.trans _ _ _ hsv_side
-        (Relation.EqvGen.trans _ _ _ ht0_side (ih (by omega)))
+        (Relation.EqvGen.trans _ _ _ ht0_side (ih (by wr_omega)))
   have harc_idx : ch2.Φ.length < ch2.C.length := by
     simp [LetterChord.C, letterArcFlags]; exact ch2.steps_spec.1
   have harc_sf : M.SameFace f ch2.C[ch2.Φ.length] := by

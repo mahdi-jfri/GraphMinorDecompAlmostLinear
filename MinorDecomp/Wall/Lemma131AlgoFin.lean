@@ -80,9 +80,9 @@ def L131FinFacts (w C_disk : ℕ) (y : L131FinIn) (vCA zCnt pZList pMz flatCnt p
     StrictMono sel ∧
     FlatOutTblValid y.p (6 * y.σ + 21) flatCnt sel slots outTbl ∧
     (∀ (i : Fin flatCnt) (hi : i.1 < slots.length),
-      ∃ hdz : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * y.σ + 21) W₀ (sel i)).verts
+      ∃ hdz : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * y.σ + 21) W₀ (sel i)).verts
           (Z : Set ℕ),
-        FlatRendSlotValid w C_disk (by omega : 3 ≤ 6 * y.σ + 21) W₀ Z (sel i) hdz
+        FlatRendSlotValid w C_disk (by wr_omega : 3 ≤ 6 * y.σ + 21) W₀ Z (sel i) hdz
           (slots[i.1]'hi)) ∧
     (¬ (Wall.completeGraph y.p).HasMinor y.G → flatCnt = y.p ^ 2)
 
@@ -143,7 +143,7 @@ private lemma c1f_restSpace_eq (u : L131Stage2Input) :
       u.s₀.R.cells.length u.s₀.R.cells.length := by
   simp only [l131RestSpace, l131TailSpace, l131PostCASpace, l131Stage2Space, l131Stage2ASpace,
     l131Stage3ASpace, l131Stage3BSpace, l131Stage4ASpace, l131Stage4BSpace, l131S4CSpace]
-  omega
+  wr_omega
 
 /-- The time of stages 2 to 4C is the time after Claim 13.A in `lemma131_totalTime_le`, at the
 largest sizes, less `1000` steps. -/
@@ -156,7 +156,7 @@ private lemma c1f_restCost_le (u : L131Stage2Input) :
   simp only [l131RestCost, l131TailCost, l131PostCATime, l131Stage2Cost, l131Stage2ACost, l131Stage2BCost,
     l131Stage3ACost, l131Stage3BCost, l131Stage3BHiCost, l131Stage4ACost, l131Stage4AHiCost,
     l131Stage4BCost, l131Stage4BHiCost, l131S4CCost]
-  omega
+  wr_omega
 
 /-- The memory and the time of the whole program fit in the space and the time of
 `lemma131BudgetNM`. -/
@@ -175,20 +175,20 @@ private lemma c1f_budget (C_disk : ℕ) {u : L131Stage2Input}
   have hS := lemma131_totalSpace_le C_disk u.p u.σ u.G.n u.G.m u.origE.length
     u.s₀.R.encode.length u.s₀.R.cells.length (4 * u.s₀.R.encode.length)
     (4 * u.s₀.R.encode.length) u.G.n u.G.n u.s₀.R.cells.length u.s₀.R.cells.length
-    (by have := wallStateHeight_ge_three u.p u.σ; omega) hrB hoe hnC le_rfl le_rfl le_rfl le_rfl
+    (by have := wallStateHeight_ge_three u.p u.σ; wr_omega) hrB hoe hnC le_rfl le_rfl le_rfl le_rfl
     le_rfl le_rfl
   have hT := lemma131_totalTime_le C_disk u.p u.σ u.G.n u.G.m u.zCnt u.origE.length
     u.s₀.R.encode.length u.s₀.R.map.F u.s₀.R.cells.length u.M_fin.F
     (4 * u.s₀.R.encode.length) (4 * u.s₀.R.encode.length) u.G.n u.G.n u.s₀.R.cells.length
     u.s₀.R.encode.length u.s₀.R.encode.length u.s₀.R.cells.length u.s₀.R.encode.length
     u.s₀.R.encode.length u.G.n u.G.m u.G.m (le_trans hz (c1_p_choose_two_le_Q2 u.p u.σ)) hrB
-    hoe (by omega) hnC hF le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl
+    hoe (by wr_omega) hnC hF le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl le_rfl
     le_rfl le_rfl le_rfl
   have hRS := c1f_restSpace_eq u
   have hRC := c1f_restCost_le u
   dsimp only at hS hT
   unfold claim13ABudget
-  omega
+  wr_omega
 
 /-- The traced map of stage 3A has at most `4` flags per word of the rendition. -/
 private lemma c1f_MfinF (u : L131Stage2Input) : u.M_fin.F ≤ 4 * u.s₀.R.encode.length :=
@@ -199,7 +199,7 @@ private lemma c1f_MfinF (u : L131Stage2Input) : u.M_fin.F ≤ 4 * u.s₀.R.encod
     have h3 := (diskRefineFold_F_le u.M₀ u.R0.cells u.iCore u.R0.cells.length).2
     have h4 : u.M₀.F = u.R0.map.F := rfl
     have h5 : u.M_fin.F = (diskRefineFold u.M₀ u.R0.cells u.iCore u.R0.cells.length).F := rfl
-    omega)
+    wr_omega)
 
 /-- The height `6σ + 21` of the subwalls of Claim 13.A and the rows of a subwall are small next
 to `Q`. -/
@@ -209,11 +209,11 @@ private lemma c1f_h_lt (p σ a : ℕ) (ha : a < claim13AT p) :
       2 * σ + 14 < wallStateHeight p σ := by
   have h1 := claim13AR0_add_le p (6 * σ + 21) a ha
   have h2 := claim13AHeight_sub_one_ge p (6 * σ + 21)
-  have h3 : 4 * (6 * σ + 21) + 12 ≤ claim13AStep p (6 * σ + 21) := by unfold claim13AStep; omega
+  have h3 : 4 * (6 * σ + 21) + 12 ≤ claim13AStep p (6 * σ + 21) := by unfold claim13AStep; wr_omega
   have h4 : claim13AStep p (6 * σ + 21) ≤ (claim13AT p + 1) * claim13AStep p (6 * σ + 21) :=
     Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
   have hQ : wallStateHeight p σ = claim13AHeight p (6 * σ + 21) := rfl
-  omega
+  wr_omega
 
 /-- The pointers of `W₀` in memory, written out. -/
 private lemma c1f_w0_assn (a : ℕ) (s : L131RunCAInput) : Assn.list a s.w0Words =
@@ -228,10 +228,10 @@ the facts of the post of Claim 13.A and the bounds of the memory. -/
 private lemma c1f_s2facts {w : ℕ} (G : Graph) (hG : G.IsValid) (pp σ H : ℕ) (hσ : 10 ≤ σ)
     (W₀ : Wall G (wallStateHeight pp σ) (wallStateHeight pp σ)) (Z : Finset ℕ)
     (a₀ : Fin (claim13AT pp))
-    (hdz : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a₀).verts (Z : Set ℕ))
+    (hdz : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a₀).verts (Z : Set ℕ))
     (s₀ : FlatRendSlot)
     (hFT : FlatTestResult
-      ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a₀).toDeleteVerts hdz)
+      ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a₀).toDeleteVerts hdz)
       s₀.M_comp s₀.B (some s₀.R))
     (zCnt : ℕ) (zList mz outTbl : List ℕ)
     (g oh vh ov vv ohe hE ove vE bt hp0 dOH dVH dOHE dHE dOV dVV dOVE dVE dBT pBufCA remAfter
@@ -271,7 +271,7 @@ private lemma c1f_s2facts {w : ℕ} (G : Graph) (hG : G.IsValid) (pp σ H : ℕ)
     hsOE, hg, hpZ, hpMz⟩
   unfold WallDesc.Fits L131Stage2Input.d
   dsimp only
-  exact ⟨by have := wallStateHeight_ge_three pp σ; omega, wallBranchTable_length W₀, by omega,
+  exact ⟨by have := wallStateHeight_ge_three pp σ; wr_omega, wallBranchTable_length W₀, by wr_omega,
     h3, h4, h5, h6, h7, h8, h9, h10, hbt⟩
 
 /-- The output of stage 4C in memory, written out. -/
@@ -317,10 +317,10 @@ public theorem l131TopFin_meets {w C_disk : ℕ} {p : Program} {f restP : ℕ}
   subst hpCAHp
   sep_step
   obtain ⟨sel, -, ⟨hslLen, hOTi⟩, hSlots, hflat⟩ := hsel
-  have h0 : 0 < flatCnt := by rw [hflat hNK]; exact Nat.pow_pos (by omega)
+  have h0 : 0 < flatCnt := by rw [hflat hNK]; exact Nat.pow_pos (by wr_omega)
   obtain ⟨s₀, rest, rfl⟩ : ∃ s₀ rest, slots = s₀ :: rest := by
     cases slots with
-    | nil => simp only [List.length_nil] at hslLen; omega
+    | nil => simp only [List.length_nil] at hslLen; wr_omega
     | cons s₀ rest => exact ⟨s₀, rest, rfl⟩
   have hi0 : (⟨0, h0⟩ : Fin flatCnt).1 < (s₀ :: rest).length := by simp
   obtain ⟨hdz, hSV⟩ := hSlots ⟨0, h0⟩ hi0
@@ -330,20 +330,20 @@ public theorem l131TopFin_meets {w C_disk : ℕ} {p : Program} {f restP : ℕ}
   obtain ⟨-, fv1, fv2, fv3, fv4, fv5, fv6, hFT⟩ := hSV
   clear hSlots hOTi hflat
   have hdw : (diskWords (some s₀.R)).length = s₀.R.encode.length := rfl
-  have hrB : s₀.R.encode.length ≤ flatTestCoreBudgetNM C_disk G.n G.m := by omega
+  have hrB : s₀.R.encode.length ≤ flatTestCoreBudgetNM C_disk G.n G.m := by wr_omega
   obtain ⟨hhl1, hhl2, hhl3⟩ := c1f_h_lt pp σ (sel ⟨0, h0⟩).1 (sel ⟨0, h0⟩).2
   obtain ⟨hr0le, hr0sub⟩ := candSubwallInterior_rowVerts_subset_W hσ hH W (sel ⟨0, h0⟩)
   have hBCA : 100 ≤ claim13ABudget C_disk pp G := by
-    unfold claim13ABudget claim13ABudgetNM; omega
+    unfold claim13ABudget claim13ABudgetNM; wr_omega
   have hBNM : lemma131Budget C_disk pp σ G = lemma131SpaceNM C_disk pp σ G.n G.m +
       lemma131TimeNM C_disk pp σ G.n G.m + 1000 := rfl
   have hS2 := c1f_s2facts (w := w) G hG pp σ H hσ (W.properSubwallAt (wallStateHeight_odd pp σ)
     (wallStateHeight_ge_three pp σ) hH) Z (sel ⟨0, h0⟩) hdz s₀ hFT zCnt zList mz outTbl g oh vh
     ov vv ohe hE ove vE bt hp0 dOH dVH dOHE dHE dOV dVV dOVE dVE dBT pBufCA remAfter pZList pMz
-    (hp0 + 23 + 20) pOutTbl vCA _ _ _ rfl rfl rfl (by omega) hQ hhl1 h3 h4 h5 h6 h7 h8 h9 h10 hbt
-    (by rw [hotL]; have := Nat.mul_le_mul hp5 hp5; omega) hot1 hot2 hot3 (by omega)
-    hZmem hZlt hmzL hmz (by omega) (by omega) (by omega) hpOT (by omega) (by omega) (by omega)
-    (by omega) hg hpZ hpMz
+    (hp0 + 23 + 20) pOutTbl vCA _ _ _ rfl rfl rfl (by wr_omega) hQ hhl1 h3 h4 h5 h6 h7 h8 h9 h10 hbt
+    (by rw [hotL]; have := Nat.mul_le_mul hp5 hp5; wr_omega) hot1 hot2 hot3 (by wr_omega)
+    hZmem hZlt hmzL hmz (by wr_omega) (by wr_omega) (by wr_omega) hpOT (by wr_omega) (by wr_omega) (by wr_omega)
+    (by wr_omega) hg hpZ hpMz
   have hMF := c1f_MfinF ⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
       (wallStateHeight_ge_three pp σ) hH, Z, sel ⟨0, h0⟩, hdz, s₀, hFT, zCnt, zList, mz, outTbl,
       L131RunCAInput.inWords ⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
@@ -353,16 +353,16 @@ public theorem l131TopFin_meets {w C_disk : ℕ} {p : Program} {f restP : ℕ}
       dBT⟩
   obtain ⟨hbS, hbT⟩ := c1f_budget C_disk hMF hrB hzc
   dsimp only at hbS hbT
-  have hsig : 2 * σ + 14 < 2 ^ w := by omega
-  have hrInt : claim13AR0 pp (6 * σ + 21) (sel ⟨0, h0⟩).1 + 2 + 4 * σ + 11 < 2 ^ w := by omega
-  have hEw : vCA + remAfter < 2 ^ w := by omega
+  have hsig : 2 * σ + 14 < 2 ^ w := by wr_omega
+  have hrInt : claim13AR0 pp (6 * σ + 21) (sel ⟨0, h0⟩).1 + 2 + 4 * σ + 11 < 2 ^ w := by wr_omega
+  have hEw : vCA + remAfter < 2 ^ w := by wr_omega
   have hRS : vCA + l131RestSpace ⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
       (wallStateHeight_ge_three pp σ) hH, Z, sel ⟨0, h0⟩, hdz, s₀, hFT, zCnt, zList, mz, outTbl,
       L131RunCAInput.inWords ⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
       (wallStateHeight_ge_three pp σ) hH, g, oh, vh, ov, vv, ohe, hE, ove, vE, bt, hp0, dOH, dVH,
       dOHE, dHE, dOV, dVV, dOVE, dVE, dBT, pBufCA, remAfter⟩, g, pZList, pMz, hp0 + 23,
       hp0 + 23 + 20, pBufCA + 19, pOutTbl, pBufCA, vCA, dOH, dVH, dOHE, dHE, dOV, dVV, dOVE, dVE,
-      dBT⟩ ≤ vCA + remAfter := by omega
+      dBT⟩ ≤ vCA + remAfter := by wr_omega
   sep_apply (c1f_w0_assn (hp0 + 23 + 20) _)
   sep_apply (c1f_slots_cons (deleteVertsGraph G Z) s₀ rest)
   sep_step from (⟨⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
@@ -377,7 +377,7 @@ public theorem l131TopFin_meets {w C_disk : ℕ} {p : Program} {f restP : ℕ}
   dsimp only at b1 b2 b3 b4 b5 b6 b7 b8 b9 hAll
   clear hS2 hMF hrInt hsig hRS h3 h4 h5 h6 h7 h8 h9 h10 hbt hot1 hot2 hot3 hmz
   sep_apply (c1f_outAssn_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
-  sep_apply (c1_free_cut vEnd rem (vCA + remAfter) (by omega))
+  sep_apply (c1_free_cut vEnd rem (vCA + remAfter) (by wr_omega))
   simp only [l131TopFinSpec, l131TopSpec, L131TopInput.args, L131TopInput.wallAssn, l131TopOutAssn,
     L131TopRes.encC, L131TopRes.encP, L131TopRes.encR] at hQ'
   subst hQ'
@@ -386,6 +386,8 @@ public theorem l131TopFin_meets {w C_disk : ℕ} {p : Program} {f restP : ℕ}
     o4.vs_work, o4.edges_work, C_work, P_work, rows, hZlt, hZcard, hzc, hZmem, hZinj, hAll⟩ :
     L131TopRes ⟨G, hG, pp, hp5, σ, hσ, H, hH, W, rem, g, oh, vh, ov, vv, ohe, hE, ove, vE, bt, hp0⟩),
     pZList, pMz, pRsph, pGws, pSwork, pRwork, pVsW, pEW, pCwork, pPwork, pRows
+  · exact b2
+  · exact hrInt
 
 end MinorDecomp.Wall
 

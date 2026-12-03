@@ -83,10 +83,10 @@ theorem growScan_meets {w capacity mask : ℕ} {p : Program} {f traverseP : ℕ}
     hcap.symm ▸ growChildInputWords_le_capacity hcomp hc
   have hj2 : j + 1 + 1 < 2 ^ w := by
     have hlen : 2 ≤ J.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   have hw3 : 3 < 2 ^ w := by
     unfold bucketSpace at hcompSpace
-    omega
+    wr_omega
   sep_apply list_encode_eq j J
   sep_step
   sep_step

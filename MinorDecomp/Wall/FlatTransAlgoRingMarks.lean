@@ -66,9 +66,9 @@ theorem flatMarkRing_bool (n : ℕ) (ring : List ℕ) :
   have hlen := length_markSlicePrefix ring (List.replicate n 0) 0 ring.length
   have hjn : j < n := by simpa only [hlen, List.length_replicate] using hj
   have hb := markSlicePrefix_getD_lt ring (List.replicate n 0) 0 ring.length j 2
-    (by intro y hy; simp) (by omega) (by simp; exact hjn)
+    (by intro y hy; simp) (by wr_omega) (by simp; exact hjn)
   rw [List.getD_eq_getElem _ _ hj] at hb
-  omega
+  wr_omega
 
 /-- A vertex is marked exactly when it belongs to the supplied cycle list. -/
 theorem flatMarkRing_getD (n : ℕ) (ring : List ℕ) (x : ℕ) (hx : x < n) :
@@ -94,7 +94,7 @@ theorem flatMarkRing_getD (n : ℕ) (ring : List ℕ) (x : ℕ) (hx : x < n) :
   by_cases hxr : x ∈ ring
   · have hnonzero := hn.mpr hxr
     simp only [hxr, ↓reduceIte]
-    omega
+    wr_omega
   · have hz : (markSlicePrefix ring (List.replicate n 0) 0 ring.length).getD x 0 = 0 := by
       by_contra hnzero
       exact hxr (hn.mp hnzero)

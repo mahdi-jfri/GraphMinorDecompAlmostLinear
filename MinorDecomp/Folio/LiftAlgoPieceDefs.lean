@@ -133,11 +133,11 @@ theorem localRowExtraction_to_isLocalPieceRow {gl : GlueLayout} {X_J : List ℕ}
       numParts partOf partBranch padPorts R_i) :
     gl.CG.IsLocalPieceRow X_J R_J W_J i
       (partsOfPartOf (gl.CG.repPiece i).n numParts partOf) partBranch padPorts R_i := by
-  set n_i := (gl.CG.repPiece i).n
-  set a_i := (gl.CG.ports i).length
-  set brOfLoc := localBrOfList (gl.CG.ports i) gBrOf (gl.repPrivOff.getD i.1 0) n_i
-  set trEdges := localEdgePairsOf gl.eLocU gl.eLocV (trFn i.1)
-  set jnEdges := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i.1)
+  wr_set n_i := (gl.CG.repPiece i).n
+  wr_set a_i := (gl.CG.ports i).length
+  wr_set brOfLoc := localBrOfList (gl.CG.ports i) gBrOf (gl.repPrivOff.getD i.1 0) n_i
+  wr_set trEdges := localEdgePairsOf gl.eLocU gl.eLocV (trFn i.1)
+  wr_set jnEdges := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i.1)
   have hbr_len : brOfLoc.length = n_i := by simp [brOfLoc, localBrOfList]
   have hbr_eq_g : ∀ w < n_i, brOfLoc.getD w R_J.graph.n = gBrOf.getD (gl.CG.repEmb i w) 0 := fun w hw => by
     rw [List.getD_eq_getElem _ _ (by rw [hbr_len]; exact hw)]
@@ -152,7 +152,7 @@ theorem localRowExtraction_to_isLocalPieceRow {gl : GlueLayout} {X_J : List ℕ}
     by_cases hex : ∃ u < R_J.graph.n, gl.CG.repEmb i w ∈ W_J.branches.getD u []
     · obtain ⟨u₀, hu₀, hmem₀⟩ := hex
       have hgv := hSc.gBrOf_in u₀ hu₀ _ hmem₀
-      refine ⟨fun u hu => ?_, by omega⟩
+      refine ⟨fun u hu => ?_, by wr_omega⟩
       rw [hgv, List.mem_toFinset]
       constructor
       · rintro rfl; exact hmem₀
@@ -162,9 +162,9 @@ theorem localRowExtraction_to_isLocalPieceRow {gl : GlueLayout} {X_J : List ℕ}
           (List.mem_toFinset.mpr hmem₀) (List.mem_toFinset.mpr hmem)
     · push Not at hex
       have hgv := hSc.gBrOf_out _ hlt hex
-      refine ⟨fun u hu => ?_, by omega⟩
+      refine ⟨fun u hu => ?_, by wr_omega⟩
       rw [hgv, List.mem_toFinset]
-      exact ⟨fun h => by omega, fun h => absurd h (hex u hu)⟩
+      exact ⟨fun h => by wr_omega, fun h => absurd h (hex u hu)⟩
   have htr_iff : ∀ w₁ w₂, (localPairGraph n_i trEdges).Adj w₁ w₂ ↔
       ∃ u < R_J.graph.n, brOfLoc.getD w₁ R_J.graph.n = u ∧ brOfLoc.getD w₂ R_J.graph.n = u ∧
         (gl.CG.localBranchAdj W_J i u).Adj w₁ w₂ := by
@@ -240,7 +240,7 @@ theorem pieceP1Buf_split_two (maxA maxRepN trCap jnCap p1Buf : ℕ) :
       Assn.block (p1Buf + pieceP1PrepBufSize maxRepN trCap jnCap) (pieceP1ExtBufSize maxA maxRepN) := by
   unfold pieceP1BufSize pieceP1PrepBufSize pieceP1ExtBufSize
   rw [← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 
 theorem targets_rejoin_piece (dataPtr n i : ℕ) (F : ℕ → List ℕ) (hi : i < n) :
@@ -275,7 +275,7 @@ theorem pieceP1_extRow_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : ConcreteRow
   · intro w hw
     rw [hbr_eq_g w hw]
     by_cases hex : ∃ u < R_J.graph.n, gl.CG.repEmb fi w ∈ W_J.branches.getD u []
-    · obtain ⟨u, hu, hmu⟩ := hex; rw [hSc.gBrOf_in u hu _ hmu]; omega
+    · obtain ⟨u, hu, hmu⟩ := hex; rw [hSc.gBrOf_in u hu _ hmu]; wr_omega
     · push Not at hex; rw [hSc.gBrOf_out _ (gl.CG.repEmb_lt fi w hw) hex]
   · intro e he
     obtain ⟨eid, heid_tr, rfl⟩ := List.mem_map.mp he
@@ -287,7 +287,7 @@ theorem pieceP1_extRow_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : ConcreteRow
       rw [hbr_eq_g _ hlu]; exact hSc.gBrOf_in u hu _ (List.mem_toFinset.mp h1B)
     have hb2 : brOfLoc.getD (gl.eLocV.getD eid 0) R_J.graph.n = u := by
       rw [hbr_eq_g _ hlv]; exact hSc.gBrOf_in u hu _ (List.mem_toFinset.mp h2B)
-    exact ⟨hlu, hlv, by dsimp only; omega, by dsimp only; omega⟩
+    exact ⟨hlu, hlv, by dsimp only; wr_omega, by dsimp only; wr_omega⟩
   · intro e he
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp he
     obtain ⟨hj_lt, hsup⟩ := (hSc.jn_mem fi j).mp hj
@@ -305,7 +305,7 @@ theorem pieceP1_repack_br_tr {p1Buf n_i maxRepN trLen trCap : ℕ}
     Assn.block p1Buf (maxRepN + 2 * trCap) := by
   have hflat : (trPairs.flatMap fun e => [e.1, e.2]).length = 2 * trLen := by
     have : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun e => [e.1, e.2]).length = 2 * ps.length := fun ps => by
-      induction ps with | nil => simp | cons _ t ih => simp [ih]; omega
+      induction ps with | nil => simp | cons _ t ih => simp [ih]; wr_omega
     rw [this, htr]
   have h1 : Assn.list p1Buf brOfLoc * Assn.block (p1Buf + n_i) (maxRepN - n_i) ≤ Assn.block p1Buf maxRepN :=
     calc _ ≤ Assn.block p1Buf n_i * Assn.block (p1Buf + n_i) (maxRepN - n_i) :=
@@ -317,7 +317,7 @@ theorem pieceP1_repack_br_tr {p1Buf n_i maxRepN trLen trCap : ℕ}
     calc _ ≤ Assn.block (p1Buf + maxRepN) (2 * trLen) *
           Assn.block (p1Buf + maxRepN + 2 * trLen) (2 * trCap - 2 * trLen) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block hflat) le_rfl
-      _ = Assn.block (p1Buf + maxRepN) (2 * trCap) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block (p1Buf + maxRepN) (2 * trCap) := by rw [← Assn.block_add]; congr 1; wr_omega
   calc _ = (Assn.list p1Buf brOfLoc * Assn.block (p1Buf + n_i) (maxRepN - n_i)) *
         (Assn.list (p1Buf + maxRepN) (trPairs.flatMap fun e => [e.1, e.2]) *
          Assn.block (p1Buf + maxRepN + 2 * trLen) (2 * trCap - 2 * trLen)) := by simp [mul_assoc]

@@ -159,27 +159,27 @@ private lemma extractWall_stage2 {w : ℕ} {p : Program} {fillHP fillVP procAllP
           [jPtr, s.Q, wrPtr, wOutP, h] o.value) := by
   intro n Q g g2 nWall maxE gLocSz incSz sp bPtrs tPtrs boP cntP eP sdP cP joinIdsP
     medP a1OffP a1LenP a2OffP a2LenP poolP locIdP gLocP bfsBase curP incTank0 tStart jStart
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hbL : s.W_row.branches.length = g2 := by
     rw [hW.1, hRg]; simp [grid, g2, Q]; ring
-  set fBase : WeFillBase := ⟨s.J, s.Z, s.R, s.W_row, Q, boOut⟩
+  wr_set fBase : WeFillBase := ⟨s.J, s.Z, s.R, s.W_row, Q, boOut⟩
   have hfBase_val : fBase.Valid w := by
     refine ⟨hJ, hQ, hRg, hW, hboOutL, hboIn, ?_, h8Q⟩
     intro v hv hall; have := hboOut v hv hall; rwa [hbL] at this
-  set st0 : WeIncState :=
+  wr_set st0 : WeIncState :=
     ⟨List.replicate nWall 0, List.replicate (3 * nWall) 0,
      List.replicate (3 * nWall) 0, List.replicate (3 * nWall) 0⟩
   have hinv0 : WallEdgeRecInv s.J s.W_row Q 0 st0 (List.replicate maxE 0) (fun _ => 0) (fun _ => 0) := by
     refine ⟨Nat.zero_le _, by simp [st0, nWall], by simp [st0, nWall], by simp [st0, nWall],
       by simp [st0, nWall], by simp [maxE], fun u hu => ?_, fun u _ r hr => by simp [weIncList] at hr,
-      fun idx hidx => by omega⟩
+      fun idx hidx => by wr_omega⟩
     rw [we_getD_lt (by simp [st0, nWall]; exact hu), List.getElem_replicate]; rfl
-  set fhIn : WeFillAllInput := ⟨fBase, 0, st0, List.replicate maxE 0, fun _ => 0, fun _ => 0⟩
+  wr_set fhIn : WeFillAllInput := ⟨fBase, 0, st0, List.replicate maxE 0, fun _ => 0, fun _ => 0⟩
   dsimp only [extractWallNames]
   sep_step from fhIn with hexH
   subst hk
   rcases hexH with ⟨c1Of', c2Of', hinvH⟩
-  set fvIn : WeFillAllInput :=
+  wr_set fvIn : WeFillAllInput :=
     ⟨fBase, (elemWallHorizEdges Q).length, ⟨incCnt', incE', incSide', incC'⟩, joinIds', c1Of', c2Of'⟩
   sep_step from fvIn with hexV
   subst hnumE
@@ -215,7 +215,7 @@ private lemma extractWall_stage2 {w : ℕ} {p : Program} {fillHP fillVP procAllP
   have h2Q : (2 * (s.Q : ℤ) * (s.Q : ℤ)) = 2 * ((s.Q : ℤ) * (s.Q : ℤ)) := by ring
   have hQ2_nn : (0 : ℤ) ≤ (s.Q : ℤ) * (s.Q : ℤ) := mul_self_nonneg _
   dsimp only [n, Q, incSz, nWall]
-  clear * - hbud hkn hkQ h2Q hQ2_nn; push_cast at hbud ⊢; linarith
+  clear * - hbud hkn hkQ h2Q hQ2_nn; push_cast at hbud ⊢; wr_linarith
 
 /-- Stage 1b of `extractWall_meets`: runs `scanTP`, sets `joinPtr := jStart + 1`,
 reorders heap atoms, and hands off to `extractWall_stage2`. -/
@@ -295,17 +295,17 @@ private lemma extractWall_stage1b {w : ℕ} {p : Program}
           [jPtr, s.Q, wrPtr, wOutP, h] o.value) := by
   intro n Q g g2 nWall maxE gLocSz incSz sp bPtrs tPtrs boP cntP eP sdP cP joinIdsP
     medP a1OffP a1LenP a2OffP a2LenP poolP locIdP gLocP bfsBase curP incTank0 tStart jStart
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hRn : s.R.graph.n = g2 := by rw [hRg]; simp [grid, g2, Q]; ring
   have htL : s.W_row.branchTrees.length = g2 := by rw [hW.2.1, hRn]
   have ht_encF : tStart + (encLists s.W_row.branchTrees).length < 2 ^ w := by
     have : (encLists s.W_row.branches).length + (encLists s.W_row.branchTrees).length ≤ s.W_row.encode.length := by
       simp [RowWitness.encode]
-    dsimp only [tStart]; omega
+    dsimp only [tStart]; wr_omega
   have hj1_fit : tStart + (encLists s.W_row.branchTrees).length + 1 < 2 ^ w := by
     have : (encLists s.W_row.branches).length + (encLists s.W_row.branchTrees).length + 1 ≤ s.W_row.encode.length := by
       simp [RowWitness.encode, encList]
-    dsimp only [tStart]; omega
+    dsimp only [tStart]; wr_omega
   dsimp only [extractWallNames]
   sep_step from (s.W_row.branchTrees, List.replicate g2 0) with _ hjStart
   subst hjStart
@@ -336,7 +336,7 @@ private lemma extractWall_stage1b {w : ℕ} {p : Program}
       (4 * (Kinc : ℤ) + 9460) * ((s.Q : ℤ) * (s.Q : ℤ)) + 190 * ((s.Q : ℤ) * (s.Q : ℤ)) := by ring
   have hQ2_nn : (0 : ℤ) ≤ (s.Q : ℤ) * (s.Q : ℤ) := mul_self_nonneg _
   dsimp only [n, Q, g2] at htL hq4 ⊢
-  clear * - hbud hkQ hQ2_nn htL hq4; push_cast at hbud htL hq4 ⊢; linarith
+  clear * - hbud hkQ hQ2_nn htL hq4; push_cast at hbud htL hq4 ⊢; wr_linarith
 
 /-- Stage 1 of `extractWall_meets`: runs `fillP` and `scanBP`, and hands off to `extractWall_stage1b`. -/
 private lemma extractWall_stage1 {w : ℕ} {p : Program}
@@ -408,7 +408,7 @@ private lemma extractWall_stage1 {w : ℕ} {p : Program}
           [jPtr, s.Q, wrPtr, wOutP, h] o.value) := by
   intro n Q g g2 nWall maxE gLocSz incSz sp bPtrs tPtrs boP cntP eP sdP cP joinIdsP
     medP a1OffP a1LenP a2OffP a2LenP poolP locIdP gLocP bfsBase curP incTank0
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hRn : s.R.graph.n = g2 := by rw [hRg]; simp [grid, g2, Q]; ring
   have hbL : s.W_row.branches.length = g2 := by rw [hW.1, hRn]
   dsimp only [extractWallNames]
@@ -417,20 +417,20 @@ private lemma extractWall_stage1 {w : ℕ} {p : Program}
   sep_apply we_rowWitness_encode_split wrPtr s.W_row
   have hb_encF : wrPtr + (encLists s.W_row.branches).length < 2 ^ w := by
     have : (encLists s.W_row.branches).length ≤ s.W_row.encode.length := by simp [RowWitness.encode]
-    omega
-  set sbIn : WeScanBranchesInput :=
+    wr_omega
+  wr_set sbIn : WeScanBranchesInput :=
     ⟨s.W_row.branches, n, nWall, List.replicate g2 0, List.replicate n g2⟩
   have hsb_b : sbIn.bPtr0.length = sbIn.bs.length := by simp [sbIn, hbL]
   have hsb_bo : sbIn.bo0.length = sbIn.n := by simp [sbIn]
   have hsb_nw : sbIn.nWall ≤ sbIn.bs.length := by
-    dsimp only [sbIn]; rw [hbL]; dsimp only [nWall, g2]; nlinarith only [hQ]
+    dsimp only [sbIn]; rw [hbL]; dsimp only [nWall, g2]; wr_nlinarith only [hQ]
   have hsb_len : g2 = sbIn.bs.length := hbL.symm
   have hsb_lt : ∀ u < nWall, ∀ v ∈ s.W_row.branches.getD u [], v < n := fun u hu v hv =>
-    (hW.2.2.2.1 u (by rw [hRn]; dsimp [nWall, g2] at *; nlinarith only [hu, hQ])).2.1 v (List.mem_toFinset.mpr hv)
+    (hW.2.2.2.1 u (by rw [hRn]; dsimp [nWall, g2] at *; wr_nlinarith only [hu, hQ])).2.1 v (List.mem_toFinset.mpr hv)
   have hsb_disj : ∀ u < nWall, ∀ v < nWall, u ≠ v →
       Disjoint (s.W_row.branches.getD u []).toFinset (s.W_row.branches.getD v []).toFinset :=
-    fun u hu v hv hne => hW.2.2.2.2.1 u (by rw [hRn]; dsimp [nWall, g2] at *; nlinarith only [hu, hQ])
-      v (by rw [hRn]; dsimp [nWall, g2] at *; nlinarith only [hv, hQ]) hne
+    fun u hu v hv hne => hW.2.2.2.2.1 u (by rw [hRn]; dsimp [nWall, g2] at *; wr_nlinarith only [hu, hQ])
+      v (by rw [hRn]; dsimp [nWall, g2] at *; wr_nlinarith only [hv, hQ]) hne
   have hsb_bo0 : ∀ v < n, (List.replicate n g2).getD v 0 = s.W_row.branches.length := fun v hv => by
     rw [we_getD_lt (by simp [hv]), List.getElem_replicate, hbL]
   sep_step from sbIn with htStart hboOutL hboIn hboOut
@@ -446,7 +446,7 @@ private lemma extractWall_stage1 {w : ℕ} {p : Program}
   have hQ2_nn : (0 : ℤ) ≤ (s.Q : ℤ) * (s.Q : ℤ) := mul_self_nonneg _
   have hn_nn : (0 : ℤ) ≤ (s.J.n : ℤ) := Nat.cast_nonneg _
   dsimp only [n, Q, g2] at hbL hbEnc_le hq4 ⊢
-  clear * - hbud hkn hkQ hQ2_nn hn_nn hbEnc_le hq4; push_cast at hbud hbEnc_le hq4 ⊢; linarith
+  clear * - hbud hkn hkQ hQ2_nn hn_nn hbEnc_le hq4; push_cast at hbud hbEnc_le hq4 ⊢; wr_linarith
 
 /-- Correctness and linear-in-`n + Q^2` time bound for `extractWall`. -/
 theorem extractWall_meets {w : ℕ} {p : Program}
@@ -464,31 +464,31 @@ theorem extractWall_meets {w : ℕ} {p : Program}
     Meets w p f ((extractWallSpec w).withCost fun s _ =>
       (2 * Kinc + 2000) * s.J.n + (4 * Kinc + 11000) * (s.Q * s.Q) + 1200) := by
   sep_enter s with hJ hQ hRg hRtop hW hjFit hwrFit hwOutFit hspFit
-  set n := s.J.n
-  set Q := s.Q
-  set sp := wallExtractSpace n Q
+  wr_set n := s.J.n
+  wr_set Q := s.Q
+  wr_set sp := wallExtractSpace n Q
   have hsp_eq : sp = 23 * n + 47 * Q * Q + 4 := rfl
-  have hcapF : wallOutCap n Q < 2 ^ w := by omega
-  have h6nF : 6 * n < 2 ^ w := by omega
-  have h8Q : 8 * Q * Q < 2 ^ w := by nlinarith only [hspFit, hsp_eq]
-  have hn1F : n + 1 < 2 ^ w := by omega
-  have hQ2_pos : 4 ≤ Q * Q := by nlinarith only [hQ]
+  have hcapF : wallOutCap n Q < 2 ^ w := by wr_omega
+  have h6nF : 6 * n < 2 ^ w := by wr_omega
+  have h8Q : 8 * Q * Q < 2 ^ w := by wr_nlinarith only [hspFit, hsp_eq]
+  have hn1F : n + 1 < 2 ^ w := by wr_omega
+  have hQ2_pos : 4 ≤ Q * Q := by wr_nlinarith only [hQ]
   have hq4 : 4 * Q * Q = 4 * (Q * Q) := by ring
   have hq2 : 2 * Q * Q = 2 * (Q * Q) := by ring
   have hq3 : 3 * Q * Q = 3 * (Q * Q) := by ring
   have hq47 : 47 * Q * Q = 47 * (Q * Q) := by ring
-  have h2Q_fit : 2 * Q < 2 ^ w := by nlinarith only [hQ, h8Q]
-  have h3Q_fit : 3 * Q < 2 ^ w := by nlinarith only [hQ, h8Q]
-  have hg2_fit : 2 * Q * (2 * Q) < 2 ^ w := by nlinarith only [h8Q]
-  have hnW_fit : 2 * Q * Q < 2 ^ w := by nlinarith only [h8Q]
-  have hmE_fit : 3 * Q * Q < 2 ^ w := by nlinarith only [h8Q]
+  have h2Q_fit : 2 * Q < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  have h3Q_fit : 3 * Q < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  have hg2_fit : 2 * Q * (2 * Q) < 2 ^ w := by wr_nlinarith only [h8Q]
+  have hnW_fit : 2 * Q * Q < 2 ^ w := by wr_nlinarith only [h8Q]
+  have hmE_fit : 3 * Q * Q < 2 ^ w := by wr_nlinarith only [h8Q]
   have hJ_split : Assn.list jPtr s.J.encode = (jPtr ↦ n) * Assn.list (jPtr + 1) (encPairs s.J.edges) := by
     simp [Graph.encode, Assn.list_cons, n]
   sep_apply hJ_split
   sep_step -- n := mem[jPtr]
   sep_apply hJ_split.symm
   sep_step -- g := Q + Q
-  rw [show Q + Q = 2 * Q by omega]
+  rw [show Q + Q = 2 * Q by wr_omega]
   sep_step with hg2_eq -- g2 := g * g
   have hg2_val : g2 = 4 * Q * Q := by rw [hg2_eq]; ring
   subst hg2_val
@@ -523,7 +523,7 @@ theorem extractWall_meets {w : ℕ} {p : Program}
       6 * n + n + 2 + 2 * n =
       h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) +
       3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q +
-      6 * n + n + (2 + 2 * n) := by omega
+      6 * n + n + (2 + 2 * n) := by wr_omega
   rw [h_gloc]
   refine ew_se_of_prod_eq'
     (ew_reord_0_to_1
@@ -550,7 +550,7 @@ theorem extractWall_meets {w : ℕ} {p : Program}
               Assn.free (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n + (2 + 2 * n) + 8 * n + 2) (5 * n + 2 * Q * Q)])
       (A3 := [Assn.free (h + sp) s.r]))
     (extractWall_stage1 hfill hscanB hscanT hfillH hfillV hprocAll hemitW
-      hJ hQ hRg hRtop hW hjFit hwrFit hspFit hcapF h6nF h8Q hn1F (by dsimp only [n, Q]; push_cast; omega))
+      hJ hQ hRg hRtop hW hjFit hwrFit hspFit hcapF h6nF h8Q hn1F (by dsimp only [n, Q]; push_cast; wr_omega))
 
 /-- Complete deterministic Word-RAM module for wall-subdivision extraction (Lemma 5.1).
 Depends on `arrayMod` (`"fill"`) and `wramGraphMod` (`"incBuild"`). -/

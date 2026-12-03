@@ -44,7 +44,7 @@ private lemma evalStepCost_le_linear (cap : ℕ) :
     evalStepCost cap ≤ 110 * (cap + 1) + 395 := by
   unfold evalStepCost
   have hsz : Nat.size cap ≤ cap := Nat.size_le.mpr Nat.lt_two_pow_self
-  omega
+  wr_omega
 
 /-- Explicit computable time-and-space upper bound `T_D p` for `bandConstProc` on code `c`. -/
 private noncomputable def bandConstBound (c : Nat.Partrec.Code) {D : ℕ → ℕ}
@@ -104,31 +104,31 @@ private lemma bandConstBound_props (c : Nat.Partrec.Code) {D : ℕ → ℕ}
     (∀ v ∈ L, v < bandConstBound c hc p) ∧
     1 + L.length + evalCodeDoublingSpace m ≤ bandConstBound c hc p ∧
     7 * L.length + 10 + evalCodeDoublingCost m + 100 ≤ bandConstBound c hc p := by
-  set m := minCodeCap c hc p
-  set L := codeArr c
+  wr_set m := minCodeCap c hc p
+  wr_set L := codeArr c
   have hlen : L.length = 3 * codeSize c := codeArr_length c
   have hent := codeArr_entries_lt c
   have hp_le : p ≤ m := le_minCodeCap_input c hc p
   have hm1 : 1 ≤ m := minCodeCap_pos c hc p
   have hmax : max 1 m = m := Nat.max_eq_right hm1
   have hsp : evalCodeDoublingSpace m ≤ 4 + 10 * (m + 1) := by
-    unfold evalCodeDoublingSpace; omega
+    unfold evalCodeDoublingSpace; wr_omega
   have hcost : evalCodeDoublingCost m ≤
       4 * (2 * (m + 1)) * (110 * (2 * (m + 1) + 1) + 515) + 400 := by
     unfold evalCodeDoublingCost
     rw [hmax]
     have hs := evalStepCost_le_linear (2 * m)
-    have h1 : evalStepCost (2 * m) + 120 ≤ 110 * (2 * (m + 1) + 1) + 515 := by omega
-    have h2 : 4 * (2 * m) ≤ 4 * (2 * (m + 1)) := by omega
+    have h1 : evalStepCost (2 * m) + 120 ≤ 110 * (2 * (m + 1) + 1) + 515 := by wr_omega
+    have h2 : 4 * (2 * m) ≤ 4 * (2 * (m + 1)) := by wr_omega
     have h3 : 4 * (2 * m) * (evalStepCost (2 * m) + 120) ≤
         4 * (2 * (m + 1)) * (110 * (2 * (m + 1) + 1) + 515) :=
       Nat.mul_le_mul h2 h1
-    omega
+    wr_omega
   unfold bandConstBound
   dsimp only [m, L] at *
-  refine ⟨by omega, by omega, by omega, fun v hv => ?_, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, fun v hv => ?_, by wr_omega, by wr_omega⟩
   have h1 := hent v hv
-  omega
+  wr_omega
 
 /-! ## Word-RAM procedure, verification, and linkable module -/
 
@@ -151,18 +151,18 @@ private lemma bandConstProc_meets {w : ℕ} {prog : Program} {f loadCodeP evalDo
     (hDoub : Meets w prog evalDoubP (evalCodeDoublingSpec w c hc)) :
     Meets w prog f (bandConstSpec w D (bandConstBound c hc)) := by
   sep_enter ⟨p, rem⟩ with _hp5 _hDlt hfit
-  set L := codeArr c
-  set m := minCodeCap c hc p
-  set sp := evalCodeDoublingSpace m
-  set td := bandConstBound c hc p
+  wr_set L := codeArr c
+  wr_set m := minCodeCap c hc p
+  wr_set sp := evalCodeDoublingSpace m
+  wr_set td := bandConstBound c hc p
   obtain ⟨htd20, hp_lt_td, hL_lt_td, hL_ent, hsp_le, htm_le⟩ := bandConstBound_props c hc p
   have hLlen : L.length = (codeArr c).length := rfl
   have hsp_eq : sp = evalCodeDoublingSpace (minCodeCap c hc p) := rfl
-  have hw8 : 8 < 2 ^ w := by omega
-  have hp_lt_w : p < 2 ^ w := by omega
-  have hL_lt_w : L.length < 2 ^ w := by omega
-  have hL_w : ∀ v ∈ L, v < 2 ^ w := fun v hv => lt_of_lt_of_le (hL_ent v hv) (by omega)
-  have hsplit : td + rem = 1 + (L.length + ((sp + rem) + (td - (1 + L.length + sp)))) := by omega
+  have hw8 : 8 < 2 ^ w := by wr_omega
+  have hp_lt_w : p < 2 ^ w := by wr_omega
+  have hL_lt_w : L.length < 2 ^ w := by wr_omega
+  have hL_w : ∀ v ∈ L, v < 2 ^ w := fun v hv => lt_of_lt_of_le (hL_ent v hv) (by wr_omega)
+  have hsplit : td + rem = 1 + (L.length + ((sp + rem) + (td - (1 + L.length + sp)))) := by wr_omega
   rw [hsplit]
   sep_apply Assn.free_add' hp_1 1 (L.length + ((sp + rem) + (td - (1 + L.length + sp))))
   sep_apply Assn.free_add' (hp_1 + 1) L.length ((sp + rem) + (td - (1 + L.length + sp)))
@@ -186,9 +186,9 @@ private lemma bandConstProc_meets {w : ℕ} {prog : Program} {f loadCodeP evalDo
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) h1) le_rfl
       _ = Assn.block (hp_1 + 1) (L.length + 1) *
             Assn.block (hp_1 + 1 + (L.length + 1)) (endPtr - (hp_1 + 1 + (L.length + 1))) := by
-          rw [← Assn.block_add, show hp_1 + 1 + L.length + 1 = hp_1 + 1 + (L.length + 1) by omega]
+          rw [← Assn.block_add, show hp_1 + 1 + L.length + 1 = hp_1 + 1 + (L.length + 1) by wr_omega]
       _ = Assn.block (hp_1 + 1) (endPtr - (hp_1 + 1)) := by
-          rw [← Assn.block_add]; congr 1; omega
+          rw [← Assn.block_add]; congr 1; wr_omega
   rw [show ((List.replicate 1 0).set 0 (D p)) = [D p] by rfl, Assn.list_singleton]
   sep_apply hfold
   sep_entail

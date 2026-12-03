@@ -165,7 +165,7 @@ private lemma planarPictureDet_sel_length (I : Lemma107PlanarInput) (st : Planar
     (planarPictureDet I st).sel.length = I.n := by
   change (((planarRectDet I (planarCropDet I) st).selAll.drop (3 * I.n + 4)).take I.n).length = I.n
   rw [List.length_take, List.length_drop, planarRectDet_selAll_length]
-  omega
+  wr_omega
 
 attribute [local irreducible] planarPictureDet planarCropDet planarRectDet planarRefBandDet
   planarCyclesDet planarSpheresHostDet in
@@ -492,23 +492,23 @@ private theorem packDesc_band_slots (sp0 sp1 : PlanarSphereDet) (pt : LpRunSpher
   have hs0 : (lpRunSphDesc sp0 pt.sph0).length = 25 := by simp [lpRunSphDesc]
   have hs1 : (lpRunSphDesc sp1 pt.sph1).length = 25 := by simp [lpRunSphDesc]
   have hf0 : ∀ k < 25, sd.getD k 0 = (lpRunSphDesc sp0 pt.sph0).getD k 0 := fun k hk => by
-    dsimp only [sd]; rw [List.append_assoc, List.getD_append _ _ _ _ (by omega)]
+    dsimp only [sd]; rw [List.append_assoc, List.getD_append _ _ _ _ (by wr_omega)]
   have hf1 : ∀ k < 25, sd.getD (25 + k) 0 = (lpRunSphDesc sp1 pt.sph1).getD k 0 := fun k hk => by
     dsimp only [sd]
-    rw [List.append_assoc, List.getD_append_right _ _ _ _ (by omega), hs0, Nat.add_sub_cancel_left,
-      List.getD_append _ _ _ _ (by omega)]
+    rw [List.append_assoc, List.getD_append_right _ _ _ _ (by wr_omega), hs0, Nat.add_sub_cancel_left,
+      List.getD_append _ _ _ _ (by wr_omega)]
   have hf2 : ∀ k, sd.getD (50 + k) 0 = tail.getD k 0 := fun k => by
     dsimp only [sd]
-    rw [List.getD_append_right _ _ _ _ (by rw [List.length_append, hs0, hs1]; omega),
+    rw [List.getD_append_right _ _ _ _ (by rw [List.length_append, hs0, hs1]; wr_omega),
       List.length_append, hs0, hs1, Nat.add_sub_cancel_left]
-  have g15 : sd.getD 15 0 = pt.sph0.pInVF := by rw [hf0 15 (by omega)]; simp [lpRunSphDesc]
-  have g16 : sd.getD 16 0 = pt.sph0.pInEF := by rw [hf0 16 (by omega)]; simp [lpRunSphDesc]
-  have g17 : sd.getD 17 0 = pt.sph0.pCoreV := by rw [hf0 17 (by omega)]; simp [lpRunSphDesc]
-  have g18 : sd.getD 18 0 = pt.sph0.pCoreE := by rw [hf0 18 (by omega)]; simp [lpRunSphDesc]
-  have g40 : sd.getD 40 0 = pt.sph1.pInVF := by rw [hf1 15 (by omega)]; simp [lpRunSphDesc]
-  have g41 : sd.getD 41 0 = pt.sph1.pInEF := by rw [hf1 16 (by omega)]; simp [lpRunSphDesc]
-  have g42 : sd.getD 42 0 = pt.sph1.pCoreV := by rw [hf1 17 (by omega)]; simp [lpRunSphDesc]
-  have g43 : sd.getD 43 0 = pt.sph1.pCoreE := by rw [hf1 18 (by omega)]; simp [lpRunSphDesc]
+  have g15 : sd.getD 15 0 = pt.sph0.pInVF := by rw [hf0 15 (by wr_omega)]; simp [lpRunSphDesc]
+  have g16 : sd.getD 16 0 = pt.sph0.pInEF := by rw [hf0 16 (by wr_omega)]; simp [lpRunSphDesc]
+  have g17 : sd.getD 17 0 = pt.sph0.pCoreV := by rw [hf0 17 (by wr_omega)]; simp [lpRunSphDesc]
+  have g18 : sd.getD 18 0 = pt.sph0.pCoreE := by rw [hf0 18 (by wr_omega)]; simp [lpRunSphDesc]
+  have g40 : sd.getD 40 0 = pt.sph1.pInVF := by rw [hf1 15 (by wr_omega)]; simp [lpRunSphDesc]
+  have g41 : sd.getD 41 0 = pt.sph1.pInEF := by rw [hf1 16 (by wr_omega)]; simp [lpRunSphDesc]
+  have g42 : sd.getD 42 0 = pt.sph1.pCoreV := by rw [hf1 17 (by wr_omega)]; simp [lpRunSphDesc]
+  have g43 : sd.getD 43 0 = pt.sph1.pCoreE := by rw [hf1 18 (by wr_omega)]; simp [lpRunSphDesc]
   have g50 : sd.getD 50 0 = pt.pHostEnc := hf2 0
   have g51 : sd.getD 51 0 = pt.pVoutMask := hf2 1
   have g52 : sd.getD 52 0 = pt.pEoutMask := hf2 2
@@ -691,8 +691,8 @@ private theorem pack_core_pre_of_spec {w : ℕ} (I : Lemma107PlanarInput) (st : 
     h1_ch, h1_gf, h1_go, h1_iv, h1_ie, h1_cv, h1_ce⟩ := hfs1
   obtain ⟨hbf0, hbu0, hbf1, hbu1, hbg, hbh0, hbh1, hb20⟩ := hb
   dsimp only [LpRunPackCorePre]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, hhp,
-    by simpa [henc, lpRunPackSpace, packSph0In, packSph1In] using hq, by omega, by omega, by omega,
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hhp,
+    by simpa [henc, lpRunPackSpace, packSph0In, packSph1In] using hq, by wr_omega, by wr_omega, by wr_omega,
     rfl, rfl, rfl, rfl, hspP0, hspM0, hspP1, hspM1, hbPA, hbPB, hbL, ?_, ?_, ?_⟩
   · dsimp only [LpPackSphBounds, packSph0In]
     refine ⟨hf.hfa0, hf.hfb0, hch0.1.ge, hch0.2, h0_me, h0_po, h0_fc, h0_pf, h0_pO, h0_vf, h0_vO,
@@ -702,7 +702,7 @@ private theorem pack_core_pre_of_spec {w : ℕ} (I : Lemma107PlanarInput) (st : 
       by rw [hD0]; exact hfy_1ef,
       by simp only [csrListOffs, List.length_ofFn, List.length_map, hD0L]; exact hfy_1eo,
       h0_gf, by simp only [csrListOffs, List.length_ofFn, hG0L]; exact h0_go,
-      hbf0, hbu0, by omega⟩
+      hbf0, hbu0, by wr_omega⟩
   · dsimp only [LpPackSphBounds, packSph1In]
     refine ⟨hf.hfa1, hf.hfb1, hch1.1.ge, hch1.2, h1_me, h1_po, h1_fc, h1_pf, h1_pO, h1_vf, h1_vO,
       h1_ef, h1_eO, by rw [hf.hfa1]; exact h1_fa, by rw [hf.hfb1]; exact h1_fb,
@@ -711,7 +711,7 @@ private theorem pack_core_pre_of_spec {w : ℕ} (I : Lemma107PlanarInput) (st : 
       by rw [hD1]; exact hfy_2ef,
       by simp only [csrListOffs, List.length_ofFn, List.length_map, hD1L]; exact hfy_2eo,
       h1_gf, by simp only [csrListOffs, List.length_ofFn, hG1L]; exact h1_go,
-      hbf1, hbu1, by omega⟩
+      hbf1, hbu1, by wr_omega⟩
   · have hfr_z : ptRect.pZMask + I.S.graph.n < 2 ^ w := hfr.2.2.1
     refine ⟨hVL, by change ptRect.pZMask + (planarPictureDet I st).rc2.zMask.length < 2 ^ w; rw [hVL'.1]; exact hfr_z,
       by change pt.pVoutMask + (planarPictureDet I st).voutMask.length < 2 ^ w; rw [hVL'.2.1]; exact hfs_vo,
@@ -855,10 +855,10 @@ public theorem lpRunPack_block_meets {w : ℕ} {p : Program} {fn prepSP packSP p
     obtain ⟨_, _, _, rfl, rfl, rfl, rfl, rfl, rfl⟩ := hargsEq
     let outPtr := q + 86 + (lpSphereWords x.s0.sp).length + (lpSphereWords x.s1.sp).length
     have hsub : outPtr - q = 86 + (lpSphereWords x.s0.sp).length + (lpSphereWords x.s1.sp).length := by
-      dsimp only [outPtr]; omega
+      dsimp only [outPtr]; wr_omega
     refine le_iSup_of_le hp_ (le_iSup_of_le q (le_iSup_of_le outPtr ?_))
-    refine Assn.le_pure_mul ⟨hargs, by rw [hret, henc], by omega, by
-      dsimp only [outPtr, x, packSph0In, packSph1In]; unfold lpRunPackSpace; omega⟩ ?_
+    refine Assn.le_pure_mul ⟨hargs, by rw [hret, henc], by wr_omega, by
+      dsimp only [outPtr, x, packSph0In, packSph1In]; unfold lpRunPackSpace; wr_omega⟩ ?_
     rw [← mul_assoc (lpRunCropTabs I ptCrop), ← mul_assoc _ (lpRunCyclesTabs I st ptCyc),
       ← mul_assoc _ (lpRunSpheresTabs I st pt ch0 ch1),
       packTabs_reassemble I st ptCrop ptRect ptCyc pt ch0 ch1 q, henc, hsub]

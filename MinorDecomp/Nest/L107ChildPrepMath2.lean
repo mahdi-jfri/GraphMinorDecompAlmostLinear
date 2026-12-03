@@ -123,7 +123,7 @@ lemma l107BdryIdxPref_length (m k : ℕ) :
     · rw [dite_eq_right hk]
       have htk : (List.finRange B.cells.length).take (k + 1) =
           (List.finRange B.cells.length).take k := by
-        rw [List.take_of_length_le (by simp; omega), List.take_of_length_le (by simp; omega)]
+        rw [List.take_of_length_le (by simp; wr_omega), List.take_of_length_le (by simp; wr_omega)]
       simp [l107SurvKsPref, htk, ih]
 
 lemma l107BdryCountPref_succ (m : ℕ) {k : ℕ} (hk : k < B.cells.length) :
@@ -198,12 +198,12 @@ lemma l107OutCellVPref_succ_pos {m k : ℕ} (hk : k < B.cells.length)
     have hiff : (∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts) ↔
         (∃ c : Fin B.cells.length, c.1 < k + 1 ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts) := by
       constructor
-      · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by omega, hc2, hc3⟩
+      · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by wr_omega, hc2, hc3⟩
       · rintro ⟨c, hc1, hc2, hc3⟩
         by_cases hck : c.1 = k
         · have heq : c = ⟨k, hk⟩ := Fin.ext hck
           rw [heq] at hc3; exact absurd hc3 hmem
-        · exact ⟨c, by omega, hc2, hc3⟩
+        · exact ⟨c, by wr_omega, hc2, hc3⟩
     by_cases h : ∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
     · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -218,11 +218,11 @@ lemma l107OutCellVPref_succ_neg {m k : ℕ} (hk : k < B.cells.length)
   have hiff : (∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts) ↔
       (∃ c : Fin B.cells.length, c.1 < k + 1 ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts) := by
     constructor
-    · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by omega, hc2, hc3⟩
+    · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by wr_omega, hc2, hc3⟩
     · rintro ⟨c, hc1, hc2, hc3⟩
       by_cases hck : c.1 = k
       · have heq : c = ⟨k, hk⟩ := Fin.ext hck; exact absurd (heq ▸ hc2) hA
-      · exact ⟨c, by omega, hc2, hc3⟩
+      · exact ⟨c, by wr_omega, hc2, hc3⟩
   by_cases h : ∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ v ∈ B.cells[c].verts
   · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -243,12 +243,12 @@ lemma l107OutCellEPref_succ_pos {m k : ℕ} (hk : k < B.cells.length)
     have hiff : (∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges) ↔
         (∃ c : Fin B.cells.length, c.1 < k + 1 ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges) := by
       constructor
-      · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by omega, hc2, hc3⟩
+      · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by wr_omega, hc2, hc3⟩
       · rintro ⟨c, hc1, hc2, hc3⟩
         by_cases hck : c.1 = k
         · have heq : c = ⟨k, hk⟩ := Fin.ext hck
           rw [heq] at hc3; exact absurd hc3 hmem
-        · exact ⟨c, by omega, hc2, hc3⟩
+        · exact ⟨c, by wr_omega, hc2, hc3⟩
     by_cases h : ∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
     · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -263,11 +263,11 @@ lemma l107OutCellEPref_succ_neg {m k : ℕ} (hk : k < B.cells.length)
   have hiff : (∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges) ↔
       (∃ c : Fin B.cells.length, c.1 < k + 1 ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges) := by
     constructor
-    · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by omega, hc2, hc3⟩
+    · rintro ⟨c, hc1, hc2, hc3⟩; exact ⟨c, by wr_omega, hc2, hc3⟩
     · rintro ⟨c, hc1, hc2, hc3⟩
       by_cases hck : c.1 = k
       · have heq : c = ⟨k, hk⟩ := Fin.ext hck; exact absurd (heq ▸ hc2) hA
-      · exact ⟨c, by omega, hc2, hc3⟩
+      · exact ⟨c, by wr_omega, hc2, hc3⟩
   by_cases h : ∃ c : Fin B.cells.length, c.1 < k ∧ B.outM m (B.refs c).faceA ∧ e ∈ B.cells[c].edges
   · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -302,7 +302,7 @@ lemma l107p_survCell_edge_mem_holeE {D : ℕ → ℕ} {p n : ℕ} {S : Society} 
   eList.map fun e =>
     if e ∈ E_ctr ∨
         ∃ k ∈ (B.l107PeelSurvKs m).take j,
-          B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen ∧
+          B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen ∧
             e ∈ B.cells[k].edges
     then 1 else 0
 
@@ -327,7 +327,7 @@ lemma l107InnerMaskPref_succ_pos {G : Graph} {n : ℕ} (B : BandSphere G n)
     (m q : ℕ) (hmq : m + q ≤ 3 * n) (E_ctr eList : List ℕ) (hnd : eList.Nodup)
     (i : Fin q) {j : ℕ} (hj : j < (B.l107PeelSurvKs m).length)
     (hsub : ∀ e ∈ B.cells[(B.l107PeelSurvKs m)[j]'hj].edges, e ∈ eList)
-    (hsfs : B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩)
+    (hsfs : B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩)
       (B.refs ((B.l107PeelSurvKs m)[j]'hj)).faceA B.fOpen) :
     l107MarkListMask (l107InnerMaskPref B m q hmq E_ctr eList i j)
       (B.cells[(B.l107PeelSurvKs m)[j]'hj].edges.map (l107ChildEInv eList)) =
@@ -358,18 +358,18 @@ lemma l107InnerMaskPref_succ_pos {G : Graph} {n : ℕ} (B : BandSphere G n)
   by_cases hm : eList[idx]'hidx ∈ B.cells[k].edges
   · rw [ite_eq_left (hmem_iff.mpr hm)]
     have hex : ∃ c ∈ (B.l107PeelSurvKs m).take (j + 1),
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
           eList[idx]'hidx ∈ B.cells[c].edges :=
       ⟨k, by rw [htake]; simp, hsfs, hm⟩
     rw [ite_eq_left (Or.inr hex)]
   · rw [ite_eq_right (fun h => hm (hmem_iff.mp h))]
     have hiff : (eList[idx]'hidx ∈ E_ctr ∨
         ∃ c ∈ (B.l107PeelSurvKs m).take j,
-          B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+          B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
             eList[idx]'hidx ∈ B.cells[c].edges) ↔
       (eList[idx]'hidx ∈ E_ctr ∨
         ∃ c ∈ (B.l107PeelSurvKs m).take (j + 1),
-          B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+          B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
             eList[idx]'hidx ∈ B.cells[c].edges) := by
       rw [htake]
       constructor
@@ -383,7 +383,7 @@ lemma l107InnerMaskPref_succ_pos {G : Graph} {n : ℕ} (B : BandSphere G n)
           · simp only [List.mem_singleton] at hc'; subst hc'; exact absurd h2 hm
     by_cases h : eList[idx]'hidx ∈ E_ctr ∨
         ∃ c ∈ (B.l107PeelSurvKs m).take j,
-          B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+          B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
             eList[idx]'hidx ∈ B.cells[c].edges
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
     · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -391,7 +391,7 @@ lemma l107InnerMaskPref_succ_pos {G : Graph} {n : ℕ} (B : BandSphere G n)
 lemma l107InnerMaskPref_succ_neg {G : Graph} {n : ℕ} (B : BandSphere G n)
     (m q : ℕ) (hmq : m + q ≤ 3 * n) (E_ctr eList : List ℕ)
     (i : Fin q) {j : ℕ} (hj : j < (B.l107PeelSurvKs m).length)
-    (hnsfs : ¬ B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩)
+    (hnsfs : ¬ B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩)
       (B.refs ((B.l107PeelSurvKs m)[j]'hj)).faceA B.fOpen) :
     l107InnerMaskPref B m q hmq E_ctr eList i j =
       l107InnerMaskPref B m q hmq E_ctr eList i (j + 1) := by
@@ -403,11 +403,11 @@ lemma l107InnerMaskPref_succ_neg {G : Graph} {n : ℕ} (B : BandSphere G n)
   intro e _
   have hiff : (e ∈ E_ctr ∨
       ∃ c ∈ (B.l107PeelSurvKs m).take j,
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
           e ∈ B.cells[c].edges) ↔
     (e ∈ E_ctr ∨
       ∃ c ∈ (B.l107PeelSurvKs m).take (j + 1),
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
           e ∈ B.cells[c].edges) := by
     rw [htake]
     constructor
@@ -421,7 +421,7 @@ lemma l107InnerMaskPref_succ_neg {G : Graph} {n : ℕ} (B : BandSphere G n)
         · simp only [List.mem_singleton] at hc'; subst hc'; exact absurd h1 hnsfs
   by_cases h : e ∈ E_ctr ∨
       ∃ c ∈ (B.l107PeelSurvKs m).take j,
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs c).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs c).faceA B.fOpen ∧
           e ∈ B.cells[c].edges
   · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]

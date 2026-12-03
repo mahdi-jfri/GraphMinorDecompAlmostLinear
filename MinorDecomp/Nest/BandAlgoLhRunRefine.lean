@@ -274,7 +274,7 @@ public theorem lhRunRefine_meets {w : ℕ} {p : Program} {fn refineMap : ℕ}
         33 * (letterHandleCropDet idx).ring.outerCells.length +
         33 * (letterHandleCropDet idx).ring.outerCells.length + idx.S.graph.n + idx.S.graph.m +
         11 := by
-    rw [hs0]; omega
+    rw [hs0]; wr_omega
   have hB : hp + (bandRefineMapSpace (lhRunRefAnn idx) +
         bandRefineMapSpace (lhRunRefRect idx st 0)) =
       hp + 4 * (letterHandleCropDet idx).ring.M_out.F +
@@ -282,7 +282,7 @@ public theorem lhRunRefine_meets {w : ℕ} {p : Program} {fn refineMap : ℕ}
         33 * (letterHandleCropDet idx).ring.outerCells.length + idx.S.graph.n + idx.S.graph.m +
         11 + 4 * (lhRcD idx st 0).M_rect.F + 33 * (lhRcD idx st 0).rectCells.length +
         33 * (lhRcD idx st 0).rectCells.length + idx.S.graph.n + idx.S.graph.m + 11 := by
-    rw [hs0, hs10]; omega
+    rw [hs0, hs10]; wr_omega
   sep_apply (show Assn.free hp (lhRunRefineSpace idx st) =
       Assn.free hp (bandRefineMapSpace (lhRunRefAnn idx)) *
       Assn.free (hp + 4 * (letterHandleCropDet idx).ring.M_out.F +
@@ -326,6 +326,6 @@ public theorem lhRunRefine_meets {w : ℕ} {p : Program} {fn refineMap : ℕ}
   sep_entail
   simp only [lhRunRefineCost]
   push_cast
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -53,8 +53,8 @@ variable {G : Graph} {X : LeafCtx} {z c : Fin X.D.k}
 lemma SBDState.Valid.two_le_degree {H : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid H)
     (x : S.ActiveNode) (hx : S.nIsLeaf.getD x.1 0 = 0) : 2 ≤ S.activeTree.degree x := by
   by_contra hlt
-  have := (hV.leaf_flag x).1.mpr (by omega)
-  omega
+  have := (hV.leaf_flag x).1.mpr (by wr_omega)
+  wr_omega
 
 /-- A branching node that is not the top is not the root. -/
 lemma LeafCtx.ne_root_of_isBr {b : Fin X.D.k} (hb : X.IsBr b) (hbz : ¬ X.IsZ b) : b.1 ≠ 0 := by
@@ -129,15 +129,15 @@ theorem starTreeInv_split (hC : X.IsCenter z c) (hN : X.N = G.n + G.m) {b : Fin 
       (arenaOf.set (X.enc (.inr b)) (S'.hTorsoE.getD (2 * S.teNext) 0))
       (Function.update lab S.nodeNext b) := by
   classical
-  set C := B.map (fun i => arenaOf.getD (X.enc i) 0) with hCdef
+  wr_set C := B.map (fun i => arenaOf.getD (X.enc i) 0) with hCdef
   obtain ⟨hV', tCN', tN', π, htC, htN, hπ, hVA', hSO⟩ := isSplitState_valid hI.vA hSp
   have hV : S.Valid (HGraph.ofGraphNat G) := hI.vA.1
-  set tN : S.ActiveNode := ⟨cN, hSp.t_lt, hSp.t_act⟩ with htNdef
+  wr_set tN : S.ActiveNode := ⟨cN, hSp.t_lt, hSp.t_act⟩ with htNdef
   have ht : 2 ≤ S.activeTree.degree tN := hV.two_le_degree tN hI.cN_int
   have hbz : ¬ X.IsZ b := X.not_isZ_of_ne_center hC hb hbc
   have hb0 : b.1 ≠ 0 := X.ne_root_of_isBr hb hbz
   have hcN_ne : cN ≠ S.nodeNext := by
-    have := hV.active_lt cN hSp.t_lt hSp.t_act; omega
+    have := hV.active_lt cN hSp.t_lt hSp.t_act; wr_omega
   have hlt' : cN < S'.capN := hSp.capN_eq ▸ hSp.t_lt
   have hact' : S'.nActive.getD cN 0 = 1 := by rw [hSp.nActive_other cN hcN_ne]; exact hSp.t_act
   have hnode : (⟨cN, hlt', hact'⟩ : S'.ActiveNode) = tN' := Subtype.ext htN.symm
@@ -198,7 +198,7 @@ theorem starTreeInv_split (hC : X.IsCenter z c) (hN : X.N = G.n + G.m) {b : Fin 
     · have hib : i ≠ .inr b := by
         rintro rfl
         have := (hi1.2.2.1 b rfl).2.2
-        omega
+        wr_omega
       have henc : X.enc i ≠ X.enc (.inr b) := fun h =>
         hib (X.enc_injective hi1.1 ⟨hb, hbz⟩ h)
       have hget : (arenaOf.set (X.enc (.inr b)) (S'.hTorsoE.getD (2 * S.teNext) 0)).getD

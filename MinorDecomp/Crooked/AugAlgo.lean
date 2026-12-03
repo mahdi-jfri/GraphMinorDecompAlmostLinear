@@ -37,7 +37,7 @@ theorem flatEdgePairs_length (es : List (ℕ × ℕ)) :
     (flatEdgePairs es).length = 2 * es.length := by
   induction es with
   | nil => simp [flatEdgePairs]
-  | cons e tl ih => simp [flatEdgePairs] at ih ⊢; omega
+  | cons e tl ih => simp [flatEdgePairs] at ih ⊢; wr_omega
 
 theorem flatEdgePairs_append (es₁ es₂ : List (ℕ × ℕ)) :
     flatEdgePairs (es₁ ++ es₂) = flatEdgePairs es₁ ++ flatEdgePairs es₂ := by
@@ -96,12 +96,12 @@ private def copyPrefix (xs : List ℕ) (i : ℕ) : List ℕ :=
 
 private theorem copyPrefix_length {xs : List ℕ} {i : ℕ} (hi : i ≤ xs.length) :
     (copyPrefix xs i).length = xs.length := by
-  simp [copyPrefix]; omega
+  simp [copyPrefix]; wr_omega
 
 private theorem copyPrefix_set {xs : List ℕ} {i : ℕ} (hi : i < xs.length) :
     (copyPrefix xs i).set i (xs[i]'hi) = copyPrefix xs (i + 1) := by
-  have hlen := copyPrefix_length (show i ≤ xs.length by omega)
-  have hlenS := copyPrefix_length (show i + 1 ≤ xs.length by omega)
+  have hlen := copyPrefix_length (show i ≤ xs.length by wr_omega)
+  have hlenS := copyPrefix_length (show i + 1 ≤ xs.length by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjx : j < xs.length := by simp [hlen] at hj; exact hj
@@ -109,13 +109,13 @@ private theorem copyPrefix_set {xs : List ℕ} {i : ℕ} (hi : i < xs.length) :
   by_cases hji : i = j
   · subst hji
     simp only [↓reduceIte, copyPrefix]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_take]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_take]
   · simp only [hji, ↓reduceIte, copyPrefix]
     by_cases hlt : j < i
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_take,
-        List.getElem_append_left (by simp; omega), List.getElem_take]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_replicate,
-        List.getElem_append_right (by simp; omega), List.getElem_replicate]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_take,
+        List.getElem_append_left (by simp; wr_omega), List.getElem_take]
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_replicate,
+        List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
 
 theorem copyAugWords_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some copyAugWords) :
@@ -130,13 +130,13 @@ theorem copyAugWords_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       30 * (xs.length - i) + 15,
       [Assn.list src xs, Assn.list dst (copyPrefix xs i), Assn.tank (dst + xs.length) ro]⟩)
     with v_old
-  · have hlen := copyPrefix_length (show i ≤ xs.length by omega)
+  · have hlen := copyPrefix_length (show i ≤ xs.length by wr_omega)
     sep_run
     rw [copyPrefix_set hhi]
   · have hfull : copyPrefix xs xs.length = xs := by simp [copyPrefix]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold copyAugWordsCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold copyAugWordsCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 3: `writeAugHoriz` and `writeAugVert` -/
 
@@ -183,8 +183,8 @@ private theorem horizRowPrefix_length {gN n r c : ℕ} (hc : c ≤ n - 1) :
   have h1 : ((List.range c).flatMap fun k => [augGridVert gN n r k, augGridVert gN n r (k + 1)]).length = 2 * c := by
     induction c with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [horizRowPrefix, h1]; omega
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [horizRowPrefix, h1]; wr_omega
 
 private theorem horizRowPrefix_set_two {gN n r c : ℕ} (hc : c < n - 1) :
     ((horizRowPrefix gN n r c).set (c + c) (gN + r * n + c)).set (c + c + 1) (gN + r * n + c + 1) =
@@ -192,9 +192,9 @@ private theorem horizRowPrefix_set_two {gN n r c : ℕ} (hc : c < n - 1) :
   have h1 : ∀ k, ((List.range k).flatMap fun i => [augGridVert gN n r i, augGridVert gN n r (i + 1)]).length = 2 * k := by
     intro k; induction k with
     | zero => simp
-    | succ m ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := horizRowPrefix_length (gN := gN) (r := r) (show c ≤ n - 1 by omega)
-  have hlenS := horizRowPrefix_length (gN := gN) (r := r) (show c + 1 ≤ n - 1 by omega)
+    | succ m ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := horizRowPrefix_length (gN := gN) (r := r) (show c ≤ n - 1 by wr_omega)
+  have hlenS := horizRowPrefix_length (gN := gN) (r := r) (show c + 1 ≤ n - 1 by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjr : j < 2 * (n - 1) := by simp [hlen] at hj; exact hj
@@ -206,37 +206,37 @@ private theorem horizRowPrefix_set_two {gN n r c : ℕ} (hc : c < n - 1) :
   by_cases hj2 : c + c + 1 = j
   · subst hj2
     simp only [↓reduceIte, hsplit]
-    rw [List.getElem_append_right (by rw [h1]; omega)]
+    rw [List.getElem_append_right (by rw [h1]; wr_omega)]
     have hidx : c + c + 1 - ((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n r (i + 1)]).length = 1 := by
-      rw [h1]; omega
+      rw [h1]; wr_omega
     rw [List.getElem_append_left (by rw [hidx]; simp)]
     simp only [hidx, List.getElem_cons_succ, List.getElem_cons_zero]
-    simp [augGridVert]; omega
+    simp [augGridVert]; wr_omega
   · by_cases hj1' : c + c = j
     · subst hj1'
       simp only [hj2, ↓reduceIte, hsplit]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : c + c - ((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n r (i + 1)]).length = 0 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       rw [List.getElem_append_left (by rw [hidx]; simp)]
       simp only [hidx, List.getElem_cons_zero]
       simp [augGridVert]
     · simp only [hj2, hj1', ↓reduceIte]
-      have hL : (horizRowPrefix gN n r c)[j]'(by omega) =
+      have hL : (horizRowPrefix gN n r c)[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n r (i + 1)]) ++
-            List.replicate (2 * (n - 1) - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-      have hR : (horizRowPrefix gN n r (c + 1))[j]'(by omega) =
+            List.replicate (2 * (n - 1) - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+      have hR : (horizRowPrefix gN n r (c + 1))[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n r (i + 1)]) ++
             ([augGridVert gN n r c, augGridVert gN n r (c + 1)] ++
               List.replicate (2 * (n - 1) - 2 * (c + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
         simp only [hsplit]
       rw [hL, hR]
       by_cases hlt : j < 2 * c
-      · rw [List.getElem_append_left (by rw [h1]; omega), List.getElem_append_left (by rw [h1]; omega)]
-      · rw [List.getElem_append_right (by rw [h1]; omega), List.getElem_append_right (by rw [h1]; omega),
-          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+      · rw [List.getElem_append_left (by rw [h1]; wr_omega), List.getElem_append_left (by rw [h1]; wr_omega)]
+      · rw [List.getElem_append_right (by rw [h1]; wr_omega), List.getElem_append_right (by rw [h1]; wr_omega),
+          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
         simp
 
 theorem writeAugHorizRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -254,7 +254,7 @@ theorem writeAugHorizRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
       40 * (n - 1 - c) + 20,
       [Assn.list dst (horizRowPrefix gN n r c), Assn.tank (dst + 2 * (n - 1)) ro]⟩)
     with u_old
-  · have hlen := horizRowPrefix_length (gN := gN) (r := r) (show c ≤ n - 1 by omega)
+  · have hlen := horizRowPrefix_length (gN := gN) (r := r) (show c ≤ n - 1 by wr_omega)
     sep_run
     subst hu
     rw [horizRowPrefix_set_two hhi]
@@ -262,7 +262,7 @@ theorem writeAugHorizRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
       simp [horizRowPrefix, augHorizRowWords, flatEdgePairs, List.flatMap_map]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold writeAugHorizRowCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold writeAugHorizRowCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Write all horizontal edges of the `m × n` grid into `dst` by calling `writeAugHorizRow`. -/
 wram_def writeAugHoriz (rowP : ℕ) (gN, m, n, dst) {
@@ -329,14 +329,14 @@ theorem writeAugHoriz_meets {w : ℕ} {p : Program} {f rowP : ℕ} (hw : 1 < 2 ^
        Assn.tank (dst + 2 * (r * (n - 1))) (2 * ((m - r) * (n - 1)) + ro)]⟩)
   · have hrem : 2 * ((m - r) * (n - 1)) + ro =
         2 * (n - 1) + (2 * ((m - (r + 1)) * (n - 1)) + ro) := by
-      have h1 : m - r = (m - (r + 1)) + 1 := by omega
+      have h1 : m - r = (m - (r + 1)) + 1 := by wr_omega
       rw [h1]; ring
     have hmul_le : (r + 1) * n ≤ m * n := Nat.mul_le_mul_right n hhi
     rw [Nat.succ_mul] at hmul_le
     have hmul_e : (r + 1) * (n - 1) ≤ m * (n - 1) := Nat.mul_le_mul_right (n - 1) hhi
     rw [Nat.succ_mul] at hmul_e
     have hsum_e : r * (n - 1) + (m - r) * (n - 1) = m * (n - 1) := by
-      rw [← Nat.add_mul, Nat.add_sub_of_le (by omega)]
+      rw [← Nat.add_mul, Nat.add_sub_of_le (by wr_omega)]
     sep_apply (congrArg (Assn.tank (dst + 2 * (r * (n - 1)))) hrem)
     sep_step from (gN, n, r, 2 * ((m - (r + 1)) * (n - 1)) + ro)
     have hcat : Assn.list dst (horizPrefix gN n r) *
@@ -348,11 +348,11 @@ theorem writeAugHoriz_meets {w : ℕ} {p : Program} {f rowP : ℕ} (hw : 1 < 2 ^
     sep_apply hcat
     have hadd : dst + 2 * (r * (n - 1)) + 2 * (n - 1) = dst + 2 * ((r + 1) * (n - 1)) := by ring
     sep_step -- tmp := 0
-    unfold writeAugHorizRowCost; push_cast; linarith
+    unfold writeAugHorizRowCost; push_cast; wr_linarith
   · sep_apply (congrArg (Assn.list dst) (horizPrefix_eq_flat gN m n))
     simp only [Nat.sub_self, Nat.zero_mul, Nat.mul_zero, Nat.zero_add]
     sep_run
-  · unfold writeAugHorizCost; simp only [Nat.sub_zero]; push_cast; linarith
+  · unfold writeAugHorizCost; simp only [Nat.sub_zero]; push_cast; wr_linarith
 
 /-- Write the vertical edges between row `r` and row `r + 1` (`2 * n` words) into `dst`. -/
 wram_def writeAugVertRow (gN, n, r, dst) {
@@ -396,8 +396,8 @@ private theorem vertRowPrefix_length {gN n r c : ℕ} (hc : c ≤ n) :
   have h1 : ((List.range c).flatMap fun k => [augGridVert gN n r k, augGridVert gN n (r + 1) k]).length = 2 * c := by
     induction c with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [vertRowPrefix, h1]; omega
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [vertRowPrefix, h1]; wr_omega
 
 private theorem vertRowPrefix_set_two {gN n r c : ℕ} (hc : c < n) :
     ((vertRowPrefix gN n r c).set (c + c) (gN + r * n + c)).set (c + c + 1) (gN + r * n + c + n) =
@@ -405,9 +405,9 @@ private theorem vertRowPrefix_set_two {gN n r c : ℕ} (hc : c < n) :
   have h1 : ∀ k, ((List.range k).flatMap fun i => [augGridVert gN n r i, augGridVert gN n (r + 1) i]).length = 2 * k := by
     intro k; induction k with
     | zero => simp
-    | succ m ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := vertRowPrefix_length (gN := gN) (r := r) (show c ≤ n by omega)
-  have hlenS := vertRowPrefix_length (gN := gN) (r := r) (show c + 1 ≤ n by omega)
+    | succ m ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := vertRowPrefix_length (gN := gN) (r := r) (show c ≤ n by wr_omega)
+  have hlenS := vertRowPrefix_length (gN := gN) (r := r) (show c + 1 ≤ n by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjr : j < 2 * n := by simp [hlen] at hj; exact hj
@@ -419,44 +419,44 @@ private theorem vertRowPrefix_set_two {gN n r c : ℕ} (hc : c < n) :
   by_cases hj2 : c + c + 1 = j
   · subst hj2
     simp only [↓reduceIte, hsplit]
-    rw [List.getElem_append_right (by rw [h1]; omega)]
+    rw [List.getElem_append_right (by rw [h1]; wr_omega)]
     have hidx : c + c + 1 - ((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n (r + 1) i]).length = 1 := by
-      rw [h1]; omega
+      rw [h1]; wr_omega
     rw [List.getElem_append_left (by rw [hidx]; simp)]
     simp only [hidx, List.getElem_cons_succ, List.getElem_cons_zero]
-    simp [augGridVert, Nat.succ_mul]; omega
+    simp [augGridVert, Nat.succ_mul]; wr_omega
   · by_cases hj1' : c + c = j
     · subst hj1'
       simp only [hj2, ↓reduceIte, hsplit]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : c + c - ((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n (r + 1) i]).length = 0 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       rw [List.getElem_append_left (by rw [hidx]; simp)]
       simp only [hidx, List.getElem_cons_zero]
       simp [augGridVert]
     · simp only [hj2, hj1', ↓reduceIte]
-      have hL : (vertRowPrefix gN n r c)[j]'(by omega) =
+      have hL : (vertRowPrefix gN n r c)[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n (r + 1) i]) ++
-            List.replicate (2 * n - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-      have hR : (vertRowPrefix gN n r (c + 1))[j]'(by omega) =
+            List.replicate (2 * n - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+      have hR : (vertRowPrefix gN n r (c + 1))[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN n r i, augGridVert gN n (r + 1) i]) ++
             ([augGridVert gN n r c, augGridVert gN n (r + 1) c] ++
               List.replicate (2 * n - 2 * (c + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
         simp only [hsplit]
       rw [hL, hR]
       by_cases hlt : j < 2 * c
-      · rw [List.getElem_append_left (by rw [h1]; omega), List.getElem_append_left (by rw [h1]; omega)]
-      · rw [List.getElem_append_right (by rw [h1]; omega), List.getElem_append_right (by rw [h1]; omega),
-          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+      · rw [List.getElem_append_left (by rw [h1]; wr_omega), List.getElem_append_left (by rw [h1]; wr_omega)]
+      · rw [List.getElem_append_right (by rw [h1]; wr_omega), List.getElem_append_right (by rw [h1]; wr_omega),
+          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
         simp
 
 theorem writeAugVertRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some writeAugVertRow) :
     Meets w p f ((writeAugVertRowSpec w).withCost fun x _ => writeAugVertRowCost x.2.1) := by
   sep_enter ⟨gN, n, r, ro⟩ with hbfit hdfit
-  have hrn : r * n + n + n = (r + 2) * n := by rw [Nat.add_mul]; omega
+  have hrn : r * n + n + n = (r + 2) * n := by rw [Nat.add_mul]; wr_omega
   sep_step -- base := gN + r * n
   sep_apply Assn.tank_take dst (2 * n) ro
   sep_apply (show Assn.list dst (List.replicate (2 * n) 0) =
@@ -467,7 +467,7 @@ theorem writeAugVertRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       40 * (n - c) + 20,
       [Assn.list dst (vertRowPrefix gN n r c), Assn.tank (dst + 2 * n) ro]⟩)
     with u_old
-  · have hlen := vertRowPrefix_length (gN := gN) (r := r) (show c ≤ n by omega)
+  · have hlen := vertRowPrefix_length (gN := gN) (r := r) (show c ≤ n by wr_omega)
     sep_run
     subst hu
     rw [vertRowPrefix_set_two hhi]
@@ -475,7 +475,7 @@ theorem writeAugVertRow_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       simp [vertRowPrefix, augVertRowWords, flatEdgePairs, List.flatMap_map]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold writeAugVertRowCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold writeAugVertRowCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Write all vertical edges of the `m × n` grid into `dst` by calling `writeAugVertRow`. -/
 wram_def writeAugVert (rowP : ℕ) (gN, m, n, dst) {
@@ -548,13 +548,13 @@ theorem writeAugVert_meets {w : ℕ} {p : Program} {f rowP : ℕ} (hw : 1 < 2 ^ 
        Assn.tank (dst + 2 * (r * n)) (2 * ((m - 1 - r) * n) + ro)]⟩)
   · have hrem : 2 * ((m - 1 - r) * n) + ro =
         2 * n + (2 * ((m - 1 - (r + 1)) * n) + ro) := by
-      have h1 : m - 1 - r = (m - 1 - (r + 1)) + 1 := by omega
+      have h1 : m - 1 - r = (m - 1 - (r + 1)) + 1 := by wr_omega
       rw [h1]; ring
-    have hmul_le : (r + 2) * n ≤ m * n := Nat.mul_le_mul_right n (by omega)
+    have hmul_le : (r + 2) * n ≤ m * n := Nat.mul_le_mul_right n (by wr_omega)
     have hmul_e : (r + 1) * n ≤ (m - 1) * n := Nat.mul_le_mul_right n hhi
     rw [Nat.succ_mul] at hmul_e
     have hsum_e : r * n + (m - 1 - r) * n = (m - 1) * n := by
-      rw [← Nat.add_mul, Nat.add_sub_of_le (by omega)]
+      rw [← Nat.add_mul, Nat.add_sub_of_le (by wr_omega)]
     sep_apply (congrArg (Assn.tank (dst + 2 * (r * n))) hrem)
     sep_step from (gN, n, r, 2 * ((m - 1 - (r + 1)) * n) + ro)
     have hcat : Assn.list dst (vertPrefix gN n r) *
@@ -566,17 +566,17 @@ theorem writeAugVert_meets {w : ℕ} {p : Program} {f rowP : ℕ} (hw : 1 < 2 ^ 
     sep_apply hcat
     have hadd : dst + 2 * (r * n) + 2 * n = dst + 2 * ((r + 1) * n) := by ring
     sep_step -- tmp := 0
-    unfold writeAugVertRowCost; push_cast; linarith
+    unfold writeAugVertRowCost; push_cast; wr_linarith
   · sep_apply (congrArg (Assn.list dst) (vertPrefix_eq_flat gN m n))
     simp only [Nat.sub_self, Nat.zero_mul, Nat.mul_zero, Nat.zero_add]
     sep_run
   · unfold writeAugVertCost; simp only [Nat.sub_zero]
     have hle : (m - 1) * (50 * n + 109) ≤ m * (50 * n + 115) :=
-      Nat.mul_le_mul (by omega) (by omega)
+      Nat.mul_le_mul (by wr_omega) (by wr_omega)
     have hleZ : (((m - 1) * (50 * n + 109) : ℕ) : ℤ) ≤ ((m * (50 * n + 115) : ℕ) : ℤ) :=
       Int.ofNat_le.mpr hle
-    have hcast : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by omega
-    push_cast at hleZ ⊢; rw [hcast] at hleZ ⊢; linarith
+    have hcast : ((m - 1 : ℕ) : ℤ) = (m : ℤ) - 1 := by wr_omega
+    push_cast at hleZ ⊢; rw [hcast] at hleZ ⊢; wr_linarith
 
 /-! ## Section 4: `writeAugTermEdges`, `writeAugBotEdges`, and `writeAugTerms` -/
 
@@ -614,8 +614,8 @@ private theorem termEdgesPrefix_length {gN m n r : ℕ} (hr : r ≤ m) :
   have h1 : ((List.range r).flatMap fun k => [augTermVert gN m n k, augGridVert gN n k 0]).length = 2 * r := by
     induction r with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [termEdgesPrefix, h1]; omega
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [termEdgesPrefix, h1]; wr_omega
 
 private theorem termEdgesPrefix_set_two {gN m n r : ℕ} (hr : r < m) :
     ((termEdgesPrefix gN m n r).set (r + r) (gN + m * n + r)).set (r + r + 1) (gN + r * n) =
@@ -623,9 +623,9 @@ private theorem termEdgesPrefix_set_two {gN m n r : ℕ} (hr : r < m) :
   have h1 : ∀ k, ((List.range k).flatMap fun i => [augTermVert gN m n i, augGridVert gN n i 0]).length = 2 * k := by
     intro k; induction k with
     | zero => simp
-    | succ s ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := termEdgesPrefix_length (gN := gN) (n := n) (show r ≤ m by omega)
-  have hlenS := termEdgesPrefix_length (gN := gN) (n := n) (show r + 1 ≤ m by omega)
+    | succ s ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := termEdgesPrefix_length (gN := gN) (n := n) (show r ≤ m by wr_omega)
+  have hlenS := termEdgesPrefix_length (gN := gN) (n := n) (show r + 1 ≤ m by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjr : j < 2 * m := by simp [hlen] at hj; exact hj
@@ -637,37 +637,37 @@ private theorem termEdgesPrefix_set_two {gN m n r : ℕ} (hr : r < m) :
   by_cases hj2 : r + r + 1 = j
   · subst hj2
     simp only [↓reduceIte, hsplit]
-    rw [List.getElem_append_right (by rw [h1]; omega)]
+    rw [List.getElem_append_right (by rw [h1]; wr_omega)]
     have hidx : r + r + 1 - ((List.range r).flatMap fun i => [augTermVert gN m n i, augGridVert gN n i 0]).length = 1 := by
-      rw [h1]; omega
+      rw [h1]; wr_omega
     rw [List.getElem_append_left (by rw [hidx]; simp)]
     simp only [hidx, List.getElem_cons_succ, List.getElem_cons_zero]
     simp [augGridVert]
   · by_cases hj1' : r + r = j
     · subst hj1'
       simp only [hj2, ↓reduceIte, hsplit]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : r + r - ((List.range r).flatMap fun i => [augTermVert gN m n i, augGridVert gN n i 0]).length = 0 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       rw [List.getElem_append_left (by rw [hidx]; simp)]
       simp only [hidx, List.getElem_cons_zero]
       simp [augTermVert]
     · simp only [hj2, hj1', ↓reduceIte]
-      have hL : (termEdgesPrefix gN m n r)[j]'(by omega) =
+      have hL : (termEdgesPrefix gN m n r)[j]'(by wr_omega) =
           (((List.range r).flatMap fun i => [augTermVert gN m n i, augGridVert gN n i 0]) ++
-            List.replicate (2 * m - 2 * r) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-      have hR : (termEdgesPrefix gN m n (r + 1))[j]'(by omega) =
+            List.replicate (2 * m - 2 * r) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+      have hR : (termEdgesPrefix gN m n (r + 1))[j]'(by wr_omega) =
           (((List.range r).flatMap fun i => [augTermVert gN m n i, augGridVert gN n i 0]) ++
             ([augTermVert gN m n r, augGridVert gN n r 0] ++
               List.replicate (2 * m - 2 * (r + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
         simp only [hsplit]
       rw [hL, hR]
       by_cases hlt : j < 2 * r
-      · rw [List.getElem_append_left (by rw [h1]; omega), List.getElem_append_left (by rw [h1]; omega)]
-      · rw [List.getElem_append_right (by rw [h1]; omega), List.getElem_append_right (by rw [h1]; omega),
-          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+      · rw [List.getElem_append_left (by rw [h1]; wr_omega), List.getElem_append_left (by rw [h1]; wr_omega)]
+      · rw [List.getElem_append_right (by rw [h1]; wr_omega), List.getElem_append_right (by rw [h1]; wr_omega),
+          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
         simp
 
 theorem writeAugTermEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -683,16 +683,16 @@ theorem writeAugTermEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
       r ≤ m,
       40 * (m - r) + 20,
       [Assn.list dst (termEdgesPrefix gN m n r), Assn.tank (dst + 2 * m) ro]⟩)
-  · have hlen := termEdgesPrefix_length (gN := gN) (n := n) (show r ≤ m by omega)
-    have hmul : r * n ≤ m * n := Nat.mul_le_mul_right n (by omega)
+  · have hlen := termEdgesPrefix_length (gN := gN) (n := n) (show r ≤ m by wr_omega)
+    have hmul : r * n ≤ m * n := Nat.mul_le_mul_right n (by wr_omega)
     sep_run
     rw [termEdgesPrefix_set_two hhi]
   · have hfull : termEdgesPrefix gN m n m = flatEdgePairs (augTermEdges gN m n) := by
-      have hn0 : 0 < n := by omega
+      have hn0 : 0 < n := by wr_omega
       simp [termEdgesPrefix, augTermEdges, hn0, flatEdgePairs, List.flatMap_map]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold writeAugTermEdgesCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold writeAugTermEdgesCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Write the `n` bottom attachment edges (`2 * n` words) at `dst` (for `1 ≤ m`). -/
 wram_def writeAugBotEdges (gN, n, sitesPtr, dst) {
@@ -730,8 +730,8 @@ private theorem botEdgesPrefix_length {gN : ℕ} {sites : List ℕ} {c : ℕ} (h
   have h1 : ((List.range c).flatMap fun k => [augGridVert gN sites.length 0 k, sites.getD k 0]).length = 2 * c := by
     induction c with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [botEdgesPrefix]; omega
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [botEdgesPrefix]; wr_omega
 
 private theorem botEdgesPrefix_set_two {gN : ℕ} {sites : List ℕ} {c : ℕ} (hc : c < sites.length) :
     ((botEdgesPrefix gN sites c).set (c + c) (gN + c)).set (c + c + 1) (sites[c]'hc) =
@@ -739,9 +739,9 @@ private theorem botEdgesPrefix_set_two {gN : ℕ} {sites : List ℕ} {c : ℕ} (
   have h1 : ∀ k, ((List.range k).flatMap fun i => [augGridVert gN sites.length 0 i, sites.getD i 0]).length = 2 * k := by
     intro k; induction k with
     | zero => simp
-    | succ s ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := botEdgesPrefix_length (gN := gN) (sites := sites) (show c ≤ sites.length by omega)
-  have hlenS := botEdgesPrefix_length (gN := gN) (sites := sites) (show c + 1 ≤ sites.length by omega)
+    | succ s ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := botEdgesPrefix_length (gN := gN) (sites := sites) (show c ≤ sites.length by wr_omega)
+  have hlenS := botEdgesPrefix_length (gN := gN) (sites := sites) (show c + 1 ≤ sites.length by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjr : j < 2 * sites.length := by simp [hlen] at hj; exact hj
@@ -753,36 +753,36 @@ private theorem botEdgesPrefix_set_two {gN : ℕ} {sites : List ℕ} {c : ℕ} (
   by_cases hj2 : c + c + 1 = j
   · subst hj2
     simp only [↓reduceIte, hsplit]
-    rw [List.getElem_append_right (by rw [h1]; omega)]
+    rw [List.getElem_append_right (by rw [h1]; wr_omega)]
     have hidx : c + c + 1 - ((List.range c).flatMap fun i => [augGridVert gN sites.length 0 i, sites.getD i 0]).length = 1 := by
-      rw [h1]; omega
+      rw [h1]; wr_omega
     rw [List.getElem_append_left (by rw [hidx]; simp)]
     simp only [hidx, List.getElem_cons_succ, List.getElem_cons_zero, List.getD_eq_getElem sites 0 hc]
   · by_cases hj1' : c + c = j
     · subst hj1'
       simp only [hj2, ↓reduceIte, hsplit]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : c + c - ((List.range c).flatMap fun i => [augGridVert gN sites.length 0 i, sites.getD i 0]).length = 0 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       rw [List.getElem_append_left (by rw [hidx]; simp)]
       simp only [hidx, List.getElem_cons_zero]
       simp [augGridVert]
     · simp only [hj2, hj1', ↓reduceIte]
-      have hL : (botEdgesPrefix gN sites c)[j]'(by omega) =
+      have hL : (botEdgesPrefix gN sites c)[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN sites.length 0 i, sites.getD i 0]) ++
-            List.replicate (2 * sites.length - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-      have hR : (botEdgesPrefix gN sites (c + 1))[j]'(by omega) =
+            List.replicate (2 * sites.length - 2 * c) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+      have hR : (botEdgesPrefix gN sites (c + 1))[j]'(by wr_omega) =
           (((List.range c).flatMap fun i => [augGridVert gN sites.length 0 i, sites.getD i 0]) ++
             ([augGridVert gN sites.length 0 c, sites.getD c 0] ++
               List.replicate (2 * sites.length - 2 * (c + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
         simp only [hsplit]
       rw [hL, hR]
       by_cases hlt : j < 2 * c
-      · rw [List.getElem_append_left (by rw [h1]; omega), List.getElem_append_left (by rw [h1]; omega)]
-      · rw [List.getElem_append_right (by rw [h1]; omega), List.getElem_append_right (by rw [h1]; omega),
-          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+      · rw [List.getElem_append_left (by rw [h1]; wr_omega), List.getElem_append_left (by rw [h1]; wr_omega)]
+      · rw [List.getElem_append_right (by rw [h1]; wr_omega), List.getElem_append_right (by rw [h1]; wr_omega),
+          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
         simp
 
 theorem writeAugBotEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -799,15 +799,15 @@ theorem writeAugBotEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
       [Assn.list sitesPtr sites, Assn.list dst (botEdgesPrefix gN sites c),
        Assn.tank (dst + 2 * sites.length) ro]⟩)
     with s_old
-  · have hlen := botEdgesPrefix_length (gN := gN) (sites := sites) (show c ≤ sites.length by omega)
+  · have hlen := botEdgesPrefix_length (gN := gN) (sites := sites) (show c ≤ sites.length by wr_omega)
     sep_run
     rw [botEdgesPrefix_set_two hhi]
   · have hfull : botEdgesPrefix gN sites sites.length = flatEdgePairs (augBotEdges gN m sites) := by
-      have hm0 : 0 < m := by omega
+      have hm0 : 0 < m := by wr_omega
       simp [botEdgesPrefix, augBotEdges, hm0, flatEdgePairs, List.flatMap_map]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold writeAugBotEdgesCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold writeAugBotEdgesCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Write the `m` row terminals `augTerminals S m` at `dst`. -/
 wram_def writeAugTerms (gN, m, n, dst) {
@@ -837,12 +837,12 @@ private def termsPrefix (gN m n r : ℕ) : List ℕ :=
 
 private theorem termsPrefix_length {gN m n r : ℕ} (hr : r ≤ m) :
     (termsPrefix gN m n r).length = m := by
-  simp [termsPrefix]; omega
+  simp [termsPrefix]; wr_omega
 
 private theorem termsPrefix_set {gN m n r : ℕ} (hr : r < m) :
     (termsPrefix gN m n r).set r (gN + m * n + r) = termsPrefix gN m n (r + 1) := by
-  have hlen := termsPrefix_length (gN := gN) (n := n) (show r ≤ m by omega)
-  have hlenS := termsPrefix_length (gN := gN) (n := n) (show r + 1 ≤ m by omega)
+  have hlen := termsPrefix_length (gN := gN) (n := n) (show r ≤ m by wr_omega)
+  have hlenS := termsPrefix_length (gN := gN) (n := n) (show r + 1 ≤ m by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjm : j < m := by simp [hlen] at hj; exact hj
@@ -854,10 +854,10 @@ private theorem termsPrefix_set {gN m n r : ℕ} (hr : r < m) :
     rfl
   · simp only [hrj, ↓reduceIte, termsPrefix]
     by_cases hlt : j < r
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_map, List.getElem_range,
-        List.getElem_append_left (by simp; omega), List.getElem_map, List.getElem_range]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_replicate,
-        List.getElem_append_right (by simp; omega), List.getElem_replicate]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_map, List.getElem_range,
+        List.getElem_append_left (by simp; wr_omega), List.getElem_map, List.getElem_range]
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_replicate,
+        List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
 
 theorem writeAugTerms_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some writeAugTerms) :
@@ -872,14 +872,14 @@ theorem writeAugTerms_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       r ≤ m,
       30 * (m - r) + 15,
       [Assn.list dst (termsPrefix S.graph.n m S.sites.length r), Assn.tank (dst + m) ro]⟩)
-  · have hlen := termsPrefix_length (gN := S.graph.n) (n := S.sites.length) (show r ≤ m by omega)
+  · have hlen := termsPrefix_length (gN := S.graph.n) (n := S.sites.length) (show r ≤ m by wr_omega)
     sep_run
     rw [termsPrefix_set hhi]
   · have hfull : termsPrefix S.graph.n m S.sites.length m = augTerminals S m := by
       simp [termsPrefix, augTerminals]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold writeAugTermsCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold writeAugTermsCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 5: `buildAugGrid` -/
 
@@ -938,17 +938,17 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
     (hterms : Meets w p termsP ((writeAugTermsSpec w).withCost fun x _ => writeAugTermsCost x.2.1)) :
     Meets w p f ((buildAugGridSpec w).withCost fun x _ => buildAugGridCost x.1 x.2.1) := by
   sep_enter ⟨S, m, ro⟩ with hm1 hn1 hNfit hMfit hsfit hgfit
-  set gN := S.graph.n
-  set gM := S.graph.m
-  set n := S.sites.length
+  wr_set gN := S.graph.n
+  wr_set gM := S.graph.m
+  wr_set n := S.sites.length
   have haugN : (augGridGraph S m).n = gN + m * n + m := rfl
   have haugM : (augGridGraph S m).m = gM + m * (n - 1) + (m - 1) * n + m + n := by
-    have hm0 : 0 < m := by omega
-    have hn0 : 0 < S.sites.length := by omega
+    have hm0 : 0 < m := by wr_omega
+    have hn0 : 0 < S.sites.length := by wr_omega
     rw [augGridGraph_m S m]; simp [hm0, hn0, gM, n]
   have helen : (augGridGraph S m).encode.length =
       2 + 2 * gM + 2 * (m * (n - 1)) + 2 * ((m - 1) * n) + 2 * m + 2 * n := by
-    rw [augGridGraph_encode_length, haugM]; omega
+    rw [augGridGraph_encode_length, haugM]; wr_omega
   have hflat_len : (flatEdgePairs S.graph.edges).length = 2 * gM := flatEdgePairs_length S.graph.edges
   have hs_split : Assn.list sPtr S.encode =
       (sPtr ↦ gN) * (sPtr + 1 ↦ gM) *
@@ -958,12 +958,12 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
     rw [society_encode_split, Assn.list_append, Assn.list_append, Assn.list_append]
     simp only [Assn.list_cons, Assn.list_nil, List.length_append, List.length_cons, List.length_nil,
       hflat_len, gN, gM, n, mul_one, mul_assoc]
-    have h1 : sPtr + (0 + 1 + 1) = sPtr + 2 := by omega
-    have h2 : sPtr + (0 + 1 + 1 + 2 * S.graph.m) = sPtr + 2 + 2 * S.graph.m := by omega
-    have h3 : sPtr + (0 + 1 + 1 + 2 * S.graph.m + (0 + 1)) = sPtr + 2 + 2 * S.graph.m + 1 := by omega
+    have h1 : sPtr + (0 + 1 + 1) = sPtr + 2 := by wr_omega
+    have h2 : sPtr + (0 + 1 + 1 + 2 * S.graph.m) = sPtr + 2 + 2 * S.graph.m := by wr_omega
+    have h3 : sPtr + (0 + 1 + 1 + 2 * S.graph.m + (0 + 1)) = sPtr + 2 + 2 * S.graph.m + 1 := by wr_omega
     rw [h1, h2, h3]
   have hs_len : S.encode.length = 2 + 2 * gM + 1 + n := by
-    rw [society_encode_split]; simp [hflat_len, n]; omega
+    rw [society_encode_split]; simp [hflat_len, n]; wr_omega
   sep_apply hs_split
   sep_step -- gN := mem[sPtr]
   sep_step -- gM := mem[sPtr + 1]
@@ -973,7 +973,7 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
   sep_step -- augM := ...
   have hsp_eq : buildAugGridSpace S m + ro =
       2 + (2 * gM + (2 * (m * (n - 1)) + (2 * ((m - 1) * n) + (2 * m + (2 * n + (m + ro)))))) := by
-    unfold buildAugGridSpace; omega
+    unfold buildAugGridSpace; wr_omega
   sep_apply (congrArg (Assn.tank gOut) hsp_eq)
   sep_apply Assn.tank_take gOut 2 _
   sep_apply (show Assn.list gOut (List.replicate 2 0) = (gOut ↦ 0) * (gOut + 1 ↦ 0) by
@@ -987,7 +987,7 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
   sep_step from (gN, m, n, 2 * n + (m + ro))
   have hgn_lt : gN + S.sites.length < 2 ^ w := by
     have h1 : 1 * n ≤ m * n := Nat.mul_le_mul_right n hm1
-    omega
+    wr_omega
   sep_step from (gN, m, S.sites, m + ro)
   sep_step from (S, m, ro)
   -- Reassemble `S.encode` and `(augGridGraph S m).encode`!
@@ -1001,31 +1001,31 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
       Assn.list (gOut + 2 + 2 * gM + 2 * (m * (n - 1)) + 2 * ((m - 1) * n) + 2 * m)
         (flatEdgePairs (augBotEdges gN m S.sites)) =
       Assn.list gOut (augGridGraph S m).encode := by
-    have hn0 : 0 < S.sites.length := by omega
+    have hn0 : 0 < S.sites.length := by wr_omega
     rw [augGridGraph_encode_eq S m, haugN, haugM]
     simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, List.length_append,
       List.length_cons, List.length_nil, flatEdgePairs_length, augHorizEdges_length,
       augVertEdges_length, augTermEdges, hn0, ↓reduceIte, List.length_map, List.length_range,
       gN, gM, n, mul_one, mul_assoc]
-    have h1 : gOut + (0 + 1 + 1) = gOut + 2 := by omega
-    have h2 : gOut + (0 + 1 + 1 + 2 * S.graph.edges.length) = gOut + 2 + 2 * S.graph.edges.length := by omega
+    have h1 : gOut + (0 + 1 + 1) = gOut + 2 := by wr_omega
+    have h2 : gOut + (0 + 1 + 1 + 2 * S.graph.edges.length) = gOut + 2 + 2 * S.graph.edges.length := by wr_omega
     have h3 : gOut + (0 + 1 + 1 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1))) =
-        gOut + 2 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) := by omega
+        gOut + 2 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) := by wr_omega
     have h4 : gOut + (0 + 1 + 1 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) +
         2 * ((m - 1) * S.sites.length)) =
         gOut + 2 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) +
-        2 * ((m - 1) * S.sites.length) := by omega
+        2 * ((m - 1) * S.sites.length) := by wr_omega
     have h5 : gOut + (0 + 1 + 1 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) +
         2 * ((m - 1) * S.sites.length) + 2 * m) =
         gOut + 2 + 2 * S.graph.edges.length + 2 * (m * (S.sites.length - 1)) +
-        2 * ((m - 1) * S.sites.length) + 2 * m := by omega
+        2 * ((m - 1) * S.sites.length) + 2 * m := by wr_omega
     simp only [Graph.m, h1, h2, h3, h4, h5]
   have hp1_eq : p1 = gOut + 2 + 2 * gM := by rw [hp1, hflat_len]
   have hp2_eq : p2 = gOut + 2 + 2 * gM + 2 * (m * (n - 1)) := by rw [hp2, hp1_eq]
   have hp3_eq : p3 = gOut + 2 + 2 * gM + 2 * (m * (n - 1)) + 2 * ((m - 1) * n) := by rw [hp3, hp2_eq]
   have hp4_eq : p4 = gOut + 2 + 2 * gM + 2 * (m * (n - 1)) + 2 * ((m - 1) * n) + 2 * m := by rw [hp4, hp3_eq]
-  have hxOut_eq : xOut = gOut + (augGridGraph S m).encode.length := by rw [hxOut, hp4_eq]; omega
-  have hend_eq : xOut + m = gOut + buildAugGridSpace S m := by unfold buildAugGridSpace; omega
+  have hxOut_eq : xOut = gOut + (augGridGraph S m).encode.length := by rw [hxOut, hp4_eq]; wr_omega
+  have hend_eq : xOut + m = gOut + buildAugGridSpace S m := by unfold buildAugGridSpace; wr_omega
   rw [hp1_eq, hp2_eq, hp3_eq, hp4_eq] at *
   sep_apply haug_cat
   sep_apply (congrArg (fun a => Assn.list a (augTerminals S m)) hxOut_eq)
@@ -1036,7 +1036,7 @@ theorem buildAugGrid_meets {w : ℕ} {p : Program} {f copyP horizP vertP termEP 
     writeAugTermEdgesCost writeAugBotEdgesCost writeAugTermsCost
   rw [hflat_len]
   dsimp only [gM, n]
-  push_cast; linarith
+  push_cast; wr_linarith
 
 /-! ## Section 6: `emitRotCrookedPerm`, `genRotCrookedShift`, and `genRotCrookedMatchings` -/
 
@@ -1094,20 +1094,20 @@ private theorem rotPairsPrefix_length {u s i : ℕ} (π : List ℕ) (hi : i ≤ 
   have h1 : ((List.range i).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]).length = 2 * i := by
     induction i with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [rotPairsPrefix]; omega
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [rotPairsPrefix]; wr_omega
 
 private theorem rotPairsPrefix_set_two {u s i : ℕ} (π : List ℕ) (hi : i < u) :
     ((rotPairsPrefix u s π i).set (i + i) ((s + i) % (u + u))).set (i + i + 1)
       ((s + u + π.getD i 0) % (u + u)) = rotPairsPrefix u s π (i + 1) := by
-  have h2u : u + u = 2 * u := by omega
+  have h2u : u + u = 2 * u := by wr_omega
   rw [h2u]
   have h1 : ∀ m, ((List.range m).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]).length = 2 * m := by
     intro m; induction m with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := rotPairsPrefix_length (u := u) (s := s) π (show i ≤ u by omega)
-  have hlenS := rotPairsPrefix_length (u := u) (s := s) π (show i + 1 ≤ u by omega)
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := rotPairsPrefix_length (u := u) (s := s) π (show i ≤ u by wr_omega)
+  have hlenS := rotPairsPrefix_length (u := u) (s := s) π (show i + 1 ≤ u by wr_omega)
   apply List.ext_getElem (by simp [hlen, hlenS])
   intro j hj _
   have hjr : j < 2 * u := by simp [hlen] at hj; exact hj
@@ -1119,35 +1119,35 @@ private theorem rotPairsPrefix_set_two {u s i : ℕ} (π : List ℕ) (hi : i < u
   by_cases hj2 : i + i + 1 = j
   · subst hj2
     simp only [↓reduceIte, hsplit]
-    rw [List.getElem_append_right (by rw [h1]; omega)]
+    rw [List.getElem_append_right (by rw [h1]; wr_omega)]
     have hidx : i + i + 1 - ((List.range i).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]).length = 1 := by
-      rw [h1]; omega
+      rw [h1]; wr_omega
     rw [List.getElem_append_left (by rw [hidx]; simp)]
     simp only [hidx, List.getElem_cons_succ, List.getElem_cons_zero]
   · by_cases hj1' : i + i = j
     · subst hj1'
       simp only [hj2, ↓reduceIte, hsplit]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : i + i - ((List.range i).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]).length = 0 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       rw [List.getElem_append_left (by rw [hidx]; simp)]
       simp only [hidx, List.getElem_cons_zero]
     · simp only [hj2, hj1', ↓reduceIte]
-      have hL : (rotPairsPrefix u s π i)[j]'(by omega) =
+      have hL : (rotPairsPrefix u s π i)[j]'(by wr_omega) =
           (((List.range i).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]) ++
-            List.replicate (2 * u - 2 * i) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-      have hR : (rotPairsPrefix u s π (i + 1))[j]'(by omega) =
+            List.replicate (2 * u - 2 * i) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+      have hR : (rotPairsPrefix u s π (i + 1))[j]'(by wr_omega) =
           (((List.range i).flatMap fun k => [(s + k) % (2 * u), (s + u + π.getD k 0) % (2 * u)]) ++
             ([(s + i) % (2 * u), (s + u + π.getD i 0) % (2 * u)] ++
               List.replicate (2 * u - 2 * (i + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
         simp only [hsplit]
       rw [hL, hR]
       by_cases hlt : j < 2 * i
-      · rw [List.getElem_append_left (by rw [h1]; omega), List.getElem_append_left (by rw [h1]; omega)]
-      · rw [List.getElem_append_right (by rw [h1]; omega), List.getElem_append_right (by rw [h1]; omega),
-          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+      · rw [List.getElem_append_left (by rw [h1]; wr_omega), List.getElem_append_left (by rw [h1]; wr_omega)]
+      · rw [List.getElem_append_right (by rw [h1]; wr_omega), List.getElem_append_right (by rw [h1]; wr_omega),
+          List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
         simp
 
 theorem emitRotCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -1156,39 +1156,39 @@ theorem emitRotCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
   sep_enter ⟨u, s, π, ro⟩ with hu1 hsu hπ h3u hofit
   have hπlen : π.length = u := hπ.length_eq.trans List.length_range
   have hπlt : ∀ i < u, π.getD i 0 < u := fun i hi => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.mem_range.mp (hπ.subset (List.getElem_mem _))
-  have hget0 : π[0]'(by omega) = π.getD 0 0 := (List.getD_eq_getElem _ _ _).symm
-  have hgetl : π[u - 1]'(by omega) = π.getD (u - 1) 0 := (List.getD_eq_getElem _ _ _).symm
+  have hget0 : π[0]'(by wr_omega) = π.getD 0 0 := (List.getD_eq_getElem _ _ _).symm
+  have hgetl : π[u - 1]'(by wr_omega) = π.getD (u - 1) 0 := (List.getD_eq_getElem _ _ _).symm
   sep_step -- p0 := mem[pPtr + 0]
   sep_step -- pl := mem[pPtr + (u - 1)]
   subst hpl
   sep_step -- if p0 == u - 1
   · have hnot : ¬ (π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0) := by
-      have h0 : π[0]'(by omega) = u - 1 := by simpa using hcond
+      have h0 : π[0]'(by wr_omega) = u - 1 := by simpa using hcond
       rw [hget0] at h0; exact fun h => h.1 h0
     have hem : (if π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0 then
         encPairs (rotPermToPairs u s π) else []) = [] := ite_eq_right hnot
     sep_step
     · rw [hem]; simp only [List.length_nil, Nat.add_zero, Nat.sub_zero, Assn.list_nil, one_mul]
-      sep_entail; unfold emitRotCrookedPermCost; push_cast; omega
+      sep_entail; unfold emitRotCrookedPermCost; push_cast; wr_omega
     · rw [hem]; simp
   · sep_step -- if pl == 0
     · have hnot : ¬ (π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0) := by
-        have hl : π[u - 1]'(by omega) = 0 := by
-          have hsub : pPtr + (u - 1) - pPtr = u - 1 := by omega
+        have hl : π[u - 1]'(by wr_omega) = 0 := by
+          have hsub : pPtr + (u - 1) - pPtr = u - 1 := by wr_omega
           simpa [hsub] using hcond_1
         rw [hgetl] at hl; exact fun h => h.2 hl
       have hem : (if π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0 then
           encPairs (rotPermToPairs u s π) else []) = [] := ite_eq_right hnot
       sep_step
       · rw [hem]; simp only [List.length_nil, Nat.add_zero, Nat.sub_zero, Assn.list_nil, one_mul]
-        sep_entail; unfold emitRotCrookedPermCost; push_cast; omega
+        sep_entail; unfold emitRotCrookedPermCost; push_cast; wr_omega
       · rw [hem]; simp
     · have hcr : π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0 := by
-        have h0 : π[0]'(by omega) ≠ u - 1 := by simpa using hcond
-        have hl : π[u - 1]'(by omega) ≠ 0 := by
-          have hsub : pPtr + (u - 1) - pPtr = u - 1 := by omega
+        have h0 : π[0]'(by wr_omega) ≠ u - 1 := by simpa using hcond
+        have hl : π[u - 1]'(by wr_omega) ≠ 0 := by
+          have hsub : pPtr + (u - 1) - pPtr = u - 1 := by wr_omega
           simpa [hsub] using hcond_1
         rw [hget0] at h0; rw [hgetl] at hl; exact ⟨h0, hl⟩
       have hem : (if π.getD 0 0 ≠ u - 1 ∧ π.getD (u - 1) 0 ≠ 0 then
@@ -1200,7 +1200,7 @@ theorem emitRotCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
         simp [rotPairsPrefix, Nat.add_comm 1 (2 * u), List.replicate_succ, Assn.list_cons])
       sep_step -- mem[outPos] := u
       sep_for (fun i (st : ℕ × ℕ × ℕ) =>
-        ⟨[u, s, pPtr, outPos, π[pPtr + 0 - pPtr]'(by omega), π[pPtr + (u - 1) - pPtr]'(by omega),
+        ⟨[u, s, pPtr, outPos, π[pPtr + 0 - pPtr]'(by wr_omega), π[pPtr + (u - 1) - pPtr]'(by wr_omega),
           u + u, i, st.1, st.2.1, st.2.2],
           i ≤ u,
           60 * (u - i) + 25,
@@ -1208,8 +1208,8 @@ theorem emitRotCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
            Assn.list (outPos + 1) (rotPairsPrefix u s π i),
            Assn.tank (outPos + (1 + 2 * u)) ro]⟩)
         with ⟨v_old, a_old, b_old⟩
-      · have hlen := rotPairsPrefix_length (u := u) (s := s) π (show i ≤ u by omega)
-        have hgi : π[i]'(by omega) = π.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+      · have hlen := rotPairsPrefix_length (u := u) (s := s) π (show i ≤ u by wr_omega)
+        have hgi : π[i]'(by wr_omega) = π.getD i 0 := (List.getD_eq_getElem _ _ _).symm
         have hpi_lt : π.getD i 0 < u := hπlt i hhi
         sep_step -- v := mem[pPtr + i]
         sep_run
@@ -1227,8 +1227,8 @@ theorem emitRotCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
         sep_step
         · rw [hem]
         · rw [hem, hel]; simp only [Nat.sub_self, Nat.zero_add]; sep_entail
-        · rw [hem, hel]; omega
-      · unfold emitRotCrookedPermCost; push_cast; omega
+        · rw [hem, hel]; wr_omega
+      · unfold emitRotCrookedPermCost; push_cast; wr_omega
 
 /-- Matchings generated for a single shift `s` over `idx ∈ 0 .. k - 1`. -/
 def rotShiftMatchingsPrefix (u s k : ℕ) : List (List (ℕ × ℕ)) :=
@@ -1318,22 +1318,22 @@ theorem genRotCrookedShift_meets {w : ℕ} {p : Program} {f unrankP emitRotP : �
        Assn.list outPos enc,
        Assn.tank (outPos + enc.length) (Nat.factorial u * (1 + 2 * u) - enc.length + ro)]⟩)
     with ⟨curP, x_old⟩
-  · set enc := (rotShiftMatchingsPrefix u s idx).flatMap encPairs
+  · wr_set enc := (rotShiftMatchingsPrefix u s idx).flatMap encPairs
     have hms_le : (rotShiftMatchingsPrefix u s idx).length ≤ idx := rotShiftMatchingsPrefix_length_le u s idx
     have henc_len : enc.length = (rotShiftMatchingsPrefix u s idx).length * (1 + 2 * u) :=
       rotShiftMatchingsPrefix_enc_length u s idx
     have hroom : 1 + 2 * u ≤ Nat.factorial u * (1 + 2 * u) - enc.length := by
-      have h1 : (rotShiftMatchingsPrefix u s idx).length + 1 ≤ Nat.factorial u := by omega
+      have h1 : (rotShiftMatchingsPrefix u s idx).length + 1 ≤ Nat.factorial u := by wr_omega
       have h2 := Nat.mul_le_mul_right (1 + 2 * u) h1
-      rw [Nat.succ_mul] at h2; omega
+      rw [Nat.succ_mul] at h2; wr_omega
     have hrem_split : Nat.factorial u * (1 + 2 * u) - enc.length + ro =
-        1 + 2 * u + (Nat.factorial u * (1 + 2 * u) - enc.length - (1 + 2 * u) + ro) := by omega
-    have hfac_sub : Nat.factorial u - idx = (Nat.factorial u - (idx + 1)) + 1 := by omega
+        1 + 2 * u + (Nat.factorial u * (1 + 2 * u) - enc.length - (1 + 2 * u) + ro) := by wr_omega
+    have hfac_sub : Nat.factorial u - idx = (Nat.factorial u - (idx + 1)) + 1 := by wr_omega
     sep_step from (u, idx, curP)
     sep_apply (congrArg (Assn.tank (outPos + enc.length)) hrem_split)
     have hπ := unrankPerm_perm u idx
     sep_step from (u, s, unrankPerm u idx, Nat.factorial u * (1 + 2 * u) - enc.length - (1 + 2 * u) + ro)
-    set em : List ℕ :=
+    wr_set em : List ℕ :=
       if (unrankPerm u idx).getD 0 0 ≠ u - 1 ∧ (unrankPerm u idx).getD (u - 1) 0 ≠ 0 then
         encPairs (rotPermToPairs u s (unrankPerm u idx)) else []
     have hnext_enc : enc ++ em = (rotShiftMatchingsPrefix u s (idx + 1)).flatMap encPairs := by
@@ -1353,14 +1353,14 @@ theorem genRotCrookedShift_meets {w : ℕ} {p : Program} {f unrankP emitRotP : �
     have htank_eq : 1 + 2 * u - em.length +
         (Nat.factorial u * (1 + 2 * u) - enc.length - (1 + 2 * u) + ro) =
         Nat.factorial u * (1 + 2 * u) - ((rotShiftMatchingsPrefix u s (idx + 1)).flatMap encPairs).length + ro := by
-      omega
+      wr_omega
     have hptr_eq : outPos + enc.length + em.length =
-        outPos + ((rotShiftMatchingsPrefix u s (idx + 1)).flatMap encPairs).length := by omega
+        outPos + ((rotShiftMatchingsPrefix u s (idx + 1)).flatMap encPairs).length := by wr_omega
     sep_step -- tmp := 0
-    · unfold unrankOnePermCost emitRotCrookedPermCost; push_cast; linarith
+    · unfold unrankOnePermCost emitRotCrookedPermCost; push_cast; wr_linarith
     · exact hπ.length_eq.trans List.length_range
   · sep_step
-  · unfold genRotCrookedShiftCost; simp only [Nat.sub_zero]; push_cast; linarith
+  · unfold genRotCrookedShiftCost; simp only [Nat.sub_zero]; push_cast; wr_linarith
 
 /-- Generate `encodeMatchings (rotatedCrookedMatchings u)` at `hp + u`, returning the end pointer. -/
 wram_def genRotCrookedMatchings (shiftP : ℕ) (u, hp) {
@@ -1412,7 +1412,7 @@ private theorem rotMatchingsPrefix_length_le (u s : ℕ) :
     simp only [rotMatchingsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append, Nat.succ_mul] at ih ⊢
     have h1 := rotShiftMatchingsPrefix_length_le u k (Nat.factorial u)
-    omega
+    wr_omega
 
 private theorem rotMatchingsPrefix_enc_length (u s : ℕ) :
     ((rotMatchingsPrefix u s).flatMap encPairs).length =
@@ -1431,7 +1431,7 @@ theorem encodeMatchings_rotCrooked_length_le (u : ℕ) :
   have h2 := rotMatchingsPrefix_length_le u u
   have h3 := Nat.mul_le_mul_right (1 + 2 * u) h2
   simp only [encodeMatchings, List.length_cons, ← heq, h1]
-  omega
+  wr_omega
 
 theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (hw : 1 < 2 ^ w)
     (hproc : p.procs[f]? = some (genRotCrookedMatchings shiftP))
@@ -1441,25 +1441,25 @@ theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (h
   have hfac_le : Nat.factorial u ≤ genRotCrookedSpace u := by
     unfold genRotCrookedSpace
     have h1 : 1 * Nat.factorial u ≤ u * Nat.factorial u := Nat.mul_le_mul_right _ hu1
-    have h2 : u * Nat.factorial u * 1 ≤ u * Nat.factorial u * (1 + 2 * u) := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hfac_lt : Nat.factorial u < 2 ^ w := lt_of_le_of_lt hfac_le (by omega)
+    have h2 : u * Nat.factorial u * 1 ≤ u * Nat.factorial u * (1 + 2 * u) := Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
+  have hfac_lt : Nat.factorial u < 2 ^ w := lt_of_le_of_lt hfac_le (by wr_omega)
   sep_step -- fact := 1
   sep_for (fun j =>
     ⟨[u, hp, Nat.factorial (j - 1), j, 0, 0, 0, 0],
       1 ≤ j ∧ j ≤ u + 1,
       20 * (u + 1 - j) + (u * (Nat.factorial u * (210 * u + 250) + 110) + 120),
       [Assn.tank hp (genRotCrookedSpace u + ro)]⟩)
-  · have hfac_mono : Nat.factorial j ≤ Nat.factorial u := Nat.factorial_le (by omega)
+  · have hfac_mono : Nat.factorial j ≤ Nat.factorial u := Nat.factorial_le (by wr_omega)
     have hmul_eq : Nat.factorial (j - 1) * j = Nat.factorial j := by
-      have : j = (j - 1) + 1 := by omega
+      have : j = (j - 1) + 1 := by wr_omega
       conv_rhs => rw [this, Nat.factorial_succ]
       rw [Nat.mul_comm]; congr 1
     sep_run
   · simp only [Nat.add_sub_cancel]
     have hgs_eq : genRotCrookedSpace u + ro =
         u + (1 + (u * Nat.factorial u * (1 + 2 * u) + ro)) := by
-      unfold genRotCrookedSpace; omega
+      unfold genRotCrookedSpace; wr_omega
     sep_apply (congrArg (Assn.tank hp) hgs_eq)
     sep_apply Assn.tank_take hp u (1 + (u * Nat.factorial u * (1 + 2 * u) + ro))
     sep_apply Assn.tank_take (hp + u) 1 (u * Nat.factorial u * (1 + 2 * u) + ro)
@@ -1471,6 +1471,9 @@ theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (h
           (u * Nat.factorial u * (1 + 2 * u) - ((rotMatchingsPrefix u 0).flatMap encPairs).length + ro) := by
       simp [rotMatchingsPrefix]
     sep_apply hsp0
+    -- empty prefix has length zero
+    have hlen0 : ((rotMatchingsPrefix u 0).flatMap encPairs).length = 0 := by
+      simp [rotMatchingsPrefix]
     sep_for (fun s (curP : List ℕ) =>
       let enc := (rotMatchingsPrefix u s).flatMap encPairs
       ⟨[u, hp, Nat.factorial u, u + 1, hp + u + 1 + enc.length, s, 0, 0],
@@ -1481,32 +1484,32 @@ theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (h
          Assn.tank (hp + u + 1 + enc.length)
            (u * Nat.factorial u * (1 + 2 * u) - enc.length + ro)]⟩)
       with curP
-    · set enc := (rotMatchingsPrefix u s).flatMap encPairs
+    · wr_set enc := (rotMatchingsPrefix u s).flatMap encPairs
       have hlen_le := rotMatchingsPrefix_length_le u s
       have henc_len := rotMatchingsPrefix_enc_length u s
       have hroom : Nat.factorial u * (1 + 2 * u) ≤ u * Nat.factorial u * (1 + 2 * u) - enc.length := by
         have h1 : (s + 1) * Nat.factorial u ≤ u * Nat.factorial u := Nat.mul_le_mul_right _ hhi
         have h2 : (rotMatchingsPrefix u s).length + Nat.factorial u ≤ u * Nat.factorial u := by
-          rw [Nat.succ_mul] at h1; omega
+          rw [Nat.succ_mul] at h1; wr_omega
         have h3 := Nat.mul_le_mul_right (1 + 2 * u) h2
-        rw [Nat.add_mul] at h3; rw [henc_len]; omega
+        rw [Nat.add_mul] at h3; rw [henc_len]; wr_omega
       have hrem_split : u * Nat.factorial u * (1 + 2 * u) - enc.length + ro =
           Nat.factorial u * (1 + 2 * u) +
-            (u * Nat.factorial u * (1 + 2 * u) - enc.length - Nat.factorial u * (1 + 2 * u) + ro) := by omega
-      have hus_eq : u - s = (u - (s + 1)) + 1 := by omega
+            (u * Nat.factorial u * (1 + 2 * u) - enc.length - Nat.factorial u * (1 + 2 * u) + ro) := by wr_omega
+      have hus_eq : u - s = (u - (s + 1)) + 1 := by wr_omega
       have hofit_s : hp + u + 1 + enc.length + Nat.factorial u * (1 + 2 * u) +
           (u * Nat.factorial u * (1 + 2 * u) - enc.length - Nat.factorial u * (1 + 2 * u) + ro) < 2 ^ w := by
         have h1 : (s + 1) * Nat.factorial u ≤ u * Nat.factorial u := Nat.mul_le_mul_right _ hhi
         have h2 : (rotMatchingsPrefix u s).length + Nat.factorial u ≤ u * Nat.factorial u := by
-          rw [Nat.succ_mul] at h1; omega
+          rw [Nat.succ_mul] at h1; wr_omega
         have h3 := Nat.mul_le_mul_right (1 + 2 * u) h2
         rw [Nat.add_mul] at h3
         have henc_eq : enc.length = (rotMatchingsPrefix u s).length * (1 + 2 * u) := henc_len
-        omega
+        wr_omega
       sep_apply (congrArg (Assn.tank (hp + u + 1 + enc.length)) hrem_split)
       sep_step from (u, s, curP,
         u * Nat.factorial u * (1 + 2 * u) - enc.length - Nat.factorial u * (1 + 2 * u) + ro)
-      set encS := (rotShiftMatchingsPrefix u s (Nat.factorial u)).flatMap encPairs
+      wr_set encS := (rotShiftMatchingsPrefix u s (Nat.factorial u)).flatMap encPairs
       have hnext_enc : enc ++ encS = (rotMatchingsPrefix u (s + 1)).flatMap encPairs := by
         simp [enc, encS, rotMatchingsPrefix, List.range_succ, List.flatMap_append]
       have hcat : Assn.list (hp + u + 1) enc * Assn.list (hp + u + 1 + enc.length) encS =
@@ -1522,17 +1525,17 @@ theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (h
       have htank_eq : Nat.factorial u * (1 + 2 * u) - encS.length +
           (u * Nat.factorial u * (1 + 2 * u) - enc.length - Nat.factorial u * (1 + 2 * u) + ro) =
           u * Nat.factorial u * (1 + 2 * u) - ((rotMatchingsPrefix u (s + 1)).flatMap encPairs).length + ro := by
-        omega
+        wr_omega
       have hptr_eq : hp + u + 1 + enc.length + encS.length =
-          hp + u + 1 + ((rotMatchingsPrefix u (s + 1)).flatMap encPairs).length := by omega
+          hp + u + 1 + ((rotMatchingsPrefix u (s + 1)).flatMap encPairs).length := by wr_omega
       sep_step -- tmp := 0
-      unfold genRotCrookedShiftCost; push_cast; linarith
+      unfold genRotCrookedShiftCost; push_cast; wr_linarith
     · have hfull : rotMatchingsPrefix u u = rotatedCrookedMatchings u := rfl
       have hlen_enc := rotMatchingsPrefix_enc_length u u
       have hlen_le := encodeMatchings_rotCrooked_length_le u
       have hdiv : ((rotMatchingsPrefix u u).flatMap encPairs).length / (1 + u + u) =
           (rotatedCrookedMatchings u).length := by
-        rw [hlen_enc, hfull, show 1 + u + u = 1 + 2 * u by omega, Nat.mul_div_cancel _ (by omega)]
+        rw [hlen_enc, hfull, show 1 + u + u = 1 + 2 * u by wr_omega, Nat.mul_div_cancel _ (by wr_omega)]
       sep_step -- step := 1 + u + u
       sep_step -- mem[hp + u] := ...
       rw [Nat.add_sub_cancel_left, hstep, hdiv]
@@ -1544,13 +1547,13 @@ theorem genRotCrookedMatchings_meets {w : ℕ} {p : Program} {f shiftP : ℕ} (h
       sep_apply Assn.list_le_block hinv_2_1
       have helen_full : (encodeMatchings (rotatedCrookedMatchings u)).length =
           1 + ((rotMatchingsPrefix u u).flatMap encPairs).length := by
-        simp [encodeMatchings, hfull]; omega
+        simp [encodeMatchings, hfull]; wr_omega
       have hptr_final : hp + u + 1 + ((rotMatchingsPrefix u u).flatMap encPairs).length =
-          hp + u + (encodeMatchings (rotatedCrookedMatchings u)).length := by omega
+          hp + u + (encodeMatchings (rotatedCrookedMatchings u)).length := by wr_omega
       have hrem_final : u * Nat.factorial u * (1 + 2 * u) - ((rotMatchingsPrefix u u).flatMap encPairs).length + ro =
           genRotCrookedSpace u - u - (encodeMatchings (rotatedCrookedMatchings u)).length + ro := by
-        unfold genRotCrookedSpace; omega
+        unfold genRotCrookedSpace; wr_omega
       sep_step
-  · unfold genRotCrookedMatchingsCost; push_cast; linarith
+  · unfold genRotCrookedMatchingsCost; push_cast; wr_linarith
 
 end MinorDecomp

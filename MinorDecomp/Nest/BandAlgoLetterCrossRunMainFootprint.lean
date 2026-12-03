@@ -202,8 +202,8 @@ public theorem lcRunCrop_bound {w : ℕ} {p : Program} {f : ℕ}
     exact heq ▸ hqBody
   have hTsub := lcFixedDom_in_free hDA hpreA hqReord hsub1 (lcOwns_free o.value rem)
   have hNewGe : 0 < rem → hp ≤ o.value := fun hrem => by
-    have hm := hTsub (a := o.value) (by simp only [Set.mem_Ico]; omega)
-    simp only [Set.mem_Ico] at hm; omega
+    have hm := hTsub (a := o.value) (by simp only [Set.mem_Ico]; wr_omega)
+    simp only [Set.mem_Ico] at hm; wr_omega
   have hCropCard : lcCropTabsCard idx ≤ lcRunCropSpace idx.cylEnc.length idx.linkEnc.length := by
     obtain ⟨h1a, _h1b, c1a, _c1b, -, rfl, -, hh1a, -⟩ := hqBody
     have hCardPre := lcHeapCard_mul (lcHeapCard_inputTabs idx inPt)
@@ -212,7 +212,7 @@ public theorem lcRunCrop_bound {w : ℕ} {p : Program} {f : ℕ}
       (lcHeapCard_cropTabs idx crPt)) (lcHeapCard_free o.value rem)
     have hLe := lcHeapCard_le_of_sub hCardPost hCardPre hh1a hpreA
       (fun a ha => hsub1 a (lcUnion_ne_none_left ha))
-    omega
+    wr_omega
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
   refine ⟨h1, h2, c1, c2, hd12, rfl, rfl, ?_, hgc⟩
   dsimp only [Spec.withCost, lcRunCropBoundSpec]
@@ -337,14 +337,14 @@ public theorem lcRunStrip_bound {w : ℕ} {C : ℕ → ℕ} {p : Program} {f : �
     obtain ⟨hAB, _hC, _cAB, _cC, -, -, -, ⟨_hA, hB, _cA, _cB, -, -, -, -, hhB⟩, -⟩ := hqReord
     exact disjoint_of_owns (owns_list rPtr stOut.R_st.encode) (lcOwns_free newHp rem) hhB
   have hNewGe : 0 < rem → hp ≤ newHp := fun hrem => by
-    have hm := hTsub (a := newHp) (by simp only [Set.mem_Ico]; omega)
-    simp only [Set.mem_Ico] at hm; omega
+    have hm := hTsub (a := newHp) (by simp only [Set.mem_Ico]; wr_omega)
+    simp only [Set.mem_Ico] at hm; wr_omega
   have hR_le : stOut.R_st.encode.length ≤ lcRunStripSpace C idx := by
-    have := lcFinset_Ico_card_disj2 hRsub hTsub hDisj; omega
+    have := lcFinset_Ico_card_disj2 hRsub hTsub hDisj; wr_omega
   have hR_fit : rPtr + stOut.R_st.encode.length < 2 ^ w := by
     have hpos := lcRend_encode_pos stOut.R_st
-    have hmem := hRsub (a := rPtr + stOut.R_st.encode.length - 1) (by simp only [Set.mem_Ico]; omega)
-    simp only [Set.mem_Ico] at hmem; omega
+    have hmem := hRsub (a := rPtr + stOut.R_st.encode.length - 1) (by simp only [Set.mem_Ico]; wr_omega)
+    simp only [Set.mem_Ico] at hmem; wr_omega
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
   refine ⟨h1, h2, c1, c2, hd12, rfl, rfl, ?_, hgc⟩
   dsimp only [Spec.withCost, lcRunStripBoundSpec]
@@ -415,7 +415,7 @@ public theorem lcRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
     Assn.pure_mul_apply.mp hpre3
   have hob0F' : outBuf0 + 8 + 2 * (letterCrossCropDet idx).S_g.sites.length +
       (letterCrossCropDet idx).S_g.graph.n + (letterCrossCropDet idx).S_g.graph.m < 2 ^ w := by
-    dsimp only [flatBlockOutSpace] at hob0F; omega
+    dsimp only [flatBlockOutSpace] at hob0F; wr_omega
   have hP' : (⌜st.regs = argRegs args⌝ *
       ((lcRunRectSpec w).withCost fun x _ => lcRunRectCost x.1 x.2).pre (idx, stOut) args)
       (hpre0.union Heap.empty) (cpre0 + lcRunRectCost idx stOut) := by
@@ -476,7 +476,7 @@ public theorem lcRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
       (letterCrossRectDet idx (letterCrossCropDet idx) stOut).rectCells.length +
       ((letterCrossRectDet idx (letterCrossCropDet idx) stOut).rectCells.map Cell.edges).flatten.length ≤
         lcRunRectSpace idx stOut := by
-    dsimp only [lcRectTabsCard] at hLe; omega
+    dsimp only [lcRectTabsCard] at hLe; wr_omega
   have hAddrHit : LcAddrLt w (lcRunStripHitMem outBuf0 newHp0 (letterCrossCropDet idx).S_g stOut rPtr0) := by
     have hMVL := hsf.hMV_len; have hMEL := hsf.hME_len
     dsimp only [flatBlockOutSpace] at hob0F
@@ -484,10 +484,10 @@ public theorem lcRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
     repeat apply lcAddrLt_mul
     all_goals
       first
-      | (apply lcAddrLt_pointsTo; omega)
+      | (apply lcAddrLt_pointsTo; wr_omega)
       | (apply lcAddrLt_list; exact hr0F)
-      | (apply lcAddrLt_list; (try rw [List.length_reverse]); (try rw [hMVL]); (try rw [hMEL]); omega)
-      | (apply lcAddrLt_block; (try rw [List.length_reverse]); omega)
+      | (apply lcAddrLt_list; (try rw [List.length_reverse]); (try rw [hMVL]); (try rw [hMEL]); wr_omega)
+      | (apply lcAddrLt_block; (try rw [List.length_reverse]); wr_omega)
   have hAddrPre := lcAddrLt_mul (lcAddrLt_mul (lcAddrLt_mul (lcAddrLt_mul
     (lcAddrLt_cropTabs hcf hpt0F) (lcAddrLt_list hmz0F)) (lcAddrLt_list hq0F)) hAddrHit)
     (lcAddrLt_free hhp0F)
@@ -520,7 +520,7 @@ public theorem lcRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
         Assn.list qOut stOut.Q_orig.encode *
         lcRunStripHitMem outBuf newHp (letterCrossCropDet idx).S_g stOut rPtr *
         lcRunRectTabs idx stOut ptRect)) h1 c1 :=
-    Assn.pure_mul_apply.mpr ⟨⟨hargs1, hret, hptCropF, hpDesc, hptRF, hrcBound, by omega⟩, hqBody⟩
+    Assn.pure_mul_apply.mpr ⟨⟨hargs1, hret, hptCropF, hpDesc, hptRF, hrcBound, by wr_omega⟩, hqBody⟩
   simpa only [mul_assoc] using hre
 
 /-- Upgrade any `Meets` proof for `lcRunRefineSpec` to `lcRunRefineBoundSpec` using `tri_dom_sub`. -/
@@ -600,7 +600,7 @@ public theorem lcRunRefine_bound {w : ℕ} {p : Program} {f : ℕ}
     have hCardPost := lcHeapCard_mul (lcHeapCard_mul (lcHeapCard_cropTabs idx ptCrop)
       (lcHeapCard_rectTabs idx stOut ptRect)) (lcHeapCard_refineTabs idx stOut ptRef)
     have hLe := lcHeapCard_le_of_sub hCardPost hCardPre hqBody hpreA hsub1
-    omega
+    wr_omega
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
   refine ⟨h1, h2, c1, c2, hd12, rfl, rfl, ?_, hgc⟩
   dsimp only [Spec.withCost, lcRunRefineBoundSpec]

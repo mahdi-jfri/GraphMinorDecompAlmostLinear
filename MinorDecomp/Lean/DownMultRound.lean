@@ -44,7 +44,7 @@ lemma chainStart_of_cls {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t < S.c
         S.hg.toHGraph.inc (S.childArena t)[i] = S.hg.toHGraph.inc (S.childArena t)[j]) :
     ChainStart S t (S.childArena t) cls (muClsX S.hg.toHGraph (S.childArena t) cls) := by
   classical
-  set A := S.childArena t with hA
+  wr_set A := S.childArena t with hA
   have hiff' : ∀ i < A.length, ∀ j < A.length, cls.getD i 0 = cls.getD j 0 ↔
       S.hg.toHGraph.inc (A.getD i 0) = S.hg.toHGraph.inc (A.getD j 0) := by
     intro i hi j hj
@@ -86,7 +86,7 @@ lemma lsSumInc_childArena_le {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t 
   have h2 := ((List.filter_sublist (l := S.nodeHalfEdges t)
     (p := fun h => S.hEdge.getD h 0 != S.nParEdge.getD t 0)).map
     (fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0)).sum_le_sum (fun _ _ => Nat.zero_le _)
-  omega
+  wr_omega
 
 /-- An internal node has at most `deg(t)` hyperedges below its parent. -/
 lemma childArena_length_le {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t < S.capN)
@@ -237,8 +237,8 @@ theorem muRound_meets {w : ℕ} {p : Program} {f collectP clsP chainP fillP : �
   sep_step from (⟨G, L, S, t, _⟩ : DwCollectIn)
   subst hn hhgDescP
   have hAt : A.take (S.childArena t).length = S.childArena t := by assumption
-  have hAL : A.length = bf.d := by omega
-  sep_apply (list_split bf.aP (xs := A) (h := (S.childArena t).length) (by omega))
+  have hAL : A.length = bf.d := by wr_omega
+  sep_apply (list_split bf.aP (xs := A) (h := (S.childArena t).length) (by wr_omega))
   rw [hAt]
   sep_step
   -- The classes.
@@ -250,9 +250,9 @@ theorem muRound_meets {w : ℕ} {p : Program} {f collectP clsP chainP fillP : �
     ⟨hAd.hgDescP, hAd.hgVMarkP, hAd.hgESizeP, hAd.hgEIncHeadP, hAd.hgIncVP, hAd.hgEiNextP⟩
   have hvM := hAd.hgVMarkP
   have hsumK : lsSumInc S.hg.toHGraph (S.childArena t) ≤ bf.s := hsum.trans hss
-  have hAw : bf.aP + (S.childArena t).length < 2 ^ w := by omega
+  have hAw : bf.aP + (S.childArena t).length < 2 ^ w := by wr_omega
   have hTk : Assn.tank b R = Assn.tank b (2 * bf.s + 1 + (R - (2 * bf.s + 1))) := by
-    rw [show 2 * bf.s + 1 + (R - (2 * bf.s + 1)) = R by omega]
+    rw [show 2 * bf.s + 1 + (R - (2 * bf.s + 1)) = R by wr_omega]
   rw [hTk]
   sep_apply (block_eq_list bf.pP (2 * bf.s))
   sep_apply (block_eq_list bf.vbP bf.s)
@@ -275,7 +275,7 @@ theorem muRound_meets {w : ℕ} {p : Program} {f collectP clsP chainP fillP : �
       intro j hj
       have := h_18 j hj
       rw [List.length_replicate]
-      omega
+      wr_omega
     sep_apply (block_eq_list bf.lastP (bf.s + 1))
     sep_step from ((l_6, 0) : List ℕ × ℕ)
     have hl6 : l_6.length = bf.s + 1 := by assumption
@@ -285,8 +285,8 @@ theorem muRound_meets {w : ℕ} {p : Program} {f collectP clsP chainP fillP : �
     sep_apply (sbdEdgeAssn_unfold L S).symm
     sep_apply (sbdNodeAssn_unfold L S).symm
     sep_apply (sbdAssn_unfold L S).symm
-    have hclsL : (S.childArena t).length ≤ cls.length := by omega
-    have hcw : bf.cbP + cls.length < 2 ^ w := by omega
+    have hclsL : (S.childArena t).length ≤ cls.length := by wr_omega
+    have hcw : bf.cbP + cls.length < 2 ^ w := by wr_omega
     have hlw : bf.lastP + (List.replicate (bf.s + 1) 0).length < 2 ^ w := by
       rw [List.length_replicate]; exact hbL
     have h3 := three_le_nDeg hV htc hta htl
@@ -313,12 +313,12 @@ theorem muRound_meets {w : ℕ} {p : Program} {f collectP clsP chainP fillP : �
     sep_apply (list_join bf.aP (xs := S.childArena t)
       (ys := List.drop (S.childArena t).length A) rfl)
     sep_apply (Assn.list_le_block (a := bf.aP) (n := bf.d)
-      (l := S.childArena t ++ List.drop (S.childArena t).length A) (by simp; omega))
-    sep_apply (Assn.list_le_block (a := bf.pP) (n := 2 * bf.s) (l := pb') (by omega))
-    sep_apply (Assn.list_le_block (a := bf.vbP) (n := bf.s) (l := vb') (by omega))
-    sep_apply (Assn.list_le_block (a := bf.cbP) (n := bf.d) (l := cls) (by omega))
-    sep_apply (Assn.list_le_block (a := bf.sbP) (n := bf.s + 1) (l := sb') (by omega))
-    sep_apply (Assn.list_le_block (a := bf.chP) (n := bf.s + 1) (l := chb') (by omega))
+      (l := S.childArena t ++ List.drop (S.childArena t).length A) (by simp; wr_omega))
+    sep_apply (Assn.list_le_block (a := bf.pP) (n := 2 * bf.s) (l := pb') (by wr_omega))
+    sep_apply (Assn.list_le_block (a := bf.vbP) (n := bf.s) (l := vb') (by wr_omega))
+    sep_apply (Assn.list_le_block (a := bf.cbP) (n := bf.d) (l := cls) (by wr_omega))
+    sep_apply (Assn.list_le_block (a := bf.sbP) (n := bf.s + 1) (l := sb') (by wr_omega))
+    sep_apply (Assn.list_le_block (a := bf.chP) (n := bf.s + 1) (l := chb') (by wr_omega))
     sep_apply (Assn.list_le_block (a := bf.lastP) (n := bf.s + 1) (l := Lb') hLbl)
     sep_apply (MuBuf.assn_eq bf).symm
     sep_step

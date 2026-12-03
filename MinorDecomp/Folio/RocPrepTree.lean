@@ -74,7 +74,7 @@ theorem addCliqueList_encode_length (G : Graph) (X : List ℕ) :
   rw [h1, List.length_cons, List.length_cons, length_edgeCells]
   simp only [addCliqueList, List.length_append, Graph.m]
   have hcp := two_mul_length_rocCliquePairs X
-  omega
+  wr_omega
 
 /-- Upper bound `D.k ≤ D.encode.length` for any tree decomposition `D`. -/
 theorem treeDecomp_k_le_encode_length (D : TreeDecomp) : D.k ≤ D.encode.length := by
@@ -85,18 +85,18 @@ theorem treeDecomp_k_le_encode_length (D : TreeDecomp) : D.k ≤ D.encode.length
     | nil => simp
     | cons b tl ih =>
       simp only [List.length_cons, List.flatMap_cons, List.length_append, encList]
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 private lemma block_merge {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     Assn.block a (b - a) * Assn.block b (c - b) = Assn.block a (c - a) := by
-  have h1 : a + (b - a) = b := by omega
-  have h2 : (b - a) + (c - b) = c - a := by omega
+  have h1 : a + (b - a) = b := by wr_omega
+  have h2 : (b - a) + (c - b) = c - a := by wr_omega
   rw [← h2, Assn.block_add, h1]
 
 private lemma list_le_block_sub {a b : ℕ} {l : List ℕ} (hl : a + l.length = b) :
     Assn.list a l ≤ Assn.block a (b - a) :=
-  Assn.list_le_block (by omega)
+  Assn.list_le_block (by wr_omega)
 
 private lemma adj_le_block_contig {off k : ℕ} {f : ℕ → List ℕ} :
     Assn.adj off (off + (k + 1)) k f ≤ Assn.block off (k + 1 + start f k) := by
@@ -125,11 +125,11 @@ private lemma computeParents_getD_root {TE : List (ℕ × ℕ)} {dist par₀ : L
     apply ih (fun e' he' => hne e' (List.mem_cons_of_mem _ he'))
     · unfold parentStep
       split_ifs with h1
-      · have hne2 : e.2 ≠ root := by intro h; subst h; omega
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_ne hne2,
+      · have hne2 : e.2 ≠ root := by intro h; subst h; wr_omega
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_set_ne hne2,
           ← List.getD_eq_getElem _ _ hroot_lt]; exact hpar0
-      · have hne1 : e.1 ≠ root := by intro h; subst h; omega
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_ne hne1,
+      · have hne1 : e.1 ≠ root := by intro h; subst h; wr_omega
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_set_ne hne1,
           ← List.getD_eq_getElem _ _ hroot_lt]; exact hpar0
     · unfold parentStep; split_ifs <;> simp [hroot_lt]
 
@@ -155,7 +155,7 @@ theorem rocStore4_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocStore4Spec w).withCost fun _ _ => 40) := by
   sep_enter ⟨ptr, a0, a1, a2, a3, xs⟩ with hlen hpW hw4
   rcases xs with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨_, _⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   have hsp : Assn.list ptr [x0, x1, x2, x3] =
       (ptr ↦ x0) * (ptr + 1 ↦ x1) * (ptr + 2 ↦ x2) * (ptr + 3 ↦ x3) := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]
@@ -189,7 +189,7 @@ theorem rocStore5_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocStore5Spec w).withCost fun _ _ => 50) := by
   sep_enter ⟨ptr, a0, a1, a2, a3, a4, xs⟩ with hlen hpW hw5
   rcases xs with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨x4, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   have hsp : Assn.list ptr [x0, x1, x2, x3, x4] =
       (ptr ↦ x0) * (ptr + 1 ↦ x1) * (ptr + 2 ↦ x2) * (ptr + 3 ↦ x3) * (ptr + 4 ↦ x4) := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]
@@ -225,7 +225,7 @@ theorem rocStore7_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocStore7Spec w).withCost fun _ _ => 65) := by
   sep_enter ⟨ptr, a0, a1, a2, a3, a4, a5, a6, xs⟩ with hlen hpW hw7
   rcases xs with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨x4, _ | ⟨x5, _ | ⟨x6, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   have hsp : Assn.list ptr [x0, x1, x2, x3, x4, x5, x6] =
       (ptr ↦ x0) * (ptr + 1 ↦ x1) * (ptr + 2 ↦ x2) * (ptr + 3 ↦ x3) *
       (ptr + 4 ↦ x4) * (ptr + 5 ↦ x5) * (ptr + 6 ↦ x6) := by
@@ -331,7 +331,7 @@ theorem rocPrepTreeAssn_to_block {hp v xPtr : ℕ} {G : Graph} {X : List ℕ} {m
     rocPrepTreeAssn hp v xPtr out ≤ Assn.block hp (v - hp) := by
   rcases out.hlayout with ⟨hbo, hbv, hpo, hchO, hchV, hsepO, hsepV, hoeO⟩
   have hk_pos : 0 < out.D.k := Fin.pos out.r
-  set sf := sepFun X out.r.1 out.high (bagFun out.D)
+  wr_set sf := sepFun X out.r.1 out.high (bagFun out.D)
   have hhdr : Assn.list hp (rocPrepHdr0 out) *
       Assn.list (hp + 5) (rocPrepHdr1 out) *
       Assn.list (hp + 12) (rocPrepHdr2 G xPtr X) ≤ Assn.block hp ((hp + 16) - hp) := by
@@ -342,13 +342,13 @@ theorem rocPrepTreeAssn_to_block {hp v xPtr : ℕ} {G : Graph} {X : List ℕ} {m
           (list_le_block_sub (by simp [rocPrepHdr0]))
           (list_le_block_sub (by simp [rocPrepHdr1])))
           (list_le_block_sub (by simp [rocPrepHdr2]))
-      _ = _ := by rw [block_merge (by omega) (by omega), block_merge (by omega) (by omega)]
+      _ = _ := by rw [block_merge (by wr_omega) (by wr_omega), block_merge (by wr_omega) (by wr_omega)]
   have hbags : Assn.adj out.boPtr out.bvPtr out.D.k (bagFun out.D) ≤
       Assn.block out.boPtr ((out.bvPtr + totalBagSize out.D) - out.boPtr) := by
     have h1 := adj_le_block_contig (off := out.boPtr) (k := out.D.k) (f := bagFun out.D)
     rw [hbo] at h1
     have h2 : out.D.k + 1 + totalBagSize out.D = (out.bvPtr + totalBagSize out.D) - out.boPtr := by
-      unfold totalBagSize; omega
+      unfold totalBagSize; wr_omega
     rwa [← h2]
   have hpost : Assn.list out.postPtr (postorderList out.D.k out.dist) ≤
       Assn.block out.postPtr ((out.postPtr + out.D.k) - out.postPtr) :=
@@ -366,12 +366,12 @@ theorem rocPrepTreeAssn_to_block {hp v xPtr : ℕ} {G : Graph} {X : List ℕ} {m
     have h1 := adj_le_block_contig (off := out.chOff) (k := out.D.k)
       (f := childrenFun out.par out.r.1 out.D.k)
     rw [hchO, hch_start] at h1
-    rwa [show out.sepOff - out.chOff = out.D.k + 1 + (out.D.k - 1) by omega]
+    rwa [show out.sepOff - out.chOff = out.D.k + 1 + (out.D.k - 1) by wr_omega]
   have hsep : Assn.adj out.sepOff out.sepVal out.D.k sf ≤
       Assn.block out.sepOff ((out.sepVal + start sf out.D.k) - out.sepOff) := by
     have h1 := adj_le_block_contig (off := out.sepOff) (k := out.D.k) (f := sf)
     rw [hsepO] at h1
-    rwa [show (out.sepVal + start sf out.D.k) - out.sepOff = out.D.k + 1 + start sf out.D.k by omega]
+    rwa [show (out.sepVal + start sf out.D.k) - out.sepOff = out.D.k + 1 + start sf out.D.k by wr_omega]
   have hoe_start : start (ownedEdgeIdsFun G out.dist out.high) out.D.k = G.m := by
     have hlt : ∀ e ∈ ownedEdgePairs G out.dist out.high, e.1 < out.D.k := by
       intro e he
@@ -387,7 +387,7 @@ theorem rocPrepTreeAssn_to_block {hp v xPtr : ℕ} {G : Graph} {X : List ℕ} {m
     have h1 := adj_le_block_contig (off := out.oeOff) (k := out.D.k)
       (f := ownedEdgeIdsFun G out.dist out.high)
     rw [hoeO, hoe_start] at h1
-    rwa [show (out.oeVal + G.m) - out.oeOff = out.D.k + 1 + G.m by omega]
+    rwa [show (out.oeVal + G.m) - out.oeOff = out.D.k + 1 + G.m by wr_omega]
   unfold rocPrepTreeAssn rocPrepTreeBlocks
   have hreord :
       Assn.list hp (rocPrepHdr0 out) *
@@ -447,16 +447,16 @@ theorem rocPrepTreeAssn_to_block {hp v xPtr : ℕ} {G : Graph} {X : List ℕ} {m
       (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
       (Assn.mul_le_mul_of_le hhdr le_rfl) hbags) le_rfl) hpost) le_rfl) hch) hsep) le_rfl) hoe) le_rfl
   refine hle.trans (le_of_eq ?_)
-  rw [block_merge (by omega) hhp,
-      block_merge (by omega) (by omega),
-      block_merge (by omega) hbv,
-      block_merge (by omega) (by omega),
-      block_merge (by omega) hpo,
-      block_merge (by omega) (by omega),
-      block_merge (by omega) (by omega),
-      block_merge (by omega) hsepV,
-      block_merge (by omega) (by omega),
-      block_merge (by omega) hv]
+  rw [block_merge (by wr_omega) hhp,
+      block_merge (by wr_omega) (by wr_omega),
+      block_merge (by wr_omega) hbv,
+      block_merge (by wr_omega) (by wr_omega),
+      block_merge (by wr_omega) hpo,
+      block_merge (by wr_omega) (by wr_omega),
+      block_merge (by wr_omega) (by wr_omega),
+      block_merge (by wr_omega) hsepV,
+      block_merge (by wr_omega) (by wr_omega),
+      block_merge (by wr_omega) hv]
 
 /-! ## Section 2: Explicit budgets -/
 
@@ -583,18 +583,18 @@ theorem rocPrepRunLean_meets {w : ℕ} {p : Program}
     Nat.mul_le_mul_left _ (Nat.sub_le _ _)
   have hgx_m_le : (addCliqueList inp.G inp.X).m ≤ inp.G.m + inp.X.length * inp.X.length := by
     have := length_rocCliquePairs_le inp.X
-    simp only [addCliqueList, Graph.m, List.length_append] at *; omega
+    simp only [addCliqueList, Graph.m, List.length_append] at *; wr_omega
   have hlean_le : leanBudget (C_lean inp.m) C'_lean (addCliqueList inp.G inp.X) ≤
       C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1) := by
     unfold leanBudget
-    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
-  set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
-  set bud := rocPrepRunLeanBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
-  set gxLen := (addCliqueList inp.G inp.X).encode.length
-  set leanBud := leanBudget (C_lean inp.m) C'_lean (addCliqueList inp.G inp.X)
-  have hgx_ge2 : 2 ≤ gxLen := by omega
+    exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (by wr_omega)) _
+  wr_set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
+  wr_set bud := rocPrepRunLeanBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
+  wr_set gxLen := (addCliqueList inp.G inp.X).encode.length
+  wr_set leanBud := leanBudget (C_lean inp.m) C'_lean (addCliqueList inp.G inp.X)
+  have hgx_ge2 : 2 ≤ gxLen := by wr_omega
   have hbud_ge : gxLen + leanBud ≤ bud := by
-    unfold bud rocPrepRunLeanBud; dsimp only [gxLen, leanBud, L]; omega
+    unfold bud rocPrepRunLeanBud; dsimp only [gxLen, leanBud, L]; wr_omega
   have hg_split : Assn.list inp.gPtr inp.G.encode =
       (inp.gPtr ↦ inp.G.n) * (inp.gPtr + 1 ↦ inp.G.m) * Assn.list (inp.gPtr + 2) (edgeCells inp.G.edges) := by
     rw [hg_enc]; simp only [Assn.list_cons, mul_assoc]
@@ -606,7 +606,7 @@ theorem rocPrepRunLean_meets {w : ℕ} {p : Program}
     have hfree1 : Assn.free inp.hp (bud + inp.r) =
         Assn.list inp.hp (List.replicate gxLen 0) *
         Assn.free (inp.hp + gxLen) (leanBud + (bud - gxLen - leanBud + inp.r)) := by
-      rw [show bud + inp.r = gxLen + (leanBud + (bud - gxLen - leanBud + inp.r)) by omega,
+      rw [show bud + inp.r = gxLen + (leanBud + (bud - gxLen - leanBud + inp.r)) by wr_omega,
         Assn.free_add inp.hp gxLen _]
     sep_apply hfree1
     sep_step from (inp.G, inp.X, List.replicate gxLen 0) -- addClqP
@@ -637,8 +637,8 @@ theorem rocPrepRunLean_meets {w : ℕ} {p : Program}
             list_le_block_sub (by
               have : (addCliqueList inp.G inp.X).encode.length =
                   2 + (edgeCells (addCliqueList inp.G inp.X).edges).length := by
-                rw [hgx_enc]; simp; omega
-              dsimp only [gxLen]; omega)
+                rw [hgx_enc]; simp; wr_omega
+              dsimp only [gxLen]; wr_omega)
           have h2 : (inp.hp + gxLen ↦ outPtr) * (inp.hp + gxLen + 1 ↦ D.encode.length) ≤
               Assn.block (inp.hp + gxLen) ((inp.hp + gxLen + 2) - (inp.hp + gxLen)) := by
             have : (inp.hp + gxLen ↦ outPtr) * (inp.hp + gxLen + 1 ↦ D.encode.length) =
@@ -657,7 +657,7 @@ theorem rocPrepRunLean_meets {w : ℕ} {p : Program}
                 Assn.block (inp.hp + gxLen + 2) (outPtr - (inp.hp + gxLen + 2)) :=
               Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) le_rfl
             _ = _ := by
-              rw [block_merge (by omega) (by omega), block_merge (by omega) (by omega)]
+              rw [block_merge (by wr_omega) (by wr_omega), block_merge (by wr_omega) (by wr_omega)]
         have hfree_drop : Assn.free hp1 (bud - gxLen - leanBud + inp.r) ≤
             Assn.free hp1 inp.r * Assn.gc := by
           rw [Nat.add_comm (bud - gxLen - leanBud) inp.r, Assn.free_add']
@@ -669,10 +669,10 @@ theorem rocPrepRunLean_meets {w : ℕ} {p : Program}
           have hlean_le_z : (leanBud : ℤ) ≤ (L : ℤ) := by exact_mod_cast hlean_le
           dsimp only [bud, L] at hlean_le_z ⊢
           unfold rocPrepRunLeanBud rocAddCliqueCost
-          rw [h75]; push_cast at hlean_le_z ⊢; omega
+          rw [h75]; push_cast at hlean_le_z ⊢; wr_omega
         have hleanHp : leanHp = inp.hp + gxLen := by
-          have : gxLen_1 = gxLen := by dsimp only [gxLen]; omega
-          omega
+          have : gxLen_1 = gxLen := by dsimp only [gxLen]; wr_omega
+          wr_omega
         rw [hleanHp]
         have hre : ∀ A B C D E F : Assn,
             A * (B * (C * (D * (E * F)))) = (B * C * D * E) * F * A :=
@@ -784,18 +784,18 @@ theorem rocPrepUnpackOnly_meets {w : ℕ} {p : Program} {f unpackP : ℕ}
       rocUnpackDedupTDCost x.1 x.2.1.encode.length)) :
     Meets w p f (rocPrepUnpackOnlySpec w) := by
   sep_enter inp with hk_pos hte_len hbags_lt hdW hhpW hw7
-  set D := inp.D
+  wr_set D := inp.D
   have hk_le_dLen : D.k ≤ D.encode.length := treeDecomp_k_le_encode_length D
   have htb_le_dLen : totalBagSize D ≤ D.encode.length := totalBagSize_le_encode_length D
   have hd_split : Assn.list inp.dPtr D.encode =
       (inp.dPtr ↦ D.k) * Assn.list (inp.dPtr + 1) (D.bags.flatMap encList ++ encPairs D.treeEdges) := by
     change Assn.list inp.dPtr (D.k :: (D.bags.flatMap encList ++ encPairs D.treeEdges)) = _
     rw [Assn.list_cons]
-  set bvPtr := inp.hp1 + (D.k + 1)
-  set tePtr := bvPtr + D.encode.length
-  set seenPtr := tePtr + 2 * (D.k - 1)
-  set metaPtr := seenPtr + inp.n
-  set uSpace := (D.k + 1) + D.encode.length + 2 * (D.k - 1) + inp.n + 3
+  wr_set bvPtr := inp.hp1 + (D.k + 1)
+  wr_set tePtr := bvPtr + D.encode.length
+  wr_set seenPtr := tePtr + 2 * (D.k - 1)
+  wr_set metaPtr := seenPtr + inp.n
+  wr_set uSpace := (D.k + 1) + D.encode.length + 2 * (D.k - 1) + inp.n + 3
   have hfree2 : Assn.free inp.hp1 (uSpace + inp.r) =
       Assn.list inp.hp1 (List.replicate (D.k + 1) 0) *
       Assn.list bvPtr (List.replicate D.encode.length 0) *
@@ -805,7 +805,7 @@ theorem rocPrepUnpackOnly_meets {w : ℕ} {p : Program} {f unpackP : ℕ}
       Assn.free (inp.hp1 + uSpace) inp.r := by
     have hsum : uSpace + inp.r =
         (D.k + 1) + (D.encode.length + (2 * (D.k - 1) + (inp.n + (3 + inp.r)))) := by
-      dsimp only [uSpace]; omega
+      dsimp only [uSpace]; wr_omega
     rw [hsum,
       Assn.free_add inp.hp1 (D.k + 1) _,
       Assn.free_add bvPtr D.encode.length _,
@@ -813,7 +813,7 @@ theorem rocPrepUnpackOnly_meets {w : ℕ} {p : Program} {f unpackP : ℕ}
       Assn.free_add seenPtr inp.n _,
       Assn.free_add metaPtr 3 _]
     have hhp2 : metaPtr + 3 = inp.hp1 + uSpace := by
-      dsimp only [uSpace, metaPtr, seenPtr, tePtr, bvPtr]; omega
+      dsimp only [uSpace, metaPtr, seenPtr, tePtr, bvPtr]; wr_omega
     rw [hhp2]; simp only [mul_assoc]
   sep_apply hd_split
   sep_step -- k
@@ -823,9 +823,9 @@ theorem rocPrepUnpackOnly_meets {w : ℕ} {p : Program} {f unpackP : ℕ}
   sep_step -- tePtr
   sep_step -- seenPtr
   sep_step -- metaPtr
-  have hbv_eq : bvPtr_1 = bvPtr := by dsimp only [bvPtr]; omega
-  have hte_eq : tePtr_1 = tePtr := by dsimp only [tePtr]; omega
-  have hseen_eq0 : seenPtr_1 = seenPtr := by dsimp only [seenPtr]; omega
+  have hbv_eq : bvPtr_1 = bvPtr := by dsimp only [bvPtr]; wr_omega
+  have hte_eq : tePtr_1 = tePtr := by dsimp only [tePtr]; wr_omega
+  have hseen_eq0 : seenPtr_1 = seenPtr := by dsimp only [seenPtr]; wr_omega
   subst hbv_eq hte_eq hseen_eq0
   sep_apply hfree2
   sep_step from (inp.n, D, List.replicate (D.k + 1) 0, List.replicate D.encode.length 0,
@@ -906,8 +906,8 @@ theorem rocPrepRootHdr_meets {w : ℕ} {p : Program} {f findRootP initHdrP : ℕ
     (hinit : Meets w p initHdrP (rocInitHdr16Spec w)) :
     Meets w p f (rocPrepRootHdrSpec w) := by
   sep_enter inp with hXnd hXlt hbags hseen hmn hgW hxW hboW hbvW hteW hmetaW hhdrW hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
   have hg_split : Assn.list inp.gPtr inp.G.encode =
       (inp.gPtr ↦ inp.G.n) * (inp.gPtr + 1 ↦ inp.G.m) * Assn.list (inp.gPtr + 2) (edgeCells inp.G.edges) := by
     change Assn.list inp.gPtr (inp.G.n :: inp.G.m :: edgeCells inp.G.edges) = _
@@ -922,6 +922,7 @@ theorem rocPrepRootHdr_meets {w : ℕ} {p : Program} {f findRootP initHdrP : ℕ
   sep_apply hmeta_split
   sep_step -- bTot
   sep_apply hmeta_split.symm
+  have hbvW' : inp.bvPtr + start (bagFun inp.D') k < 2 ^ w := hbvW
   sep_step from (inp.G.n, inp.X, k, bagFun inp.D', inp.seenEnd) -- findRootP
   · obtain ⟨rt, hrt_def⟩ : ∃ x, x = findRootBagIdx inp.X k (bagFun inp.D') := ⟨_, rfl⟩
     rw [← hrt_def] at hroot_1
@@ -930,7 +931,7 @@ theorem rocPrepRootHdr_meets {w : ℕ} {p : Program} {f findRootP initHdrP : ℕ
     sep_step from (inp.hdrPtr, k, rt, bTot, inp.boPtr, inp.bvPtr, inp.tePtr,
       inp.G.n, inp.G.m, inp.xPtr, inp.X.length) -- initHdrP
     · sep_step -- return 0
-      dsimp only [k, bTot, totalBagSize]; omega
+      dsimp only [k, bTot, totalBagSize]; wr_omega
 
 /-- Stage 1b: unpack and deduplicate `D` at `dPtr` via `unpackOnlyP`, locate root bag `r`
 containing `X` and initialize the 16-word header via `rootHdrP`, and return `hp2`. -/
@@ -1054,8 +1055,8 @@ private lemma rocUnpackRoot_blk3 {seenPtr metaPtr hp2 n : ℕ} {markEnd : List �
     (hm : markEnd.length = n) (h1 : seenPtr + n = metaPtr) (h2 : metaPtr + 3 = hp2) :
     Assn.list seenPtr markEnd * Assn.list metaPtr [a, b, c] ≤ Assn.block seenPtr (hp2 - seenPtr) := by
   calc _ ≤ Assn.block seenPtr (metaPtr - seenPtr) * Assn.block metaPtr (hp2 - metaPtr) :=
-      Assn.mul_le_mul_of_le (list_le_block_sub (by omega)) (list_le_block_sub (by simp; omega))
-    _ = _ := block_merge (by omega) (by omega)
+      Assn.mul_le_mul_of_le (list_le_block_sub (by wr_omega)) (list_le_block_sub (by simp; wr_omega))
+    _ = _ := block_merge (by wr_omega) (by wr_omega)
 
 theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
     {f unpackOnlyP rootHdrP : ℕ}
@@ -1064,21 +1065,21 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
     (hrootHdr : Meets w p rootHdrP (rocPrepRootHdrSpec w)) :
     Meets w p f (rocPrepUnpackRootSpec w) := by
   sep_enter inp with hG hXnd hXlt hDlean hgW hxW hdW hhdrW hhpW hw7
-  set D := inp.D
-  set bud := rocPrepUnpackRootBud inp.G.n inp.X.length D.encode.length
+  wr_set D := inp.D
+  wr_set bud := rocPrepUnpackRootBud inp.G.n inp.X.length D.encode.length
   obtain ⟨hk_pos, hte_len, hk_le_dLen, htb_le_dLen, hD_bags_lt,
     hDk_eq, hDte_eq, hDbTot_le, hD_lean, hD_G, hD_Bnd, hD_bags_lt', hroot_spec⟩ :=
     rocUnpackRoot_props hXnd hXlt hDlean (D' := dedupTD D) rfl
-  set bvPtr := inp.hp1 + (D.k + 1)
-  set tePtr := bvPtr + D.encode.length
-  set seenPtr := tePtr + 2 * (D.k - 1)
-  set metaPtr := seenPtr + inp.G.n
-  set hp2 := metaPtr + 3
-  set uSpace := (D.k + 1) + D.encode.length + 2 * (D.k - 1) + inp.G.n + 3
+  wr_set bvPtr := inp.hp1 + (D.k + 1)
+  wr_set tePtr := bvPtr + D.encode.length
+  wr_set seenPtr := tePtr + 2 * (D.k - 1)
+  wr_set metaPtr := seenPtr + inp.G.n
+  wr_set hp2 := metaPtr + 3
+  wr_set uSpace := (D.k + 1) + D.encode.length + 2 * (D.k - 1) + inp.G.n + 3
   have huSpace_le : uSpace ≤ bud := by
-    unfold bud rocPrepUnpackRootBud; dsimp only [uSpace]; omega
+    unfold bud rocPrepUnpackRootBud; dsimp only [uSpace]; wr_omega
   have hhp2_eq : inp.hp1 + uSpace = hp2 := by
-    dsimp only [hp2, metaPtr, seenPtr, tePtr, bvPtr, uSpace]; omega
+    dsimp only [hp2, metaPtr, seenPtr, tePtr, bvPtr, uSpace]; wr_omega
   obtain ⟨remU, hremU⟩ : ∃ x, x = bud - uSpace + inp.r := ⟨_, rfl⟩
   have hpre_split :
       Assn.list inp.gPtr inp.G.encode * Assn.list inp.dPtr D.encode * Assn.free inp.hp1 (bud + inp.r) =
@@ -1094,7 +1095,7 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
       change Assn.list inp.dPtr (D.k :: (D.bags.flatMap encList ++ encPairs D.treeEdges)) = _
       rw [Assn.list_cons]
     have hf : Assn.free inp.hp1 (bud + inp.r) = Assn.free inp.hp1 (uSpace + remU) :=
-      congrArg (Assn.free inp.hp1) (by omega)
+      congrArg (Assn.free inp.hp1) (by wr_omega)
     rw [hg, hd, hf]
   have hgd_merge :
       (inp.gPtr ↦ inp.G.n) * Assn.list (inp.gPtr + 1) (inp.G.m :: edgeCells inp.G.edges) *
@@ -1116,15 +1117,15 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
   sep_step -- bvPtr
   sep_step -- tePtr
   have hn_eq : n = inp.G.n := ‹_›
-  have hbv_eq : bvPtr_1 = bvPtr := by dsimp only [bvPtr]; omega
-  have hte_eq : tePtr_1 = tePtr := by dsimp only [tePtr]; omega
+  have hbv_eq : bvPtr_1 = bvPtr := by dsimp only [bvPtr]; wr_omega
+  have hte_eq : tePtr_1 = tePtr := by dsimp only [tePtr]; wr_omega
   subst hn_eq hbv_eq hte_eq
   sep_step from ⟨inp.G.n, D, inp.dPtr, inp.hp1, remU⟩ -- unpackOnlyP
   · have hD'_def : D' = dedupTD D := ‹_›
     subst D'
     have hmeta_eq : metaPtr_1 = metaPtr := ‹_›
     subst hmeta_eq
-    have hmeta_sub : seenPtr = metaPtr - inp.G.n := by dsimp only [metaPtr]; omega
+    have hmeta_sub : seenPtr = metaPtr - inp.G.n := by dsimp only [metaPtr]; wr_omega
     sep_apply (congrArg (fun x => Assn.list x seenEnd) hmeta_sub)
     sep_step from ⟨inp.G, inp.X, dedupTD D, seenEnd, inp.gPtr, inp.xPtr, inp.hp1, bvPtr, tePtr,
       metaPtr, inp.hdrPtr⟩ -- rootHdrP
@@ -1133,21 +1134,21 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
       have hblk2 : Assn.list (bvPtr + totalBagSize (dedupTD D))
           ((List.replicate D.encode.length 0).drop (totalBagSize (dedupTD D))) ≤
           Assn.block (bvPtr + totalBagSize (dedupTD D)) (tePtr - (bvPtr + totalBagSize (dedupTD D))) :=
-        list_le_block_sub (by dsimp only [tePtr]; simp; omega)
+        list_le_block_sub (by dsimp only [tePtr]; simp; wr_omega)
       have hblk3 : Assn.list (metaPtr - inp.G.n) markEnd *
           Assn.list metaPtr [(dedupTD D).k, totalBagSize (dedupTD D), (dedupTD D).treeEdges.length] ≤
           Assn.block (tePtr + 2 * (dedupTD D).treeEdges.length)
             (hp2 - (tePtr + 2 * (dedupTD D).treeEdges.length)) := by
         rw [← hmeta_sub, show tePtr + 2 * (dedupTD D).treeEdges.length = seenPtr by
-          dsimp only [seenPtr]; rw [hDte_eq]; omega]
+          dsimp only [seenPtr]; rw [hDte_eq]; wr_omega]
         exact rocUnpackRoot_blk3 (by assumption : markEnd.length = inp.G.n) rfl rfl
       have hfree_drop : Assn.free (inp.hp1 + uSpace) remU ≤ Assn.free hp2 inp.r * Assn.gc := by
         rw [hhp2_eq, hremU, Nat.add_comm (bud - uSpace) inp.r, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
-      refine SE.ret ((EvalsTo.reg _).add (EvalsTo.const (by omega)) (by
+      refine SE.ret ((EvalsTo.reg _).add (EvalsTo.const (by wr_omega)) (by
         dsimp only [argRegs]
         change metaPtr + 3 < 2 ^ w
-        dsimp only [metaPtr, seenPtr, tePtr, bvPtr, uSpace] at huSpace_le ⊢; omega)) rfl rfl ?_
+        dsimp only [metaPtr, seenPtr, tePtr, bvPtr, uSpace] at huSpace_le ⊢; wr_omega)) rfl rfl ?_
       dsimp only [argRegs, Outcome.value, rocPrepUnpackRootSpec, Expr.size]
       rw [show [inp.gPtr, inp.xPtr, inp.X.length, inp.dPtr, D.encode.length, inp.hdrPtr,
         inp.hp1, inp.G.n, D.k, bvPtr, tePtr, metaPtr, 0].getD 11 0 = metaPtr from rfl]
@@ -1161,17 +1162,17 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
           hBnd := hD_Bnd
           hroot_lt := hroot_spec.1
           hrX := hroot_spec.2
-          hte := by rw [hDte_eq]; omega
+          hte := by rw [hDte_eq]; wr_omega
           hk_le := hDk_eq.symm ▸ hk_le_dLen
           hbTot_le := le_trans hDbTot_le htb_le_dLen }
       have hcred : 0 ≤ (bud : ℤ) - (rocUnpackDedupTDCost inp.G.n D.encode.length + 120 : ℤ) -
           (rocFindRootBagCost inp.G.n inp.X.length (dedupTD D).k (totalBagSize (dedupTD D)) + 300 : ℤ) - 100 := by
         unfold bud rocPrepUnpackRootBud rocUnpackDedupTDCost rocFindRootBagCost
-        rw [hDk_eq]; push_cast; omega
+        rw [hDk_eq]; push_cast; wr_omega
       rw [Assn.iSup_mul]
       refine Assn.le_iSup_of u ?_
-      rw [pure_eq_one_of (⟨rfl, by dsimp only [u, tePtr]; omega,
-        by dsimp only [u, hp2, metaPtr, seenPtr]; rw [hDte_eq]; omega, by omega⟩ :
+      rw [pure_eq_one_of (⟨rfl, by dsimp only [u, tePtr]; wr_omega,
+        by dsimp only [u, hp2, metaPtr, seenPtr]; rw [hDte_eq]; wr_omega, by wr_omega⟩ :
           [inp.gPtr, inp.xPtr, inp.X.length, inp.dPtr, D.encode.length, inp.hdrPtr, inp.hp1] =
           [inp.gPtr, inp.xPtr, inp.X.length, inp.dPtr, inp.D.encode.length, inp.hdrPtr, inp.hp1] ∧
           bvPtr + totalBagSize u.D' ≤ tePtr ∧
@@ -1179,7 +1180,7 @@ theorem rocPrepUnpackRoot_meets {w : ℕ} {p : Program}
       dsimp only [u]
       simp only [List.prod_cons, List.prod_nil, mul_one]
       exact rocUnpack_finish _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-        hblk2 hblk3 hfree_drop (Assn.credits_le_gc (by omega))
+        hblk2 hblk3 hfree_drop (Assn.credits_le_gc (by wr_omega))
 
 /-! ## Section 4: Stage 2 — Tree rooting, parents, and highest bags (`rocRootTree`) -/
 
@@ -1319,7 +1320,7 @@ theorem rocRootTree_meets {w : ℕ} {p : Program}
       Assn.free (h + setupSpace n k TE.length) rem := by
     have h1 : setupSpace n k TE.length + rem =
         4 * TE.length + (((k + 1 + (doubleEdgeList TE).length) + (k + k)) + (k + (n + rem))) := by
-      unfold setupSpace; rw [length_doubleEdgeList]; omega
+      unfold setupSpace; rw [length_doubleEdgeList]; wr_omega
     rw [h1,
       Assn.free_add h (4 * TE.length) _,
       Assn.free_add' (h + 4 * TE.length) ((k + 1 + (doubleEdgeList TE).length) + (k + k)) _,
@@ -1327,16 +1328,18 @@ theorem rocRootTree_meets {w : ℕ} {p : Program}
       Assn.free_add (h + 4 * TE.length + ((k + 1 + (doubleEdgeList TE).length) + (k + k)) + k) n _]
     have hp1 : h + 4 * TE.length + (k + 1 + (doubleEdgeList TE).length + (k + k)) =
         h + 4 * TE.length + (k + 1 + 2 * TE.length) + (k + k) := by
-      rw [length_doubleEdgeList]; omega
+      rw [length_doubleEdgeList]; wr_omega
     have hp2 : h + 4 * TE.length + (k + 1 + 2 * TE.length) + (k + k) + k + n =
         h + setupSpace n k TE.length := by
-      unfold setupSpace; omega
+      unfold setupSpace; wr_omega
     rw [hp1, hp2]
     ac_rfl
   sep_apply hsp_split
   sep_step -- dblP
   sep_step from (k, doubleEdgeList TE, k + k) -- adjP
-  · sep_step from (k, adjOf (doubleEdgeList TE), root, 0) -- bfsP
+  · have hh1_2k : h1 + k + k < 2 ^ w := by
+      unfold setupSpace at hspace; rw [length_doubleEdgeList] at hh1; wr_omega
+    sep_step from (k, adjOf (doubleEdgeList TE), root, 0) -- bfsP
     sep_apply dists_unfold_roc (h + 4 * TE.length + k + 1 + (doubleEdgeList TE).length) k
       (adjOf (doubleEdgeList TE)) root
     have hD_len : D.length = k := (by assumption : BfsDist k (adjOf (doubleEdgeList TE)) root D).1
@@ -1345,14 +1348,14 @@ theorem rocRootTree_meets {w : ℕ} {p : Program}
     · sep_step -- fillP high
       · sep_step from (n, k, bags, D) -- highP
         · sep_step -- return h2 + k + n
-          · unfold setupSpace at hspace; rw [length_doubleEdgeList] at hh1; omega
-          · unfold setupSpace at hspace; rw [length_doubleEdgeList] at hh1; omega
+          · unfold setupSpace at hspace; rw [length_doubleEdgeList] at hh1; wr_omega
+          · unfold setupSpace at hspace; rw [length_doubleEdgeList] at hh1; wr_omega
           · have hblk : Assn.list h (edgeCells (doubleEdgeList TE)) *
                 Assn.adj (h + 4 * TE.length) (h + 4 * TE.length + k + 1) k (adjOf (doubleEdgeList TE)) ≤
                 Assn.block h ((h + 4 * TE.length + k + 1 + 2 * TE.length) - h) := by
               have h1 : Assn.list h (edgeCells (doubleEdgeList TE)) ≤
                   Assn.block h ((h + 4 * TE.length) - h) :=
-                list_le_block_sub (by rw [length_edgeCells, length_doubleEdgeList]; omega)
+                list_le_block_sub (by rw [length_edgeCells, length_doubleEdgeList]; wr_omega)
               have h2 : Assn.adj (h + 4 * TE.length) (h + 4 * TE.length + k + 1) k
                   (adjOf (doubleEdgeList TE)) ≤
                   Assn.block (h + 4 * TE.length)
@@ -1361,10 +1364,10 @@ theorem rocRootTree_meets {w : ℕ} {p : Program}
                   (f := adjOf (doubleEdgeList TE))
                 rw [hstart_dbl] at this
                 rw [show (h + 4 * TE.length + k + 1 + 2 * TE.length) - (h + 4 * TE.length) =
-                    k + 1 + 2 * TE.length by omega]
+                    k + 1 + 2 * TE.length by wr_omega]
                 exact this
               calc _ ≤ _ := Assn.mul_le_mul_of_le h1 h2
-                _ = _ := block_merge (by omega) (by omega)
+                _ = _ := block_merge (by wr_omega) (by wr_omega)
             simp only [length_doubleEdgeList, Assn.free_zero] at *
             rw [mul_one]
             have hcred : 0 ≤ (rocRootTreeCost n k TE.length (start bags k) + setupSpace n k TE.length : ℤ) -
@@ -1372,15 +1375,15 @@ theorem rocRootTree_meets {w : ℕ} {p : Program}
                 (bfsCost k (2 * TE.length) + (k + k + 0)) + (k + k : ℤ) + (0 : ℤ) -
                 (14 * k + 10) - (65 * TE.length + 25) - (14 * n + 10) -
                 (65 * start bags k + 75 * k + 20) - 100 := by
-              unfold rocRootTreeCost setupSpace adjBuildCost bfsCost; push_cast; omega
+              unfold rocRootTreeCost setupSpace adjBuildCost bfsCost; push_cast; wr_omega
             have hswap : ∀ A B : Assn, A * B = B * A := mul_comm
             rw [hswap]
-            exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by rw [hstart_dbl]; omega))
-          · unfold setupSpace; rw [length_doubleEdgeList] at hh1; omega
-        · unfold setupSpace at hspace; try rw [length_doubleEdgeList] at *; omega
-      · unfold setupSpace at hspace; try rw [length_doubleEdgeList] at *; omega
-  · unfold setupSpace at hspace; rw [length_doubleEdgeList]; omega
-  · unfold setupSpace at hspace; rw [length_doubleEdgeList]; omega
+            exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by rw [hstart_dbl]; wr_omega))
+          · unfold setupSpace; rw [length_doubleEdgeList] at hh1; wr_omega
+        · unfold setupSpace at hspace; try rw [length_doubleEdgeList] at *; wr_omega
+      · unfold setupSpace at hspace; try rw [length_doubleEdgeList] at *; wr_omega
+  · unfold setupSpace at hspace; rw [length_doubleEdgeList]; wr_omega
+  · unfold setupSpace at hspace; rw [length_doubleEdgeList]; wr_omega
 
 /-! ## Section 5: Stage 3 — Postorder, children, separators, and owned-edge CSRs (`rocPrepCsrs`) -/
 
@@ -1479,14 +1482,14 @@ theorem rocPrepPostCh_meets {w : ℕ} {p : Program} {f postP chP : ℕ}
       refine iSup_congr fun a => iSup_congr fun b => iSup_congr fun c => ?_
       ac_rfl
   clear hch
-  set k := inp.k
-  set sp := rocPrepPostChSpace k
-  set bud := rocPrepPostChBud k
-  set postPtr := inp.hp + 5 * k
-  set chPairPtr := postPtr + k
-  set chOff := chPairPtr + 2 * (k - 1)
-  set sepOff := chOff + (k + 1) + (k - 1)
-  have hk_pos : 0 < k := by omega
+  wr_set k := inp.k
+  wr_set sp := rocPrepPostChSpace k
+  wr_set bud := rocPrepPostChBud k
+  wr_set postPtr := inp.hp + 5 * k
+  wr_set chPairPtr := postPtr + k
+  wr_set chOff := chPairPtr + 2 * (k - 1)
+  wr_set sepOff := chOff + (k + 1) + (k - 1)
+  have hk_pos : 0 < k := by wr_omega
   have hfree_split :
       Assn.free inp.hp (sp + inp.r) =
       Assn.list inp.hp (List.replicate (2 * k) 0) *
@@ -1498,12 +1501,12 @@ theorem rocPrepPostCh_meets {w : ℕ} {p : Program} {f postP chP : ℕ}
       Assn.free sepOff inp.r := by
     have hsum : sp + inp.r =
         2 * k + (k + (2 * k + (k + (2 * (k - 1) + ((k + 1 + (k - 1)) + inp.r))))) := by
-      unfold sp rocPrepPostChSpace; omega
-    have hp1 : inp.hp + 2 * k + k = inp.hp + 3 * k := by omega
-    have hp2 : inp.hp + 3 * k + 2 * k = postPtr := by dsimp only [postPtr]; omega
+      unfold sp rocPrepPostChSpace; wr_omega
+    have hp1 : inp.hp + 2 * k + k = inp.hp + 3 * k := by wr_omega
+    have hp2 : inp.hp + 3 * k + 2 * k = postPtr := by dsimp only [postPtr]; wr_omega
     have hp3 : postPtr + k = chPairPtr := rfl
     have hp4 : chPairPtr + 2 * (k - 1) = chOff := rfl
-    have hp5 : chOff + (k + 1 + (k - 1)) = sepOff := by dsimp only [sepOff]; omega
+    have hp5 : chOff + (k + 1 + (k - 1)) = sepOff := by dsimp only [sepOff]; wr_omega
     rw [hsum,
       Assn.free_add inp.hp (2 * k) _,
       Assn.free_add (inp.hp + 2 * k) k _, hp1,
@@ -1513,18 +1516,25 @@ theorem rocPrepPostCh_meets {w : ℕ} {p : Program} {f postP chP : ℕ}
       Assn.free_add' chOff (k + 1 + (k - 1)) _, hp5]
     simp only [Nat.add_zero]; ac_rfl
   sep_apply hfree_split
+  have hhp_k : inp.hp + k < 2 ^ w := by unfold sp rocPrepPostChSpace at hhpW; wr_omega
+  have hhp_2k : inp.hp + k + k < 2 ^ w := by unfold sp rocPrepPostChSpace at hhpW; wr_omega
   sep_step -- recPtr
   sep_step -- cntPtr
+  have hcnt_k : cntPtr + k < 2 ^ w := by unfold sp rocPrepPostChSpace at hhpW; wr_omega
+  have hcnt_2k : cntPtr + k + k < 2 ^ w := by unfold sp rocPrepPostChSpace at hhpW; wr_omega
+  have hcnt_3k : cntPtr + k + k + k < 2 ^ w := by unfold sp rocPrepPostChSpace at hhpW; wr_omega
   sep_step -- sortPtr
   sep_step -- postPtr
-  have hcnt_eq : cntPtr = inp.hp + 2 * k := by omega
-  have hpost_eq : postPtr_1 = postPtr := by dsimp only [postPtr]; omega
+  have hcnt_eq : cntPtr = inp.hp + 2 * k := by wr_omega
+  have hpost_eq : postPtr_1 = postPtr := by dsimp only [postPtr]; wr_omega
   subst hcnt_eq hpost_eq
   sep_step from (k, inp.dist, List.replicate (2 * k) 0, List.replicate k 0,
     List.replicate (2 * k) 0, List.replicate k 0) -- postP
   · sep_step -- chPairPtr
-    · sep_step -- chOff
-      have hchOff_eq : chOff_1 = chOff := by dsimp only [chOff, chPairPtr]; omega
+    · have hpost_ch : postPtr + k + (k - 1) + (k - 1) < 2 ^ w := by
+        unfold sp rocPrepPostChSpace at hhpW; dsimp only [postPtr]; wr_omega
+      sep_step -- chOff
+      have hchOff_eq : chOff_1 = chOff := by dsimp only [chOff, chPairPtr]; wr_omega
       subst hchOff_eq
       sep_step from (k, inp.root, inp.par, List.replicate (2 * (k - 1)) 0, 0) -- chP
       · sep_step -- return sepOff
@@ -1534,38 +1544,37 @@ theorem rocPrepPostCh_meets {w : ℕ} {p : Program} {f postP chP : ℕ}
               Assn.block inp.hp (postPtr - inp.hp) := by
             have h1 : (postorderRecs k inp.dist).flatten.length = 2 * k := by
               have := (uniform_postorderRecs k inp.dist).length_flatten
-              simp [postorderRecs] at this ⊢; omega
+              simp [postorderRecs] at this ⊢; wr_omega
             have h2 : (countSortList k 0 (postorderRecs k inp.dist)).flatten.length = 2 * k := by
               have hU := uniform_postorderRecs k inp.dist
               have hB := postorderRecs_keys_lt hk_pos inp.dist
               have hplen : (postorderRecs k inp.dist).length = k := by simp [postorderRecs]
               have := (countSortList_uniform hU hB).length_flatten
-              rw [countSortList_length hB, hplen] at this; omega
+              rw [countSortList_length hB, hplen] at this; wr_omega
             calc _ ≤ Assn.block inp.hp ((inp.hp + 2 * k) - inp.hp) *
                   Assn.block (inp.hp + 2 * k) ((inp.hp + 3 * k) - (inp.hp + 2 * k)) *
                   Assn.block (inp.hp + 3 * k) (postPtr - (inp.hp + 3 * k)) :=
                 Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                  (list_le_block_sub (by omega)) (list_le_block_sub (by omega)))
-                  (list_le_block_sub (by dsimp only [postPtr]; omega))
-              _ = _ := by rw [block_merge (by omega) (by omega), block_merge (by omega) (by dsimp only [postPtr]; omega)]
+                  (list_le_block_sub (by wr_omega)) (list_le_block_sub (by wr_omega)))
+                  (list_le_block_sub (by dsimp only [postPtr]; wr_omega))
+              _ = _ := by rw [block_merge (by wr_omega) (by wr_omega), block_merge (by wr_omega) (by dsimp only [postPtr]; wr_omega)]
           have hblk2 : Assn.list chPairPtr (edgeCells (childrenPairs inp.par inp.root k)) ≤
               Assn.block chPairPtr (chOff - chPairPtr) :=
-            list_le_block_sub (by rw [length_edgeCells, length_childrenPairs hroot]; dsimp only [chOff]; omega)
+            list_le_block_sub (by rw [length_edgeCells, length_childrenPairs hroot]; dsimp only [chOff]; wr_omega)
           have hcred : 0 ≤ (bud : ℤ) - (rocBuildPostorderCost k : ℤ) -
               (rocBuildChildrenCost k + (k + 1 + (k - 1) + 0) : ℤ) - 100 := by
-            unfold bud rocPrepPostChBud; push_cast; omega
+            unfold bud rocPrepPostChBud; push_cast; wr_omega
           simp only [Assn.free_zero, mul_one] at *
-          have h3k : inp.hp + 2 * k + k = inp.hp + 3 * k := by omega
+          have h3k : inp.hp + 2 * k + k = inp.hp + 3 * k := by wr_omega
           have hcp : postPtr + k = chPairPtr := rfl
           rw [h3k, hcp]
-          refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega))
+          refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega))
             (le_trans (le_of_eq ?_) (Assn.mul_le_mul_of_le hblk1 hblk2))).trans (le_of_eq (mul_comm _ _))
           ac_rfl
-        · unfold rocPrepPostChSpace; omega
-      · unfold sp rocPrepPostChSpace at hhpW; omega
-      · unfold sp rocPrepPostChSpace at hhpW; omega
-    · unfold sp rocPrepPostChSpace at hhpW; omega
-  · unfold sp rocPrepPostChSpace at hhpW; omega
+        · unfold rocPrepPostChSpace; wr_omega
+      · unfold sp rocPrepPostChSpace at hhpW; wr_omega
+    · unfold sp rocPrepPostChSpace at hhpW; wr_omega
+  · unfold sp rocPrepPostChSpace at hhpW; wr_omega
 
 /-- Stage 3b-i: build separator CSR at `sepOff`, returning `oePairPtr`. -/
 wram_def rocPrepSep (sepP : ℕ) (hdrPtr, highPtr, sepOff) {
@@ -1640,20 +1649,20 @@ theorem rocPrepSep_meets {w : ℕ} {p : Program} {f sepP : ℕ}
       rocBuildSepsCost x.1 x.2.2.1.length (start x.2.2.2.1 x.1))) :
     Meets w p f (rocPrepSepSpec w) := by
   sep_enter inp with hroot hhLen hbagLt hxW hhdrW hboW hbvW hhW hsepW hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set a := inp.X.length
-  set sp := rocPrepSepSpace k a bTot
-  set sf := sepFun inp.X inp.root inp.high (bagFun inp.D')
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set a := inp.X.length
+  wr_set sp := rocPrepSepSpace k a bTot
+  wr_set sf := sepFun inp.X inp.root inp.high (bagFun inp.D')
   have hst_sf : start sf k ≤ a + bTot := start_sepFun_le inp.X inp.root inp.high (bagFun inp.D') k
-  set sepVal := inp.sepOff + (k + 1)
-  set oePairPtr := sepVal + (a + bTot)
+  wr_set sepVal := inp.sepOff + (k + 1)
+  wr_set oePairPtr := sepVal + (a + bTot)
   have hfree_split :
       Assn.free inp.sepOff (sp + inp.r) =
       Assn.list inp.sepOff (List.replicate (k + 1) 0) *
       Assn.list sepVal (List.replicate (a + bTot) 0) *
       Assn.free oePairPtr inp.r := by
-    have hsum : sp + inp.r = (k + 1) + ((a + bTot) + inp.r) := by unfold sp rocPrepSepSpace; omega
+    have hsum : sp + inp.r = (k + 1) + ((a + bTot) + inp.r) := by unfold sp rocPrepSepSpace; wr_omega
     rw [hsum, Assn.free_add inp.sepOff (k + 1) _, Assn.free_add sepVal (a + bTot) _, ← mul_assoc]
   sep_apply hfree_split
   sep_step -- k
@@ -1665,27 +1674,30 @@ theorem rocPrepSep_meets {w : ℕ} {p : Program} {f sepP : ℕ}
   sep_step -- a
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hk_1 hroot_1 hbTot_1 hboPtr hbvPtr hxPtr ha_1
   subst k_1 root bTot_1 boPtr bvPtr xPtr a_1
+  have hsepOff_k1 : inp.sepOff + k + 1 < 2 ^ w := by unfold sp rocPrepSepSpace at hsepW; wr_omega
   sep_step -- sepVal
-  · have hsepVal_reg : sepVal_1 = sepVal := by dsimp only [sepVal]; omega
+  · have hsepVal_reg : sepVal_1 = sepVal := by dsimp only [sepVal]; wr_omega
     subst sepVal_1
+    have hbvW' : inp.bvPtr + start (bagFun inp.D') k < 2 ^ w := hbvW
+    have hsepVal_len : inp.sepOff + k + 1 + (List.replicate (a + bTot) 0).length < 2 ^ w := by
+      simp only [List.length_replicate]; unfold sp rocPrepSepSpace at hsepW; wr_omega
     sep_step from (k, inp.root, inp.X, bagFun inp.D', inp.high,
       List.replicate (k + 1) 0, List.replicate (a + bTot) 0) -- sepP
     · sep_step -- return sepVal + a + bTot
-      · unfold sp rocPrepSepSpace at hsepW; omega
-      · unfold sp rocPrepSepSpace at hsepW; omega
+      · unfold sp rocPrepSepSpace at hsepW; wr_omega
+      · unfold sp rocPrepSepSpace at hsepW; wr_omega
       · have hblk : Assn.list (sepVal + start sf k) ((List.replicate (a + bTot) 0).drop (start sf k)) ≤
             Assn.block (sepVal + start sf k) (oePairPtr - (sepVal + start sf k)) :=
-          list_le_block_sub (by dsimp only [oePairPtr]; simp; omega)
+          list_le_block_sub (by dsimp only [oePairPtr]; simp; wr_omega)
         have hbTot_eq : start (bagFun inp.D') k = bTot := rfl
         have hcred : 0 ≤ (rocPrepSepBud k a bTot : ℤ) - (rocBuildSepsCost k a bTot : ℤ) - 100 := by
-          unfold rocPrepSepBud; push_cast; omega
-        have hsv : inp.sepOff + k + 1 = sepVal := by dsimp only [sepVal]; omega
-        have hoe : sepVal + a + bTot = oePairPtr := by dsimp only [oePairPtr]; omega
+          unfold rocPrepSepBud; push_cast; wr_omega
+        have hsv : inp.sepOff + k + 1 = sepVal := by dsimp only [sepVal]; wr_omega
+        have hoe : sepVal + a + bTot = oePairPtr := by dsimp only [oePairPtr]; wr_omega
         rw [hsv, hoe, mul_comm]
-        exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by rw [hbTot_eq]; dsimp only [a] at hcred ⊢; omega))
-    · unfold sp rocPrepSepSpace at hsepW; dsimp only [k, a, bTot, totalBagSize] at hsepW ⊢; simp
-    · unfold sp rocPrepSepSpace at hsepW; dsimp only [k, a, bTot, totalBagSize] at hsepW ⊢; simp; omega
-  · unfold sp rocPrepSepSpace at hsepW; omega
+        exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by rw [hbTot_eq]; dsimp only [a] at hcred ⊢; wr_omega))
+    · rw [hhLen]; exact hbagLt
+    · rw [List.length_replicate]; exact le_rfl
 
 /-- Stage 3b-ii: build owned-edge CSR at `oePairPtr`, write `hdr[5..11]` via `st7P`, and return `hp4`. -/
 wram_def rocPrepOe (oeP st7P : ℕ)
@@ -1808,18 +1820,18 @@ theorem rocPrepOe_meets {w : ℕ} {p : Program} {f oeP st7P : ℕ}
   sep_enter inp with hG hdLen hhLen hhLt hgW hhdrW hdW hhW hpostW hchW hsepW hoeW hw7
   have hoe' := rocBuildOwnedEdges_meets_free hoe
   clear hoe
-  set k := inp.D'.k
-  set mE := inp.G.m
-  set sp := rocPrepOeSpace k mE
-  set oeOff := inp.oePairPtr + 2 * mE
-  set hp4 := oeOff + (k + 1) + mE
+  wr_set k := inp.D'.k
+  wr_set mE := inp.G.m
+  wr_set sp := rocPrepOeSpace k mE
+  wr_set oeOff := inp.oePairPtr + 2 * mE
+  wr_set hp4 := oeOff + (k + 1) + mE
   have hfree_split :
       Assn.free inp.oePairPtr (sp + inp.r) =
       Assn.list inp.oePairPtr (List.replicate (2 * mE) 0) *
       Assn.free oeOff (k + 1 + mE + 0) *
       Assn.free hp4 inp.r := by
-    have hsum : sp + inp.r = 2 * mE + ((k + 1 + mE) + inp.r) := by unfold sp rocPrepOeSpace; omega
-    have h4 : oeOff + (k + 1 + mE) = hp4 := by dsimp only [hp4]; omega
+    have hsum : sp + inp.r = 2 * mE + ((k + 1 + mE) + inp.r) := by unfold sp rocPrepOeSpace; wr_omega
+    have h4 : oeOff + (k + 1 + mE) = hp4 := by dsimp only [hp4]; wr_omega
     rw [hsum, Assn.free_add inp.oePairPtr (2 * mE) _, Assn.free_add' oeOff (k + 1 + mE) _, h4,
       ← mul_assoc]
     rfl
@@ -1828,8 +1840,9 @@ theorem rocPrepOe_meets {w : ℕ} {p : Program} {f oeP st7P : ℕ}
   sep_step -- mE
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hk_1 hmE_1
   subst k_1 mE_1
+  have hoe2 : inp.oePairPtr + mE + mE < 2 ^ w := by unfold sp rocPrepOeSpace at hoeW; wr_omega
   sep_step -- oeOff
-  · have hoeOff_reg : oeOff_1 = oeOff := by dsimp only [oeOff]; omega
+  · have hoeOff_reg : oeOff_1 = oeOff := by dsimp only [oeOff]; wr_omega
     subst oeOff_1
     sep_step from (inp.G, k, inp.dist, inp.high, List.replicate (2 * mE) 0, 0) -- oeP
     · sep_step from (inp.hdrPtr + 5, oeOff, oeOff + k + 1, inp.sepOff, inp.sepOff + k + 1,
@@ -1837,14 +1850,13 @@ theorem rocPrepOe_meets {w : ℕ} {p : Program} {f oeP st7P : ℕ}
       · sep_step -- return hp4
         have hblk : Assn.list inp.oePairPtr (edgeCells (ownedEdgePairs inp.G inp.dist inp.high)) ≤
             Assn.block inp.oePairPtr (oeOff - inp.oePairPtr) :=
-          list_le_block_sub (by rw [length_edgeCells, length_ownedEdgePairs]; dsimp only [oeOff]; omega)
+          list_le_block_sub (by rw [length_edgeCells, length_ownedEdgePairs]; dsimp only [oeOff]; wr_omega)
         have hcred : 0 ≤ (rocPrepOeBud k mE : ℤ) - (rocBuildOwnedEdgesCost k mE + (k + 1 + mE + 0) : ℤ) - 120 := by
-          unfold rocPrepOeBud; push_cast; omega
+          unfold rocPrepOeBud; push_cast; wr_omega
         simp only [Assn.free_zero, mul_one] at *
         rw [mul_comm]
-        exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by dsimp only [mE] at hcred ⊢; omega))
-    · unfold sp rocPrepOeSpace at hoeW; omega
-  · unfold sp rocPrepOeSpace at hoeW; omega
+        exact Assn.mul_le_mul_of_le hblk (Assn.credits_le_gc (by dsimp only [mE] at hcred ⊢; wr_omega))
+    · unfold sp rocPrepOeSpace at hoeW; wr_omega
 
 /-- Stage 3b: build separator CSR and owned-edge CSR at `sepOff`, write `hdr[5..11]` via `rocPrepSep` + `rocPrepOe`,
 and return `hp4`. -/
@@ -1942,21 +1954,21 @@ theorem rocPrepSepOe_meets {w : ℕ} {p : Program} {f sepSubP oeSubP : ℕ}
     Meets w p f (rocPrepSepOeSpec w) := by
   sep_enter inp with hG hroot hdLen hhLen hhLt hbagLt
     hgW hxW hhdrW hboW hbvW hdW hhW hpostW hchW hsepW hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set a := inp.X.length
-  set mE := inp.G.m
-  set sp1 := rocPrepSepSpace k a bTot
-  set sp2 := rocPrepOeSpace k mE
-  set sf := sepFun inp.X inp.root inp.high (bagFun inp.D')
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set a := inp.X.length
+  wr_set mE := inp.G.m
+  wr_set sp1 := rocPrepSepSpace k a bTot
+  wr_set sp2 := rocPrepOeSpace k mE
+  wr_set sf := sepFun inp.X inp.root inp.high (bagFun inp.D')
   have hst_sf : start sf k ≤ a + bTot := start_sepFun_le inp.X inp.root inp.high (bagFun inp.D') k
   have hfree_eq : Assn.free inp.sepOff (rocPrepSepOeSpace k a bTot mE + inp.r) =
       Assn.free inp.sepOff (sp1 + (sp2 + inp.r)) :=
-    congrArg (Assn.free inp.sepOff) (by unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace; omega)
+    congrArg (Assn.free inp.sepOff) (by unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace; wr_omega)
   sep_apply hfree_eq
   sep_step from ⟨inp.G, inp.X, inp.D', inp.root, inp.high, inp.hdrPtr, inp.highPtr, inp.sepOff,
     inp.boPtr, inp.bvPtr, inp.xPtr, sp2 + inp.r⟩ -- sepSubP
-  · set oePairPtr := inp.sepOff + (k + 1) + (a + bTot)
+  · wr_set oePairPtr := inp.sepOff + (k + 1) + (a + bTot)
     subst hoePairPtr
     sep_step from ⟨inp.G, inp.X, inp.D', inp.root, inp.dist, inp.high,
       inp.gPtr, inp.hdrPtr, inp.distPtr, inp.highPtr, inp.postPtr, inp.chOff, inp.sepOff, oePairPtr,
@@ -1964,17 +1976,17 @@ theorem rocPrepSepOe_meets {w : ℕ} {p : Program} {f sepSubP oeSubP : ℕ}
     · sep_step -- return hp4
       · have hcred : 0 ≤ (rocPrepSepOeBud k a bTot mE : ℤ) - (rocPrepSepBud k a bTot : ℤ) -
             (rocPrepOeBud k mE : ℤ) - 40 := by
-          unfold rocPrepSepOeBud rocPrepSepBud rocPrepOeBud; push_cast; omega
+          unfold rocPrepSepOeBud rocPrepSepBud rocPrepOeBud; push_cast; wr_omega
         have hblk :
             Assn.block (inp.sepOff + k + 1 + start sf k) (oePairPtr - (inp.sepOff + k + 1 + start sf k)) *
             Assn.block oePairPtr (oePairPtr + 2 * mE - oePairPtr) =
             Assn.block (inp.sepOff + k + 1 + start sf k) ((oePairPtr + 2 * mE) - (inp.sepOff + k + 1 + start sf k)) :=
-          block_merge (by dsimp only [oePairPtr]; omega) (by omega)
+          block_merge (by dsimp only [oePairPtr]; wr_omega) (by wr_omega)
         rw [mul_comm, hblk]
-        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp only [k, a, bTot, mE] at hcred ⊢; omega))
-      · unfold rocPrepSepOeSpace; dsimp only [oePairPtr, k, a, bTot, mE] at *; omega
-    · unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace at *; dsimp only [oePairPtr]; omega
-  · unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace at *; omega
+        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp only [k, a, bTot, mE] at hcred ⊢; wr_omega))
+      · unfold rocPrepSepOeSpace; dsimp only [oePairPtr, k, a, bTot, mE] at *; wr_omega
+    · unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace at *; dsimp only [oePairPtr]; wr_omega
+  · unfold rocPrepSepOeSpace sp1 rocPrepSepSpace sp2 rocPrepOeSpace at *; wr_omega
 
 /-- Stage 3: build postorder array, children CSR, separator CSR, and owned-edge CSR, writing
 `hdr[5..11] = [oeOff, oeVal, sepOff, sepVal, chOff, chVal, postPtr]` via `rocPrepPostCh` + `rocPrepSepOe`. -/
@@ -2081,18 +2093,18 @@ theorem rocPrepCsrs_meets {w : ℕ} {p : Program}
     Meets w p f (rocPrepCsrsSpec w) := by
   sep_enter inp with hG hroot hdLen hdLt hpLen hpLt hhLen hhLt hbagLt
     hgW hxW hhdrW hboW hbvW hdW hpW hhW hhpW hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set a := inp.X.length
-  set mE := inp.G.m
-  set bud := rocPrepCsrsBud k a bTot mE
-  set sp1 := rocPrepPostChSpace k
-  set sp2 := rocPrepSepOeSpace k a bTot mE
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set a := inp.X.length
+  wr_set mE := inp.G.m
+  wr_set bud := rocPrepCsrsBud k a bTot mE
+  wr_set sp1 := rocPrepPostChSpace k
+  wr_set sp2 := rocPrepSepOeSpace k a bTot mE
   have hsp_le : sp1 + sp2 ≤ bud := by
-    unfold bud rocPrepCsrsBud sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace; omega
+    unfold bud rocPrepCsrsBud sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace; wr_omega
   have hfree_eq : Assn.free inp.hp (bud + inp.r) =
       Assn.free inp.hp (sp1 + (sp2 + (bud - sp1 - sp2 + inp.r))) :=
-    congrArg (Assn.free inp.hp) (by omega)
+    congrArg (Assn.free inp.hp) (by wr_omega)
   sep_apply hfree_eq
   sep_step -- k
   sep_step -- root
@@ -2102,11 +2114,11 @@ theorem rocPrepCsrs_meets {w : ℕ} {p : Program}
     sp2 + (bud - sp1 - sp2 + inp.r)⟩ -- postChP
   · sep_step -- postPtr
     sep_step -- chOff
-    have hpost_eq : postPtr = inp.hp + 5 * k := by omega
-    have hch_eq : chOff = inp.hp + 5 * k + k + 2 * (k - 1) := by omega
+    have hpost_eq : postPtr = inp.hp + 5 * k := by wr_omega
+    have hch_eq : chOff = inp.hp + 5 * k + k + 2 * (k - 1) := by wr_omega
     have hsep_eq : sepOff = inp.hp + 5 * k + k + 2 * (k - 1) + (k + 1) + (k - 1) := ‹_›
     have hsep_sp1 : inp.hp + 5 * k + k + 2 * (k - 1) + (k + 1) + (k - 1) = inp.hp + sp1 := by
-      unfold sp1 rocPrepPostChSpace; omega
+      unfold sp1 rocPrepPostChSpace; wr_omega
     subst hpost_eq hch_eq hsep_eq
     sep_step from ⟨inp.G, inp.X, inp.D', inp.root, inp.dist, inp.high,
       inp.gPtr, inp.hdrPtr, inp.distPtr, inp.highPtr,
@@ -2122,20 +2134,18 @@ theorem rocPrepCsrs_meets {w : ℕ} {p : Program}
           dsimp only [bud]
           unfold rocPrepCsrsBud rocPrepPostChBud rocPrepSepOeBud
             rocBuildPostorderCost rocBuildChildrenCost rocBuildSepsCost rocBuildOwnedEdgesCost
-          push_cast; omega
+          push_cast; wr_omega
         have hhp4_eq : inp.hp + 5 * k + k + 2 * (k - 1) + (k + 1) + (k - 1) + (inp.D'.k + 1) +
             (inp.X.length + totalBagSize inp.D') + 2 * inp.G.m + (inp.D'.k + 1) + inp.G.m = hp4 := by
-          unfold sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *; dsimp only [k, a, bTot, mE] at *; omega
+          unfold sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *; dsimp only [k, a, bTot, mE] at *; wr_omega
         have hswap : ∀ A B : Assn, A * B = B * A := mul_comm
         rw [hhp4_eq, hswap]
         refine (Assn.mul_le_mul_of_le hfree_drop (Assn.credits_le_gc ?_)).trans (le_of_eq ?_)
-        · dsimp only [k, a, bTot, mE] at hcred ⊢; omega
+        · dsimp only [k, a, bTot, mE] at hcred ⊢; wr_omega
         · rw [mul_assoc, Assn.gc_mul_gc]
       · unfold bud rocPrepCsrsBud sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *
-        dsimp only [k, a, bTot, mE] at *; omega
-      · unfold bud rocPrepCsrsBud sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *
-        dsimp only [k, a, bTot, mE] at *; omega
-    · unfold sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *; omega
+        dsimp only [k, a, bTot, mE] at *; wr_omega
+    · unfold sp1 rocPrepPostChSpace sp2 rocPrepSepOeSpace at *; wr_omega
 
 /-! ## Section 6: Combined Stage 1 (`rocPrepStage1`) and `rocPrepTree` procedure & module -/
 
@@ -2207,41 +2217,41 @@ theorem rocPrepStage1_meets {w : ℕ} {p : Program}
     (hs1b : Meets w p stage1bP (rocPrepUnpackRootSpec w)) :
     Meets w p f (rocPrepStage1Spec w C_lean C'_lean) := by
   sep_enter inp with hm hG hXnd hXlt hgW hxW hhpW hw7
-  set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
-  set bud := rocPrepLeanUnpackBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
-  set s1aBud := rocPrepRunLeanBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
+  wr_set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
+  wr_set bud := rocPrepLeanUnpackBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
+  wr_set s1aBud := rocPrepRunLeanBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
   have hs1a_le : 16 + s1aBud ≤ bud := by
-    unfold bud rocPrepLeanUnpackBud s1aBud rocPrepRunLeanBud; dsimp only [L]; omega
+    unfold bud rocPrepLeanUnpackBud s1aBud rocPrepRunLeanBud; dsimp only [L]; wr_omega
   have hfree1 : Assn.free inp.hp (bud + inp.r) =
       Assn.list inp.hp (List.replicate 5 0) *
       Assn.list (inp.hp + 5) (List.replicate 7 0) *
       Assn.list (inp.hp + 12) (List.replicate 4 0) *
       Assn.free (inp.hp + 16) (s1aBud + (bud - 16 - s1aBud + inp.r)) := by
-    rw [show bud + inp.r = 5 + (7 + (4 + (s1aBud + (bud - 16 - s1aBud + inp.r)))) by omega,
+    rw [show bud + inp.r = 5 + (7 + (4 + (s1aBud + (bud - 16 - s1aBud + inp.r)))) by wr_omega,
       Assn.free_add inp.hp 5 _,
       Assn.free_add (inp.hp + 5) 7 _,
-      show inp.hp + 5 + 7 = inp.hp + 12 by omega,
+      show inp.hp + 5 + 7 = inp.hp + 12 by wr_omega,
       Assn.free_add (inp.hp + 12) 4 _,
-      show inp.hp + 12 + 4 = inp.hp + 16 by omega,
+      show inp.hp + 12 + 4 = inp.hp + 16 by wr_omega,
       ← mul_assoc, ← mul_assoc]
   sep_apply hfree1
   sep_step from ⟨inp.G, inp.X, inp.m, inp.gPtr, inp.xPtr, inp.hp + 16, bud - 16 - s1aBud + inp.r⟩ -- stage1aP
   · have hDlean : D.IsLean (addCliqueList inp.G inp.X) inp.m := ‹_›
     have hdLen_le : D.encode.length ≤ L := ‹_›
-    set s1bBud := rocPrepUnpackRootBud inp.G.n inp.X.length D.encode.length
+    wr_set s1bBud := rocPrepUnpackRootBud inp.G.n inp.X.length D.encode.length
     have hs1b_le : s1bBud ≤ bud - 16 - s1aBud := by
       unfold bud rocPrepLeanUnpackBud s1aBud rocPrepRunLeanBud s1bBud rocPrepUnpackRootBud
-      dsimp only [L]; omega
+      dsimp only [L]; wr_omega
     sep_step -- dPtr
     sep_step -- dLen
     have hfree1b : Assn.free hp1 (bud - 16 - s1aBud + inp.r) =
         Assn.free hp1 (s1bBud + (bud - 16 - s1aBud - s1bBud + inp.r)) :=
-      congrArg (Assn.free hp1) (by omega)
+      congrArg (Assn.free hp1) (by wr_omega)
     sep_apply hfree1b
     sep_step from ⟨inp.G, inp.X, inp.m, D, inp.gPtr, inp.xPtr, dPtr, inp.hp, hp1,
       bud - 16 - s1aBud - s1bBud + inp.r⟩ -- stage1bP
-    · set bvPtr := hp1 + (D.k + 1)
-      set tePtr := bvPtr + D.encode.length
+    · wr_set bvPtr := hp1 + (D.k + 1)
+      wr_set tePtr := bvPtr + D.encode.length
       have hblk_lean :
           (inp.hp + 16 ↦ dPtr) * (inp.hp + 16 + 1 ↦ D.encode.length) *
           Assn.block (inp.hp + 16 + 2) (dPtr - (inp.hp + 16 + 2)) *
@@ -2262,9 +2272,9 @@ theorem rocPrepStage1_meets {w : ℕ} {p : Program}
               Assn.block (dPtr + D.encode.length) (hp1 - (dPtr + D.encode.length)) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 le_rfl) h2) le_rfl
           _ = _ := by
-            rw [block_merge (by omega) (by omega),
-                block_merge (by omega) (by omega),
-                block_merge (by omega) (by omega)]
+            rw [block_merge (by wr_omega) (by wr_omega),
+                block_merge (by wr_omega) (by wr_omega),
+                block_merge (by wr_omega) (by wr_omega)]
       have hfree_drop : Assn.free hp2 (bud - 16 - s1aBud - s1bBud + inp.r) ≤ Assn.free hp2 inp.r * Assn.gc := by
         rw [Nat.add_comm (bud - 16 - s1aBud - s1bBud) inp.r, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
@@ -2283,25 +2293,25 @@ theorem rocPrepStage1_meets {w : ℕ} {p : Program}
           hroot_lt := u.hroot_lt
           hrX := u.hrX
           hte := u.hte
-          hk_le := by have := u.hk_le; omega
-          hbTot_le := by have := u.hbTot_le; omega
-          hbo_bv := by have := u.hk; dsimp only [bvPtr]; omega
+          hk_le := by have := u.hk_le; wr_omega
+          hbTot_le := by have := u.hbTot_le; wr_omega
+          hbo_bv := by have := u.hk; dsimp only [bvPtr]; wr_omega
           hbv_te := ‹_› }
       have hcred_nat : s1aBud + s1bBud + 100 ≤ bud := by
         dsimp only [bud, s1aBud, s1bBud]
         unfold rocPrepLeanUnpackBud rocPrepRunLeanBud rocPrepUnpackRootBud
-        dsimp only [L] at hdLen_le ⊢; omega
-      have hcred : 0 ≤ (bud : ℤ) - (s1aBud : ℤ) - (s1bBud : ℤ) - 100 := by omega
+        dsimp only [L] at hdLen_le ⊢; wr_omega
+      have hcred : 0 ≤ (bud : ℤ) - (s1aBud : ℤ) - (s1bBud : ℤ) - 100 := by wr_omega
       rw [Assn.iSup_mul]
       refine Assn.le_iSup_of out ?_
-      rw [pure_eq_one_of (⟨rfl, by dsimp only [out]; omega, by dsimp only [out]; omega, by omega⟩ :
+      rw [pure_eq_one_of (⟨rfl, by dsimp only [out]; wr_omega, by dsimp only [out]; wr_omega, by wr_omega⟩ :
           [inp.m, inp.gPtr, inp.xPtr, inp.X.length, inp.hp] =
           [inp.m, inp.gPtr, inp.xPtr, inp.X.length, inp.hp] ∧
           inp.hp + 16 ≤ out.boPtr ∧
           out.tePtr + 2 * out.D'.treeEdges.length ≤ hp2 ∧ hp2 ≤ inp.hp + bud), one_mul]
       dsimp only [out]
       refine (Assn.mul_le_mul_of_le
-        (Assn.credits_le_gc (by dsimp only [s1aBud, s1bBud] at hcred; omega)) le_rfl).trans (le_of_eq ?_)
+        (Assn.credits_le_gc (by dsimp only [s1aBud, s1bBud] at hcred; wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       ac_rfl
 
@@ -2393,10 +2403,10 @@ theorem rocPrepStage2Hdr_meets {w : ℕ} {p : Program} {f stage2P : ℕ}
     (hs2 : Meets w p stage2P (rocRootTreeSpec w)) :
     Meets w p f (rocPrepStage2HdrSpec w) := by
   sep_enter inp with hhdrW hhp2W hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set teLen := inp.D'.treeEdges.length
-  have hte_eq_k : teLen = k - 1 := by have := inp.hte; omega
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set teLen := inp.D'.treeEdges.length
+  have hte_eq_k : teLen = k - 1 := by have := inp.hte; wr_omega
   have hte_lt : ∀ e ∈ inp.D'.treeEdges, e.1 < k ∧ e.2 < k := fun e he =>
     ⟨(inp.hD_G.1 e he).1, (inp.hD_G.1 e he).2.1⟩
   have hbags_lt : ∀ t < k, ∀ u ∈ bagFun inp.D' t, u < inp.G.n := fun t ht u hu =>
@@ -2427,7 +2437,7 @@ theorem rocPrepStage2Hdr_meets {w : ℕ} {p : Program} {f stage2P : ℕ}
         rocStage2Arrays inp.hp2 k teLen dist par high := rfl
     sep_apply harr_fold
     sep_step -- return hp3
-    dsimp only [k, bTot, teLen, totalBagSize]; omega
+    dsimp only [k, bTot, teLen, totalBagSize]; wr_omega
   · exact inp.hroot_lt
 
 /-- Stage 3 wrapper: read `k, n`, compute `highPtr, parPtr, distPtr` backwards from `hp3`, run
@@ -2567,7 +2577,7 @@ private lemma rocStage2_tree_props {G : Graph} {X : List ℕ} {m : ℕ} {D' : Tr
         have hadj : D'.tree.Adj ⟨e.1, hlt.1⟩ ⟨e.2, hlt.2.1⟩ :=
           ⟨fun h => hlt.2.2 (congrArg Fin.val h), e, he, Or.inl ⟨rfl, rfl⟩⟩
         rw [hdist_eq ⟨e.1, hlt.1⟩, hdist_eq ⟨e.2, hlt.2.1⟩]
-        rcases hD_G.2.2.1.dist_eq_dist_add_one_of_adj rFin hadj with h1 | h2 <;> omega
+        rcases hD_G.2.2.1.dist_eq_dist_add_one_of_adj rFin hadj with h1 | h2 <;> wr_omega
       rw [computeParents_getD_root h0 hte_dist_ne hr0 (by simp; exact hroot_lt)]; exact hroot_lt
     · exact (hpar_ok.2 ⟨t, ht⟩ (fun h => htr (congrArg Fin.val h))).1
   have hhigh_res : high.length = G.n ∧
@@ -2595,13 +2605,13 @@ private lemma rocStage23_mid_blk {hp2 distPtr parPtr highPtr hp3 postPtr k n : �
     Assn.block hp3 (postPtr - hp3) ≤
     Assn.block hp2 (postPtr - hp2) := by
   have hd_b : Assn.list distPtr dist ≤ Assn.block distPtr ((distPtr + k) - distPtr) :=
-    list_le_block_sub (by omega)
+    list_le_block_sub (by wr_omega)
   have hk_b : Assn.block (distPtr + k) k = Assn.block (distPtr + k) (parPtr - (distPtr + k)) := by
-    congr 1; omega
+    congr 1; wr_omega
   have hp_b : Assn.list parPtr par ≤ Assn.block parPtr (highPtr - parPtr) :=
-    list_le_block_sub (by omega)
+    list_le_block_sub (by wr_omega)
   have hh_b : Assn.list highPtr high ≤ Assn.block highPtr (hp3 - highPtr) :=
-    list_le_block_sub (by omega)
+    list_le_block_sub (by wr_omega)
   calc _ ≤ Assn.block hp2 (distPtr - hp2) *
         Assn.block distPtr ((distPtr + k) - distPtr) *
         Assn.block (distPtr + k) (parPtr - (distPtr + k)) *
@@ -2612,23 +2622,23 @@ private lemma rocStage23_mid_blk {hp2 distPtr parPtr highPtr hp3 postPtr k n : �
         exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hd_b) le_rfl) hp_b) hh_b) le_rfl
     _ = _ := by
-        rw [block_merge (by omega) (by omega),
-            block_merge (by omega) (by omega),
-            block_merge (by omega) (by omega),
-            block_merge (by omega) (by omega),
-            block_merge (by omega) (by omega)]
+        rw [block_merge (by wr_omega) (by wr_omega),
+            block_merge (by wr_omega) (by wr_omega),
+            block_merge (by wr_omega) (by wr_omega),
+            block_merge (by wr_omega) (by wr_omega),
+            block_merge (by wr_omega) (by wr_omega)]
 
 theorem rocPrepStage3Wrap_meets {w : ℕ} {p : Program} {f stage3P : ℕ}
     (hp : p.procs[f]? = some (rocPrepStage3Wrap stage3P))
     (hs3 : Meets w p stage3P (rocPrepCsrsSpec w)) :
     Meets w p f (rocPrepStage3WrapSpec w) := by
   sep_enter inp with hG hXnd hXlt hhdr_bo hbo_bv hbv_te hte_hp2 hgW hxW hhp3W hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set teLen := inp.D'.treeEdges.length
-  set s2Sp := setupSpace inp.G.n k teLen
-  set hp3 := inp.hp2 + s2Sp
-  set s3Bud := rocPrepCsrsBud k inp.X.length bTot inp.G.m
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set teLen := inp.D'.treeEdges.length
+  wr_set s2Sp := setupSpace inp.G.n k teLen
+  wr_set hp3 := inp.hp2 + s2Sp
+  wr_set s3Bud := rocPrepCsrsBud k inp.X.length bTot inp.G.m
   obtain ⟨hdist_len, hdist_eq, hdist_lt, hpar_ok, hpar_len, hpar_lt,
     hhigh_len, hhigh_G, hhigh_lean, hhigh_lt⟩ :=
     rocStage2_tree_props inp.hLean inp.hD_G inp.hroot_lt inp.hbfsD inp.hpar_def inp.hhigh_def
@@ -2648,15 +2658,15 @@ theorem rocPrepStage3Wrap_meets {w : ℕ} {p : Program} {f stage3P : ℕ}
   sep_step -- highPtr
   sep_step -- parPtr
   sep_step -- distPtr
-  set parPtr := highPtr - k
+  wr_set parPtr := highPtr - k
   have hhighP : inp.hp2 + 4 * teLen + k + 1 + 2 * teLen + k + k + k = highPtr := by
     have h1 : highPtr = hp3 - inp.G.n := ‹_›
-    dsimp only [hp3, s2Sp] at h1; unfold setupSpace at h1; omega
+    dsimp only [hp3, s2Sp] at h1; unfold setupSpace at h1; wr_omega
   have hparP : inp.hp2 + 4 * teLen + k + 1 + 2 * teLen + k + k = parPtr := by
-    dsimp only [parPtr]; omega
+    dsimp only [parPtr]; wr_omega
   have hdistP : inp.hp2 + 4 * teLen + k + 1 + 2 * teLen = distPtr := by
     have h2 : distPtr = highPtr - k - k - k := ‹_›
-    omega
+    wr_omega
   have hs2_re :
       rocStage2Arrays inp.hp2 k teLen inp.dist inp.par inp.high =
       Assn.block inp.hp2 (distPtr - inp.hp2) *
@@ -2669,10 +2679,10 @@ theorem rocPrepStage3Wrap_meets {w : ℕ} {p : Program} {f stage3P : ℕ}
   sep_step from ⟨inp.G, inp.X, inp.D', inp.root, inp.dist, inp.par, inp.high,
     inp.gPtr, inp.hdrPtr, distPtr, parPtr, highPtr, hp3,
     inp.boPtr, inp.bvPtr, inp.tePtr, inp.xPtr, inp.r⟩ -- stage3P
-  · set postPtr := hp3 + 5 * k
-    set chOff := postPtr + k + 2 * (k - 1)
-    set sepOff := chOff + (k + 1) + (k - 1)
-    set oeOff := sepOff + (k + 1) + (inp.X.length + bTot) + 2 * inp.G.m
+  · wr_set postPtr := hp3 + 5 * k
+    wr_set chOff := postPtr + k + 2 * (k - 1)
+    wr_set sepOff := chOff + (k + 1) + (k - 1)
+    wr_set oeOff := sepOff + (k + 1) + (inp.X.length + bTot) + 2 * inp.G.m
     let out : RocPrepTreeOut inp.G inp.X inp.m :=
       { D := inp.D'
         hLean := inp.hLean
@@ -2699,14 +2709,14 @@ theorem rocPrepStage3Wrap_meets {w : ℕ} {p : Program} {f stage3P : ℕ}
         chOff := chOff
         chVal := chOff + k + 1
         postPtr := postPtr
-        hlayout := ⟨by omega, by omega, by omega, by omega, by omega, by omega,
+        hlayout := ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
           by have := start_sepFun_le inp.X inp.root inp.high (bagFun inp.D') inp.D'.k
              have hb_eq : start (bagFun inp.D') inp.D'.k = totalBagSize inp.D' := rfl
-             dsimp only [oeOff, sepOff, chOff, postPtr, rFin, k, bTot] at this ⊢; omega, by omega⟩ }
+             dsimp only [oeOff, sepOff, chOff, postPtr, rFin, k, bTot] at this ⊢; wr_omega, by wr_omega⟩ }
     have hmid_blk := rocStage23_mid_blk (hp2 := inp.hp2) (distPtr := distPtr)
       (parPtr := parPtr) (highPtr := highPtr) (hp3 := hp3) (postPtr := postPtr)
       hdist_len hpar_len hhigh_len
-      (by omega) (by omega) (by omega) (by dsimp only [hp3, s2Sp]; unfold setupSpace; omega) (by omega)
+      (by wr_omega) (by wr_omega) (by wr_omega) (by dsimp only [hp3, s2Sp]; unfold setupSpace; wr_omega) (by wr_omega)
     sep_apply hmid_blk
     refine SE.ret (EvalsTo.reg _) rfl rfl ?_
     dsimp only [argRegs, Outcome.value, rocPrepStage3WrapSpec, Expr.size]
@@ -2716,14 +2726,14 @@ theorem rocPrepStage3Wrap_meets {w : ℕ} {p : Program} {f stage3P : ℕ}
     unfold rocPrepStage3Body rocPrepHdr0 rocPrepHdr1 rocPrepHdr2
     have hle_s3 : oeOff + (inp.D'.k + 1) + inp.G.m ≤
         hp3 + rocPrepCsrsBud inp.D'.k inp.X.length (totalBagSize inp.D') inp.G.m := ‹_›
-    rw [pure_eq_one_of (⟨rfl, rfl, rfl, rfl, by dsimp only [out]; omega,
-        by dsimp only [out, k] at hhp4 ⊢; omega, by dsimp only [k, bTot, s3Bud] at hhp4 hle_s3 ⊢; omega⟩ :
+    rw [pure_eq_one_of (⟨rfl, rfl, rfl, rfl, by dsimp only [out]; wr_omega,
+        by dsimp only [out, k] at hhp4 ⊢; wr_omega, by dsimp only [k, bTot, s3Bud] at hhp4 hle_s3 ⊢; wr_omega⟩ :
         [inp.gPtr, inp.hdrPtr, hp3] = [inp.gPtr, inp.hdrPtr, hp3] ∧
         out.D = inp.D' ∧ out.boPtr = inp.boPtr ∧ out.bvPtr = inp.bvPtr ∧
         inp.hp2 ≤ out.postPtr ∧ out.oeVal + inp.G.m = hp4 ∧ hp4 ≤ hp3 + s3Bud), one_mul]
     dsimp only [out, k, rFin]
     rw [show oeOff + (inp.D'.k + 1) + inp.G.m = hp4 from hhp4.symm]
-    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [k, bTot, s3Bud]; omega)) le_rfl).trans (le_of_eq ?_)
+    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [k, bTot, s3Bud]; wr_omega)) le_rfl).trans (le_of_eq ?_)
     simp only [List.prod_cons, List.prod_nil, mul_one]
     ac_rfl
   · exact inp.hroot_lt
@@ -2806,20 +2816,20 @@ theorem rocPrepStage23_meets {w : ℕ} {p : Program}
     (hs3 : Meets w p stage3WrapP (rocPrepStage3WrapSpec w)) :
     Meets w p f (rocPrepStage23Spec w) := by
   sep_enter inp with hG hXnd hXlt hhdr_bo hbo_bv hbv_te hte_hp2 hgW hxW hhp2W hw7
-  set k := inp.D'.k
-  set bTot := totalBagSize inp.D'
-  set teLen := inp.D'.treeEdges.length
-  set s2Sp := setupSpace inp.G.n k teLen
-  set s2Cost := rocRootTreeCost inp.G.n k teLen bTot
-  set s3Bud := rocPrepCsrsBud k inp.X.length bTot inp.G.m
-  set bud := rocPrepStage23Bud inp.G.n inp.G.m inp.X.length k bTot
-  have hte_eq_k : teLen = k - 1 := by have := inp.hte; omega
+  wr_set k := inp.D'.k
+  wr_set bTot := totalBagSize inp.D'
+  wr_set teLen := inp.D'.treeEdges.length
+  wr_set s2Sp := setupSpace inp.G.n k teLen
+  wr_set s2Cost := rocRootTreeCost inp.G.n k teLen bTot
+  wr_set s3Bud := rocPrepCsrsBud k inp.X.length bTot inp.G.m
+  wr_set bud := rocPrepStage23Bud inp.G.n inp.G.m inp.X.length k bTot
+  have hte_eq_k : teLen = k - 1 := by have := inp.hte; wr_omega
   have hbud_eq : bud = s2Cost + s2Sp + s3Bud + 250 := by
     unfold bud rocPrepStage23Bud s2Cost s2Sp s3Bud; rw [hte_eq_k]
   obtain ⟨rem3, hrem3⟩ : ∃ x, x = bud - s2Sp - s3Bud + inp.r := ⟨_, rfl⟩
   have hfree2 : Assn.free inp.hp2 (bud + inp.r) =
       Assn.free inp.hp2 (s2Sp + (s3Bud + rem3)) :=
-    congrArg (Assn.free inp.hp2) (by omega)
+    congrArg (Assn.free inp.hp2) (by wr_omega)
   sep_apply hfree2
   sep_step from ⟨inp.G, inp.X, inp.D', inp.root, inp.hD_G, inp.hroot_lt, inp.hte,
     inp.xPtr, inp.hdrPtr, inp.boPtr, inp.bvPtr, inp.tePtr, inp.hp2,
@@ -2836,22 +2846,22 @@ theorem rocPrepStage23_meets {w : ℕ} {p : Program}
       rw [show [inp.gPtr, inp.hdrPtr, inp.hp2, hp3, hp4].getD 4 0 = hp4 from rfl]
       rw [Assn.iSup_mul]
       refine Assn.le_iSup_of out ?_
-      have hcred : 0 ≤ (bud : ℤ) - (s2Cost + s2Sp + 80 : ℤ) - (s3Bud + 80 : ℤ) - 60 := by omega
+      have hcred : 0 ≤ (bud : ℤ) - (s2Cost + s2Sp + 80 : ℤ) - (s3Bud + 80 : ℤ) - 60 := by wr_omega
       have hle_hp4 : hp4 ≤ inp.hp2 + bud := by
         have h9 : out.oeVal + inp.G.m ≤
             inp.hp2 + setupSpace inp.G.n inp.D'.k inp.D'.treeEdges.length +
               rocPrepCsrsBud inp.D'.k inp.X.length (totalBagSize inp.D') inp.G.m := ‹_›
         dsimp only [k, bTot, teLen, s2Sp, s3Bud] at hbud_eq ⊢
-        omega
+        wr_omega
       rw [pure_eq_one_of (⟨rfl, ‹_›, ‹_›, ‹_›, ‹_›, hhp4.symm, hle_hp4⟩ :
           [inp.gPtr, inp.hdrPtr, inp.hp2] = [inp.gPtr, inp.hdrPtr, inp.hp2] ∧
           out.D = inp.D' ∧ out.boPtr = inp.boPtr ∧ out.bvPtr = inp.bvPtr ∧
           inp.hp2 ≤ out.postPtr ∧ out.oeVal + inp.G.m = hp4 ∧ hp4 ≤ inp.hp2 + bud), one_mul]
-      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [k, bTot, teLen, s2Cost, s2Sp, s3Bud] at hcred ⊢; omega)) le_rfl).trans (le_of_eq ?_)
+      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [k, bTot, teLen, s2Cost, s2Sp, s3Bud] at hcred ⊢; wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       ac_rfl
-    · dsimp only [k, bTot, teLen, s2Sp, s3Bud] at hrem3 hbud_eq ⊢; omega
-  · dsimp only [k, bTot, teLen, s2Sp, s3Bud] at hrem3 hbud_eq ⊢; omega
+    · dsimp only [k, bTot, teLen, s2Sp, s3Bud] at hrem3 hbud_eq ⊢; wr_omega
+  · dsimp only [k, bTot, teLen, s2Sp, s3Bud] at hrem3 hbud_eq ⊢; wr_omega
 
 /-- Full tree-decomposition preparation for the rows-or-clique step of Lemma 14.1:
 runs `rocPrepStage1` (`stage1P`) and `rocPrepStage23` (`stage23P`), returning `hp4`. -/
@@ -2903,25 +2913,25 @@ theorem rocPrepTree_meets {w : ℕ} {p : Program}
     (hs23 : Meets w p stage23P (rocPrepStage23Spec w)) :
     Meets w p f (rocPrepTreeSpec w C_lean C'_lean) := by
   sep_enter inp with hm hG hXnd hXlt hgW hxW hhpW hw7
-  set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
-  set bud := rocPrepTreeBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
-  set s1Bud := rocPrepLeanUnpackBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
+  wr_set L := C_lean inp.m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1)
+  wr_set bud := rocPrepTreeBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
+  wr_set s1Bud := rocPrepLeanUnpackBud C_lean C'_lean inp.m inp.X.length inp.G.n inp.G.m
   have hs1_le : s1Bud ≤ bud := by
-    unfold bud rocPrepTreeBud s1Bud rocPrepLeanUnpackBud; dsimp only [L]; omega
+    unfold bud rocPrepTreeBud s1Bud rocPrepLeanUnpackBud; dsimp only [L]; wr_omega
   have hfree1 : Assn.free hp_1 (bud + inp.r) = Assn.free hp_1 (s1Bud + (bud - s1Bud + inp.r)) :=
-    congrArg (Assn.free hp_1) (by omega)
+    congrArg (Assn.free hp_1) (by wr_omega)
   sep_apply hfree1
   sep_step from ⟨inp.G, inp.X, inp.m, gPtr, xPtr, hp_1, bud - s1Bud + inp.r⟩ -- stage1P
-  · set s23Bud := rocPrepStage23Bud inp.G.n inp.G.m inp.X.length u.D'.k (totalBagSize u.D')
+  · wr_set s23Bud := rocPrepStage23Bud inp.G.n inp.G.m inp.X.length u.D'.k (totalBagSize u.D')
     have hs23_le : s1Bud + s23Bud + 100 ≤ bud := by
       have hkL := u.hk_le
       have hbL := u.hbTot_le
       unfold bud rocPrepTreeBud s1Bud rocPrepLeanUnpackBud s23Bud rocPrepStage23Bud
         rocRootTreeCost setupSpace rocPrepCsrsBud
-      dsimp only [L] at hkL hbL ⊢; omega
+      dsimp only [L] at hkL hbL ⊢; wr_omega
     have hfree2 : Assn.free hp2 (bud - s1Bud + inp.r) =
         Assn.free hp2 (s23Bud + (bud - s1Bud - s23Bud + inp.r)) :=
-      congrArg (Assn.free hp2) (by omega)
+      congrArg (Assn.free hp2) (by wr_omega)
     have hhdr_pack :
         Assn.list hp_1 [u.D'.k, u.root, totalBagSize u.D', u.boPtr, u.bvPtr] *
         Assn.list (hp_1 + 5) [u.tePtr, 0, 0, 0, 0, 0, 0] *
@@ -2946,7 +2956,7 @@ theorem rocPrepTree_meets {w : ℕ} {p : Program}
           Assn.block (out.bvPtr + totalBagSize out.D) (out.postPtr - (out.bvPtr + totalBagSize out.D)) := by
         have hte_blk : Assn.list u.tePtr (edgeCells u.D'.treeEdges) ≤
             Assn.block u.tePtr ((u.tePtr + 2 * u.D'.treeEdges.length) - u.tePtr) :=
-          list_le_block_sub (by rw [length_edgeCells]; omega)
+          list_le_block_sub (by rw [length_edgeCells]; wr_omega)
         have hbv_te := u.hbv_te
         rw [hD_eq, hbv_eq]
         calc _ ≤ Assn.block (u.bvPtr + totalBagSize u.D') (u.tePtr - (u.bvPtr + totalBagSize u.D')) *
@@ -2955,9 +2965,9 @@ theorem rocPrepTree_meets {w : ℕ} {p : Program}
               Assn.block hp2 (out.postPtr - hp2) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hte_blk) le_rfl) le_rfl
           _ = _ := by
-            rw [block_merge (by omega) (by omega),
-                block_merge (by omega) (by omega),
-                block_merge (by omega) (by omega)]
+            rw [block_merge (by wr_omega) (by wr_omega),
+                block_merge (by wr_omega) (by wr_omega),
+                block_merge (by wr_omega) (by wr_omega)]
       have hfree_drop : Assn.free hp4 (bud - s1Bud - s23Bud + inp.r) ≤ Assn.free hp4 inp.r * Assn.gc := by
         rw [Nat.add_comm (bud - s1Bud - s23Bud) inp.r, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
@@ -2965,23 +2975,23 @@ theorem rocPrepTree_meets {w : ℕ} {p : Program}
       sep_apply hfree_drop
       sep_step -- return hp4
       have htrail0 : Assn.block (out.oeVal + inp.G.m) (hp4 - (out.oeVal + inp.G.m)) = 1 := by
-        rw [show hp4 - (out.oeVal + inp.G.m) = 0 by omega, Assn.block_zero]
-      have hcred : 0 ≤ (bud : ℤ) - (s1Bud : ℤ) - (s23Bud : ℤ) - 100 := by omega
+        rw [show hp4 - (out.oeVal + inp.G.m) = 0 by wr_omega, Assn.block_zero]
+      have hcred : 0 ≤ (bud : ℤ) - (s1Bud : ℤ) - (s23Bud : ℤ) - 100 := by wr_omega
       simp only [Assn.iSup_mul]
       refine Assn.le_iSup_of gPtr (Assn.le_iSup_of xPtr (Assn.le_iSup_of hp_1 (Assn.le_iSup_of out ?_)))
       unfold rocPrepStage3Body rocPrepTreeAssn rocPrepTreeBlocks
-      rw [pure_eq_one_of (⟨rfl, by have := u.hk_le; rw [hD_eq]; omega,
-        by have := u.hbTot_le; rw [hD_eq]; omega,
-        by rw [hbo_eq]; omega, by omega, by omega⟩ :
+      rw [pure_eq_one_of (⟨rfl, by have := u.hk_le; rw [hD_eq]; wr_omega,
+        by have := u.hbTot_le; rw [hD_eq]; wr_omega,
+        by rw [hbo_eq]; wr_omega, by wr_omega, by wr_omega⟩ :
           [inp.m, gPtr, xPtr, inp.X.length, hp_1] = [inp.m, gPtr, xPtr, inp.X.length, hp_1] ∧
           out.D.k ≤ L ∧ totalBagSize out.D ≤ L ∧
           hp_1 + 16 ≤ out.boPtr ∧ out.oeVal + inp.G.m ≤ hp4 ∧ hp4 ≤ hp_1 + bud), one_mul]
       rw [htrail0, mul_one, hbo_eq]
-      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) le_rfl).trans (le_of_eq ?_)
+      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       ac_rfl
-    · have := u.hbv_te; have := u.hbo_bv; omega
-    · have := u.hbv_te; have := u.hbo_bv; omega
+    · have := u.hbv_te; have := u.hbo_bv; wr_omega
+    · have := u.hbv_te; have := u.hbo_bv; wr_omega
 
 /-- Deterministic `Module String` bundling the tree-decomposition preparation procedures
 (to be linked alongside `leanMod`, `rocPrepMod`, `bagOwnersSub1Mod`, `adjMod`, `bfsMod`,

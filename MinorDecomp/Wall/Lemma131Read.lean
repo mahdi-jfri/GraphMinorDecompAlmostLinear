@@ -152,20 +152,20 @@ public theorem c1rRead_meets {w : ℕ} {p : Program} {f firstP secondP gatherP :
   have hS2 := start_wallHorizEdges_le hG hQ W
   have hS3 := start_wallVertVerts_le hG hQ W
   have hS4 := start_wallVertEdges_le hG hQ W
-  have hB : Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left _ (by omega)
-  have hC : (Q - 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
-  have hBpos : Q ≤ Q * (2 * Q - 1) := Nat.le_mul_of_pos_right _ (by omega)
-  have hCpos : 2 * Q ≤ (Q - 1) * (2 * Q) := Nat.le_mul_of_pos_left _ (by omega)
+  have hB : Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left _ (by wr_omega)
+  have hC : (Q - 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
+  have hBpos : Q ≤ Q * (2 * Q - 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have hCpos : 2 * Q ≤ (Q - 1) * (2 * Q) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hB' : Q * (2 * Q - 1) = Q * (2 * Q) - Q := by rw [Nat.mul_sub_one]
   have hC' : (Q - 1) * (2 * Q) = Q * (2 * Q) - 2 * Q := by rw [Nat.sub_one_mul]
-  have hA4 : 4 * Q ≤ Q * (2 * Q) := by nlinarith
+  have hA4 : 4 * Q ≤ Q * (2 * Q) := by wr_nlinarith
   have hsp : 9 + Q * (2 * Q) + G.n + 4 * (Q * (2 * Q - 1) + (Q - 1) * (2 * Q)) +
       (Q * (2 * Q - 1) + 1 + start (wallHorizVerts W) (Q * (2 * Q - 1))) +
       (Q * (2 * Q - 1) + 1 + start (wallHorizEdges W) (Q * (2 * Q - 1))) +
       ((Q - 1) * (2 * Q) + 1 + start (wallVertVerts W) ((Q - 1) * (2 * Q))) +
       ((Q - 1) * (2 * Q) + 1 + start (wallVertEdges W) ((Q - 1) * (2 * Q))) ≤
         c1rReadSpace G := by
-    unfold c1rReadSpace; omega
+    unfold c1rReadSpace; wr_omega
   rw [c1r_free_split5 hp 9 (Q * (2 * Q)) G.n (4 * (Q * (2 * Q - 1) + (Q - 1) * (2 * Q)))
     (Q * (2 * Q - 1) + 1 + start (wallHorizVerts W) (Q * (2 * Q - 1)) +
       (Q * (2 * Q - 1) + 1 + start (wallHorizEdges W) (Q * (2 * Q - 1)) +
@@ -177,10 +177,10 @@ public theorem c1rRead_meets {w : ℕ} {p : Program} {f firstP secondP gatherP :
         (Q * (2 * Q - 1) + 1 + start (wallHorizEdges W) (Q * (2 * Q - 1))) +
         ((Q - 1) * (2 * Q) + 1 + start (wallVertVerts W) ((Q - 1) * (2 * Q))) +
         ((Q - 1) * (2 * Q) + 1 + start (wallVertEdges W) ((Q - 1) * (2 * Q)))))))))) _
-    (by omega)]
+    (by wr_omega)]
   rw [c1r_free_eq hp 9, c1r_free_eq (hp + 9), c1r_free_eq (hp + 9 + Q * (2 * Q)),
     c1r_free_eq (hp + 9 + Q * (2 * Q) + G.n)]
-  set R4 := rem + (c1rReadSpace G - (9 + Q * (2 * Q) + G.n +
+  wr_set R4 := rem + (c1rReadSpace G - (9 + Q * (2 * Q) + G.n +
         4 * (Q * (2 * Q - 1) + (Q - 1) * (2 * Q)) +
         (Q * (2 * Q - 1) + 1 + start (wallHorizVerts W) (Q * (2 * Q - 1))) +
         (Q * (2 * Q - 1) + 1 + start (wallHorizEdges W) (Q * (2 * Q - 1))) +
@@ -233,7 +233,7 @@ public theorem c1rRead_meets {w : ℕ} {p : Program} {f firstP secondP gatherP :
       c1rGatherCost ((Q - 1) * (2 * Q)) (start (wallVertEdges W) ((Q - 1) * (2 * Q))) + 188 ≤
         600 * (G.n + G.m + enc.length) + 2000 := by
     unfold c1rFirstCost c1rSecondCost c1rGatherCost
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 end MinorDecomp.Wall

@@ -57,7 +57,7 @@ private lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {
     (heq : ∀ s ∈ slots, p2.getD s 0 = p1.getD s 0 ∧ n2.getD s 0 = n1.getD s 0) :
     ValidDLL head p2 n2 cap slots :=
   ⟨⟨h.nodup, h.bounds, h.head_eq,
-    fun j hj => by rw [(heq _ (List.getElem_mem (by omega))).2]; exact h.step j hj,
+    fun j hj => by rw [(heq _ (List.getElem_mem (by wr_omega))).2]; exact h.step j hj,
     fun hne => by rw [(heq _ (List.getLast_mem hne)).2]; exact h.last_zero hne⟩,
    fun hne => by rw [(heq _ (List.head_mem hne)).1]; exact h.first_prv hne,
    fun j hj => by rw [(heq _ (List.getElem_mem hj)).1]; exact h.step_prv j hj⟩
@@ -87,7 +87,7 @@ lemma exists_int_of_refinement {G : HGraph ℕ ℕ} {S St : SBDState}
     (hVt : St.Valid (S.torsoHGraph t)) :
     ∃ x < St.nodeNext, St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0 := by
   have ht3 : 3 ≤ S.activeTree.degree ⟨t, ht_cap, ht_act⟩ :=
-    (hV.supercubic ⟨t, ht_cap, ht_act⟩).resolve_left (by omega)
+    (hV.supercubic ⟨t, ht_cap, ht_act⟩).resolve_left (by wr_omega)
   have hdll := hV.node_dll t ht_cap ht_act
   -- Build 3 distinct arena edges in `S.torsoEdgeSet t` from 3 distinct neighbors of `t`
   have hcard_nbr : 3 ≤ (S.activeTree.neighborFinset ⟨t, ht_cap, ht_act⟩).card := by
@@ -138,10 +138,10 @@ lemma exists_int_of_refinement {G : HGraph ℕ ℕ} {S St : SBDState}
   obtain ⟨e₁, he₁, e₂, he₂, e₃, he₃, h12, h13, h23⟩ :
       ∃ e₁ ∈ (S.torsoHGraph t).edges, ∃ e₂ ∈ (S.torsoHGraph t).edges, ∃ e₃ ∈ (S.torsoHGraph t).edges,
         e₁ ≠ e₂ ∧ e₁ ≠ e₃ ∧ e₂ ≠ e₃ := by
-    obtain ⟨e₁, he₁, e₂, he₂, h12⟩ := Finset.one_lt_card.mp (by omega : 1 < (S.torsoEdgeSet t).card)
+    obtain ⟨e₁, he₁, e₂, he₂, h12⟩ := Finset.one_lt_card.mp (by wr_omega : 1 < (S.torsoEdgeSet t).card)
     have hpos : 0 < ((S.torsoEdgeSet t).erase e₁ |>.erase e₂).card := by
       rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨h12.symm, he₂⟩),
-        Finset.card_erase_of_mem he₁]; omega
+        Finset.card_erase_of_mem he₁]; wr_omega
     obtain ⟨e₃, he₃⟩ := Finset.card_pos.mp hpos
     rw [Finset.mem_erase, Finset.mem_erase] at he₃
     exact ⟨e₁, he₁, e₂, he₂, e₃, he₃.2.2, h12, Ne.symm he₃.2.1, Ne.symm he₃.1⟩
@@ -196,8 +196,8 @@ lemma exists_int_of_refinement {G : HGraph ℕ ℕ} {S St : SBDState}
   have hxl : St.nIsLeaf.getD x.1 0 = 0 := by
     have h01 := (hVt.leaf_flag x).2
     have hne1 : St.nIsLeaf.getD x.1 0 ≠ 1 := fun h1 => by
-      have := (hVt.leaf_flag x).1.mp h1; omega
-    rcases h01 with h | h <;> omega
+      have := (hVt.leaf_flag x).1.mp h1; wr_omega
+    rcases h01 with h | h <;> wr_omega
   exact ⟨x.1, hVt.active_lt x.1 x.2.1 x.2.2, x.2.2, hxl⟩
 
 /-- Every active node `x` in a valid SBD store satisfies `S.nDeg[x] = S.activeTree.degree x`. -/
@@ -223,7 +223,7 @@ lemma SBDState.Valid.nDeg_eq_degree {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.
     dsimp only [toNbr]; rw [dite_eq_left hh]
     rcases hact.1.2 with h2 | h2
     · rw [dite_eq_left h2]; exact (congrArg (fun k => S.hNode.getD k 0) ((congrArg (fun k => S.hOpp.getD k 0) h2).trans hv.2.2.2.2.2.1)).symm
-    · have hne : h ≠ 2 * S.hEdge.getD h 0 := by omega
+    · have hne : h ≠ 2 * S.hEdge.getD h 0 := by wr_omega
       rw [dite_eq_right hne]; exact (congrArg (fun k => S.hNode.getD k 0) ((congrArg (fun k => S.hOpp.getD k 0) h2).trans hv.2.2.2.2.2.2.1)).symm
   have hbij : (S.nodeHalfEdges x.1).toFinset.image toNbr = S.activeTree.neighborFinset x := by
     ext y; simp only [Finset.mem_image, List.mem_toFinset, SimpleGraph.mem_neighborFinset]
@@ -237,7 +237,7 @@ lemma SBDState.Valid.nDeg_eq_degree {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.
         have hx1 : S.hNode.getD (2 * S.hEdge.getD h 0) 0 = x.1 :=
           (congrArg (fun k => S.hNode.getD k 0) h2).symm.trans hact.2
         exact ⟨fun heq => hv.2.2.2.2.1 (hx1.trans (congrArg Subtype.val heq)), _, hact.1.1, Or.inl ⟨hx1, rfl⟩⟩
-      · have hne : h ≠ 2 * S.hEdge.getD h 0 := by omega
+      · have hne : h ≠ 2 * S.hEdge.getD h 0 := by wr_omega
         rw [dite_eq_right hne]
         have hx1 : S.hNode.getD (2 * S.hEdge.getD h 0 + 1) 0 = x.1 :=
           (congrArg (fun k => S.hNode.getD k 0) h2).symm.trans hact.2
@@ -277,8 +277,8 @@ lemma SBDState.Valid.torsoEdge_inj {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.V
 lemma SBDState.Valid.deg_ge2_of_isLeaf_zero {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G)
     (x : S.ActiveNode) (h0 : S.nIsLeaf.getD x.1 0 = 0) : 2 ≤ S.activeTree.degree x := by
   by_contra hlt
-  have h1 := (hV.leaf_flag x).1.mpr (by omega)
-  omega
+  have h1 := (hV.leaf_flag x).1.mpr (by wr_omega)
+  wr_omega
 
 /-- Every active internal node `x` of `St` gets mapped strictly into `[S.nodeNext, S.nodeNext + countIntNodes St St.nodeNext)`. -/
 lemma countIntNodes_inj {St : SBDState} {x₁ x₂ : ℕ}
@@ -286,9 +286,9 @@ lemma countIntNodes_inj {St : SBDState} {x₁ x₂ : ℕ}
     (ha₂ : St.nActive.getD x₂ 0 = 1) (hl₂ : St.nIsLeaf.getD x₂ 0 = 0)
     (heq : countIntNodes St x₁ = countIntNodes St x₂) : x₁ = x₂ := by
   rcases lt_trichotomy x₁ x₂ with hlt | hEq | hgt
-  · have := countIntNodes_lt_of_int St hlt ⟨ha₁, hl₁⟩; omega
+  · have := countIntNodes_lt_of_int St hlt ⟨ha₁, hl₁⟩; wr_omega
   · exact hEq
-  · have := countIntNodes_lt_of_int St hgt ⟨ha₂, hl₂⟩; omega
+  · have := countIntNodes_lt_of_int St hgt ⟨ha₂, hl₂⟩; wr_omega
 
 /-- Every `x' ∈ [S.nodeNext, S.nodeNext + countIntNodes St St.nodeNext)` is the image
 `S.nodeNext + countIntNodes St x` of a unique active internal node `x < St.nodeNext`. -/
@@ -304,10 +304,10 @@ lemma exists_int_of_countIntNodes (St : SBDState) :
     split_ifs at hc with h
     · by_cases hlt : c < countIntNodes St k
       · obtain ⟨x, hx, ha, hl, hcx⟩ := ih c hlt
-        exact ⟨x, by omega, ha, hl, hcx⟩
-      · exact ⟨k, by omega, h.1, h.2, by omega⟩
+        exact ⟨x, by wr_omega, ha, hl, hcx⟩
+      · exact ⟨k, by wr_omega, h.1, h.2, by wr_omega⟩
     · obtain ⟨x, hx, ha, hl, hcx⟩ := ih c hc
-      exact ⟨x, by omega, ha, hl, hcx⟩
+      exact ⟨x, by wr_omega, ha, hl, hcx⟩
 
 /-- Every `te' ∈ [teNext0, teNext0 + countIntEdges St St.teNext)` is the image of a unique
 internal tree edge `te < St.teNext`. -/
@@ -323,10 +323,10 @@ lemma exists_intTE_of_countIntEdges (St : SBDState) :
     split_ifs at hc with h
     · by_cases hlt : c < countIntEdges St k
       · obtain ⟨te, hte, hint, hce⟩ := ih c hlt
-        exact ⟨te, by omega, hint, hce⟩
-      · exact ⟨k, by omega, h, by omega⟩
+        exact ⟨te, by wr_omega, hint, hce⟩
+      · exact ⟨k, by wr_omega, h, by wr_omega⟩
     · obtain ⟨te, hte, hint, hce⟩ := ih c hc
-      exact ⟨te, by omega, hint, hce⟩
+      exact ⟨te, by wr_omega, hint, hce⟩
 
 /-! ## Compact post-state witness `IsReplacedState` -/
 
@@ -481,11 +481,11 @@ theorem isReplacedState_other_torsoHGraph_eq {G : HGraph ℕ ℕ} {S St S' : SBD
     have hhead : S'.nEdgeHead.getD t' 0 = S.nEdgeHead.getD t' 0 := (hR.node_old t' ht'_lt ht'_ne).2.2.2.2.2.2
     have hvalid : ValidDLL (S'.nEdgeHead.getD t' 0) S'.hPrev S'.hNext (2 * S'.teNext) (S.nodeHalfEdges t') := by
       rw [hhead]
-      refine validDLL_of_eq (validDLL_weaken_bound hdll_t'.1 (by rw [hR.teNext_eq]; omega)) fun s hs => ?_
+      refine validDLL_of_eq (validDLL_weaken_bound hdll_t'.1 (by rw [hR.teNext_eq]; wr_omega)) fun s hs => ?_
       have hb := hdll_t'.1.bounds s hs
       have hp := hR.old_half_pres s hb.2 (hno_rew s hs)
       exact ⟨hp.2.2.1, hp.2.2.2⟩
-    exact (validSLL_eq_slotWalk (hvalid.toValidSLL.weaken (by have := hR.structV.teNext_le; omega))
+    exact (validSLL_eq_slotWalk (hvalid.toValidSLL.weaken (by have := hR.structV.teNext_le; wr_omega))
       (le_refl _)).symm
   -- Also no arena edge of `t'` is a leaf edge of `St` (since `eToH` would lie in `nodeHalfEdges t`)
   have hno_edge : ∀ e ∈ S.torsoEdgeSet t',
@@ -564,6 +564,6 @@ lemma torsoHGraph_card_and_size {G : HGraph ℕ ℕ} {S : SBDState} (hVA : S.Val
   unfold HGraph.size at hsize_abs
   rw [habs_card] at hsize_abs
   dsimp only at hsize_abs hns
-  omega
+  wr_omega
 
 end MinorDecomp

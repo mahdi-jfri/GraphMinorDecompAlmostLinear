@@ -44,12 +44,12 @@ theorem writePortCodes_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list a xs, Assn.list b (((xs.map (· + 1)).take i) ++ ys.drop i)]⟩)
   · have hword := hFit xs[i] (List.getElem_mem hhi)
     have hArr : ((xs.map (· + 1)).take i ++ ys.drop i).length = xs.length := by
-      rw [List.length_append, List.length_take, List.length_map, Nat.min_eq_left (by omega),
+      rw [List.length_append, List.length_take, List.length_map, Nat.min_eq_left (by wr_omega),
         List.length_drop, hLen]
-      omega
+      wr_omega
     sep_run
     exact WordRAM.Std.set_take_append_drop (by simpa) (by simp [hLen]) (by simp)
   · sep_run
-    exact WordRAM.Std.take_append_drop_eq (by simp) (by omega)
+    exact WordRAM.Std.take_append_drop_eq (by simp) (by wr_omega)
 
 end MinorDecomp

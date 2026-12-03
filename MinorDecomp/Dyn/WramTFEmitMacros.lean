@@ -147,7 +147,7 @@ lemma valid_inc {ℓ lv n : ℕ} (hlv : 0 < lv) (x y : Fin n) : (inc ℓ x y).Va
   intro f hf
   rcases List.mem_map.mp hf with ⟨c, _, rfl⟩
   have hc : c.1 ≤ ℓ := Nat.lt_succ_iff.mp c.2
-  exact ⟨⟨hlv, by omega, fun _ => hc⟩, ⟨hlv, by omega, by omega⟩, hlv, hlv,
+  exact ⟨⟨hlv, by wr_omega, fun _ => hc⟩, ⟨hlv, by wr_omega, by wr_omega⟩, hlv, hlv,
     valid_ownerBag hlv _ _, valid_ownerBag hlv _ _, hlv, valid_bagAlive hlv c.1 _ _⟩
 
 lemma valid_col {ℓ numColors n : ℕ} (c : Fin numColors) (x : Fin n) :
@@ -157,7 +157,7 @@ lemma valid_col {ℓ numColors n : ℕ} (c : Fin numColors) (x : Fin n) :
   intro f hf
   rcases List.mem_filterMap.mp hf with ⟨lbl, _, hopt⟩
   split_ifs at hopt
-  cases hopt; exact ⟨hlv, by omega, by omega⟩
+  cases hopt; exact ⟨hlv, by wr_omega, by wr_omega⟩
 
 lemma encode_or {n : ℕ} (φ ψ : TaggedTF n) :
     (or φ ψ).encode = [6, 7, 6] ++ φ.encode ++ [6] ++ ψ.encode := by
@@ -253,7 +253,7 @@ theorem emit1_meets {ws : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
   sep_apply (block_split_add (pBuf + pre.length) 1 r)
   sep_apply (block_one_pts (pBuf + pre.length))
   sep_words
-  have h1 : 1 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
   sep_step -- mem[pBuf + pos] := a
   sep_apply (show Assn.list pBuf pre * ((pBuf + pre.length) ↦ a) = Assn.list pBuf (pre ++ [a]) by
     rw [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one])
@@ -285,8 +285,8 @@ theorem emit2_meets {ws : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
   sep_apply (block_split_add (pBuf + pre.length) 2 r)
   sep_apply (block_two_pts (pBuf + pre.length))
   sep_words
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
   sep_step -- a
   sep_step -- b
   sep_apply (show Assn.list pBuf pre * ((pBuf + pre.length) ↦ a) * ((pBuf + pre.length + 1) ↦ b) =
@@ -321,9 +321,9 @@ theorem emit3_meets {ws : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
   sep_apply (block_split_add (pBuf + pre.length) 3 r)
   sep_apply (block_three_pts (pBuf + pre.length))
   sep_words
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
   sep_step -- a
   sep_step -- b
   sep_step -- c
@@ -362,10 +362,10 @@ theorem emit4_meets {ws : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
   sep_apply (block_split_add (pBuf + pre.length) 4 r)
   sep_apply (block_four_pts (pBuf + pre.length))
   sep_words
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
-  have h4 : 4 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
+  have h4 : 4 < 2 ^ ws := by wr_omega
   sep_step -- a
   sep_step -- b
   sep_step -- c
@@ -469,7 +469,7 @@ theorem emitOwnerBagA_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     Meets ws prog f ((emitOwnerBagASpec ws).withCost fun _ _ => 550) := by
   sep_enter ⟨pre, h, z, r⟩ with hws hh hz
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 32, (pre ++ (obEncA h z).take k).length = pre.length + k := by
     intro k hk; simp [obEncA, hk]
   have step4 : ∀ (k k2 a b c d : ℕ),
@@ -482,22 +482,22 @@ theorem emitOwnerBagA_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     intro k k2 a b c d heq rem1 rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ (obEncA h z).take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (32 + r) =
-      Assn.block (pBuf + (pre ++ (obEncA h z).take 0).length) (4 + (28 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ (obEncA h z).take 0, 7, 2, 0, 0, 28 + r)
-  sep_apply (step4 0 4 7 2 0 0 rfl (28 + r) (24 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ (obEncA h z).take 4, h, 7, 2, 8, 24 + r)
-  sep_apply (step4 4 8 h 7 2 8 rfl (24 + r) (20 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ (obEncA h z).take 8, 0, z, 8, 7, 20 + r)
-  sep_apply (step4 8 12 0 z 8 7 rfl (20 + r) (16 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ (obEncA h z).take 12, 4, h + 1, 0, 6, 16 + r)
-  sep_apply (step4 12 16 4 (h + 1) 0 6 rfl (16 + r) (12 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ (obEncA h z).take 16, 8, 6, 6, 7, 12 + r)
-  sep_apply (step4 16 20 8 6 6 7 rfl (12 + r) (8 + r) (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ (obEncA h z).take 20, 6, 6, 1, 1, 8 + r)
-  sep_apply (step4 20 24 6 6 1 1 rfl (8 + r) (4 + r) (by omega))
-  have _ := htk 24 (by omega); sep_step from (pre ++ (obEncA h z).take 24, 0, 6, 6, 7, 4 + r)
-  sep_apply (step4 24 28 0 6 6 7 rfl (4 + r) r (by omega))
-  have _ := htk 28 (by omega); sep_step from (pre ++ (obEncA h z).take 28, 6, 6, 6, 8, r)
+      Assn.block (pBuf + (pre ++ (obEncA h z).take 0).length) (4 + (28 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 0, 7, 2, 0, 0, 28 + r)
+  sep_apply (step4 0 4 7 2 0 0 rfl (28 + r) (24 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 4, h, 7, 2, 8, 24 + r)
+  sep_apply (step4 4 8 h 7 2 8 rfl (24 + r) (20 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 8, 0, z, 8, 7, 20 + r)
+  sep_apply (step4 8 12 0 z 8 7 rfl (20 + r) (16 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 12, 4, h + 1, 0, 6, 16 + r)
+  sep_apply (step4 12 16 4 (h + 1) 0 6 rfl (16 + r) (12 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 16, 8, 6, 6, 7, 12 + r)
+  sep_apply (step4 16 20 8 6 6 7 rfl (12 + r) (8 + r) (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 20, 6, 6, 1, 1, 8 + r)
+  sep_apply (step4 20 24 6 6 1 1 rfl (8 + r) (4 + r) (by wr_omega))
+  have _ := htk 24 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 24, 0, 6, 6, 7, 4 + r)
+  sep_apply (step4 24 28 0 6 6 7 rfl (4 + r) r (by wr_omega))
+  have _ := htk 28 (by wr_omega); sep_step from (pre ++ (obEncA h z).take 28, 6, 6, 6, 8, r)
   have hend : (pre ++ (obEncA h z).take 28) ++ [6, 6, 6, 8] = pre ++ obEncA h z := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -510,7 +510,7 @@ theorem emitOwnerBagB_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     Meets ws prog f ((emitOwnerBagBSpec ws).withCost fun _ _ => 500) := by
   sep_enter ⟨pre, z, r⟩ with hws hz
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 28, (pre ++ (obEncB z).take k).length = pre.length + k := by
     intro k hk; simp [obEncB, hk]
   have step4 : ∀ (k k2 a b c d : ℕ),
@@ -523,20 +523,20 @@ theorem emitOwnerBagB_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     intro k k2 a b c d heq rem1 rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ (obEncB z).take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (28 + r) =
-      Assn.block (pBuf + (pre ++ (obEncB z).take 0).length) (4 + (24 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ (obEncB z).take 0, 6, 6, 8, 6, 24 + r)
-  sep_apply (step4 0 4 6 6 8 6 rfl (24 + r) (20 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ (obEncB z).take 4, 6, 7, 6, 6, 20 + r)
-  sep_apply (step4 4 8 6 7 6 6 rfl (20 + r) (16 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ (obEncB z).take 8, 7, 1, 1, 2, 16 + r)
-  sep_apply (step4 8 12 7 1 1 2 rfl (16 + r) (12 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ (obEncB z).take 12, 7, 2, 8, 0, 12 + r)
-  sep_apply (step4 12 16 7 2 8 0 rfl (12 + r) (8 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ (obEncB z).take 16, 1, 4, 1, 0, 8 + r)
-  sep_apply (step4 16 20 1 4 1 0 rfl (8 + r) (4 + r) (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ (obEncB z).take 20, 6, 1, 0, 2, 4 + r)
-  sep_apply (step4 20 24 6 1 0 2 rfl (4 + r) r (by omega))
-  have _ := htk 24 (by omega); sep_step from (pre ++ (obEncB z).take 24, 6, 1, z + 2, 0, r)
+      Assn.block (pBuf + (pre ++ (obEncB z).take 0).length) (4 + (24 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ (obEncB z).take 0, 6, 6, 8, 6, 24 + r)
+  sep_apply (step4 0 4 6 6 8 6 rfl (24 + r) (20 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ (obEncB z).take 4, 6, 7, 6, 6, 20 + r)
+  sep_apply (step4 4 8 6 7 6 6 rfl (20 + r) (16 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ (obEncB z).take 8, 7, 1, 1, 2, 16 + r)
+  sep_apply (step4 8 12 7 1 1 2 rfl (16 + r) (12 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ (obEncB z).take 12, 7, 2, 8, 0, 12 + r)
+  sep_apply (step4 12 16 7 2 8 0 rfl (12 + r) (8 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ (obEncB z).take 16, 1, 4, 1, 0, 8 + r)
+  sep_apply (step4 16 20 1 4 1 0 rfl (8 + r) (4 + r) (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ (obEncB z).take 20, 6, 1, 0, 2, 4 + r)
+  sep_apply (step4 20 24 6 1 0 2 rfl (4 + r) r (by wr_omega))
+  have _ := htk 24 (by wr_omega); sep_step from (pre ++ (obEncB z).take 24, 6, 1, z + 2, 0, r)
   have hend : (pre ++ (obEncB z).take 24) ++ [6, 1, z + 2, 0] = pre ++ obEncB z := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -554,7 +554,7 @@ theorem emitOwnerBag_meets {ws : ℕ} {prog : Program} {f obA obB : ℕ}
     rw [encode_ownerBag_eq_AB]; rfl
   have hlenA : (pre ++ obEncA h.1 z.1).length = pre.length + 32 := by simp [obEncA]
   sep_apply (show Assn.block (pBuf + pre.length) ((TaggedTF.ownerBag h z).encode.length + r) =
-      Assn.block (pBuf + pre.length) (32 + (28 + r)) by rw [hlen60]; congr 1; omega)
+      Assn.block (pBuf + pre.length) (32 + (28 + r)) by rw [hlen60]; congr 1; wr_omega)
   sep_step from (pre, h.1, z.1, 28 + r)
   sep_step from (pre ++ obEncA h.1 z.1, z.1, r)
   have hcat : (pre ++ obEncA h.1 z.1) ++ obEncB z.1 = pre ++ (TaggedTF.ownerBag h z).encode := by
@@ -673,7 +673,7 @@ theorem emitBagAliveA_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     Meets ws prog f ((emitBagAliveASpec ws).withCost fun _ _ => 450) := by
   sep_enter ⟨pre, pow3c, h₁, h₂, r⟩ with hws h3c hh1 hh2
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 28, (pre ++ (baEncA pow3c h₁ h₂).take k).length = pre.length + k := by
     intro k hk; simp [baEncA, hk]
   have step4 : ∀ (k k2 a b c d : ℕ),
@@ -686,20 +686,20 @@ theorem emitBagAliveA_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     intro k k2 a b c d heq rem1 rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ (baEncA pow3c h₁ h₂).take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (28 + r) =
-      Assn.block (pBuf + (pre ++ (baEncA pow3c h₁ h₂).take 0).length) (4 + (24 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 0, 7, 2, 0, 0, 24 + r)
-  sep_apply (step4 0 4 7 2 0 0 rfl (24 + r) (20 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 4, h₁, 7, 2, 1, 20 + r)
-  sep_apply (step4 4 8 h₁ 7 2 1 rfl (20 + r) (16 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 8, pow3c, h₂, 8, 7, 16 + r)
-  sep_apply (step4 8 12 pow3c h₂ 8 7 rfl (16 + r) (12 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 12, 5, h₁ + 1, 0, 6, 12 + r)
-  sep_apply (step4 12 16 5 (h₁ + 1) 0 6 rfl (12 + r) (8 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 16, 8, 6, 6, 7, 8 + r)
-  sep_apply (step4 16 20 8 6 6 7 rfl (8 + r) (4 + r) (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 20, 6, 6, 1, 1, 4 + r)
-  sep_apply (step4 20 24 6 6 1 1 rfl (4 + r) r (by omega))
-  have _ := htk 24 (by omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 24, 0, 6, 6, 7, r)
+      Assn.block (pBuf + (pre ++ (baEncA pow3c h₁ h₂).take 0).length) (4 + (24 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 0, 7, 2, 0, 0, 24 + r)
+  sep_apply (step4 0 4 7 2 0 0 rfl (24 + r) (20 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 4, h₁, 7, 2, 1, 20 + r)
+  sep_apply (step4 4 8 h₁ 7 2 1 rfl (20 + r) (16 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 8, pow3c, h₂, 8, 7, 16 + r)
+  sep_apply (step4 8 12 pow3c h₂ 8 7 rfl (16 + r) (12 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 12, 5, h₁ + 1, 0, 6, 12 + r)
+  sep_apply (step4 12 16 5 (h₁ + 1) 0 6 rfl (12 + r) (8 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 16, 8, 6, 6, 7, 8 + r)
+  sep_apply (step4 16 20 8 6 6 7 rfl (8 + r) (4 + r) (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 20, 6, 6, 1, 1, 4 + r)
+  sep_apply (step4 20 24 6 6 1 1 rfl (4 + r) r (by wr_omega))
+  have _ := htk 24 (by wr_omega); sep_step from (pre ++ (baEncA pow3c h₁ h₂).take 24, 0, 6, 6, 7, r)
   have hend : (pre ++ (baEncA pow3c h₁ h₂).take 24) ++ [0, 6, 6, 7] = pre ++ baEncA pow3c h₁ h₂ := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -712,7 +712,7 @@ theorem emitBagAliveB_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     Meets ws prog f ((emitBagAliveBSpec ws).withCost fun _ _ => 450) := by
   sep_enter ⟨pre, r⟩ with hws
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 28, (pre ++ baEncB.take k).length = pre.length + k := by
     intro k hk; simp [baEncB, hk]
   have step4 : ∀ (k k2 a b c d : ℕ),
@@ -725,20 +725,20 @@ theorem emitBagAliveB_meets {ws : ℕ} {prog : Program} {f e4 : ℕ}
     intro k k2 a b c d heq rem1 rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ baEncB.take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (28 + r) =
-      Assn.block (pBuf + (pre ++ baEncB.take 0).length) (4 + (24 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ baEncB.take 0, 6, 6, 6, 8, 24 + r)
-  sep_apply (step4 0 4 6 6 6 8 rfl (24 + r) (20 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ baEncB.take 4, 6, 6, 8, 6, 20 + r)
-  sep_apply (step4 4 8 6 6 8 6 rfl (20 + r) (16 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ baEncB.take 8, 6, 7, 6, 6, 16 + r)
-  sep_apply (step4 8 12 6 7 6 6 rfl (16 + r) (12 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ baEncB.take 12, 7, 1, 1, 2, 12 + r)
-  sep_apply (step4 12 16 7 1 1 2 rfl (12 + r) (8 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ baEncB.take 16, 6, 7, 6, 7, 8 + r)
-  sep_apply (step4 16 20 6 7 6 7 rfl (8 + r) (4 + r) (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ baEncB.take 20, 2, 2, 0, 1, 4 + r)
-  sep_apply (step4 20 24 2 2 0 1 rfl (4 + r) r (by omega))
-  have _ := htk 24 (by omega); sep_step from (pre ++ baEncB.take 24, 6, 7, 6, 4, r)
+      Assn.block (pBuf + (pre ++ baEncB.take 0).length) (4 + (24 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ baEncB.take 0, 6, 6, 6, 8, 24 + r)
+  sep_apply (step4 0 4 6 6 6 8 rfl (24 + r) (20 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ baEncB.take 4, 6, 6, 8, 6, 20 + r)
+  sep_apply (step4 4 8 6 6 8 6 rfl (20 + r) (16 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ baEncB.take 8, 6, 7, 6, 6, 16 + r)
+  sep_apply (step4 8 12 6 7 6 6 rfl (16 + r) (12 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ baEncB.take 12, 7, 1, 1, 2, 12 + r)
+  sep_apply (step4 12 16 7 1 1 2 rfl (12 + r) (8 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ baEncB.take 16, 6, 7, 6, 7, 8 + r)
+  sep_apply (step4 16 20 6 7 6 7 rfl (8 + r) (4 + r) (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ baEncB.take 20, 2, 2, 0, 1, 4 + r)
+  sep_apply (step4 20 24 2 2 0 1 rfl (4 + r) r (by wr_omega))
+  have _ := htk 24 (by wr_omega); sep_step from (pre ++ baEncB.take 24, 6, 7, 6, 4, r)
   have hend : (pre ++ baEncB.take 24) ++ [6, 7, 6, 4] = pre ++ baEncB := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -752,7 +752,7 @@ theorem emitBagAliveC_meets {ws : ℕ} {prog : Program} {f e3 e4 : ℕ}
     Meets ws prog f ((emitBagAliveCSpec ws).withCost fun _ _ => 450) := by
   sep_enter ⟨pre, pow3c, h₂, r⟩ with hws h3c hh2
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 23, (pre ++ (baEncC pow3c h₂).take k).length = pre.length + k := by
     intro k hk; simp [baEncC, hk]
   have stepL : ∀ (k k2 : ℕ) (chunk : List ℕ),
@@ -765,18 +765,18 @@ theorem emitBagAliveC_meets {ws : ℕ} {prog : Program} {f e3 e4 : ℕ}
     intro k k2 chunk heq rem1 nxt rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ (baEncC pow3c h₂).take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (23 + r) =
-      Assn.block (pBuf + (pre ++ (baEncC pow3c h₂).take 0).length) (4 + (19 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 0, 1, 0, 6, 5, 19 + r)
-  sep_apply (stepL 0 4 [1, 0, 6, 5] rfl (19 + r) 4 (15 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 4, 1, 0, 6, 7, 15 + r)
-  sep_apply (stepL 4 8 [1, 0, 6, 7] rfl (15 + r) 4 (11 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 8, 2, 1, pow3c, 1, 11 + r)
-  sep_apply (stepL 8 12 [2, 1, pow3c, 1] rfl (11 + r) 4 (7 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 12, 5, 1, 0, 6, 7 + r)
-  sep_apply (stepL 12 16 [5, 1, 0, 6] rfl (7 + r) 4 (3 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 16, 1, 0, 2, 6, 3 + r)
-  sep_apply (stepL 16 20 [1, 0, 2, 6] rfl (3 + r) 3 r (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ (baEncC pow3c h₂).take 20, 1, h₂ + 2, 0, r)
+      Assn.block (pBuf + (pre ++ (baEncC pow3c h₂).take 0).length) (4 + (19 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 0, 1, 0, 6, 5, 19 + r)
+  sep_apply (stepL 0 4 [1, 0, 6, 5] rfl (19 + r) 4 (15 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 4, 1, 0, 6, 7, 15 + r)
+  sep_apply (stepL 4 8 [1, 0, 6, 7] rfl (15 + r) 4 (11 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 8, 2, 1, pow3c, 1, 11 + r)
+  sep_apply (stepL 8 12 [2, 1, pow3c, 1] rfl (11 + r) 4 (7 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 12, 5, 1, 0, 6, 7 + r)
+  sep_apply (stepL 12 16 [5, 1, 0, 6] rfl (7 + r) 4 (3 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 16, 1, 0, 2, 6, 3 + r)
+  sep_apply (stepL 16 20 [1, 0, 2, 6] rfl (3 + r) 3 r (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ (baEncC pow3c h₂).take 20, 1, h₂ + 2, 0, r)
   have hend : (pre ++ (baEncC pow3c h₂).take 20) ++ [1, h₂ + 2, 0] = pre ++ baEncC pow3c h₂ := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -797,10 +797,10 @@ theorem emitBagAlive_meets {ws : ℕ} {prog : Program} {f baA baB baC : ℕ}
   have hlenAB : (pre ++ baEncA (3 ^ c) h₁.1 h₂.1 ++ baEncB).length = pre.length + 56 := by
     simp [baEncA, baEncB]
   sep_apply (show Assn.block (pBuf + pre.length) ((TaggedTF.bagAlive c h₁ h₂).encode.length + r) =
-      Assn.block (pBuf + pre.length) (28 + (51 + r)) by rw [hlen79]; congr 1; omega)
+      Assn.block (pBuf + pre.length) (28 + (51 + r)) by rw [hlen79]; congr 1; wr_omega)
   sep_step from (pre, 3 ^ c, h₁.1, h₂.1, 51 + r)
   sep_apply (show Assn.block (pBuf + (pre ++ baEncA (3 ^ c) h₁.1 h₂.1).length) (51 + r) =
-      Assn.block (pBuf + (pre ++ baEncA (3 ^ c) h₁.1 h₂.1).length) (28 + (23 + r)) by congr 1; omega)
+      Assn.block (pBuf + (pre ++ baEncA (3 ^ c) h₁.1 h₂.1).length) (28 + (23 + r)) by congr 1; wr_omega)
   sep_step from (pre ++ baEncA (3 ^ c) h₁.1 h₂.1, 23 + r)
   sep_step from (pre ++ baEncA (3 ^ c) h₁.1 h₂.1 ++ baEncB, 3 ^ c, h₂.1, r)
   have hcat : ((pre ++ baEncA (3 ^ c) h₁.1 h₂.1) ++ baEncB) ++ baEncC (3 ^ c) h₂.1 =
@@ -848,7 +848,7 @@ lemma incPrefix_length {n : ℕ} (x y : Fin n) (k : ℕ) : (incPrefix x y k).len
     rw [incPrefix_succ]
     have h1 := incBranch_full_length k x y
     simp only [List.length_append] at h1 ⊢
-    omega
+    wr_omega
 
 lemma encode_inc_eq_incPrefix {n : ℕ} (ℓ : ℕ) (x y : Fin n) :
     (TaggedTF.inc ℓ x y).encode = incPrefix x y (ℓ + 1) ++ [0] := by
@@ -892,7 +892,7 @@ theorem emitIncHdr_meets {ws : ℕ} {prog : Program} {f e2 e4 : ℕ}
     Meets ws prog f ((emitIncHdrSpec ws).withCost fun _ _ => 400) := by
   sep_enter ⟨pre, c, x, y, r⟩ with hws hc hx hy
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have htk : ∀ k ≤ 22, (pre ++ (incHdrEnc c x y).take k).length = pre.length + k := by
     intro k hk; simp [incHdrEnc, hk]
   have stepL : ∀ (k k2 : ℕ) (chunk : List ℕ),
@@ -905,18 +905,18 @@ theorem emitIncHdr_meets {ws : ℕ} {prog : Program} {f e2 e4 : ℕ}
     intro k k2 chunk heq rem1 nxt rem2 hrem; rw [List.append_assoc, heq, hrem]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ (incHdrEnc c x y).take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (22 + r) =
-      Assn.block (pBuf + (pre ++ (incHdrEnc c x y).take 0).length) (4 + (18 + r)) by simp; congr 1; omega)
-  have _ := htk 0 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 0, 6, 7, 6, 7, 18 + r)
-  sep_apply (stepL 0 4 [6, 7, 6, 7] rfl (18 + r) 4 (14 + r) (by omega))
-  have _ := htk 4 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 4, 2, 5, c, x, 14 + r)
-  sep_apply (stepL 4 8 [2, 5, c, x] rfl (14 + r) 4 (10 + r) (by omega))
-  have _ := htk 8 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 8, 7, 2, 7, c, 10 + r)
-  sep_apply (stepL 8 12 [7, 2, 7, c] rfl (10 + r) 4 (6 + r) (by omega))
-  have _ := htk 12 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 12, y, 8, 7, 3, 6 + r)
-  sep_apply (stepL 12 16 [y, 8, 7, 3] rfl (6 + r) 4 (2 + r) (by omega))
-  have _ := htk 16 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 16, 0, 8, 7, 3, 2 + r)
-  sep_apply (stepL 16 20 [0, 8, 7, 3] rfl (2 + r) 2 r (by omega))
-  have _ := htk 20 (by omega); sep_step from (pre ++ (incHdrEnc c x y).take 20, 0, 7, r)
+      Assn.block (pBuf + (pre ++ (incHdrEnc c x y).take 0).length) (4 + (18 + r)) by simp; congr 1; wr_omega)
+  have _ := htk 0 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 0, 6, 7, 6, 7, 18 + r)
+  sep_apply (stepL 0 4 [6, 7, 6, 7] rfl (18 + r) 4 (14 + r) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 4, 2, 5, c, x, 14 + r)
+  sep_apply (stepL 4 8 [2, 5, c, x] rfl (14 + r) 4 (10 + r) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 8, 7, 2, 7, c, 10 + r)
+  sep_apply (stepL 8 12 [7, 2, 7, c] rfl (10 + r) 4 (6 + r) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 12, y, 8, 7, 3, 6 + r)
+  sep_apply (stepL 12 16 [y, 8, 7, 3] rfl (6 + r) 4 (2 + r) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 16, 0, 8, 7, 3, 2 + r)
+  sep_apply (stepL 16 20 [0, 8, 7, 3] rfl (2 + r) 2 r (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (pre ++ (incHdrEnc c x y).take 20, 0, 7, r)
   have hend : (pre ++ (incHdrEnc c x y).take 20) ++ [0, 7] = pre ++ incHdrEnc c x y := by
     rw [List.append_assoc]; rfl
   sep_apply (congrArg (Assn.list pBuf) hend)
@@ -960,17 +960,17 @@ theorem emitIncBranch_meets {ws : ℕ} {prog : Program} {f incHdr e1 e3 e4 obP b
     Meets ws prog f ((emitIncBranchSpec ws).withCost fun _ _ => 4300) := by
   sep_enter ⟨n, pre, c, x, y, r⟩ with hws hc h3c hx hy
   sep_words
-  have h16 : 16 < 2 ^ ws := by omega
+  have h16 : 16 < 2 ^ ws := by wr_omega
   have hob_len : (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode.length = 60 := by
     rw [TaggedTF.encode_ownerBag]; rfl
   have hob2_len : (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode.length = 60 := by
     rw [TaggedTF.encode_ownerBag]; rfl
   have hba_len : (TaggedTF.bagAlive (n := n + 2) c 1 0).encode.length = 79 := by
     rw [TaggedTF.encode_bagAlive]; rfl
-  have hx2_ws : (x.succ.succ : ℕ) + 4 < 2 ^ ws := by simp only [Fin.val_succ]; omega
-  have hy2_ws : (y.succ.succ : ℕ) + 4 < 2 ^ ws := by simp only [Fin.val_succ]; omega
-  have hf1_ws : ((1 : Fin (n + 2)) : ℕ) + 4 < 2 ^ ws := by simp; omega
-  have hf0_ws : ((0 : Fin (n + 2)) : ℕ) + 4 < 2 ^ ws := by simp; omega
+  have hx2_ws : (x.succ.succ : ℕ) + 4 < 2 ^ ws := by simp only [Fin.val_succ]; wr_omega
+  have hy2_ws : (y.succ.succ : ℕ) + 4 < 2 ^ ws := by simp only [Fin.val_succ]; wr_omega
+  have hf1_ws : ((1 : Fin (n + 2)) : ℕ) + 4 < 2 ^ ws := by simp; wr_omega
+  have hf0_ws : ((0 : Fin (n + 2)) : ℕ) + 4 < 2 ^ ws := by simp; wr_omega
   let br : List ℕ := ([6, 7, 6] : List ℕ) ++ (TaggedTF.incBranch c x y).encode ++ [6]
   have hbr_eq : br =
       incHdrEnc c x.1 y.1 ++
@@ -997,58 +997,58 @@ theorem emitIncBranch_meets {ws : ℕ} {prog : Program} {f incHdr e1 e3 e4 obP b
     rw [hA, List.append_assoc, List.take_left' hAl, ← List.append_assoc, List.take_left' (by simp [hAl, ht2])]
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ br.take 0) by simp)
   sep_apply (show Assn.block (pBuf + pre.length) (230 + r) =
-      Assn.block (pBuf + (pre ++ br.take 0).length) (22 + (208 + r)) by simp; congr 1; omega)
-  have _ := hbt 0 (by omega)
+      Assn.block (pBuf + (pre ++ br.take 0).length) (22 + (208 + r)) by simp; congr 1; wr_omega)
+  have _ := hbt 0 (by wr_omega)
   sep_step from (pre ++ br.take 0, c, x.1, y.1, 208 + r)
   sep_apply (stepI 0 22 (incHdrEnc c x.1 y.1)
     (hcat [] (incHdrEnc c x.1 y.1) _ 0 22 (by rw [hbr_eq]; simp [List.append_assoc]; rfl) rfl rfl)
-    (208 + r) (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode.length (148 + r) (by rw [hob_len]; omega))
-  have _ := hbt 22 (by omega)
+    (208 + r) (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode.length (148 + r) (by rw [hob_len]; wr_omega))
+  have _ := hbt 22 (by wr_omega)
   sep_step from ⟨n + 2, pre ++ br.take 22, (1 : Fin (n + 2)), x.succ.succ, 148 + r⟩
   sep_apply (stepI 22 82 (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode
     (hcat (incHdrEnc c x.1 y.1) _ _ 22 82 (by rw [hbr_eq]; simp [List.append_assoc]; rfl) rfl (by rw [hob_len]))
-    (148 + r) 1 (147 + r) (by omega))
-  have _ := hbt 82 (by omega)
+    (148 + r) 1 (147 + r) (by wr_omega))
+  have _ := hbt 82 (by wr_omega)
   sep_step from (pre ++ br.take 82, 7, 147 + r)
   sep_apply (stepI 82 83 [7]
     (hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode) [7] _ 82 83
       (by rw [hbr_eq]; simp [List.append_assoc]; rfl) (by simp [incHdrEnc, hob_len]) rfl)
-    (147 + r) (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode.length (87 + r) (by rw [hob2_len]; omega))
-  have _ := hbt 83 (by omega)
+    (147 + r) (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode.length (87 + r) (by rw [hob2_len]; wr_omega))
+  have _ := hbt 83 (by wr_omega)
   sep_step from ⟨n + 2, pre ++ br.take 83, (0 : Fin (n + 2)), y.succ.succ, 87 + r⟩
   sep_apply (stepI 83 143 (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode
     (hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode ++ [7]) _ _ 83 143
       (by rw [hbr_eq]; simp [List.append_assoc]; rfl) (by simp [incHdrEnc, hob_len]) (by rw [hob2_len]))
-    (87 + r) 4 (83 + r) (by omega))
-  have _ := hbt 143 (by omega)
+    (87 + r) 4 (83 + r) (by wr_omega))
+  have _ := hbt 143 (by wr_omega)
   sep_step from (pre ++ br.take 143, 6, 7, 6, 1, 83 + r)
   sep_apply (stepI 143 147 [6, 7, 6, 1]
     (hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode ++ [7] ++
       (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode) [6, 7, 6, 1] _ 143 147
       (by rw [hbr_eq]; simp [List.append_assoc]; rfl) (by simp [incHdrEnc, hob_len, hob2_len]) rfl)
-    (83 + r) 3 (80 + r) (by omega))
-  have _ := hbt 147 (by omega)
+    (83 + r) 3 (80 + r) (by wr_omega))
+  have _ := hbt 147 (by wr_omega)
   sep_step from (pre ++ br.take 147, 1, 0, 6, 80 + r)
   sep_apply (stepI 147 150 [1, 0, 6]
     (hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode ++ [7] ++
       (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode ++ [6, 7, 6, 1]) [1, 0, 6] _ 147 150
       (by rw [hbr_eq]; simp [List.append_assoc]; rfl) (by simp [incHdrEnc, hob_len, hob2_len]) rfl)
-    (80 + r) (TaggedTF.bagAlive (n := n + 2) c 1 0).encode.length (1 + r) (by rw [hba_len]; omega))
-  have _ := hbt 150 (by omega)
+    (80 + r) (TaggedTF.bagAlive (n := n + 2) c 1 0).encode.length (1 + r) (by rw [hba_len]; wr_omega))
+  have _ := hbt 150 (by wr_omega)
   sep_step from ⟨n + 2, pre ++ br.take 150, c, (1 : Fin (n + 2)), (0 : Fin (n + 2)), 1 + r⟩
   sep_apply (stepI 150 229 (TaggedTF.bagAlive (n := n + 2) c 1 0).encode
     (hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode ++ [7] ++
       (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode ++ [6, 7, 6, 1, 1, 0, 6]) _ _ 150 229
       (by rw [hbr_eq]; simp [List.append_assoc]; rfl) (by simp [incHdrEnc, hob_len, hob2_len]) (by rw [hba_len]))
-    (1 + r) 1 r (by omega))
-  have _ := hbt 229 (by omega)
+    (1 + r) 1 r (by wr_omega))
+  have _ := hbt 229 (by wr_omega)
   sep_step from (pre ++ br.take 229, 6, r)
   have hend : (pre ++ br.take 229) ++ [6] = pre ++ br := by
     have h230 := hcat (incHdrEnc c x.1 y.1 ++ (TaggedTF.ownerBag (n := n + 2) 1 x.succ.succ).encode ++ [7] ++
       (TaggedTF.ownerBag (n := n + 2) 0 y.succ.succ).encode ++ [6, 7, 6, 1, 1, 0, 6] ++
       (TaggedTF.bagAlive (n := n + 2) c 1 0).encode) [6] [] 229 230
       (by rw [hbr_eq]; simp [List.append_assoc]) (by simp [incHdrEnc, hob_len, hob2_len, hba_len]) rfl
-    rw [List.append_assoc, h230, List.take_of_length_le (by omega)]
+    rw [List.append_assoc, h230, List.take_of_length_le (by wr_omega)]
   sep_apply (congrArg (Assn.list pBuf) hend)
   sep_apply (congrArg (fun l => Assn.block (pBuf + l.length) r) hend)
   sep_step
@@ -1091,15 +1091,15 @@ theorem emitInc_meets {ws : ℕ} {prog : Program} {f e1 incBr : ℕ}
   sep_words
   have hlen_tot : (incPrefix x y (ℓ + 1) ++ [0]).length = 230 * (ℓ + 1) + 1 := by
     simp [incPrefix_length]
-  have h64 : 64 < 2 ^ ws := by omega
-  have h1 : 1 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
   sep_step -- c := 0
   sep_step -- pow3c := 1
   have h0_pre : pre = pre ++ incPrefix x y 0 := by simp [incPrefix]
   have h0_pre_len : pre.length = (pre ++ incPrefix x y 0).length := congrArg List.length h0_pre
   have h0_len : (incPrefix x y (ℓ + 1) ++ ([0] : List ℕ)).length + r = 230 * (ℓ + 1 - 0) + 1 + r := by
-    rw [hlen_tot]; omega
+    rw [hlen_tot]; wr_omega
   sep_apply (show Assn.list pBuf pre = Assn.list pBuf (pre ++ incPrefix x y 0) by rw [← h0_pre])
   sep_apply (show Assn.block (pBuf + pre.length) ((incPrefix x y (ℓ + 1) ++ ([0] : List ℕ)).length + r) =
       Assn.block (pBuf + (pre ++ incPrefix x y 0).length) (230 * (ℓ + 1 - 0) + 1 + r) by
@@ -1114,16 +1114,16 @@ theorem emitInc_meets {ws : ℕ} {prog : Program} {f e1 incBr : ℕ}
     (fun k => ℓ + 1 - k)
     from 0 with k
   · dsimp only at hinv hcond ⊢
-    set cur := pre ++ incPrefix x y k
+    wr_set cur := pre ++ incPrefix x y k
     have hclen : cur.length = pre.length + 230 * k := by simp [cur, incPrefix_length]
-    have h3k_le : 3 ^ (k + 1) ≤ 3 ^ (ℓ + 1) := Nat.pow_le_pow_right (by omega) hcond
-    have h3k_lt : 3 ^ k < 3 ^ (k + 1) := Nat.pow_lt_pow_right (by omega) (Nat.lt_succ_self k)
+    have h3k_le : 3 ^ (k + 1) ≤ 3 ^ (ℓ + 1) := Nat.pow_le_pow_right (by wr_omega) hcond
+    have h3k_lt : 3 ^ k < 3 ^ (k + 1) := Nat.pow_lt_pow_right (by wr_omega) (Nat.lt_succ_self k)
     let rTail := 230 * (ℓ + 1 - (k + 1)) + 1 + r
     sep_apply (show Assn.block (pBuf + cur.length) (230 * (ℓ + 1 - k) + 1 + r) =
         Assn.block (pBuf + cur.length) (230 + rTail) by
-      simp only [rTail]; congr 1; omega)
+      simp only [rTail]; congr 1; wr_omega)
     sep_step from ⟨n, cur, k, x, y, rTail⟩
-    have hmul3_ws : 3 ^ k * 3 < 2 ^ ws := by rw [← Nat.pow_succ]; omega
+    have hmul3_ws : 3 ^ k * 3 < 2 ^ ws := by rw [← Nat.pow_succ]; wr_omega
     sep_step -- pow3c := pow3c * 3
     have hpow_nxt : 3 ^ k * 3 = 3 ^ (k + 1) := (Nat.pow_succ 3 k).symm
     have hcur_nxt : cur ++ (([6, 7, 6] : List ℕ) ++ (TaggedTF.incBranch k x y).encode ++ [6]) =
@@ -1132,15 +1132,15 @@ theorem emitInc_meets {ws : ℕ} {prog : Program} {f e1 incBr : ℕ}
     sep_apply (congrArg (Assn.list pBuf) hcur_nxt)
     sep_apply (congrArg (fun l => Assn.block (pBuf + l.length) rTail) hcur_nxt)
     have hpos_nxt : pos = (pre ++ incPrefix x y (k + 1)).length := by
-      rw [hpos, hclen]; simp [incPrefix_length]; omega
+      rw [hpos, hclen]; simp [incPrefix_length]; wr_omega
     sep_step -- c := c + 1
-  · have hk_eq : k = ℓ + 1 := by omega
+  · have hk_eq : k = ℓ + 1 := by wr_omega
     subst hk_eq
     simp only [Nat.sub_self, Nat.mul_zero, Nat.zero_add]
     have hlen_end : (pre ++ incPrefix x y (ℓ + 1)).length = pre.length + 230 * (ℓ + 1) := by
       simp [incPrefix_length]
     have hws_end : pBuf + (pre ++ incPrefix x y (ℓ + 1)).length + 1 + r + 16 < 2 ^ ws := by
-      rw [hlen_end]; rw [hlen_tot] at hws; have : 0 ≤ 3 ^ (ℓ + 1) := Nat.zero_le _; linarith
+      rw [hlen_end]; rw [hlen_tot] at hws; have : 0 ≤ 3 ^ (ℓ + 1) := Nat.zero_le _; wr_linarith
     sep_step from (pre ++ incPrefix x y (ℓ + 1), 0, r)
     have hinc_eq : incPrefix x y (ℓ + 1) ++ ([0] : List ℕ) = (TaggedTF.inc ℓ x y).encode :=
       (encode_inc_eq_incPrefix ℓ x y).symm
@@ -1152,7 +1152,7 @@ theorem emitInc_meets {ws : ℕ} {prog : Program} {f e1 incBr : ℕ}
       rw [List.append_assoc, hinc_eq])
     have hpos_eq : (pre ++ incPrefix x y (ℓ + 1)).length + 1 =
         pre.length + (TaggedTF.inc ℓ x y).encode.length := by
-      rw [← hinc_eq]; simp; omega
+      rw [← hinc_eq]; simp; wr_omega
     sep_step -- return pos
 
 /-- Prefix of the first `k` colour-mask labels for `TaggedTF.col`. -/
@@ -1171,7 +1171,7 @@ lemma colPrefix_length_le {n : ℕ} (c : ℕ) (x : Fin n) (k : ℕ) :
   | zero => simp [colPrefix]
   | succ k ih =>
     rw [colPrefix_succ, List.length_append]
-    split_ifs <;> simp <;> omega
+    split_ifs <;> simp <;> wr_omega
 
 lemma encode_col_eq_colPrefix {numColors n : ℕ} (c : Fin numColors) (x : Fin n) :
     (TaggedTF.col numColors c x).encode = colPrefix c.1 x (2 ^ numColors) ++ [0] := by
@@ -1228,7 +1228,7 @@ def emitColSpec (ws : ℕ) : Spec (Σ numColors n : ℕ, List ℕ × Fin numColo
 
 private lemma testBit_eq_div_mod_local (k i : ℕ) : k.testBit i = decide ((k / 2 ^ i) % 2 = 1) := by
   rw [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.and_comm, Nat.and_one_is_mod]
-  have : (k / 2 ^ i) % 2 = 0 ∨ (k / 2 ^ i) % 2 = 1 := by omega
+  have : (k / 2 ^ i) % 2 = 0 ∨ (k / 2 ^ i) % 2 = 1 := by wr_omega
   rcases this with h | h <;> simp [h]
 
 set_option maxHeartbeats 800000 in
@@ -1242,26 +1242,26 @@ theorem emitCol_meets {ws : ℕ} {prog : Program} {f e1 e4 powP : ℕ}
   sep_enter ⟨numColors, n, pre, c, x, r⟩ with hws hx
   rw [encode_col_eq_colPrefix] at hws ⊢
   sep_words
-  set P := 2 ^ numColors
-  set tot := (colPrefix c.1 x P).length
+  wr_set P := 2 ^ numColors
+  wr_set tot := (colPrefix c.1 x P).length
   have h64 : 64 < 2 ^ ws := Nat.lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
   have hc_lt : c.1 < numColors := c.2
-  have h2c_le : 2 ^ c.1 ≤ P := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2c_le : 2 ^ c.1 ≤ P := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h2c_pos : 0 < 2 ^ c.1 := Nat.two_pow_pos c.1
   have htot_mono : ∀ k ≤ P, (colPrefix c.1 x k).length ≤ tot := fun k hk => by
     have hsplit : colPrefix c.1 x P = colPrefix c.1 x k ++
         ((List.range (P - k)).map (· + k)).flatMap fun lbl =>
           if lbl.testBit c.1 then [6, 7, 6, 2, 6, lbl, x.1, 6] else [] := by
       unfold colPrefix
-      conv_lhs => rw [show P = k + (P - k) by omega]
+      conv_lhs => rw [show P = k + (P - k) by wr_omega]
       rw [List.range_add, List.flatMap_append, List.flatMap_map, List.flatMap_map]
       congr 1
       apply List.flatMap_congr
       intro a _
       simp [Nat.add_comm]
-    dsimp only [tot]; rw [hsplit, List.length_append]; omega
+    dsimp only [tot]; rw [hsplit, List.length_append]; wr_omega
   sep_step from (2, c.1)
   sep_step -- lbl := 0
   have h0_pre : pre = pre ++ colPrefix c.1 x 0 := by simp [colPrefix]
@@ -1284,15 +1284,15 @@ theorem emitCol_meets {ws : ℕ} {prog : Program} {f e1 e4 powP : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    set cur := pre ++ colPrefix c.1 x k
+    wr_set cur := pre ++ colPrefix c.1 x k
     have hdiv_lt : k / 2 ^ c.1 ≤ k := Nat.div_le_self k _
-    have hmod_lt : (k / 2 ^ c.1) % 2 < 2 := Nat.mod_lt _ (by omega)
+    have hmod_lt : (k / 2 ^ c.1) % 2 < 2 := Nat.mod_lt _ (by wr_omega)
     have hcur_len : cur.length = pre.length + (colPrefix c.1 x k).length := by simp [cur]
     have hnext_le : (colPrefix c.1 x (k + 1)).length ≤ tot := htot_mono (k + 1) hcond
     sep_step -- bit := (lbl / pow2c) % 2
     sep_step -- if bit == 1
     · have hbit : k.testBit c.1 = true := by
-        rw [testBit_eq_div_mod_local]; exact decide_eq_true (by omega)
+        rw [testBit_eq_div_mod_local]; exact decide_eq_true (by wr_omega)
       have hsucc : colPrefix c.1 x (k + 1) = colPrefix c.1 x k ++ [6, 7, 6, 2, 6, k, x.1, 6] := by
         rw [colPrefix_succ]; simp [hbit]
       have hlen8 : (colPrefix c.1 x (k + 1)).length = (colPrefix c.1 x k).length + 8 := by
@@ -1311,7 +1311,7 @@ theorem emitCol_meets {ws : ℕ} {prog : Program} {f e1 e4 powP : ℕ}
             (tot - (colPrefix c.1 x (k + 1)).length + 1 + r) by rw [hcur_nxt])
       sep_step -- lbl := lbl + 1
     · have hbit : k.testBit c.1 = false := by
-        rw [testBit_eq_div_mod_local]; exact decide_eq_false (by omega)
+        rw [testBit_eq_div_mod_local]; exact decide_eq_false (by wr_omega)
       have hsucc : colPrefix c.1 x (k + 1) = colPrefix c.1 x k := by
         rw [colPrefix_succ]; simp [hbit]
       have hlen_nxt : cur.length = (pre ++ colPrefix c.1 x (k + 1)).length := by rw [hsucc]
@@ -1324,9 +1324,9 @@ theorem emitCol_meets {ws : ℕ} {prog : Program} {f e1 e4 powP : ℕ}
       sep_step -- lbl := lbl + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = P := by omega
+    have hk_eq : k = P := by wr_omega
     subst hk_eq
-    have hsub0 : tot - (colPrefix c.1 x P).length + 1 + r = 1 + r := by dsimp only [tot]; omega
+    have hsub0 : tot - (colPrefix c.1 x P).length + 1 + r = 1 + r := by dsimp only [tot]; wr_omega
     sep_apply (show Assn.block (pBuf + (pre ++ colPrefix c.1 x P).length)
           (tot - (colPrefix c.1 x P).length + 1 + r) =
         Assn.block (pBuf + (pre ++ colPrefix c.1 x P).length) (1 + r) by rw [hsub0])
@@ -1341,7 +1341,7 @@ theorem emitCol_meets {ws : ℕ} {prog : Program} {f e1 e4 powP : ℕ}
       rw [List.append_assoc, hcol_eq])
     have hpos_eq : (pre ++ colPrefix c.1 x P).length + 1 =
         pre.length + (TaggedTF.col numColors c x).encode.length := by
-      rw [← hcol_eq]; simp; omega
+      rw [← hcol_eq]; simp; wr_omega
     sep_step -- return pos
 
 end WramMacroEmitters

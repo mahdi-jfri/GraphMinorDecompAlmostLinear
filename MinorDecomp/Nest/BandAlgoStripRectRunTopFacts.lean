@@ -82,12 +82,12 @@ theorem decode_cost_le (h : BandStripFacts x) :
   have hP : x.P_crop.paths.length + 1 ≤ x.P_crop.encode.length := by
     have := paths_length_le_encode x.P_crop.paths
     simp only [Transaction.encode, List.length_cons]
-    omega
+    wr_omega
   have hQ := h.hQ_len
   have hη : (Transaction.mk x.sp.Q_orig.paths).encode.length = x.sp.Q_orig.encode.length := rfl
   unfold bandStripRectDecodeCost lcDecodeStripCost decIn cropMapIdxSliceCost bandStripRectSize
   dsimp only
-  omega
+  wr_omega
 
 /-- **The tables of the rectangle**, as the phases of `bandStripRect` leave them, in the main
 case: the fields of `x.rect` that the cut and the filter compute are given by `rect_main`. -/
@@ -141,9 +141,9 @@ theorem rect_fits {w : ℕ} (h : BandStripFacts x) (g : x.Guards) {hp b : ℕ}
     rw [rect_selAll, List.length_map, rect_rails_g, railsG_length]
   have hrs := rails_S_encode_length h
   have hX : x.rect.inX.length ≤ x.sp.XQ.length := by
-    rw [rect_inX, List.length_map, List.length_take, List.length_drop]; omega
+    rw [rect_inX, List.length_map, List.length_take, List.length_drop]; wr_omega
   have hY : x.rect.inY.length ≤ x.YQd.length := by
-    rw [rect_inY, List.length_map, List.length_take, List.length_drop]; omega
+    rw [rect_inY, List.length_map, List.length_take, List.length_drop]; wr_omega
   have hO : (rectCellsG g).length ≤ x.sp.R_st.cells.length := bandRect_kept_length_le _ _ _ _ _ _
   have hOp : ((rectCellsG g).map Cell.ports).flatten.length ≤
       (x.sp.R_st.cells.map Cell.ports).flatten.length :=
@@ -157,7 +157,7 @@ theorem rect_fits {w : ℕ} (h : BandStripFacts x) (g : x.Guards) {hp b : ℕ}
   simp only [LhRunRectPtrs.Fits, bandStripRectPtrs, hM, hc, hV, hE, hR, hL, markListMask_length,
     List.length_map, List.length_dropLast, List.length_tail]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_⟩ <;> omega
+    ?_, ?_⟩ <;> wr_omega
 
 end BandStripRectInput
 

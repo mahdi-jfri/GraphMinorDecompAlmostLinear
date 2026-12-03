@@ -35,7 +35,7 @@ theorem connChipLinkedCost_le {x : ConnChipLinkedIn}
   have hwl := lsWlCost_le x.S.toHGraph x.A x.k
   have hbip := lsBipCost_le x.S.toHGraph x.A hr
   have hpow : 6 ^ x.S.toHGraph.lam x.A.toFinset ≤ 6 ^ x.k :=
-    Nat.pow_le_pow_right (by omega) hboundary
+    Nat.pow_le_pow_right (by wr_omega) hboundary
   have hproduct :
       4 * (x.S.toHGraph.lam x.A.toFinset + 1) * (x.S.toHGraph.lam x.A.toFinset + 1) *
         lsBipCost x.S.toHGraph x.A ≤

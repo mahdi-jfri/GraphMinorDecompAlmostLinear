@@ -113,13 +113,13 @@ public theorem lpRunCyl_cylParts_length (I : Lemma107PlanarInput) :
     (lpRunCylParts I).length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := by
   unfold lpRunCylParts cylParts
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn]
-  omega
+  wr_omega
 
 /-- Part `9 + 2 s + k` of the cylinder is the list of vertices of radial path `k`. -/
 public theorem lpRunCyl_rayV (I : Lemma107PlanarInput) {k : ℕ} (hk : k < I.K) :
     (lpRunCylParts I).getD (9 + 2 * I.s + k) [] = (I.P ⟨k, hk⟩).verts := by
   unfold lpRunCylParts cylParts
-  set hdr : List (List ℕ) :=
+  wr_set hdr : List (List ℕ) :=
     [[I.s, I.K, I.R.cells.length], I.S.graph.encode, I.S.sites, I.R.encode,
      I.T.map.encode, [I.T.outerFlag.1, I.T.centerFlag.1],
      List.ofFn (fun i => (I.T.shrunkFace (fun _ => false) i).1),
@@ -132,15 +132,15 @@ public theorem lpRunCyl_rayV (I : Lemma107PlanarInput) {k : ℕ} (hk : k < I.K) 
         List.ofFn (fun i => I.T.innerMask I.arcChoice
           (I.T.fullTrace I.hR (I.hN.grounded i) (I.hN.avoids_center i))) ++
         List.ofFn I.T.chordWords).length := by
-    simp [hhdr]; omega
+    simp [hhdr]; wr_omega
   rw [List.getD_eq_getElem _ _ hlen]
   simp only [List.append_assoc]
-  rw [List.getElem_append_right (by omega),
-    List.getElem_append_right (by simp [hhdr]; omega),
-    List.getElem_append_right (by simp [hhdr]; omega),
-    List.getElem_append_left (by simp [hhdr]; omega)]
+  rw [List.getElem_append_right (by wr_omega),
+    List.getElem_append_right (by simp [hhdr]; wr_omega),
+    List.getElem_append_right (by simp [hhdr]; wr_omega),
+    List.getElem_append_left (by simp [hhdr]; wr_omega)]
   simp only [List.getElem_ofFn]
-  congr 2; exact Fin.ext (by simp [hhdr]; omega)
+  congr 2; exact Fin.ext (by simp [hhdr]; wr_omega)
 
 /-- A list cut into the words before a slice, the slice, and the words after it. -/
 public theorem lpRunCut_split (p : ℕ) (L : List ℕ) (a : ℕ) (P : List ℕ)
@@ -155,7 +155,7 @@ public theorem lpRunCut_split (p : ℕ) (L : List ℕ) (a : ℕ) (P : List ℕ)
     rw [h, List.drop_drop]
   conv_lhs => rw [hE]
   rw [Assn.list_append, Assn.list_append, List.length_append,
-    List.length_take_of_le (by omega), Nat.add_assoc]
+    List.length_take_of_le (by wr_omega), Nat.add_assoc]
 
 /-- The cut lies on the radial path or just after it. -/
 public theorem lpRunCut_cut_le (P : Path) (mask : List ℕ) :
@@ -166,7 +166,7 @@ public theorem lpRunCut_cut_le (P : Path) (mask : List ℕ) :
   | some j =>
     have := List.mem_range.mp (List.mem_of_find?_eq_some h)
     simp only [Option.getD_some]
-    omega
+    wr_omega
 
 set_option maxHeartbeats 1000000 in
 public theorem lpRunSpheresCutStep_meets {w : ℕ} {p : Program} {fn cutP joinP : ℕ}
@@ -180,32 +180,32 @@ public theorem lpRunSpheresCutStep_meets {w : ℕ} {p : Program} {fn cutP joinP 
   dsimp only [lpRunSpheresCutStepCost]
   have hpl := lpRunCyl_parts_length x.I
   have hcpl := lpRunCyl_cylParts_length x.I
-  have hidx : 9 + 2 * x.I.s + x.gIdx < (lpRunCylParts x.I).length := by omega
+  have hidx : 9 + 2 * x.I.s + x.gIdx < (lpRunCylParts x.I).length := by wr_omega
   have hray : (lpRunCylParts x.I).getD (9 + 2 * x.I.s + x.gIdx) [] = x.ray.verts := by
     rw [lpRunCyl_rayV x.I hg]; simp [LpRunCutIn.ray, lpRunRay, hg]
   have hle := partStart_add_le (lpRunCylParts x.I) hidx
   have hsucc := partStart_succ (lpRunCylParts x.I) hidx
-  have hstart := encParts_getD_start (lpRunCylParts x.I) (i := 9 + 2 * x.I.s + x.gIdx) (by omega)
+  have hstart := encParts_getD_start (lpRunCylParts x.I) (i := 9 + 2 * x.I.s + x.gIdx) (by wr_omega)
   have hend := encParts_getD_start (lpRunCylParts x.I) (i := 9 + 2 * x.I.s + x.gIdx + 1)
-    (by omega)
+    (by wr_omega)
   have hEL : (encParts (lpRunCylParts x.I)).length + 9 ≤ x.I.enc.length := by
-    have h := partStart_add_le x.I.parts (i := 0) (by omega)
+    have h := partStart_add_le x.I.parts (i := 0) (by wr_omega)
     rw [lpRunCyl_start, lpRunCyl_parts_zero] at h
     change 9 + _ ≤ (encParts x.I.parts).length at h
     change _ ≤ (encParts x.I.parts).length
-    omega
+    wr_omega
   have hlenE := encParts_length (lpRunCylParts x.I)
-  have hw1 : 9 + (9 + 2 * x.I.s + x.gIdx + 1 + 1) < x.I.enc.length := by omega
-  have hgs := encParts_getD_start x.I.parts (i := 5 + x.o) (by omega)
-  have hgle := partStart_add_le x.I.parts (i := 5 + x.o) (by omega)
-  have hgw := encParts_getD_part x.I.parts (i := 5 + x.o) (j := x.k) (by omega) hk
+  have hw1 : 9 + (9 + 2 * x.I.s + x.gIdx + 1 + 1) < x.I.enc.length := by wr_omega
+  have hgs := encParts_getD_start x.I.parts (i := 5 + x.o) (by wr_omega)
+  have hgle := partStart_add_le x.I.parts (i := 5 + x.o) (by wr_omega)
+  have hgw := encParts_getD_part x.I.parts (i := 5 + x.o) (j := x.k) (by wr_omega) hk
   have hcut := lpRunCut_cut_le x.ray x.portsM
   have hgk : partStart x.I.parts (5 + x.o) + x.k < x.I.enc.length := by
     show _ < (encParts x.I.parts).length
-    omega
+    wr_omega
   sep_step
   have hgs' : gs = partStart x.I.parts (5 + x.o) := by
-    rw [hgs_1, ← List.getD_eq_getElem _ 0, show x.o + 6 = 5 + x.o + 1 by omega]; exact hgs
+    rw [hgs_1, ← List.getD_eq_getElem _ 0, show x.o + 6 = 5 + x.o + 1 by wr_omega]; exact hgs
   subst hgs'
   sep_step
   have hg' : g = x.gIdx := by
@@ -214,27 +214,27 @@ public theorem lpRunSpheresCutStep_meets {w : ℕ} {p : Program} {fn cutP joinP 
   sep_step
   have hst' : st = partStart (lpRunCylParts x.I) (9 + 2 * x.I.s + x.gIdx) := by
     rw [hst, ← List.getD_eq_getElem _ 0]
-    convert (lpRunCyl_getD x.I (a := 9 + 2 * x.I.s + x.gIdx + 1) (by omega)).trans hstart
+    convert (lpRunCyl_getD x.I (a := 9 + 2 * x.I.s + x.gIdx + 1) (by wr_omega)).trans hstart
       using 2
-    omega
+    wr_omega
   subst hst'
   sep_step
   have hen' : en = partStart (lpRunCylParts x.I) (9 + 2 * x.I.s + x.gIdx + 1) := by
     rw [hen, ← List.getD_eq_getElem _ 0]
-    convert (lpRunCyl_getD x.I (a := 9 + 2 * x.I.s + x.gIdx + 1 + 1) (by omega)).trans hend
+    convert (lpRunCyl_getD x.I (a := 9 + 2 * x.I.s + x.gIdx + 1 + 1) (by wr_omega)).trans hend
       using 2
-    omega
+    wr_omega
   subst hen'
   have hsl := lpRunCyl_slice x.I hidx
   rw [hray] at hsl hsucc hle
   sep_apply (lpRunCut_split pIn x.I.enc (9 + partStart (lpRunCylParts x.I)
-    (9 + 2 * x.I.s + x.gIdx)) x.ray.verts hsl (by omega))
+    (9 + 2 * x.I.s + x.gIdx)) x.ray.verts hsl (by wr_omega))
   sep_step from (x.ray, x.portsM)
   sep_step from (x.ray, x.cut, x.dM, x.nodeM)
   sep_step
   sep_step
   sep_apply (lpRunCut_split pIn x.I.enc (9 + partStart (lpRunCylParts x.I)
-    (9 + 2 * x.I.s + x.gIdx)) x.ray.verts hsl (by omega)).symm
+    (9 + 2 * x.I.s + x.gIdx)) x.ray.verts hsl (by wr_omega)).symm
   sep_run
 
 end MinorDecomp

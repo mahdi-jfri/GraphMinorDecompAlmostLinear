@@ -165,18 +165,18 @@ private theorem growStateInv_snoc {basePtr endPtr h avail out len n hNext availN
     (hfit : hNext + availNext ≤ endPtr) :
     growStateInv basePtr endPtr (xs ++ [y]) hNext availNext := by
   obtain ⟨hbh, _, hcnt, hrec⟩ := hinv
-  refine ⟨by omega, hfit, ?_, ?_⟩
+  refine ⟨by wr_omega, hfit, ?_, ?_⟩
   · rw [growSavedCounts_snoc]
     dsimp only
-    omega
+    wr_omega
   · intro x hx
     rcases List.mem_append.mp hx with hx | hx
     · obtain ⟨h1, h2⟩ := hrec x hx
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     · have rfl_x : x = y := by simpa using hx
       subst rfl_x
       rw [hy_addr, hy_draw]
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
 
 /-- Cursor assertion threaded across siblings during a Grow child scan. -/
 def growScanCursor (H G : Graph) (R β L : List ℕ → ℕ)
@@ -305,7 +305,7 @@ theorem growScanChild_meets {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
   have hxc_space : childSpace c ≤ availCur := by
     have htot := sum_range_succ_le_total childSpace hc_lt
     change ((List.range count).map childSpace).sum ≤ reserve at hspace_sum
-    omega
+    wr_omega
   have htri := (hRec.tri hf xc args).frame (growDead DeadCur)
   refine Tri.mono_post (Tri.mono_pre htri ?_) ?_
   · intro ρ
@@ -347,7 +347,7 @@ theorem growScanChild_meets {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
       change availCur - childSpace c ≤ availNext at havailNext_ge
       rw [List.range_succ, List.map_append, List.sum_append]
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-      omega
+      wr_omega
     have hsubs_next : ∀ i < c + 1, GrowSubtree H G (R H.encode) (β H.encode) (L H.encode)
         (prefixBase.length + childOffset subs' i) parentIdx
         (growCallU (childLabels i) (childB i)) (growCallX (childLabels i) (childB i)) (subs' i) := by
@@ -357,7 +357,7 @@ theorem growScanChild_meets {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
         simp only [subs', ↓reduceIte]
         rw [childOffset_update_lt subs i sub_c le_rfl, ← hlen_prefix]
         exact hsub_tree
-      · have hilt : i < c := by omega
+      · have hilt : i < c := by wr_omega
         simp only [subs', hic, ↓reduceIte]
         rw [childOffset_update_lt subs c sub_c (Nat.le_of_lt hilt)]
         exact hsubs_prev i hilt
@@ -370,11 +370,11 @@ theorem growScanChild_meets {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
             (DeadChild * growSavedBlocks sub_c) := by ac_rfl
         _ ≤ Assn.block hBase (hCur - hBase) * Assn.block hCur (hNext - hCur) := by gcongr
         _ = Assn.block hBase (hNext - hBase) := by
-            rw [block_merge_eq (by omega)]
-            exact congrArg (Assn.block hBase) (by omega)
+            rw [block_merge_eq (by wr_omega)]
+            exact congrArg (Assn.block hBase) (by wr_omega)
     refine le_iSup_of_le h_buf (le_iSup_of_le cFrame ?_)
     rw [mul_assoc]
-    refine Assn.le_pure_mul ⟨hargs, by rw [hret']; omega⟩ ?_
+    refine Assn.le_pure_mul ⟨hargs, by rw [hret']; wr_omega⟩ ?_
     refine le_trans (le_of_eq (by
       show Assn.list aPtr H.encode * (Assn.list cfgPtr [aPtr, H.encode.length, R H.encode] *
         (Assn.list cFrame [cfgPtr, statePtr, parentIdx] *
@@ -401,8 +401,8 @@ private theorem merge_four_blocks {h0 out next hAfter hCur len : ℕ}
     Assn.block h0 (out - h0) * Assn.block out len *
       Assn.block next (hAfter - next) * Assn.block hAfter (hCur - hAfter) =
     Assn.block h0 (hCur - h0) := by
-  rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-  exact congrArg (Assn.block h0) (by omega)
+  rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+  exact congrArg (Assn.block h0) (by wr_omega)
 
 set_option maxHeartbeats 1200000 in
 /-- The linked recursive procedure `grow` satisfies `growRecSpec` with logarithmic depth
@@ -432,12 +432,12 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     hmods (growProcedureModule splitEntry) (by simp [growProcedureModules])
       "grow" (fun i => grow (i "grow.splitSetup") (i "grow.emit") (i "grow.scan"))
       (by simp [growProcedureModule])
-  have hsplitSetup := growProcedure_splitSetup_meets (w := w) (by omega) hmods hsplitSpec
+  have hsplitSetup := growProcedure_splitSetup_meets (w := w) (by wr_omega) hmods hsplitSpec
   have hemit := growProcedure_emit_meets (w := w) hmods
   let μ : GrowRecInput → List ℕ → ℕ := fun x _ => growCreditRank (x.u * (3 * R H.encode + x.b))
   refine meets_of_below μ hgrow fun N hRec => ?_
   sep_enter ⟨J, labels, b, u, parent, xs0, h0, avail0⟩ with hbelow hval hjFit hctxFit hparFit hspaceNeed
-  have hJenc : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length]; omega
+  have hJenc : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length]; wr_omega
   have hT_space : T H.encode J.size ≤ splitSpaceCoeff * (u + J.m) :=
     hsplitSpace J.size hval.size_le u J.m hval.u_pos hval.size_le_mul_um
   have hT_time : T H.encode J.size ≤ splitTimeCoeff * (u + J.m) :=
@@ -471,10 +471,10 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     have h2 : growSpaceCoeff (R H.encode) splitSpaceCoeff * (u + J.m) ≤
         growRecSpaceNeed (R H.encode) splitSpaceCoeff J b u :=
       Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    omega
+    wr_omega
   let r1 := avail0 - (2 + J.n + T H.encode J.size + growNodeSetupSpace J)
   have havail0_eq : avail0 = 2 + (J.n + (T H.encode J.size + (growNodeSetupSpace J + r1))) := by
-    omega
+    wr_omega
   sep_apply (congrArg (Assn.free h0) havail0_eq)
   sep_apply Assn.free_add' h0 2 (J.n + (T H.encode J.size + (growNodeSetupSpace J + r1)))
   sep_apply (show Assn.free h0 2 = (h0 ↦ 0) * (h0 + 1 ↦ 0) by simp [Assn.free_succ])
@@ -482,26 +482,26 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
   have hX_sub : (List.range b).toFinset ⊆ Finset.range J.n := by
     intro v hv
     rw [List.toFinset_range, Finset.mem_range] at hv
-    exact Finset.mem_range.mpr (by rw [hval.n_eq]; omega)
+    exact Finset.mem_range.mpr (by rw [hval.n_eq]; wr_omega)
   have hX_len : (List.range b).length ≤ 6 * R H.encode := by rw [List.length_range]; exact hval.b_le
   have hmarks_len : (growChildBits b u).length = J.n := by
     simp only [growChildBits, List.length_append, List.length_replicate]
     exact hval.n_eq.symm
   have hweights_sum : (growWeightWords (growChildBits b u) (R H.encode) u).sum < 2 ^ w := by
     rw [growWeightWords_growChildBits_sum]
-    have hu_le : u ≤ G.n := by have := hval.n_le; rw [hval.n_eq] at this; omega
+    have hu_le : u ≤ G.n := by have := hval.n_le; rw [hval.n_eq] at this; wr_omega
     have hb_le : b ≤ 6 * R H.encode := hval.b_le
-    have h1 : b * u + u * (4 * R H.encode) ≤ G.n * (10 * R H.encode) := by nlinarith
-    omega
-  have hu_lt_w : u < 2 ^ w := by have := hval.n_le; rw [hval.n_eq] at this; omega
+    have h1 : b * u + u * (4 * R H.encode) ≤ G.n * (10 * R H.encode) := by wr_nlinarith
+    wr_omega
+  have hu_lt_w : u < 2 ^ w := by have := hval.n_le; rw [hval.n_eq] at this; wr_omega
   have hjFit' : j + (2 + (J.m + J.m) + (b + u) + b + (b + u)) < 2 ^ w := hjFit
-  have hj_enc_fit : j + J.encode.length < 2 ^ w := by rw [hJenc]; omega
+  have hj_enc_fit : j + J.encode.length < 2 ^ w := by rw [hJenc]; wr_omega
   have hx_fit : j + (2 + (J.m + J.m)) + (b + u) + (List.range b).length < 2 ^ w := by
-    rw [List.length_range]; omega
+    rw [List.length_range]; wr_omega
   have hz_fit : j + (2 + (J.m + J.m)) + (b + u) + b + J.n < 2 ^ w := by
-    rw [hval.n_eq]; omega
+    rw [hval.n_eq]; wr_omega
   have hss_fit : h0 + 2 + J.n + T H.encode J.size + growNodeSetupSpace J + r1 < 2 ^ w := by
-    have := hstateInv.2.1; omega
+    have := hstateInv.2.1; wr_omega
   have hJsimple := hval.isSimple
   have hJnoMinor := hval.noMinor
   have harg_len : 2 + (J.m + J.m) = J.encode.length := hJenc.symm
@@ -510,25 +510,25 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     _ _ _ _ hlo_s hhi_s hwork_le hsplitRes hdrawLen hcomp hDeadSS_nd hDeadSS_le
   -- Step 2: Call `grow.emit`.
   let lenSplit := (splitWords K edges E).length
-  have hlenSplit_le : lenSplit ≤ T H.encode J.size := by omega
+  have hlenSplit_le : lenSplit ≤ T H.encode J.size := by wr_omega
   have hlocal_space : 2 + J.n + T H.encode J.size + growNodeSetupSpace J +
       growEmitSpace J lenSplit ≤ avail0 := by
     have h1 := grow_local_space_le hval hT_space hlenSplit_le
     have h2 : growSpaceCoeff (R H.encode) splitSpaceCoeff * (u + J.m) ≤
         growRecSpaceNeed (R H.encode) splitSpaceCoeff J b u :=
       Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    omega
+    wr_omega
   let reserve := r1 - growEmitSpace J lenSplit
-  have hr1_eq : r1 = growEmitSpace J lenSplit + reserve := by omega
+  have hr1_eq : r1 = growEmitSpace J lenSplit + reserve := by wr_omega
   let out := work + growNodeSetupSpace J
   let next := out + growRecordSpace J.n lenSplit
   let cap := growChildBufferCapacity J.n J.m
   let cFrame := next + J.n + cap
   let hAfterEmit := cFrame + 3
   have hAfterEmit_eq : hAfterEmit = out + growEmitSpace J lenSplit := by
-    dsimp only [hAfterEmit, cFrame, next, growEmitSpace]; omega
+    dsimp only [hAfterEmit, cFrame, next, growEmitSpace]; wr_omega
   have hAfterEmit_fit : hAfterEmit + reserve ≤ endPtr := by
-    have := hstateInv.2.1; omega
+    have := hstateInv.2.1; wr_omega
   let labFn : ℕ → ℕ := fun v => labels.getD v 0
   let mask := growCentreMask J.n K (List.range b)
   let rootBag := (growCentreVertices mask).map labFn
@@ -541,42 +541,42 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     rw [hmask_len] at hsub
     change (subOrigV mask.length (markPred mask)).length + 1 ≤ 1 + J.n
     rw [hmask_len]
-    omega
+    wr_omega
   have hwords_len : (splitDrawingWords E).length ≤ lenSplit := by
-    cases E <;> simp [lenSplit, splitDrawingWords, splitWords] <;> omega
+    cases E <;> simp [lenSplit, splitDrawingWords, splitWords] <;> wr_omega
   have hwords_rel : (splitDrawingWords rootDraw).length = (splitDrawingWords E).length := by
     cases E <;> simp [rootDraw, splitDrawingWords, AlmostEmbedding.relabel_encode_length]
   have hstateInv1 : growStateInv basePtr endPtr (xs0 ++ [rootNode]) hAfterEmit reserve := by
     refine growStateInv_snoc hstateInv (out := out) (len := lenSplit) (n := J.n)
       rfl rfl hbag_len (hwords_rel ▸ hwords_len)
-      (by omega) (by dsimp only [hAfterEmit, cFrame, next, growRecordSpace, growChildBufferCapacity]; omega)
+      (by wr_omega) (by dsimp only [hAfterEmit, cFrame, next, growRecordSpace, growChildBufferCapacity]; wr_omega)
       hAfterEmit_fit
   have hcnt_nodes : (growSavedCounts xs0).nodes + 1 < 2 ^ w := by
     have h1 := hstateInv1.2.2.1
     rw [growSavedCounts_snoc] at h1
     change ((growSavedCounts xs0).nodes + 1) + _ + _ ≤ hAfterEmit - basePtr at h1
-    omega
+    wr_omega
   have hcnt_bags : (growSavedCounts xs0).bags + (encList rootBag).length < 2 ^ w := by
     have h1 := hstateInv1.2.2.1
     rw [growSavedCounts_snoc] at h1
     change _ + ((growSavedCounts xs0).bags + (encList rootBag).length) + _ ≤ hAfterEmit - basePtr at h1
-    omega
+    wr_omega
   have hcnt_draw : (growSavedCounts xs0).drawings + (splitDrawingWords E).length < 2 ^ w := by
     have h1 := hstateInv1.2.2.1
     rw [growSavedCounts_snoc, hwords_rel] at h1
     change _ + _ + ((growSavedCounts xs0).drawings + (splitDrawingWords E).length) ≤ hAfterEmit - basePtr at h1
-    omega
+    wr_omega
   have hd_fit : j + (2 + (J.m + J.m)) + labels.length < 2 ^ w := by
-    rw [hval.labels_len, hval.n_eq]; omega
+    rw [hval.labels_len, hval.n_eq]; wr_omega
   have hvals_fit : ∀ v ∈ labels, v + 1 < 2 ^ w := fun v hv => by
-    have := hval.labels_lt v hv; omega
+    have := hval.labels_lt v hv; wr_omega
   have hdraw_fit := hsplitRes.drawingLabelsFit hX_sub hval.labels_len.ge
   have hlabels_ge : J.n ≤ labels.length := hval.labels_len.ge
   have hout_emit_fit : work + growNodeSetupSpace J + growEmitSpace J (splitWords K edges E).length < 2 ^ w := by
     have := hstateInv1.2.1
     change hAfterEmit + reserve ≤ endPtr at this
     dsimp only [out, lenSplit] at hAfterEmit_eq
-    omega
+    wr_omega
   sep_apply (congrArg (Assn.free out) hr1_eq)
   sep_step from (GrowEmitInput.mk J labels mask K edges E parent (growSavedCounts xs0) reserve
     s work (growSavedLast (statePtr + 5) xs0)) with hDeadEmit_nd hDeadEmit_le
@@ -590,14 +590,14 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     growRecSpaceNeed (R H.encode) splitSpaceCoeff (childGraph c) (childB c) (childU c)
   let childTime (c : ℕ) : ℕ :=
     growRecTimeNeed (R H.encode) splitTimeCoeff (childGraph c) (childB c) (childU c)
-  have hU_local_card : (Finset.Ico b J.n).card = u := by rw [Nat.card_Ico, hval.n_eq]; omega
+  have hU_local_card : (Finset.Ico b J.n).card = u := by rw [Nat.card_Ico, hval.n_eq]; wr_omega
   have hU_sdiff : Finset.range J.n \ (K.toFinset ∪ (List.range b).toFinset) ⊆ Finset.Ico b J.n := by
     intro v hv
     obtain ⟨hvR, hvNot⟩ := Finset.mem_sdiff.mp hv
     rw [Finset.mem_range] at hvR; rw [Finset.mem_Ico]
     refine ⟨?_, hvR⟩
     by_contra hlt
-    exact hvNot (Finset.mem_union_right _ (List.mem_toFinset.mpr (List.mem_range.mpr (by omega))))
+    exact hvNot (Finset.mem_union_right _ (List.mem_toFinset.mpr (List.mem_range.mpr (by wr_omega))))
   have hchild_valid : ∀ c < count,
       GrowCallValid H G (R H.encode) (childGraph c) (childLabels c) (childB c) (childU c) ∧
       growCreditRank (childU c * (3 * R H.encode + childB c)) < growCreditRank (u * (3 * R H.encode + b)) :=
@@ -617,15 +617,15 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
       (by rwa [hU_local_card]) (fun c hc => (hchild_valid c hc).2)
     rw [hU_local_card] at hcred
     exact hcred
-  have hspace_sum : ((List.range count).map childSpace).sum ≤ reserve := by omega
+  have hspace_sum : ((List.range count).map childSpace).sum ≤ reserve := by wr_omega
   have hScanChild := growScanChild_meets (w := w) (p := p) (f := idx "grow")
     (prefixBase := xs0 ++ [rootNode]) (parentIdx := xs0.length)
     (cFrame := cFrame) (hBase := hAfterEmit) (reserve := reserve)
     (childGraph := childGraph) (childLabels := childLabels) (childB := childB) (childU := childU)
-    hgrow hRec (by omega) (by dsimp only [growSavedCounts] at hcnt_nodes; omega)
+    hgrow hRec (by wr_omega) (by dsimp only [growSavedCounts] at hcnt_nodes; wr_omega)
     (fun c hc => ⟨(hchild_valid c hc).1, by
       have h1 := (hchild_valid c hc).2
-      dsimp only [μ] at hbelow; omega⟩)
+      dsimp only [μ] at hbelow; wr_omega⟩)
     hspace_sum
   have hscan := growProcedure_scan_meets (w := w) (capacity := cap) (mask := work) hmods hScanChild
   -- Repack state after emit into initial `cursor 0`.
@@ -672,14 +672,14 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     (reserve := reserve) (inputPtr := cFrame - cap)
     (prefixBase := xs0 ++ [rootNode])
     (childGraph := childGraph) (childLabels := childLabels) (childB := childB) (childU := childU))
-  have hcFrame_sub_cap : cFrame - cap = next + J.n := by dsimp only [cFrame]; omega
-  have hcFrame_sub_ids : cFrame - cap - J.n = next := by dsimp only [cFrame]; omega
+  have hcFrame_sub_cap : cFrame - cap = next + J.n := by dsimp only [cFrame]; wr_omega
+  have hcFrame_sub_ids : cFrame - cap - J.n = next := by dsimp only [cFrame]; wr_omega
   have hcomp_space_fit :
       work + J.n + growNodeIncSpace J + growCompSpace J.n J.m + bucketSpace J.n J.m J.n < 2 ^ w := by
     have hsetup_eq : growNodeSetupSpace J =
         J.n + growNodeIncSpace J + growCompSpace J.n J.m + bucketSpace J.n J.m J.n := by
-      unfold growNodeSetupSpace growNodeSetupTank; omega
-    omega
+      unfold growNodeSetupSpace growNodeSetupTank; wr_omega
+    wr_omega
   have hready_all : ∀ c < count, c < count ∧
       (bucketPieceGraph J L_comp N_1 count c,
         (N_1 c ++ pieceVerts L_comp J.n count c).map (fun v => labels.getD v 0),
@@ -750,7 +750,7 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
       intro v hv
       have hcover_loc : Finset.Ico b J.n ∪ (List.range b).toFinset = Finset.range J.n := by
         ext z; simp only [Finset.mem_union, Finset.mem_Ico, List.toFinset_range, Finset.mem_range]
-        have := hval.n_eq; omega
+        have := hval.n_eq; wr_omega
       have hdisj_loc : Disjoint (Finset.Ico b J.n) (List.range b).toFinset := by
         rw [List.toFinset_range, Finset.disjoint_left]
         intro z hz1 hz2; exact Nat.not_le_of_lt (Finset.mem_range.mp hz2) (Finset.mem_Ico.mp hz1).1
@@ -790,7 +790,7 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
     rw [hvisit_eq, List.length_range]
     change _ + ((List.range count).map childTime).sum ≤
       growRecTimeNeed (R H.encode) splitTimeCoeff J b u at hcred_time
-    linarith only [hscan_ov, hcred_time]
+    wr_linarith only [hscan_ov, hcred_time]
   -- Pack all local dead workspace cells into `DeadFinal`.
   have hDeadScan_nd : DeadScan.NoDebt := by assumption
   have hDeadScan_le : DeadScan * growSavedBlocks (concatChildren subs count) ≤
@@ -798,11 +798,11 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
   have hheap_after : hAfterEmit ≤ hCur := by assumption
   have hheap_le : h0 ≤ hCur := by
     dsimp only [hAfterEmit, cFrame, next, out, growRecordSpace, growChildBufferCapacity] at hheap_after
-    omega
+    wr_omega
   have havail_le : avail0 - growRecSpaceNeed (R H.encode) splitSpaceCoeff J b u ≤ availCur := by
     have ha1 : reserve - ((List.range count).map childSpace).sum ≤ availCur := by assumption
     dsimp only [reserve, r1] at ha1
-    omega
+    wr_omega
   have hDeadEmit_blk : Dead_1 * (growSavedBody rootNode * Assn.block (rootNode.address + 4) 1) ≤
       Assn.block out (growRecordSpace J.n lenSplit) := by
     rw [show Dead_1 * (growSavedBody rootNode * Assn.block (rootNode.address + 4) 1) =
@@ -869,8 +869,8 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
         Assn.list_le_block rfl
       calc _ ≤ Assn.block next J.n * Assn.block (next + J.n) cap * Assn.block cFrame 3 := by gcongr
         _ = Assn.block next (hAfterEmit - next) := by
-            rw [block_merge_eq rfl, block_merge_eq (by dsimp only [cFrame]; omega)]
-            exact congrArg (Assn.block next) (by dsimp only [hAfterEmit, cFrame]; omega)
+            rw [block_merge_eq rfl, block_merge_eq (by dsimp only [cFrame]; wr_omega)]
+            exact congrArg (Assn.block next) (by dsimp only [hAfterEmit, cFrame]; wr_omega)
     have hrearr : DeadFinal * growSavedBlocks (rootNode :: concatChildren subs count) =
         DeadSSPart *
         (Dead_1 * (growSavedBody rootNode * Assn.block (rootNode.address + 4) 1)) *
@@ -886,8 +886,8 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
               Assn.block next (hAfterEmit - next) * Assn.block hAfterEmit (hCur - hAfterEmit) := by
             gcongr
       _ = Assn.block h0 (hCur - h0) :=
-          merge_four_blocks (by dsimp only [out]; omega) rfl
-            (by dsimp only [hAfterEmit, cFrame]; omega) hheap_after
+          merge_four_blocks (by dsimp only [out]; wr_omega) rfl
+            (by dsimp only [hAfterEmit, cFrame]; wr_omega) hheap_after
   sep_apply (show (h0 ↦ s) * (h0 + 1 ↦ work) * (h0 + 2 + J.n + 1 ↦ lenSplit) *
       Assn.list s (splitWords K edges rootDraw) * Assn.list work mask *
       growBucketArrays (work + J.n + growNodeIncSpace J) J count L_comp N_1 *
@@ -915,7 +915,7 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
         (growRecTimeNeed (R H.encode) splitTimeCoeff J b u : ℤ) :=
       Int.ofNat_le.mpr htime_total
     rw [Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_ofNat] at ht
-    linarith only [ht]
+    wr_linarith only [ht]
   exact hcred_ok
 
 end MinorDecomp

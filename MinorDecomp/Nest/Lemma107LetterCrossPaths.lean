@@ -72,7 +72,7 @@ variable {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S
 def ring (_ : LetterCrossSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG1 radG2)
     (i : Fin (3 * n + 3)) : Fin s :=
   ⟨c + Wall.lemma106L p + 1 + 1 + i.1, by
-    have := i.2; have := bandStep_g_room hn hc_room; omega⟩
+    have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩
 
 /-- The first path `a* = 3n + 4` of the extra level. -/
 def aS (_ : LetterCrossSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG1 radG2) :
@@ -82,12 +82,12 @@ def aS (_ : LetterCrossSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ rad
 def bS (_ : LetterCrossSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG1 radG2) :
     Fin (8 * n) := letterRailB hn (letterEx n)
 
-theorem aS_val : su.aS.1 = 3 * n + 4 := by simp [aS, letterRailA, letterEx]; omega
+theorem aS_val : su.aS.1 = 3 * n + 4 := by simp [aS, letterRailA, letterEx]; wr_omega
 
-theorem bS_val : su.bS.1 = 5 * n - 5 := by simp [bS, letterRailB, letterEx]; omega
+theorem bS_val : su.bS.1 = 5 * n - 5 := by simp [bS, letterRailB, letterEx]; wr_omega
 
 theorem gR_lt_ring (i : Fin (3 * n + 3)) : su.gR < su.ring i :=
-  Fin.mk_lt_mk.mpr (by omega)
+  Fin.mk_lt_mk.mpr (by wr_omega)
 
 /-- **The `X` radial path misses the cycle of a level after its contact.** Between its contact with
 the cycle and its restriction point, `radX k` is in the middle of path `k`, which meets the cycle
@@ -107,7 +107,7 @@ theorem X_off (i : Fin (3 * n + 3)) (k : Fin (8 * n)) {t : ℕ} (ht : t < (su.ra
   · rw [hMf]
     intro he
     have := (List.Nodup.getElem_inj_iff (su.hX_orth (su.ext.sel k)).1.1.2.1).mp he
-    omega
+    wr_omega
   · rw [hMl]
     intro he
     exact Set.disjoint_left.mp (su.disj_XY (su.ext.sel k) (su.ext.sel k)) (List.getElem_mem ht)
@@ -133,7 +133,7 @@ theorem Y_off (i : Fin (3 * n + 3)) (k : Fin (8 * n)) {t : ℕ} (ht : t < (su.ra
   · rw [hMl]
     intro he
     have := (List.Nodup.getElem_inj_iff (su.hY_orth (su.ext.sel k)).1.1.2.1).mp he
-    omega
+    wr_omega
 
 /-- The contact of `radX k` with the cycle of a level comes before its first contact with `Ω_g`. -/
 theorem ax_lt_fX (i : Fin (3 * n + 3)) (k : Fin (8 * n)) : su.cyc.ax i k < su.fX k :=
@@ -256,9 +256,9 @@ theorem rail_props (k : Fin (8 * n)) (hk1 : 2 ≤ k.1) (hk2 : k.1 ≤ 8 * n - 3)
   · by_contra hlt
     have hQne : Q.verts ≠ [] := hQ.1
     have h1 : Q.verts.length = 1 := by
-      have := List.length_pos_of_ne_nil hQne; omega
+      have := List.length_pos_of_ne_nil hQne; wr_omega
     have hl : Q.last = Q.first := by
-      rw [letterPath_first_eq (by omega), letterPath_last_eq (by omega)]
+      rw [letterPath_first_eq (by wr_omega), letterPath_last_eq (by wr_omega)]
       simp only [h1, Nat.sub_self]
     exact hne ((hfirst.symm.trans hl.symm).trans hlast)
   · intro e he
@@ -281,23 +281,23 @@ theorem rail_props (k : Fin (8 * n)) (hk1 : 2 ≤ k.1) (hk2 : k.1 ≤ 8 * n - 3)
     · exact hns (su.site_of_Ω hu_lt (su.Xb_Ω hX))
     · obtain ⟨u', hu', he⟩ := List.mem_map.mp hR
       have hu'in := su.prep.rect.hR_sub u' hu'
-      have hu'P := su.ext.hst_paths ⟨8 * n - 2, by omega⟩
-      have hu'v : u' ∈ (su.ext.st.rails ⟨8 * n - 2, by omega⟩).verts :=
+      have hu'P := su.ext.hst_paths ⟨8 * n - 2, by wr_omega⟩
+      have hu'v : u' ∈ (su.ext.st.rails ⟨8 * n - 2, by wr_omega⟩).verts :=
         ((Path.mem_inner_iff hu'P.2.1 hu'P.1 u').mp hu'in).1
       have heq : u' = u := su.ext.rc.emb.hv_inj (hu'P.2.2.2.1 u' hu'v) hu_lt he
       subst heq
-      exact Set.disjoint_left.mp (su.ext.hst_disj k ⟨8 * n - 2, by omega⟩
-        (fun h => by have := congrArg Fin.val h; simp at this; omega)) hu hu'v
+      exact Set.disjoint_left.mp (su.ext.hst_disj k ⟨8 * n - 2, by wr_omega⟩
+        (fun h => by have := congrArg Fin.val h; simp at this; wr_omega)) hu hu'v
     · exact hns (su.site_of_Ω hu_lt (su.Yb_Ω (List.mem_reverse.mp hY)))
     · obtain ⟨u', hu', he⟩ := List.mem_map.mp hL
       have hu'in := su.prep.rect.hL_sub u' hu'
-      have hu'P := su.ext.hst_paths ⟨1, by omega⟩
-      have hu'v : u' ∈ (su.ext.st.rails ⟨1, by omega⟩).verts :=
+      have hu'P := su.ext.hst_paths ⟨1, by wr_omega⟩
+      have hu'v : u' ∈ (su.ext.st.rails ⟨1, by wr_omega⟩).verts :=
         ((Path.mem_inner_iff hu'P.2.1 hu'P.1 u').mp hu'in).1
       have heq : u' = u := su.ext.rc.emb.hv_inj (hu'P.2.2.2.1 u' hu'v) hu_lt he
       subst heq
-      exact Set.disjoint_left.mp (su.ext.hst_disj k ⟨1, by omega⟩
-        (fun h => by have := congrArg Fin.val h; simp at this; omega)) hu hu'v
+      exact Set.disjoint_left.mp (su.ext.hst_disj k ⟨1, by wr_omega⟩
+        (fun h => by have := congrArg Fin.val h; simp at this; wr_omega)) hu hu'v
 
 end LetterCrossSetup
 

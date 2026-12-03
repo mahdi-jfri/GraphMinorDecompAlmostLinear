@@ -69,7 +69,7 @@ theorem upParHalf_meets {w : ℕ} {pr : Program} {f : ℕ} (hp : pr.procs[f]? = 
   have hlN := hV.len_hNode
   have hte_g : S.nParEdge[t]'(by rw [hlP]; exact ht_lt) = S.nParEdge.getD t 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  have h0_g : S.hNode[2 * S.nParEdge.getD t 0]'(by rw [hlN]; omega) =
+  have h0_g : S.hNode[2 * S.nParEdge.getD t 0]'(by rw [hlN]; wr_omega) =
       S.hNode.getD (2 * S.nParEdge.getD t 0) 0 := (List.getD_eq_getElem _ _ _).symm
   have hD := hAd.descP; have hHN := hAd.hNodeP; have hHP := hAd.nParEdgeP
   sep_apply (sbdAssn_unfold L S)
@@ -146,9 +146,9 @@ theorem upTest_meets {w : ℕ} {pr : Program} {f : ℕ} (hp : pr.procs[f]? = som
   sep_enter ⟨G, L, S, ps, t⟩ with hV ht_lt hpsl hAd hpsW
   have hlA := hV.len_nActive; have hlL := hV.len_nIsLeaf
   have hD := hAd.descP; have hAP := hAd.nActiveP; have hLP := hAd.nIsLeafP
-  have ha_g : S.nActive[t]'(by omega) = S.nActive.getD t 0 := (List.getD_eq_getElem _ _ _).symm
-  have hl_g : S.nIsLeaf[t]'(by omega) = S.nIsLeaf.getD t 0 := (List.getD_eq_getElem _ _ _).symm
-  have hm_g : ps[t]'(by omega) = ps.getD t 0 := (List.getD_eq_getElem _ _ _).symm
+  have ha_g : S.nActive[t]'(by wr_omega) = S.nActive.getD t 0 := (List.getD_eq_getElem _ _ _).symm
+  have hl_g : S.nIsLeaf[t]'(by wr_omega) = S.nIsLeaf.getD t 0 := (List.getD_eq_getElem _ _ _).symm
+  have hm_g : ps[t]'(by wr_omega) = ps.getD t 0 := (List.getD_eq_getElem _ _ _).symm
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbdNodeAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
@@ -283,7 +283,7 @@ theorem upStep_meets {w : ℕ} {pr : Program} {f phP c1P c2P : ℕ}
   subst hE
   have hVA := hJ.va
   have hV := hVA.1
-  set t := q.getD i 0 with ht_def
+  wr_set t := q.getD i 0 with ht_def
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht2 : 2 ≤ S.activeTree.degree tN := hV.two_le_degree' tN ht_int
   have htr : t ≠ S.root := fun h => htP (h ▸ hJ.inv.root)
@@ -300,7 +300,7 @@ theorem upStep_meets {w : ℕ} {pr : Program} {f phP c1P c2P : ℕ}
     unfold SBDState.isActiveH SBDState.isActiveTE at hact
     obtain ⟨⟨-, h1, -⟩, h2⟩ := hact
     have := hV.teNext_le
-    omega
+    wr_omega
   have hp_g : S.hNode[S.parHalf t]'hph_lt = S.parNode t := by
     rw [← hphn]; exact (List.getD_eq_getElem _ _ _).symm
   have hd_g : S.nDeg[S.parNode t]'(by rw [hV.len_nDeg]; exact hp_lt) =
@@ -314,7 +314,7 @@ theorem upStep_meets {w : ℕ} {pr : Program} {f phP c1P c2P : ℕ}
     fun lv hlv => by
       have := vDeg_le_capI' hV.hg_valid hlv
       have := hcap.wI
-      omega
+      wr_omega
   have hcN := hcap.nCap; have hcTE := hcap.teCap; have hcA := hcap.aCap; have hcV := hcap.vCap
   have hcE := hcap.eCap; have hcI := hcap.iCap; have hwN := hcap.wN; have hwTE := hcap.wTE
   have hwA := hcap.wA; have hwV := hcap.wV; have hwNum := hcap.wNum; have hwTot := hcap.wTot
@@ -355,21 +355,21 @@ theorem upStep_meets {w : ℕ} {pr : Program} {f phP c1P c2P : ℕ}
         change (S.activeTree.neighborFinset pN).card = _
         rw [SimpleGraph.card_neighborFinset_eq_degree]
       have h2 := hOk.lim_eq
-      omega
+      wr_omega
     have hok := hJ.contract_ok hq (tN := tN) (pN := pN) ht_def.symm ht2 htP rfl hEc rfl hCS hVA'
     have hok' : UpStepOk G k s S0 q i S ps S' ps (upCp S t wd) := by rw [hcp]; exact hok
     have hRes : DwRes L w S (upCp S t wd + upRoom2 wd) S' := by
       rw [hcp]; unfold upRoom2
       have := hCS.nodeNext_eq; have := hCS.teNext_eq; have := hCS.adhNext_eq
-      exact ⟨‹L.AddrsOk S' w›, hCS.capTE_eq, hCS.capA_eq, ‹_›, ‹_›, ‹_›, by omega, by omega,
-        by omega, by omega, by omega, by omega, by omega, by omega, hCS.capN_eq⟩
-    have hct' : upCt S t wd ≤ wd.tk := by omega
+      exact ⟨‹L.AddrsOk S' w›, hCS.capTE_eq, hCS.capA_eq, ‹_›, ‹_›, ‹_›, by wr_omega, by wr_omega,
+        by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hCS.capN_eq⟩
+    have hct' : upCt S t wd ≤ wd.tk := by wr_omega
     have hct0 : upCt S (q.getD i 0) wd = 0 := hct
     sep_run
-    unfold upCK; omega
+    unfold upCK; wr_omega
   · -- Case 2: `torso(p)` has at least `2^{2k} + 2` hyperedges.
     have hge : wd.lim ≤ S.nDeg.getD (S.parNode t) 0 := by simpa using hcond
-    have hlt : ¬ S.nDeg.getD (S.parNode t) 0 < wd.lim := by omega
+    have hlt : ¬ S.nDeg.getD (S.parNode t) 0 < wd.lim := by wr_omega
     have hcp : upCp S t wd = 0 := by unfold upCp; rw [ite_eq_right hlt]
     have hct : upCt S t wd = wd.tk := by unfold upCt; rw [ite_eq_right hlt]
     have hC2 : UpC2Ctx w G L k s S0 q i S ps wd wdP S.hg.capE M psP :=
@@ -379,9 +379,9 @@ theorem upStep_meets {w : ℕ} {pr : Program} {f phP c1P c2P : ℕ}
     have hok' : UpStepOk G k s S0 q i S ps S' ps' (upCp S t wd) := by rw [hcp]; exact hok
     have hRes0 : DwRes L w S (upRoom2 wd) S' := by assumption
     have hRes : DwRes L w S (upCp S t wd + upRoom2 wd) S' := by rw [hcp, Nat.zero_add]; exact hRes0
-    have hct' : upCt S t wd ≤ wd.tk := by omega
+    have hct' : upCt S t wd ≤ wd.tk := by wr_omega
     have hct0 : upCt S (q.getD i 0) wd = wd.tk := hct
     sep_run
-    unfold upCK; omega
+    unfold upCK; wr_omega
 
 end MinorDecomp

@@ -116,12 +116,12 @@ theorem l108NetM_meets {w : ℕ} {p : Program} {f or3P legsP : ℕ}
   unfold l108NetMCost
   have hDl := encParts_length lsD
   have hJl := encParts_length lsJ
-  have hcy := encParts_getD_start lsJ (i := 0) (by omega)
-  have hg0 := encParts_getD_start lsJ (i := 5) (by omega)
-  have hg1 := encParts_getD_start lsJ (i := 6) (by omega)
-  have hg2 := encParts_getD_start lsJ (i := 7) (by omega)
-  have hc0 := encParts_getD_start lsD (i := 4) (by omega)
-  have hc1 := encParts_getD_start lsD (i := 5) (by omega)
+  have hcy := encParts_getD_start lsJ (i := 0) (by wr_omega)
+  have hg0 := encParts_getD_start lsJ (i := 5) (by wr_omega)
+  have hg1 := encParts_getD_start lsJ (i := 6) (by wr_omega)
+  have hg2 := encParts_getD_start lsJ (i := 7) (by wr_omega)
+  have hc0 := encParts_getD_start lsD (i := 4) (by wr_omega)
+  have hc1 := encParts_getD_start lsD (i := 5) (by wr_omega)
   sep_step from (lsD, 2, 12 + x, 14 + 4 * x, n)
   sep_step from (lsD, 3, 16 + 7 * x, 18 + 10 * x, m)
   sep_step
@@ -140,7 +140,7 @@ theorem l108NetM_meets {w : ℕ} {p : Program} {f or3P legsP : ℕ}
     partStart lsJ 0 + 10 + 2 * s, partStart lsJ 0 + 10 + 2 * s + K,
     partStart lsJ 6 - partStart lsJ 5, l108RegVW lsD n x, l108RegEW lsD m x)
   all_goals try first
-    | (simp only [l108RegVW, l108RegEW, l108Or3W_length]; omega)
+    | (simp only [l108RegVW, l108RegEW, l108Or3W_length]; wr_omega)
     | exact fun k hk => l108LegOk_len
         (by simp [l108RegVW, l108Or3W_length])
         (by simp [l108RegEW, l108Or3W_length]) (hleg0 k hk)
@@ -149,7 +149,7 @@ theorem l108NetM_meets {w : ℕ} {p : Program} {f or3P legsP : ℕ}
     partStart lsJ 7 - partStart lsJ 6, l108Put (l108RegVW lsD n x) (l108LegsVW lsD lsJ s 0) 1,
     l108Put (l108RegEW lsD m x) (l108LegsEW lsD lsJ s K 0) 1)
   all_goals try first
-    | (simp only [l108Put_length, l108RegVW, l108RegEW, l108Or3W_length]; omega)
+    | (simp only [l108Put_length, l108RegVW, l108RegEW, l108Or3W_length]; wr_omega)
     | exact fun k hk => l108LegOk_len
         (by simp [l108RegVW, l108Or3W_length, l108Put_length])
         (by simp [l108RegEW, l108Or3W_length, l108Put_length]) (hleg1 k hk)

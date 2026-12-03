@@ -65,9 +65,9 @@ theorem desc_eq (h : BandStripFacts x) (g : x.Guards) (hp b S : ℕ) :
   obtain ⟨hM, hf, hc, -, -, hR, hL⟩ := x.rect_main g
   obtain ⟨-, hiX, -, hjY⟩ := banks_of h
   have hX : x.rect.inX.length = x.iR - x.i1 - 1 := by
-    rw [rect_inX, List.length_map, List.length_take, List.length_drop]; omega
+    rw [rect_inX, List.length_map, List.length_take, List.length_drop]; wr_omega
   have hY : x.rect.inY.length = x.j1 - x.jR - 1 := by
-    rw [rect_inY, List.length_map, List.length_take, List.length_drop]; omega
+    rw [rect_inY, List.length_map, List.length_take, List.length_drop]; wr_omega
   simp only [LhRunRectPtrs.desc, bandStripRectPtrs, hM, hf, hc, hR, hL, hX, hY,
     rails_S_encode_length h, List.length_map, List.length_dropLast, List.length_tail, Nat.sub_sub,
     Nat.reduceAdd]
@@ -281,9 +281,9 @@ theorem bandStripRectDesc_meets_pieces {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((bandStripRectDescPiecesSpec w).withCost fun _ _ => bandStripRectDescCost) := by
   sep_enter x with g h hb hw
   dsimp only [bandStripRectDescCost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have hS1 : 0 < S := by rw [hS, unit_eq]; positivity
-  have h93 : 93 < 2 ^ w := by omega
+  have h93 : 93 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step
@@ -299,11 +299,11 @@ theorem bandStripRectDesc_meets_pieces {w : ℕ} {p : Program} {fn : ℕ}
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hiR hjR hj1 hnR hnL hfR
   subst hx1 hxR hyR hy1 hi1 hiR hjR hj1 hnR hnL hfR
   have hcp : (rectCellsG g).length < (csrListOffs ((rectCellsG g).map Cell.ports)).length := by
-    rw [bandRect_csrListOffs_length, List.length_map]; omega
+    rw [bandRect_csrListOffs_length, List.length_map]; wr_omega
   have hcv : (rectCellsG g).length < (csrListOffs ((rectCellsG g).map Cell.verts)).length := by
-    rw [bandRect_csrListOffs_length, List.length_map]; omega
+    rw [bandRect_csrListOffs_length, List.length_map]; wr_omega
   have hce : (rectCellsG g).length < (csrListOffs ((rectCellsG g).map Cell.edges)).length := by
-    rw [bandRect_csrListOffs_length, List.length_map]; omega
+    rw [bandRect_csrListOffs_length, List.length_map]; wr_omega
   sep_step
   sep_step
   sep_step

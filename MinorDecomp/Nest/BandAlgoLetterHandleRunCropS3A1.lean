@@ -303,9 +303,9 @@ public lemma lhRun_s3a_graph_encode_len (G : Graph) : G.encode.length = 2 + 2 * 
   have hfm : ∀ es : List (ℕ × ℕ), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
     intro es; induction es with
     | nil => rfl
-    | cons _ _ ih => simp [ih]; omega
+    | cons _ _ ih => simp [ih]; wr_omega
   unfold Graph.encode encPairs Graph.m
-  simp only [List.length_cons, hfm]; omega
+  simp only [List.length_cons, hfm]; wr_omega
 
 private lemma lhRun_s3a1_pad_le_block (p len k : ℕ) (xs : List ℕ)
     (hxs : xs.length = k) (hk : k ≤ len) :
@@ -343,15 +343,15 @@ private lemma lhRun_s3a1_free_A (q0 FT gLen : ℕ) :
       Assn.free (q0 + 4 * FT + gLen) FT * Assn.free (q0 + 5 * FT + gLen) FT *
       Assn.free (q0 + 6 * FT + gLen) FT * Assn.free (q0 + 7 * FT + gLen) FT *
       Assn.free (q0 + 8 * FT + gLen) FT * Assn.free (q0 + 9 * FT + gLen) FT := by
-  rw [show 10 * FT + gLen = FT + ((FT + FT) + (gLen + (FT + (FT + (FT + (FT + (FT + (FT + FT)))))))) by omega]
+  rw [show 10 * FT + gLen = FT + ((FT + FT) + (gLen + (FT + (FT + (FT + (FT + (FT + (FT + FT)))))))) by wr_omega]
   simp only [lhRun_free_split_add]
-  have e1 : q0 + FT + (FT + FT) = q0 + 3 * FT := by omega
-  have e2 : q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen := by omega
-  have e3 : q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen := by omega
-  have e4 : q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen := by omega
-  have e5 : q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen := by omega
-  have e6 : q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen := by omega
-  have e7 : q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen := by omega
+  have e1 : q0 + FT + (FT + FT) = q0 + 3 * FT := by wr_omega
+  have e2 : q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen := by wr_omega
+  have e3 : q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen := by wr_omega
+  have e4 : q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen := by wr_omega
+  have e5 : q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen := by wr_omega
+  have e6 : q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen := by wr_omega
+  have e7 : q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen := by wr_omega
   simp only [e1, e2, e3, e4, e5, e6, e7, mul_assoc]
 
 private lemma lhRun_s3a1_free_B (q1 n m gLen : ℕ) :
@@ -368,17 +368,17 @@ private lemma lhRun_s3a1_free_B (q1 n m gLen : ℕ) :
       Assn.free (q1 + 3 * n + 4 * m + 4 + 4 * gLen) 4 *
       Assn.free (q1 + 3 * n + 4 * m + 8 + 4 * gLen) 2 := by
   rw [show 3 * n + 4 * m + 4 * gLen + 10 =
-      n + (n + (m + (m + ((2 + 2 * m) + (gLen + (gLen + (gLen + (gLen + (2 + (n + (4 + 2))))))))))) by omega]
+      n + (n + (m + (m + ((2 + 2 * m) + (gLen + (gLen + (gLen + (gLen + (2 + (n + (4 + 2))))))))))) by wr_omega]
   simp only [lhRun_free_split_add]
-  have e1 : q1 + n + n = q1 + 2 * n := by omega
-  have e2 : q1 + 2 * n + m + m = q1 + 2 * n + 2 * m := by omega
-  have e3 : q1 + 2 * n + 2 * m + (2 + 2 * m) = q1 + 2 * n + 4 * m + 2 := by omega
-  have e4 : q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen := by omega
-  have e5 : q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen := by omega
-  have e6 : q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen := by omega
-  have e7 : q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen := by omega
-  have e8 : q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen := by omega
-  have e9 : q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen := by omega
+  have e1 : q1 + n + n = q1 + 2 * n := by wr_omega
+  have e2 : q1 + 2 * n + m + m = q1 + 2 * n + 2 * m := by wr_omega
+  have e3 : q1 + 2 * n + 2 * m + (2 + 2 * m) = q1 + 2 * n + 4 * m + 2 := by wr_omega
+  have e4 : q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen := by wr_omega
+  have e5 : q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen := by wr_omega
+  have e6 : q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen := by wr_omega
+  have e7 : q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen := by wr_omega
+  have e8 : q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen := by wr_omega
+  have e9 : q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen := by wr_omega
   simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, mul_assoc]
 
 private lemma lhRun_s3a1_block_A (q0 FT gLen : ℕ) :
@@ -388,15 +388,15 @@ private lemma lhRun_s3a1_block_A (q0 FT gLen : ℕ) :
       (Assn.block (q0 + 4 * FT + gLen) FT * Assn.block (q0 + 5 * FT + gLen) FT *
        Assn.block (q0 + 6 * FT + gLen) FT * Assn.block (q0 + 7 * FT + gLen) FT *
        Assn.block (q0 + 8 * FT + gLen) FT * Assn.block (q0 + 9 * FT + gLen) FT) := by
-  rw [show 10 * FT + gLen = FT + (FT + (FT + (gLen + (FT + (FT + (FT + (FT + (FT + (FT + FT))))))))) by omega]
+  rw [show 10 * FT + gLen = FT + (FT + (FT + (gLen + (FT + (FT + (FT + (FT + (FT + (FT + FT))))))))) by wr_omega]
   simp only [Assn.block_add]
-  have e1 : q0 + FT + FT + FT = q0 + 3 * FT := by omega
-  have e2 : q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen := by omega
-  have e3 : q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen := by omega
-  have e4 : q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen := by omega
-  have e5 : q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen := by omega
-  have e6 : q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen := by omega
-  have e7 : q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen := by omega
+  have e1 : q0 + FT + FT + FT = q0 + 3 * FT := by wr_omega
+  have e2 : q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen := by wr_omega
+  have e3 : q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen := by wr_omega
+  have e4 : q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen := by wr_omega
+  have e5 : q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen := by wr_omega
+  have e6 : q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen := by wr_omega
+  have e7 : q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen := by wr_omega
   simp only [e1, e2, e3, e4, e5, e6, e7, mul_assoc]
 
 private lemma lhRun_s3a1_block_B (q1 n m gLen : ℕ) :
@@ -413,17 +413,17 @@ private lemma lhRun_s3a1_block_B (q1 n m gLen : ℕ) :
        Assn.block (q1 + 3 * n + 4 * m + 4 + 4 * gLen) 4 *
        Assn.block (q1 + 3 * n + 4 * m + 8 + 4 * gLen) 2) := by
   rw [show 3 * n + 4 * m + 4 * gLen + 10 =
-      n + (n + (m + (m + ((2 + 2 * m) + (gLen + (gLen + (gLen + (gLen + (2 + (n + (4 + 2))))))))))) by omega]
+      n + (n + (m + (m + ((2 + 2 * m) + (gLen + (gLen + (gLen + (gLen + (2 + (n + (4 + 2))))))))))) by wr_omega]
   simp only [Assn.block_add]
-  have e1 : q1 + n + n = q1 + 2 * n := by omega
-  have e2 : q1 + 2 * n + m + m = q1 + 2 * n + 2 * m := by omega
-  have e3 : q1 + 2 * n + 2 * m + (2 + 2 * m) = q1 + 2 * n + 4 * m + 2 := by omega
-  have e4 : q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen := by omega
-  have e5 : q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen := by omega
-  have e6 : q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen := by omega
-  have e7 : q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen := by omega
-  have e8 : q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen := by omega
-  have e9 : q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen := by omega
+  have e1 : q1 + n + n = q1 + 2 * n := by wr_omega
+  have e2 : q1 + 2 * n + m + m = q1 + 2 * n + 2 * m := by wr_omega
+  have e3 : q1 + 2 * n + 2 * m + (2 + 2 * m) = q1 + 2 * n + 4 * m + 2 := by wr_omega
+  have e4 : q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen := by wr_omega
+  have e5 : q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen := by wr_omega
+  have e6 : q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen := by wr_omega
+  have e7 : q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen := by wr_omega
+  have e8 : q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen := by wr_omega
+  have e9 : q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 = q1 + 3 * n + 4 * m + 8 + 4 * gLen := by wr_omega
   simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9, mul_assoc]
 
 private lemma lhRun_s3a1_fits {pCyl q0 st1 FT gLen n m cylLen rem W : ℕ}
@@ -445,7 +445,7 @@ private lemma lhRun_s3a1_fits {pCyl q0 st1 FT gLen n m cylLen rem W : ℕ}
     q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 < W ∧
     q1 + 2 * n + 4 * m + 4 + 4 * gLen + n < W ∧
     q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 < W ∧ 2 * gLen < W := by
-  dsimp only; omega
+  dsimp only; wr_omega
 
 private lemma lhRun_s3a1_mid_reassoc
     (sSide sT0 sT1 sT2 sSgG sSgS sXA sYA sMC sKV sKE sVI sEI sMe sLA
@@ -515,7 +515,7 @@ private lemma lhRun_s3a1_cost_le {FT n m gLen cylLen : ℕ}
     markCycleFlagsCost, traceSideScanCost, alignCycleBySideCost, collectKeptFlagsCost,
     copyPeeledTablesCost, rewirePeelT1Cost, cropAscCompactCost, cropCompactGraphCost,
     cropMapIdxSliceCost, cropExtractBanksCost, cropPullVertMaskCost]
-  omega
+  wr_omega
 
 private lemma lhRun_s3a1_ptr_fits {q0 FT gLen n m fOut kV kE xAL yAL cylLen rem W : ℕ}
     (hF : fOut ≤ FT) (hKV : kV ≤ n) (hKE : kE ≤ m) (hXA : xAL ≤ gLen) (hYA : yAL ≤ gLen)
@@ -534,7 +534,7 @@ private lemma lhRun_s3a1_ptr_fits {q0 FT gLen n m fOut kV kE xAL yAL cylLen rem 
     q1 + 3 * n + 4 * m + 4 + 4 * gLen + 4 < W ∧
     q1 + 3 * n + 4 * m + 8 + 4 * gLen + 2 < W ∧
     q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 < W := by
-  dsimp only; omega
+  dsimp only; wr_omega
 
 set_option maxHeartbeats 600000 in
 public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
@@ -589,8 +589,8 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
           (fun v => decide ((lcNodeMaskDet idx.T.map idx.S.graph.n).getD v 0 ≠ 0))).length ≤
           (idx.C g_fin).verts.length := by
         unfold traceCycleNodeIdxs; exact le_trans (List.length_filter_le _ _) (by simp)
-      dsimp only [F_g]; omega
-    dsimp only [g_fin] at h2; omega
+      dsimp only [F_g]; wr_omega
+    dsimp only [g_fin] at h2; wr_omega
   have hSgG_len : rc.S_g.graph.encode.length = 2 + 2 * rc.keptE.length := by
     rw [lhRun_s3a_graph_encode_len, hrc_Sg, hrc_kE]; simp [compactSocietyDet, compactGraphDet, Graph.m]
   have hSgS_len : rc.S_g.sites.length = rc.Ω_g.length := by
@@ -598,13 +598,13 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   have hmCI0_len : rc.mCI0.length = rc.keptV.length := by
     rw [hrc_mCI0]; simp [pullVertMask]
   clear hrc_Ω hrc_Sg hrc_kE hrc_mCI0
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   have hcyl_eq : idx.cylEnc = encParts ls := rfl
-  have hsp1 := lhRun_encParts_split1 pCyl ls (i := 1) (by omega)
+  have hsp1 := lhRun_encParts_split1 pCyl ls (i := 1) (by wr_omega)
   dsimp only at hsp1
   rw [cylParts_getD_graph, ← hcyl_eq] at hsp1
   have hst1_le : partStart ls 1 + (2 + 2 * idx.S.graph.m) ≤ idx.cylEnc.length := by
-    have := partStart_add_le ls (i := 1) (by omega)
+    have := partStart_add_le ls (i := 1) (by wr_omega)
     rw [cylParts_getD_graph, hGenc_len, ← hcyl_eq] at this; exact this
   have hHdrL : (lhRunCropHdrList idx hf pCyl).length = 19 := by simp [lhRunCropHdrList]
   have hS1L : s1.toList.length = 15 := rfl
@@ -614,31 +614,31 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   generalize hHdrList_def : lhRunCropHdrList idx hf pCyl = hdrList at *
   generalize hS1List_def : s1.toList = s1List at *
   generalize hS2List_def : s2.toList idx = s2List at *
-  have hH3 : hdrList[3]'(by omega) = idx.S.graph.n := by subst hdrList; rfl
-  have hH4 : hdrList[4]'(by omega) = idx.S.graph.m := by subst hdrList; rfl
-  have hH5 : hdrList[5]'(by omega) = pCyl + st1 := by subst hdrList; rw [← hst1]; rfl
-  have hH10 : hdrList[10]'(by omega) = idx.T.map.F := by subst hdrList; rfl
-  have hH11 : hdrList[11]'(by omega) = idx.T.outerFlag.1 := by subst hdrList; rfl
-  have hL1 : s1List[1]'(by omega) = s1.pT0 := by subst s1List; rfl
-  have hL2 : s1List[2]'(by omega) = s1.pT1 := by subst s1List; rfl
-  have hL3 : s1List[3]'(by omega) = s1.pT2 := by subst s1List; rfl
-  have hL4 : s1List[4]'(by omega) = s1.pLabT := by subst s1List; rfl
-  have hB0 : s2List[0]'(by omega) = rc.Ω_g.length := by
+  have hH3 : hdrList[3]'(by wr_omega) = idx.S.graph.n := by subst hdrList; rfl
+  have hH4 : hdrList[4]'(by wr_omega) = idx.S.graph.m := by subst hdrList; rfl
+  have hH5 : hdrList[5]'(by wr_omega) = pCyl + st1 := by subst hdrList; rw [← hst1]; rfl
+  have hH10 : hdrList[10]'(by wr_omega) = idx.T.map.F := by subst hdrList; rfl
+  have hH11 : hdrList[11]'(by wr_omega) = idx.T.outerFlag.1 := by subst hdrList; rfl
+  have hL1 : s1List[1]'(by wr_omega) = s1.pT0 := by subst s1List; rfl
+  have hL2 : s1List[2]'(by wr_omega) = s1.pT1 := by subst s1List; rfl
+  have hL3 : s1List[3]'(by wr_omega) = s1.pT2 := by subst s1List; rfl
+  have hL4 : s1List[4]'(by wr_omega) = s1.pLabT := by subst s1List; rfl
+  have hB0 : s2List[0]'(by wr_omega) = rc.Ω_g.length := by
     subst s2List; exact (lhRun_s2_get0 s2 idx _).trans (by rw [hcr_def, hrc_def])
-  have hB3 : s2List[3]'(by omega) = s2.pPts := by subst s2List; exact lhRun_s2_get3 s2 idx _
-  have hB4 : s2List[4]'(by omega) = s2.pGamG := by subst s2List; exact lhRun_s2_get4 s2 idx _
-  have hB5 : s2List[5]'(by omega) = s2.pOmG := by subst s2List; exact lhRun_s2_get5 s2 idx _
-  have hB6 : s2List[6]'(by omega) = s2.pVMask := by subst s2List; exact lhRun_s2_get6 s2 idx _
-  have hB7 : s2List[7]'(by omega) = s2.pEMask := by subst s2List; exact lhRun_s2_get7 s2 idx _
-  have hB8 : s2List[8]'(by omega) = s2.pMCI0Old := by subst s2List; exact lhRun_s2_get8 s2 idx _
+  have hB3 : s2List[3]'(by wr_omega) = s2.pPts := by subst s2List; exact lhRun_s2_get3 s2 idx _
+  have hB4 : s2List[4]'(by wr_omega) = s2.pGamG := by subst s2List; exact lhRun_s2_get4 s2 idx _
+  have hB5 : s2List[5]'(by wr_omega) = s2.pOmG := by subst s2List; exact lhRun_s2_get5 s2 idx _
+  have hB6 : s2List[6]'(by wr_omega) = s2.pVMask := by subst s2List; exact lhRun_s2_get6 s2 idx _
+  have hB7 : s2List[7]'(by wr_omega) = s2.pEMask := by subst s2List; exact lhRun_s2_get7 s2 idx _
+  have hB8 : s2List[8]'(by wr_omega) = s2.pMCI0Old := by subst s2List; exact lhRun_s2_get8 s2 idx _
   let FT := idx.T.map.F
   let n := idx.S.graph.n
   let m := idx.S.graph.m
   let gLen := rc.Ω_g.length
   let q1 := q0 + 10 * FT + gLen
   let used := 10 * FT + 3 * n + 4 * m + 5 * gLen + 10
-  have hSpFit' : q0 + (15 * cylLen + 32) + rem < 2 ^ w := by omega
-  have hused_le : used ≤ 15 * cylLen + 32 := by dsimp only [used, FT, n, m, gLen]; omega
+  have hSpFit' : q0 + (15 * cylLen + 32) + rem < 2 ^ w := by wr_omega
+  have hused_le : used ≤ 15 * cylLen + 32 := by dsimp only [used, FT, n, m, gLen]; wr_omega
   -- Read 5 hdr + 4 s1 + 7 s2 fields
   sep_step; rw [hH3]
   sep_step; rw [hH4]
@@ -660,33 +660,33 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   sep_step; rw [hB8]
   clear hB0 hB3 hB4 hB5 hB6 hB7 hB8
   -- Pre-prove all fit bounds BEFORE pointer arithmetic
-  have hw10 : 10 < 2 ^ w := by omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   obtain ⟨hfG, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf13, hf14,
     hf15, hf16, hf17, hf18, hf19, hf20, hf21, hf22, hf2g⟩ :=
     lhRun_s3a1_fits hpCyl hst1_le hused_le hSpFit'
   -- Pointer arithmetic (depth 0!)
   sep_step -- pOnC3 := q0
   sep_step; subst pTank3
-  sep_step; rw [show q0 + FT + 2 * FT = q0 + 3 * FT by dsimp only [FT]; omega] at hpCycA3; subst pCycA3
+  sep_step; rw [show q0 + FT + 2 * FT = q0 + 3 * FT by dsimp only [FT]; wr_omega] at hpCycA3; subst pCycA3
   sep_step; subst pKeptF
-  sep_step; rw [show q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen by dsimp only [FT]; omega] at hpOTN; subst pOTN
-  sep_step; rw [show q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen by dsimp only [FT]; omega] at hpOutT0; subst pOutT0
-  sep_step; rw [show q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen by dsimp only [FT]; omega] at hpOutT1; subst pOutT1
-  sep_step; rw [show q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen by dsimp only [FT]; omega] at hpOutT2; subst pOutT2
-  sep_step; rw [show q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen by dsimp only [FT]; omega] at hpOutLbTmp; subst pOutLbTmp
-  sep_step; rw [show q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen by dsimp only [FT]; omega] at hpOutLb; subst pOutLb
-  sep_step; rw [show q0 + 9 * FT + gLen + FT = q1 by dsimp only [q1, FT]; omega] at hpKeptV; subst pKeptV
+  sep_step; rw [show q0 + 3 * FT + gLen + FT = q0 + 4 * FT + gLen by dsimp only [FT]; wr_omega] at hpOTN; subst pOTN
+  sep_step; rw [show q0 + 4 * FT + gLen + FT = q0 + 5 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT0; subst pOutT0
+  sep_step; rw [show q0 + 5 * FT + gLen + FT = q0 + 6 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT1; subst pOutT1
+  sep_step; rw [show q0 + 6 * FT + gLen + FT = q0 + 7 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutT2; subst pOutT2
+  sep_step; rw [show q0 + 7 * FT + gLen + FT = q0 + 8 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutLbTmp; subst pOutLbTmp
+  sep_step; rw [show q0 + 8 * FT + gLen + FT = q0 + 9 * FT + gLen by dsimp only [FT]; wr_omega] at hpOutLb; subst pOutLb
+  sep_step; rw [show q0 + 9 * FT + gLen + FT = q1 by dsimp only [q1, FT]; wr_omega] at hpKeptV; subst pKeptV
   sep_step; subst pVInv
-  sep_step; rw [show q1 + n + n = q1 + 2 * n by dsimp only [n]; omega] at hpKeptE; subst pKeptE
+  sep_step; rw [show q1 + n + n = q1 + 2 * n by dsimp only [n]; wr_omega] at hpKeptE; subst pKeptE
   sep_step; subst pEInv
-  sep_step; rw [show q1 + 2 * n + m + m = q1 + 2 * n + 2 * m by dsimp only [m]; omega] at hpSgG; subst pSgG
-  sep_step; rw [show q1 + 2 * n + 2 * m + 2 + 2 * m = q1 + 2 * n + 4 * m + 2 by dsimp only [m]; omega] at hpSgSites; subst pSgSites
+  sep_step; rw [show q1 + 2 * n + m + m = q1 + 2 * n + 2 * m by dsimp only [m]; wr_omega] at hpSgG; subst pSgG
+  sep_step; rw [show q1 + 2 * n + 2 * m + 2 + 2 * m = q1 + 2 * n + 4 * m + 2 by dsimp only [m]; wr_omega] at hpSgSites; subst pSgSites
   sep_step; subst pRot2
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen by dsimp only [gLen]; omega] at hpXSubA; subst pXSubA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen by dsimp only [gLen]; omega] at hpYSubA; subst pYSubA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen by dsimp only [gLen]; omega] at hpLensA; subst pLensA
-  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen by omega] at hpMCI0; subst pMCI0
-  sep_step; rw [show q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen by dsimp only [n]; omega] at hpMeta; subst pMeta
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + gLen + gLen = q1 + 2 * n + 4 * m + 2 + 2 * gLen by dsimp only [gLen]; wr_omega] at hpXSubA; subst pXSubA
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 2 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 3 * gLen by dsimp only [gLen]; wr_omega] at hpYSubA; subst pYSubA
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen by dsimp only [gLen]; wr_omega] at hpLensA; subst pLensA
+  sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen by wr_omega] at hpMCI0; subst pMCI0
+  sep_step; rw [show q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen by dsimp only [n]; wr_omega] at hpMeta; subst pMeta
   -- Open S3AS2Tabs and split free space into Region A + Region B
   have hS2Open : lhRunCropS3AS2Tabs idx s2 =
       Assn.list s2.pPts ((List.range (4 * idx.r)).map fun k => (lhRay idx k).verts.getD (rc.b0.getD k 0) 0) *
@@ -694,11 +694,11 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
       Assn.list s2.pVMask rc.vMask_g * Assn.list s2.pEMask rc.eMask_g *
       Assn.list s2.pMCI0Old rc.mCI0Old := by dsimp only [lhRunCropS3AS2Tabs]; rw [hcr_def, hrc_def]
   sep_apply hS2Open
-  sep_apply (lhRun_free_split q0 used (15 * cylLen + 50 - 18 + rem) (by omega))
+  sep_apply (lhRun_free_split q0 used (15 * cylLen + 50 - 18 + rem) (by wr_omega))
   have hsplitAB : Assn.free q0 used =
       Assn.free q0 (10 * FT + gLen) * Assn.free q1 (3 * n + 4 * m + 4 * gLen + 10) := by
-    rw [show used = (10 * FT + gLen) + (3 * n + 4 * m + 4 * gLen + 10) by dsimp only [used]; omega,
-      show q1 = q0 + (10 * FT + gLen) by dsimp only [q1]; omega]
+    rw [show used = (10 * FT + gLen) + (3 * n + 4 * m + 4 * gLen + 10) by dsimp only [used]; wr_omega,
+      show q1 = q0 + (10 * FT + gLen) by dsimp only [q1]; wr_omega]
     exact lhRun_free_split_add q0 _ _
   sep_apply hsplitAB
   sep_apply (lhRun_s3a1_free_A q0 FT gLen)
@@ -780,7 +780,7 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
     have hKE := lhRun_s3a1_pad_le_block (q1 + 2 * n) m rc.keptE.length rc.keptE rfl hkE_le
     have hEI : Assn.list (q1 + 2 * n + m) eInv ≤ Assn.block (q1 + 2 * n + m) m := Assn.list_le_block heInvL
     have hSgG := lhRun_s3a1_pad_le_block (q1 + 2 * n + 2 * m) (2 + 2 * m) (2 + 2 * rc.keptE.length)
-      rc.S_g.graph.encode hSgG_len (by omega)
+      rc.S_g.graph.encode hSgG_len (by wr_omega)
     have hSgS : Assn.list (q1 + 2 * n + 4 * m + 2) rc.S_g.sites ≤ Assn.block (q1 + 2 * n + 4 * m + 2) gLen :=
       Assn.list_le_block hSgS_len
     have hXA := lhRun_s3a1_pad_le_block (q1 + 2 * n + 4 * m + 2 + 2 * gLen) gLen (cr.X_sub 0).length
@@ -806,8 +806,8 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
       Assn.block s3a.pOutLb FT * Assn.block s3a.pOutHdr 2 * junk3a1 ≤ Assn.block q0 used := by
     have hAB : Assn.block q0 (10 * FT + gLen) * Assn.block q1 (3 * n + 4 * m + 4 * gLen + 10) =
         Assn.block q0 used := by
-      rw [show used = (10 * FT + gLen) + (3 * n + 4 * m + 4 * gLen + 10) by dsimp only [used]; omega,
-        show q1 = q0 + (10 * FT + gLen) by dsimp only [q1]; omega]
+      rw [show used = (10 * FT + gLen) + (3 * n + 4 * m + 4 * gLen + 10) by dsimp only [used]; wr_omega,
+        show q1 = q0 + (10 * FT + gLen) by dsimp only [q1]; wr_omega]
       exact (Assn.block_add q0 _ _).symm
     rw [← hAB]
     refine le_trans (le_of_eq ?_) (mul_le_mul' hBlkA hBlkB)

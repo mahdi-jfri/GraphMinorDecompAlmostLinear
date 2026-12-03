@@ -56,14 +56,14 @@ private lemma length_zeroPrefix (L : List ℕ) (k : ℕ) : (zeroPrefix L k).leng
   | succ k ih => simp [zeroPrefix, ih]
 
 private lemma zeroPrefix_getElem_lt {L : List ℕ} {k i : ℕ} (hi : i < k) (hL : k ≤ L.length) :
-    (zeroPrefix L k)[i]'(by rw [length_zeroPrefix]; omega) = 0 := by
+    (zeroPrefix L k)[i]'(by rw [length_zeroPrefix]; wr_omega) = 0 := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     simp only [zeroPrefix]
     by_cases hik : i = k
     · subst hik; rw [List.getElem_set_self]
-    · rw [List.getElem_set_ne (Ne.symm hik)]; exact ih (by omega) (by omega)
+    · rw [List.getElem_set_ne (Ne.symm hik)]; exact ih (by wr_omega) (by wr_omega)
 
 private lemma zeroPrefix_eq_replicate {L : List ℕ} :
     zeroPrefix L L.length = List.replicate L.length 0 := by
@@ -122,20 +122,20 @@ lemma getD_paintMaskPrefix (M D : List ℕ) (val k v : ℕ) (hv : v < D.length) 
       rw [ite_eq_right_iff.mpr (fun h => (hM' h).elim), ih]
       by_cases hvk : v = k
       · subst hvk
-        rw [ite_eq_right_iff.mpr (fun h => by omega),
+        rw [ite_eq_right_iff.mpr (fun h => by wr_omega),
           ite_eq_right_iff.mpr (fun h => (hM' h.2).elim)]
       · by_cases hlt : v < k
-        · simp [hlt, show v < k + 1 by omega]
-        · simp [hlt, show ¬ v < k + 1 by omega]
+        · simp [hlt, show v < k + 1 by wr_omega]
+        · simp [hlt, show ¬ v < k + 1 by wr_omega]
     · rw [ite_eq_left_iff.mpr (fun h => (h hM).elim)]
       by_cases hvk : v = k
       · subst hvk
-        rw [getD_set_self (by omega),
+        rw [getD_set_self (by wr_omega),
           ite_eq_left_iff.mpr (fun h => (h ⟨Nat.lt_succ_self _, hM⟩).elim)]
       · rw [getD_set_ne hvk, ih]
         by_cases hlt : v < k
-        · simp [hlt, show v < k + 1 by omega]
-        · simp [hlt, show ¬ v < k + 1 by omega]
+        · simp [hlt, show v < k + 1 by wr_omega]
+        · simp [hlt, show ¬ v < k + 1 by wr_omega]
 
 def paintMaskSpec (w : ℕ) : Spec (ℕ × List ℕ × List ℕ × ℕ) where
   pre := fun (n, M, D, val) args =>
@@ -156,7 +156,7 @@ theorem paintMask_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[n, pM, pD, val, v], v ≤ n, 40 * (n - v) + 10,
       [Assn.list pM M, Assn.list pD (paintMaskPrefix M D val v)]⟩)
   · have hlen := length_paintMaskPrefix M D val v
-    have hget : M[v]'(by omega) = M.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hget : M[v]'(by wr_omega) = M.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- if mem[mask + v]
     · have hM : M.getD v 0 ≠ 0 := by rw [← hget]; exact hcond
       have hnext : paintMaskPrefix M D val (v + 1) = (paintMaskPrefix M D val v).set v val := by
@@ -199,13 +199,13 @@ lemma getD_copySlicePrefix (S D : List ℕ) (slo dlo k idx : ℕ) (hD : dlo + k 
     simp only [copySlicePrefix]
     by_cases heq : idx = dlo + k
     · subst heq
-      rw [getD_set_self (by omega)]
-      have hsub : dlo + k - dlo = k := by omega
+      rw [getD_set_self (by wr_omega)]
+      have hsub : dlo + k - dlo = k := by wr_omega
       simp [hsub]
-    · rw [getD_set_ne heq, ih (by omega)]
+    · rw [getD_set_ne heq, ih (by wr_omega)]
       by_cases h1 : dlo ≤ idx ∧ idx < dlo + k
-      · simp [h1.1, h1.2, show idx < dlo + (k + 1) by omega]
-      · have h2 : ¬ (dlo ≤ idx ∧ idx < dlo + (k + 1)) := by omega
+      · simp [h1.1, h1.2, show idx < dlo + (k + 1) by wr_omega]
+      · have h2 : ¬ (dlo ≤ idx ∧ idx < dlo + (k + 1)) := by wr_omega
         simp [h1, h2]
 
 def copySliceSpec (w : ℕ) : Spec (List ℕ × List ℕ × ℕ × ℕ × ℕ) where
@@ -229,7 +229,7 @@ theorem copySlice_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[pS, slo, len, pD, dlo, v_t, k], k ≤ len, 40 * (len - k) + 10,
       [Assn.list pS S, Assn.list pD (copySlicePrefix S D slo dlo k)]⟩) with v_t
   · have hlen := length_copySlicePrefix S D slo dlo k
-    have hget : S[slo + k]'(by omega) = S.getD (slo + k) 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hget : S[slo + k]'(by wr_omega) = S.getD (slo + k) 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- v := mem[src + slo + k]
     rw [hget] at hv; subst hv
     sep_step -- mem[dst + dlo + k] := v
@@ -275,13 +275,13 @@ lemma getD_copyWithinRevPrefix (S D : List ℕ) (slo len dlo k idx : ℕ) (hD : 
     simp only [copyWithinRevPrefix]
     by_cases heq : idx = dlo + k
     · subst heq
-      rw [getD_set_self (by omega)]
-      have hsub : dlo + k - dlo = k := by omega
+      rw [getD_set_self (by wr_omega)]
+      have hsub : dlo + k - dlo = k := by wr_omega
       simp [hsub]
-    · rw [getD_set_ne heq, ih (by omega)]
+    · rw [getD_set_ne heq, ih (by wr_omega)]
       by_cases h1 : dlo ≤ idx ∧ idx < dlo + k
-      · simp [h1.1, h1.2, show idx < dlo + (k + 1) by omega]
-      · have h2 : ¬ (dlo ≤ idx ∧ idx < dlo + (k + 1)) := by omega
+      · simp [h1.1, h1.2, show idx < dlo + (k + 1) by wr_omega]
+      · have h2 : ¬ (dlo ≤ idx ∧ idx < dlo + (k + 1)) := by wr_omega
         simp [h1, h2]
 
 def copyWithinSpec (w : ℕ) : Spec (List ℕ × ℕ × ℕ × ℕ) where
@@ -319,10 +319,10 @@ theorem copyWithin_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[pB, slo, len, dlo, v_t, k], k ≤ len, 40 * (len - k) + 10,
       [Assn.list pB (copySlicePrefix B B slo dlo k)]⟩) with v_t
   · have hlen := length_copySlicePrefix B B slo dlo k
-    have hget : (copySlicePrefix B B slo dlo k)[slo + k]'(by omega) = B.getD (slo + k) 0 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega), getD_copySlicePrefix B B slo dlo k (slo + k) (by omega)]
+    have hget : (copySlicePrefix B B slo dlo k)[slo + k]'(by wr_omega) = B.getD (slo + k) 0 := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega), getD_copySlicePrefix B B slo dlo k (slo + k) (by wr_omega)]
       have hnot : ¬ (dlo ≤ slo + k ∧ slo + k < dlo + k) := by
-        rcases hdisj with h1 | h2 <;> omega
+        rcases hdisj with h1 | h2 <;> wr_omega
       exact ite_eq_right_iff.mpr (fun h => (hnot h).elim)
     sep_step -- v := mem[buf + slo + k]
     rw [hget] at hv; subst hv
@@ -338,12 +338,12 @@ theorem copyWithinRev_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[pB, slo, len, dlo, v_t, k], k ≤ len, 50 * (len - k) + 10,
       [Assn.list pB (copyWithinRevPrefix B B slo len dlo k)]⟩) with v_t
   · have hlen := length_copyWithinRevPrefix B B slo len dlo k
-    have hget : (copyWithinRevPrefix B B slo len dlo k)[slo + (len - 1 - k)]'(by omega) =
+    have hget : (copyWithinRevPrefix B B slo len dlo k)[slo + (len - 1 - k)]'(by wr_omega) =
         B.getD (slo + (len - 1 - k)) 0 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega),
-        getD_copyWithinRevPrefix B B slo len dlo k (slo + (len - 1 - k)) (by omega)]
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega),
+        getD_copyWithinRevPrefix B B slo len dlo k (slo + (len - 1 - k)) (by wr_omega)]
       have hnot : ¬ (dlo ≤ slo + (len - 1 - k) ∧ slo + (len - 1 - k) < dlo + k) := by
-        rcases hdisj with h1 | h2 <;> omega
+        rcases hdisj with h1 | h2 <;> wr_omega
       simp [hnot]
     sep_step -- v := mem[buf + slo + (len - 1 - k)]
     rw [hget] at hv; subst hv
@@ -386,7 +386,7 @@ lemma markSet_markOffWallPrefix {n : ℕ} {M_W M_F B : List ℕ} {lo k : ℕ}
   | succ k ih =>
     have hlen := length_markOffWallPrefix M_W M_F B lo k
     have hvlt : B.getD (lo + k) 0 < n := hlt k (Nat.lt_succ_self k)
-    have ih' := ih (fun t ht => hlt t (by omega))
+    have ih' := ih (fun t ht => hlt t (by wr_omega))
     unfold markOffWallPrefix; dsimp only
     split_ifs with hMW
     · ext x
@@ -414,7 +414,7 @@ lemma markSet_markOffWallPrefix {n : ℕ} {M_W M_F B : List ℕ} {lo k : ℕ}
         constructor
         · rintro (h | ⟨⟨t, ht, htx⟩, hnotW⟩)
           · exact Or.inl h
-          · exact Or.inr ⟨⟨t, by omega, htx⟩, hnotW⟩
+          · exact Or.inr ⟨⟨t, by wr_omega, htx⟩, hnotW⟩
         · rintro (h | ⟨⟨t, ht, htx⟩, hnotW⟩)
           · exact Or.inl h
           · rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht' | rfl
@@ -426,7 +426,7 @@ lemma markSet_markOffWallPrefix {n : ℕ} {M_W M_F B : List ℕ} {lo k : ℕ}
       constructor
       · rintro (h | ⟨⟨t, ht, htx⟩, hnotW⟩)
         · exact Or.inl h
-        · exact Or.inr ⟨⟨t, by omega, htx⟩, hnotW⟩
+        · exact Or.inr ⟨⟨t, by wr_omega, htx⟩, hnotW⟩
       · rintro (h | ⟨⟨t, ht, htx⟩, hnotW⟩)
         · exact Or.inl h
         · rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht' | rfl
@@ -455,10 +455,10 @@ theorem markOffWallSlice_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[pW, pF, pB, lo, len, v_t, k], k ≤ len, 50 * (len - k) + 10,
       [Assn.list pW M_W, Assn.list pF (markOffWallPrefix M_W M_F B lo k), Assn.list pB B]⟩) with v_t
   · have hlen := length_markOffWallPrefix M_W M_F B lo k
-    have hvlt : B.getD (lo + k) 0 < n := hlt k (by omega)
-    have hgetB : B[lo + k]'(by omega) = B.getD (lo + k) 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetW : M_W[B.getD (lo + k) 0]'(by omega) = M_W.getD (B.getD (lo + k) 0) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hvlt : B.getD (lo + k) 0 < n := hlt k (by wr_omega)
+    have hgetB : B[lo + k]'(by wr_omega) = B.getD (lo + k) 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetW : M_W[B.getD (lo + k) 0]'(by wr_omega) = M_W.getD (B.getD (lo + k) 0) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- v := mem[buf + lo + k]
     rw [hgetB] at hv; subst hv
     sep_step -- if mem[mW + v] == 0
@@ -497,19 +497,19 @@ lemma findInSlicePrefix_props (B : List ℕ) (lo len y k : ℕ) (hk : k ≤ len)
     (findInSlicePrefix B lo len y k = len ∧ ∀ t < k, B.getD (lo + t) 0 ≠ y) ∨
     (findInSlicePrefix B lo len y k < k ∧ B.getD (lo + findInSlicePrefix B lo len y k) 0 = y) := by
   induction k with
-  | zero => left; exact ⟨rfl, fun _ ht => by omega⟩
+  | zero => left; exact ⟨rfl, fun _ ht => by wr_omega⟩
   | succ k ih =>
     simp only [findInSlicePrefix]
-    rcases ih (by omega) with ⟨hp, hnone⟩ | ⟨hlt, hhit⟩
+    rcases ih (by wr_omega) with ⟨hp, hnone⟩ | ⟨hlt, hhit⟩
     · split_ifs with hc
       · right; exact ⟨Nat.lt_succ_self k, hc.2⟩
       · left; refine ⟨hp, fun t ht => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht' | rfl
         · exact hnone t ht'
         · exact fun heq => hc ⟨hp, heq⟩
-    · have hne : findInSlicePrefix B lo len y k ≠ len := by omega
+    · have hne : findInSlicePrefix B lo len y k ≠ len := by wr_omega
       simp only [hne, false_and, ↓reduceIte]
-      right; exact ⟨by omega, hhit⟩
+      right; exact ⟨by wr_omega, hhit⟩
 
 def findInSliceSpec (w : ℕ) : Spec (List ℕ × ℕ × ℕ × ℕ) where
   pre := fun (B, lo, len, y) args =>
@@ -532,11 +532,11 @@ theorem findInSlice_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_for (fun k =>
     ⟨[pB, lo, len, y, findInSlicePrefix B lo len y k, k], k ≤ len, 45 * (len - k) + 15,
       [Assn.list pB B]⟩)
-  · have hget : B[lo + k]'(by omega) = B.getD (lo + k) 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+  · have hget : B[lo + k]'(by wr_omega) = B.getD (lo + k) 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- if pos == len
     · sep_step -- if mem[buf + lo + k] == y
       · sep_step -- pos := k
-        have h1 : findInSlicePrefix B lo len y k = len := by omega
+        have h1 : findInSlicePrefix B lo len y k = len := by wr_omega
         have h2 : B.getD (lo + k) 0 = y := by rw [← hget]; exact hcond_1
         have hnext : findInSlicePrefix B lo len y (k + 1) = k := by
           simp only [findInSlicePrefix, h1, h2, and_self, ↓reduceIte]
@@ -546,24 +546,24 @@ theorem findInSlice_meets {w : ℕ} {prog : Program} {f : ℕ}
           simp only [findInSlicePrefix]
           exact ite_eq_right_iff.mpr (fun hc => (h2 hc.2).elim)
         rw [hnext]; sep_run
-    · have h1 : findInSlicePrefix B lo len y k ≠ len := by omega
+    · have h1 : findInSlicePrefix B lo len y k ≠ len := by wr_omega
       have hnext : findInSlicePrefix B lo len y (k + 1) = findInSlicePrefix B lo len y k := by
         simp only [findInSlicePrefix]
         exact ite_eq_right_iff.mpr (fun hc => (h1 hc.1).elim)
       rw [hnext]; sep_run
   · have hprops := findInSlicePrefix_props B lo len y len le_rfl
     have hle : findInSlicePrefix B lo len y len ≤ len := by
-      rcases hprops with ⟨heq, _⟩ | ⟨hlt, _⟩ <;> omega
+      rcases hprops with ⟨heq, _⟩ | ⟨hlt, _⟩ <;> wr_omega
     have hlt_imp : findInSlicePrefix B lo len y len < len →
         B.getD (lo + findInSlicePrefix B lo len y len) 0 = y := by
       intro hlt; rcases hprops with ⟨heq, _⟩ | ⟨_, hhit⟩
-      · omega
+      · wr_omega
       · exact hhit
     have heq_imp : findInSlicePrefix B lo len y len = len →
         ∀ t < len, B.getD (lo + t) 0 ≠ y := by
       intro heq; rcases hprops with ⟨_, hnone⟩ | ⟨hlt, _⟩
       · exact hnone
-      · omega
+      · wr_omega
     sep_run
 
 /-! ## 7. `spiderCoversSkip`: test whether a leaf row covers subwall `i` (skipping index `sk`) -/
@@ -616,10 +616,10 @@ lemma spiderCovInPrefix_eq_one_iff (inId L : List ℕ) (rowOff sk i k : ℕ) :
     split_ifs with h
     · constructor
       · intro _; exact ⟨k, Nat.lt_succ_self k, h.1, h.2⟩
-      · intro _; omega
+      · intro _; wr_omega
     · rw [ih]
       constructor
-      · rintro ⟨q, hq, hne, heq⟩; exact ⟨q, by omega, hne, heq⟩
+      · rintro ⟨q, hq, hne, heq⟩; exact ⟨q, by wr_omega, hne, heq⟩
       · rintro ⟨q, hq, hne, heq⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hq with hq' | rfl
         · exact ⟨q, hq', hne, heq⟩
@@ -635,10 +635,10 @@ lemma spiderCovOutPrefix_eq_one_iff (subId L : List ℕ) (rowOff sk i k : ℕ) :
     split_ifs with h
     · constructor
       · intro _; exact ⟨k, Nat.lt_succ_self k, h.1, h.2⟩
-      · intro _; omega
+      · intro _; wr_omega
     · rw [ih]
       constructor
-      · rintro ⟨q, hq, hne, heq⟩; exact ⟨q, by omega, hne, heq⟩
+      · rintro ⟨q, hq, hne, heq⟩; exact ⟨q, by wr_omega, hne, heq⟩
       · rintro ⟨q, hq, hne, heq⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hq with hq' | rfl
         · exact ⟨q, hq', hne, heq⟩
@@ -646,11 +646,11 @@ lemma spiderCovOutPrefix_eq_one_iff (subId L : List ℕ) (rowOff sk i k : ℕ) :
 
 lemma spiderCovInPrefix_le_one (inId L : List ℕ) (rowOff sk i k : ℕ) :
     spiderCovInPrefix inId L rowOff sk i k ≤ 1 := by
-  induction k with | zero => simp [spiderCovInPrefix] | succ k ih => simp only [spiderCovInPrefix]; split_ifs <;> omega
+  induction k with | zero => simp [spiderCovInPrefix] | succ k ih => simp only [spiderCovInPrefix]; split_ifs <;> wr_omega
 
 lemma spiderCovOutPrefix_le_one (subId L : List ℕ) (rowOff sk i k : ℕ) :
     spiderCovOutPrefix subId L rowOff sk i k ≤ 1 := by
-  induction k with | zero => simp [spiderCovOutPrefix] | succ k ih => simp only [spiderCovOutPrefix]; split_ifs <;> omega
+  induction k with | zero => simp [spiderCovOutPrefix] | succ k ih => simp only [spiderCovOutPrefix]; split_ifs <;> wr_omega
 
 def spiderCoversSkipSpec (w : ℕ) : Spec (ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ) where
   pre := fun (n, inId, subId, L, rowOff, deg, sk, i) args =>
@@ -684,12 +684,12 @@ theorem spiderCoversSkip_meets {w : ℕ} {prog : Program} {f : ℕ}
       spiderCovOutPrefix subId L rowOff sk i q, u_t, q],
       q ≤ deg, 65 * (deg - q) + 20,
       [Assn.list pIn inId, Assn.list pSub subId, Assn.list pL L]⟩) with u_t
-  · have hult : L.getD (rowOff + q) 0 < n := hlt q (by omega)
-    have hgetL : L[rowOff + q]'(by omega) = L.getD (rowOff + q) 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetIn : inId[L.getD (rowOff + q) 0]'(by omega) = inId.getD (L.getD (rowOff + q) 0) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetSub : subId[L.getD (rowOff + q) 0]'(by omega) = subId.getD (L.getD (rowOff + q) 0) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+  · have hult : L.getD (rowOff + q) 0 < n := hlt q (by wr_omega)
+    have hgetL : L[rowOff + q]'(by wr_omega) = L.getD (rowOff + q) 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetIn : inId[L.getD (rowOff + q) 0]'(by wr_omega) = inId.getD (L.getD (rowOff + q) 0) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetSub : subId[L.getD (rowOff + q) 0]'(by wr_omega) = subId.getD (L.getD (rowOff + q) 0) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     have hle1 := spiderCovInPrefix_le_one inId L rowOff sk i q
     have hle2 := spiderCovOutPrefix_le_one subId L rowOff sk i q
     sep_step -- if (q == sk) == 0
@@ -751,8 +751,8 @@ theorem spiderCoversSkip_meets {w : ℕ} {prog : Program} {f : ℕ}
       · sep_run
         exact ⟨fun _ => ⟨hiff1.mp hcond, hiff2.mp hcond_1⟩, fun _ => rfl⟩
       · sep_run
-        exact ⟨fun h => by omega, fun ⟨_, h2⟩ => (hiff2.mpr h2 hcond_1).elim⟩
+        exact ⟨fun h => by wr_omega, fun ⟨_, h2⟩ => (hiff2.mpr h2 hcond_1).elim⟩
     · sep_run
-      exact ⟨fun h => by omega, fun ⟨h1, _⟩ => (hiff1.mpr h1 hcond).elim⟩
+      exact ⟨fun h => by wr_omega, fun ⟨h1, _⟩ => (hiff1.mpr h1 hcond).elim⟩
 
 end MinorDecomp.Wall

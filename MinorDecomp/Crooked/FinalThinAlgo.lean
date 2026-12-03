@@ -74,7 +74,7 @@ theorem prevMod2u_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_enter ⟨s, u⟩ with hu1 hs h2u
   unfold prevMod2uCost
   sep_step
-  · sep_run; simp [hcond]; omega
+  · sep_run; simp [hcond]; wr_omega
   · sep_run
 
 /-- Four-extremes thinning when `totalVisits slices = 0`: writes `q` valid unit segment indices to
@@ -179,35 +179,35 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
     Meets w p f ((finalizeThinSpec w).withCost fun inp _ => finalizeThinCost (2 * inp.q - 2)) := by
   sep_enter inp with hS hq hPs_len hPs_pe hElen hchlen hbase_le hbase_get hinv htv0
     hsegsfit hnfit hslptr hprptr heptr hchptr
-  set S := inp.S; set q := inp.q; set u := 2 * q - 2; set Ps := inp.Ps; set F := inp.F
-  set segs := inp.segs; set chainBase := inp.chainBase; set slices := inp.slices
-  set idxPairs := sliceIdxPairs segs slices
+  wr_set S := inp.S; wr_set q := inp.q; wr_set u := 2 * q - 2; wr_set Ps := inp.Ps; wr_set F := inp.F
+  wr_set segs := inp.segs; wr_set chainBase := inp.chainBase; wr_set slices := inp.slices
+  wr_set idxPairs := sliceIdxPairs segs slices
   have hlen : slices.length = u := hinv.1
   have hidx_len : idxPairs.length = u := by simp [idxPairs, sliceIdxPairs, hlen, u]
-  have hidx_ge2 : 2 ≤ idxPairs.length := by rw [hidx_len]; dsimp only [u]; omega
+  have hidx_ge2 : 2 ≤ idxPairs.length := by rw [hidx_len]; dsimp only [u]; wr_omega
   have hpr_fit : ∀ x ∈ pairEnds idxPairs, x < 2 ^ w :=
     fun x hx => lt_trans (hinv.2.2.2.2.1 x hx) hnfit
   have hthin := finalizeThin_chosen_valid hS hq F hPs_len hPs_pe hbase_le hbase_get hinv htv0
   have ⟨hs_lt, hreq_le, hsum_ro, hvalid_ch⟩ := hthin
-  set s := findCrookedSplitIdx idxPairs
-  set E := insertionSort (pairEnds idxPairs)
+  wr_set s := findCrookedSplitIdx idxPairs
+  wr_set E := insertionSort (pairEnds idxPairs)
   have hE_perm : E.Perm (pairEnds idxPairs) := insertionSort_perm _
   have hE_len : E.length = 2 * u := by rw [hE_perm.length_eq, length_pairEnds, hidx_len]
   have hE_fit : ∀ x ∈ E, x < 2 ^ w := fun x hx => hpr_fit x (hE_perm.subset hx)
-  set e0 := E.getD s 0; set e1 := E.getD (s + u - 1) 0
-  set e2 := E.getD (s + u) 0; set e3 := E.getD (if s = 0 then 2 * u - 1 else s - 1) 0
-  have he0_eq : E[s]'(by omega) = e0 := (List.getD_eq_getElem E 0 (by omega)).symm
-  have he1_eq : E[s + u - 1]'(by omega) = e1 := (List.getD_eq_getElem E 0 (by omega)).symm
-  have he2_eq : E[s + u]'(by omega) = e2 := (List.getD_eq_getElem E 0 (by omega)).symm
-  have he3_eq : E[if s = 0 then 2 * u - 1 else s - 1]'(by split_ifs <;> omega) = e3 :=
-    (List.getD_eq_getElem E 0 (by split_ifs <;> omega)).symm
+  wr_set e0 := E.getD s 0; wr_set e1 := E.getD (s + u - 1) 0
+  wr_set e2 := E.getD (s + u) 0; wr_set e3 := E.getD (if s = 0 then 2 * u - 1 else s - 1) 0
+  have he0_eq : E[s]'(by wr_omega) = e0 := (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have he1_eq : E[s + u - 1]'(by wr_omega) = e1 := (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have he2_eq : E[s + u]'(by wr_omega) = e2 := (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have he3_eq : E[if s = 0 then 2 * u - 1 else s - 1]'(by split_ifs <;> wr_omega) = e3 :=
+    (List.getD_eq_getElem E 0 (by split_ifs <;> wr_omega)).symm
   have he0_fit : e0 < 2 ^ w := by rw [← he0_eq]; exact hE_fit _ (List.getElem_mem _)
   have he1_fit : e1 < 2 ^ w := by rw [← he1_eq]; exact hE_fit _ (List.getElem_mem _)
   have he2_fit : e2 < 2 ^ w := by rw [← he2_eq]; exact hE_fit _ (List.getElem_mem _)
   have he3_fit : e3 < 2 ^ w := by rw [← he3_eq]; exact hE_fit _ (List.getElem_mem _)
   let touches : ℕ → Bool := thinTouches idxPairs e0 e1 e2 e3
-  set req := (List.range u).filter touches
-  set opt := (List.range u).filter (fun k => !touches k)
+  wr_set req := (List.range u).filter touches
+  wr_set opt := (List.range u).filter (fun k => !touches k)
   have hreq_le' : req.length ≤ 4 := hreq_le
   have hsum_ro' : req.length + opt.length = u := hsum_ro
   have hreq_mono : ∀ k, k ≤ u → ((List.range k).filter touches).length ≤ req.length := by
@@ -218,14 +218,14 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
       exact ⟨_, this.symm⟩
     exact (hsub.sublist.filter touches).length_le
   have hE_len' : (insertionSort (pairEnds idxPairs)).length = 2 * u := hE_len
-  have hs_lt' : findCrookedSplitIdx idxPairs < 2 * u := by omega
+  have hs_lt' : findCrookedSplitIdx idxPairs < 2 * u := by wr_omega
   sep_step from (idxPairs, inp.initE)
   sep_step -- e0
   sep_step -- e1
   sep_step -- e2
   sep_step from (s, u) -- e3Idx := prevP(s, u)
   have he3Idx_lt : e3Idx < (insertionSort (pairEnds idxPairs)).length := by
-    rw [he3Idx, hE_len']; split_ifs <;> omega
+    rw [he3Idx, hE_len']; split_ifs <;> wr_omega
   have hpe_sl_len : (pairEnds slices).length = 2 * u := by rw [length_pairEnds, hlen]
   have hpe_pr_len : (pairEnds idxPairs).length = 2 * u := by rw [length_pairEnds, hidx_len]
   sep_step -- e3 := mem[ePtr + e3Idx]
@@ -247,44 +247,44 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
        Assn.list ePtr E,
        Assn.list chosenPtr (pre ++ st.1)]⟩)
     with ⟨pad, a_old, b_old, t_old, g_old⟩
-  · have hget_p := pairEnds_getElem_pair (ps := idxPairs) (k := k) (by omega)
-    have ha_fit : (idxPairs[k]'(by omega)).1 < 2 ^ w :=
-      hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
-    have hb_fit : (idxPairs[k]'(by omega)).2 < 2 ^ w :=
-      hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
+  · have hget_p := pairEnds_getElem_pair (ps := idxPairs) (k := k) (by wr_omega)
+    have ha_fit : (idxPairs[k]'(by wr_omega)).1 < 2 ^ w :=
+      hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
+    have hb_fit : (idxPairs[k]'(by wr_omega)).2 < 2 ^ w :=
+      hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
     have hfilt_step := list_filter_range_step touches k
-    have ht_eq : touches k = touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3 := by
-      dsimp only [touches, thinTouches]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+    have ht_eq : touches k = touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3 := by
+      dsimp only [touches, thinTouches]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
     sep_step -- a
     sep_step -- b
-    sep_step from ((idxPairs[k]'(by omega)).1, (idxPairs[k]'(by omega)).2, e0, e1, e2, e3)
+    sep_step from ((idxPairs[k]'(by wr_omega)).1, (idxPairs[k]'(by wr_omega)).2, e0, e1, e2, e3)
     sep_step -- if t == 1
     · have htk : touches k = true := by
-        rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3
+        rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3
         · rw [h] at ht; simp [ht] at hcond
         · rfl
       have hlen_lt : ((List.range k).filter touches).length < q := by
-        have := hreq_mono (k + 1) (by omega)
-        rw [hfilt_step, htk] at this; simp at this; omega
-      have hpad_pos : 0 < pad.length := by omega
-      have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := k) (by omega)).1
+        have := hreq_mono (k + 1) (by wr_omega)
+        rw [hfilt_step, htk] at this; simp at this; wr_omega
+      have hpad_pos : 0 < pad.length := by wr_omega
+      have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := k) (by wr_omega)).1
       sep_step -- g := mem[slicesPtr + (k + k)]
       sep_step -- mem[chosenPtr + cnt] := g
       have hset_eq : ((((List.range k).filter touches).map fun j => (slices.getD j (0, 0)).1) ++ pad).set
           ((List.range k).filter touches).length
-          ((pairEnds slices)[k + k]'(by omega)) =
+          ((pairEnds slices)[k + k]'(by wr_omega)) =
           (((List.range (k + 1)).filter touches).map fun j => (slices.getD j (0, 0)).1) ++ pad.tail := by
         have hlm : (((List.range k).filter touches).map fun j => (slices.getD j (0, 0)).1).length =
             ((List.range k).filter touches).length := List.length_map ..
         rw [← hlm, list_set_append_pad hpad_pos]; simp only [hfilt_step, htk, ↓reduceIte]
-        rw [List.map_append, List.map_singleton, hget_sl, List.getD_eq_getElem slices (0, 0) (by omega)]
+        rw [List.map_append, List.map_singleton, hget_sl, List.getD_eq_getElem slices (0, 0) (by wr_omega)]
       sep_apply (congrArg (Assn.list chosenPtr) hset_eq)
       sep_step -- cnt := cnt + 1
       all_goals first
-        | (simp only [hfilt_step, htk, ↓reduceIte, List.length_append, List.length_singleton, List.length_tail]; try omega)
-        | (unfold touches4Cost; push_cast; omega)
+        | (simp only [hfilt_step, htk, ↓reduceIte, List.length_append, List.length_singleton, List.length_tail]; try wr_omega)
+        | (unfold touches4Cost; push_cast; wr_omega)
     · have htk : touches k = false := by
-        rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3
+        rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3
         · rfl
         · rw [h] at ht; simp [ht] at hcond
       have hch_same : (((List.range k).filter touches).map fun j => (slices.getD j (0, 0)).1) ++ pad =
@@ -293,10 +293,10 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
       sep_apply (congrArg (Assn.list chosenPtr) hch_same)
       sep_step -- skip
       all_goals first
-        | (simp only [hfilt_step, htk, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-        | (unfold touches4Cost; push_cast; omega)
+        | (simp only [hfilt_step, htk, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+        | (unfold touches4Cost; push_cast; wr_omega)
   · -- Pass 2: pad with non-touching slices up to `q`!
-    set reqCh := req.map fun j => (slices.getD j (0, 0)).1
+    wr_set reqCh := req.map fun j => (slices.getD j (0, 0)).1
     sep_apply (show Assn.list chosenPtr (reqCh ++ pad) =
         Assn.list chosenPtr ((req ++ ((List.range 0).filter fun j => !touches j).take (q - req.length)).map
           (fun j => (slices.getD j (0, 0)).1) ++ pad) by simp [reqCh])
@@ -313,39 +313,39 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
          Assn.list ePtr E,
          Assn.list chosenPtr (pre ++ st.1)]⟩)
       with ⟨pad2, a2_old, b2_old, t2_old, g2_old⟩
-    · have hget_p := pairEnds_getElem_pair (ps := idxPairs) (k := k) (by omega)
-      have ha_fit : (idxPairs[k]'(by omega)).1 < 2 ^ w :=
-        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
-      have hb_fit : (idxPairs[k]'(by omega)).2 < 2 ^ w :=
-        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
+    · have hget_p := pairEnds_getElem_pair (ps := idxPairs) (k := k) (by wr_omega)
+      have ha_fit : (idxPairs[k]'(by wr_omega)).1 < 2 ^ w :=
+        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
+      have hb_fit : (idxPairs[k]'(by wr_omega)).2 < 2 ^ w :=
+        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
       have hfilt_step := list_filter_range_step (fun j => !touches j) k
-      have ht_eq : touches k = touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3 := by
-        dsimp only [touches, thinTouches]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+      have ht_eq : touches k = touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3 := by
+        dsimp only [touches, thinTouches]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
       sep_step -- if cnt < q
       · have hopt_lt : ((List.range k).filter fun j => !touches j).length < q - req.length := by
-          simp only [List.length_take] at hcond; omega
+          simp only [List.length_take] at hcond; wr_omega
         sep_step -- a
         sep_step -- b
-        sep_step from ((idxPairs[k]'(by omega)).1, (idxPairs[k]'(by omega)).2, e0, e1, e2, e3)
+        sep_step from ((idxPairs[k]'(by wr_omega)).1, (idxPairs[k]'(by wr_omega)).2, e0, e1, e2, e3)
         sep_step -- if t == 0
         · have htk : (!touches k) = true := by
-            rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3
+            rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3
             · rfl
             · rw [h] at ht; simp [ht] at hcond_1
           have htake_step : (((List.range (k + 1)).filter fun j => !touches j).take (q - req.length)) =
               (((List.range k).filter fun j => !touches j).take (q - req.length)) ++ [k] := by
             simp only [hfilt_step, htk, ↓reduceIte]
-            have hlen1 : ((List.range k).filter fun j => !touches j).length ≤ q - req.length := by omega
+            have hlen1 : ((List.range k).filter fun j => !touches j).length ≤ q - req.length := by wr_omega
             rw [List.take_append, List.take_of_length_le hlen1]
-            congr 1; simp [show q - req.length - ((List.range k).filter fun j => !touches j).length ≥ 1 by omega]
-          have hpad_pos : 0 < pad2.length := by omega
-          have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := k) (by omega)).1
+            congr 1; simp [show q - req.length - ((List.range k).filter fun j => !touches j).length ≥ 1 by wr_omega]
+          have hpad_pos : 0 < pad2.length := by wr_omega
+          have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := k) (by wr_omega)).1
           sep_step -- g := mem[slicesPtr + (k + k)]
           sep_step -- mem[chosenPtr + cnt] := g
           have hset_eq : (((req ++ ((List.range k).filter fun j => !touches j).take (q - req.length)).map
                 fun j => (slices.getD j (0, 0)).1) ++ pad2).set
               (req.length + (((List.range k).filter fun j => !touches j).take (q - req.length)).length)
-              ((pairEnds slices)[k + k]'(by omega)) =
+              ((pairEnds slices)[k + k]'(by wr_omega)) =
               ((req ++ ((List.range (k + 1)).filter fun j => !touches j).take (q - req.length)).map
                 fun j => (slices.getD j (0, 0)).1) ++ pad2.tail := by
             have hlm : ((req ++ ((List.range k).filter fun j => !touches j).take (q - req.length)).map
@@ -354,14 +354,14 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
               rw [List.length_map, List.length_append]
             rw [← hlm, list_set_append_pad hpad_pos, htake_step, hget_sl]
             simp only [List.map_append, List.map_singleton, List.append_assoc]
-            rw [List.getD_eq_getElem slices (0, 0) (by omega)]
+            rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)]
           sep_apply (congrArg (Assn.list chosenPtr) hset_eq)
           sep_step -- cnt := cnt + 1
           all_goals first
-            | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try omega)
-            | (unfold touches4Cost; push_cast; omega)
+            | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try wr_omega)
+            | (unfold touches4Cost; push_cast; wr_omega)
         · have htk : (!touches k) = false := by
-            rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by omega)).1 (idxPairs[k]'(by omega)).2 e0 e1 e2 e3
+            rw [ht_eq]; cases h : touches4Bool (idxPairs[k]'(by wr_omega)).1 (idxPairs[k]'(by wr_omega)).2 e0 e1 e2 e3
             · rw [h] at ht; simp [ht] at hcond_1
             · rfl
           have hch_same : ((req ++ ((List.range k).filter fun j => !touches j).take (q - req.length)).map
@@ -372,11 +372,11 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
           sep_apply (congrArg (Assn.list chosenPtr) hch_same)
           sep_step -- skip
           all_goals first
-            | (simp only [hfilt_step, htk, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-            | (unfold touches4Cost; push_cast; omega)
+            | (simp only [hfilt_step, htk, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+            | (unfold touches4Cost; push_cast; wr_omega)
       · -- `cnt = q` already, so `q - req.length ≤ ((List.range k).filter (!touches ·)).length`!
         have hge : q - req.length ≤ ((List.range k).filter fun j => !touches j).length := by
-          simp only [List.length_take] at hcond; omega
+          simp only [List.length_take] at hcond; wr_omega
         have htake_same : (((List.range (k + 1)).filter fun j => !touches j).take (q - req.length)) =
             (((List.range k).filter fun j => !touches j).take (q - req.length)) := by
           rw [hfilt_step, List.take_append_of_le_length hge]
@@ -387,12 +387,12 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
           rw [htake_same]
         sep_apply (congrArg (Assn.list chosenPtr) hch_same)
         sep_step -- skip
-        all_goals (rw [htake_same]; try omega)
+        all_goals (rw [htake_same]; try wr_omega)
     · -- Exit of Pass 2 (`k = u`)!
       have hpad_nil : pad2 = [] := by
         have h1 : req.length + (opt.take (q - req.length)).length + pad2.length = q := by assumption
         have hlt_opt := List.length_take (i := q - req.length) (l := opt)
-        have : pad2.length = 0 := by omega
+        have : pad2.length = 0 := by wr_omega
         exact List.eq_nil_of_length_eq_zero this
       subst hpad_nil
       sep_apply (show Assn.list chosenPtr (((req ++ opt.take (q - req.length)).map
@@ -407,7 +407,7 @@ theorem finalizeThin_meets {w : ℕ} {p : Program} {f findP touchP prevP : ℕ} 
   -- Entry of Pass 1
   all_goals (first
     | (simp; done)
-    | (unfold finalizeThinCost prevMod2uCost; rw [hidx_len]; simp only [Nat.sub_zero]; push_cast; omega))
+    | (unfold finalizeThinCost prevMod2uCost; rw [hidx_len]; simp only [Nat.sub_zero]; push_cast; wr_omega))
 
 
 end MinorDecomp

@@ -61,12 +61,12 @@ theorem buildCSRFromBlock_meets {w : ℕ} {prog : Program} {f fillP adjBuildP : 
     (hadj : Meets w prog adjBuildP ((adjBuildSpec w).withCost fun x _ => adjBuildCost x.1 x.2.1.length)) :
     Meets w prog f ((buildCSRFromBlockSpec w).withCost fun x _ => buildCSRFromBlockCost x.1 x.2.1.length) := by
   sep_enter ⟨n, pairs, cap⟩ with hle hlt hoffW hnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hsplit : Assn.block offPtr (n + 1 + cap) =
       Assn.block offPtr (n + 1 + pairs.length) *
       Assn.block (offPtr + n + 1 + pairs.length) (cap - pairs.length) := by
-    rw [show n + 1 + cap = (n + 1 + pairs.length) + (cap - pairs.length) by omega, Assn.block_add,
-        show offPtr + (n + 1 + pairs.length) = offPtr + n + 1 + pairs.length by omega]
+    rw [show n + 1 + cap = (n + 1 + pairs.length) + (cap - pairs.length) by wr_omega, Assn.block_add,
+        show offPtr + (n + 1 + pairs.length) = offPtr + n + 1 + pairs.length by wr_omega]
   sep_apply hsplit
   refine se_unpack_block
     (pre := [Assn.list pairsPtr (edgeCells pairs)])
@@ -110,20 +110,20 @@ lemma start_adjOf_eq (E : List (ℕ × ℕ)) {n : ℕ} (hE : ∀ p ∈ E, p.1 < 
         | cons x t iht =>
           simp only [List.filter_cons]
           by_cases h1 : x.1 < k
-          · have h2 : ¬(x.1 = k) := by omega
-            have h3 : x.1 < k + 1 := by omega
+          · have h2 : ¬(x.1 = k) := by wr_omega
+            have h3 : x.1 < k + 1 := by wr_omega
             simp only [decide_eq_true h1, decide_eq_false h2, decide_eq_true h3,
               ↓reduceIte, Bool.false_eq_true, List.length_cons]
-            omega
+            wr_omega
           · by_cases h2 : x.1 = k
-            · have h3 : x.1 < k + 1 := by omega
+            · have h3 : x.1 < k + 1 := by wr_omega
               simp only [decide_eq_false h1, decide_eq_true h2, decide_eq_true h3,
                 ↓reduceIte, Bool.false_eq_true, List.length_cons]
-              omega
-            · have h3 : ¬(x.1 < k + 1) := by omega
+              wr_omega
+            · have h3 : ¬(x.1 < k + 1) := by wr_omega
               simp only [decide_eq_false h1, decide_eq_false h2, decide_eq_false h3,
                 Bool.false_eq_true, ↓reduceIte]
-              omega
+              wr_omega
       exact hpart E
   rw [haux n]
   have hfilt : (E.filter fun p => p.1 < n) = E :=
@@ -176,17 +176,17 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
     intro v hv hge
     rw [gl.vOwner_eq v hv]
     obtain ⟨hi, heq, _⟩ := gl.CG.vOwner_priv v hv hge
-    omega
+    wr_omega
   have hbr_lt : ∀ u < W_J.branches.length, ∀ v ∈ W_J.branches.getD u [], v < gl.CG.J.n := fun u hu v hv =>
-    (hWJ.2.2.2.1 u (by omega)).2.1 v (List.mem_toFinset.mpr hv)
+    (hWJ.2.2.2.1 u (by wr_omega)).2.1 v (List.mem_toFinset.mpr hv)
   have hbr_disj : ∀ u₁ < W_J.branches.length, ∀ u₂ < W_J.branches.length, u₁ ≠ u₂ →
       Disjoint (W_J.branches.getD u₁ []).toFinset (W_J.branches.getD u₂ []).toFinset :=
-    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by omega) u₂ (by omega) hne
+    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by wr_omega) u₂ (by wr_omega) hne
   have htr_lt : ∀ u < W_J.branchTrees.length, ∀ eid ∈ W_J.branchTrees.getD u [], eid < gl.CG.J.m :=
-    fun u hu eid heid => ((hWJ.2.2.2.1 u (by omega)).2.2.2.2.1 eid heid).1
+    fun u hu eid heid => ((hWJ.2.2.2.1 u (by wr_omega)).2.2.2.2.1 eid heid).1
   have hje_lt : ∀ eid ∈ W_J.joinEdges, eid < gl.CG.J.m := fun eid heid => by
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem heid
-    have h1 := (hWJ.2.2.2.2.2 ⟨j, by omega⟩).1
+    have h1 := (hWJ.2.2.2.2.2 ⟨j, by wr_omega⟩).1
     rwa [List.getD_eq_getElem _ _ hj] at h1
   have hsLt : ∀ eid < gl.CG.J.m, gl.eSup.getD eid 0 ≠ 0 → gl.eSup.getD eid 0 - 1 < gl.c := by
     intro eid heid hne
@@ -249,8 +249,8 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
     rw [hj4, List.nil_append, List.length_map]
     exact le_trans (List.length_filter_le _ _) (by simp [hje_len])
   have hSc : ScannedWitnessData gl X_J R_J W_J resV.1 (adjOf resT.2.2.2) (adjOf resJ.2.2.2) := by
-    refine ⟨hv1, fun u hu v hv => hv4 u (by omega) v hv, fun v hv hout => ?_, fun fi eid => ?_, fun fi j => ?_, fun fi => ?_⟩
-    · rw [hv5 v hv (fun u hu => hout u (by omega)), List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
+    refine ⟨hv1, fun u hu v hv => hv4 u (by wr_omega) v hv, fun v hv hout => ?_, fun fi eid => ?_, fun fi j => ?_, fun fi => ?_⟩
+    · rw [hv5 v hv (fun u hu => hout u (by wr_omega)), List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
     · simp only [adjOf, List.mem_map, List.mem_filter, decide_eq_true_eq]
       constructor
       · rintro ⟨⟨a, b⟩, ⟨hmem, ha⟩, hb⟩
@@ -265,12 +265,12 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
         have he_lt := htr_lt u (List.mem_range.mp hu) eid he_in
         rw [gl.eSup_eq eid he_lt] at heq1 hne
         have hnz := bne_iff_ne.mp hne
-        exact ⟨u, by have := List.mem_range.mp hu; omega, he_in, by omega⟩
+        exact ⟨u, by have := List.mem_range.mp hu; wr_omega, he_in, by wr_omega⟩
       · rintro ⟨u, hu, heid_in, hsup⟩
-        have he_lt := htr_lt u (by omega) eid heid_in
+        have he_lt := htr_lt u (by wr_omega) eid heid_in
         refine ⟨(fi.1, eid), ⟨?_, rfl⟩, rfl⟩
         rw [ht3, List.nil_append]
-        refine List.mem_flatMap.mpr ⟨u, List.mem_range.mpr (by omega),
+        refine List.mem_flatMap.mpr ⟨u, List.mem_range.mpr (by wr_omega),
           List.mem_map.mpr ⟨eid, List.mem_filter.mpr ⟨heid_in, ?_⟩, ?_⟩⟩
         · rw [gl.eSup_eq eid he_lt, hsup]; simp
         · rw [gl.eSup_eq eid he_lt, hsup]; simp
@@ -289,13 +289,13 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
           rw [List.getD_eq_getElem _ _ hj_lt]; exact hje_lt _ (List.getElem_mem hj_lt)
         rw [gl.eSup_eq _ he_lt] at heq1 hne
         have hnz := bne_iff_ne.mp hne
-        exact ⟨by omega, by omega⟩
+        exact ⟨by wr_omega, by wr_omega⟩
       · rintro ⟨hj_lt, hsup⟩
         have he_lt : W_J.joinEdges.getD j 0 < gl.CG.J.m := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hje_lt _ (List.getElem_mem (by omega))
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hje_lt _ (List.getElem_mem (by wr_omega))
         refine ⟨(fi.1, j), ⟨?_, rfl⟩, rfl⟩
         rw [hj4, List.nil_append]
-        refine List.mem_map.mpr ⟨j, List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), ?_⟩, ?_⟩
+        refine List.mem_map.mpr ⟨j, List.mem_filter.mpr ⟨List.mem_range.mpr (by wr_omega), ?_⟩, ?_⟩
         · rw [gl.eSup_eq _ he_lt, hsup]; simp
         · rw [gl.eSup_eq _ he_lt, hsup]; simp
     · rw [adjOf, hj4, List.nil_append, List.filter_map, List.map_map]
@@ -315,26 +315,26 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
         exact gl.CG.repEmb_priv_disj _ fi hne _ hloc_lt hloc_ge w hw_lt hw_ge hemb
       have hown : fi.1 = gl.vOwner.getD (gl.CG.repEmb fi w) 0 - 1 := by
         rw [gl.vOwner_eq _ hv_lt]; exact (congrArg Fin.val hfi_eq).symm
-      have hin1 : fi.1 ∈ resV.2.2.2.1 := (hv9 fi.1).mpr (Or.inr ⟨u, by omega, _, hv_in, hv_ge, hown⟩)
+      have hin1 : fi.1 ∈ resV.2.2.2.1 := (hv9 fi.1).mpr (Or.inr ⟨u, by wr_omega, _, hv_in, hv_ge, hown⟩)
       have hin2 : fi.1 ∈ resT.2.1 := (ht4 fi.1).mpr (Or.inl hin1)
       exact hnot ((hj5 fi.1).mpr (Or.inl hin2))
     · intro u hu eid heid hsup
-      have he_lt := htr_lt u (by omega) eid heid
-      have hin2 : fi.1 ∈ resT.2.1 := (ht4 fi.1).mpr (Or.inr ⟨u, by omega, eid, heid,
-        by rw [gl.eSup_eq eid he_lt, hsup]; omega, by rw [gl.eSup_eq eid he_lt, hsup]; omega⟩)
+      have he_lt := htr_lt u (by wr_omega) eid heid
+      have hin2 : fi.1 ∈ resT.2.1 := (ht4 fi.1).mpr (Or.inr ⟨u, by wr_omega, eid, heid,
+        by rw [gl.eSup_eq eid he_lt, hsup]; wr_omega, by rw [gl.eSup_eq eid he_lt, hsup]; wr_omega⟩)
       exact hnot ((hj5 fi.1).mpr (Or.inl hin2))
     · intro j hsup
       have he_lt : W_J.joinEdges.getD j.1 0 < gl.CG.J.m := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hje_lt _ (List.getElem_mem (by omega))
-      exact hnot ((hj5 fi.1).mpr (Or.inr ⟨j.1, by omega,
-        by rw [gl.eSup_eq _ he_lt, hsup]; omega, by rw [gl.eSup_eq _ he_lt, hsup]; omega⟩))
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hje_lt _ (List.getElem_mem (by wr_omega))
+      exact hnot ((hj5 fi.1).mpr (Or.inr ⟨j.1, by wr_omega,
+        by rw [gl.eSup_eq _ he_lt, hsup]; wr_omega, by rw [gl.eSup_eq _ he_lt, hsup]; wr_omega⟩))
   refine ⟨hj1.1, htrP_lt, hjnP_lt, htrP_len, hjnP_len, hSc, hj1.2.1, hj1.2.2.1, hUnused, hv2, ?_, ?_,
     heP_len, ?_, by rw [hj2, hje_len], ?_, ?_, ?_, ?_⟩
   · intro p hp
     rcases hv7 p hp with h0 | ⟨u, hu, v, hv, hvu, rfl⟩
     · simp at h0
-    · exact ⟨u, by omega, v, hv, hvu, rfl⟩
-  · intro u hu v hv hvu; exact hv8 u (by omega) v hv hvu
+    · exact ⟨u, by wr_omega, v, hv, hvu, rfl⟩
+  · intro u hu v hv hvu; exact hv8 u (by wr_omega) v hv hvu
   · intro p; rw [ht2, List.nil_append, List.mem_flatMap]
     constructor
     · rintro ⟨u, hu, hmu⟩
@@ -342,17 +342,17 @@ private lemma phase1_scanned_valid {gl : GlueLayout} {X_J : List ℕ} {R_J : Con
       obtain ⟨heid_in, h0⟩ := List.mem_filter.mp heid
       have he_lt := htr_lt u (List.mem_range.mp hu) eid heid_in
       have hsup0 : gl.CG.eSup eid = 0 := by have := beq_iff_eq.mp h0; rwa [gl.eSup_eq eid he_lt] at this
-      exact ⟨u, by have := List.mem_range.mp hu; omega, eid, heid_in, hsup0, by rw [gl.eOrig_eq eid he_lt hsup0]⟩
+      exact ⟨u, by have := List.mem_range.mp hu; wr_omega, eid, heid_in, hsup0, by rw [gl.eOrig_eq eid he_lt hsup0]⟩
     · rintro ⟨u, hu, eid, heid_in, hsup0, rfl⟩
-      have he_lt := htr_lt u (by omega) eid heid_in
-      refine ⟨u, List.mem_range.mpr (by omega), List.mem_map.mpr ⟨eid, List.mem_filter.mpr ⟨heid_in, ?_⟩, ?_⟩⟩
+      have he_lt := htr_lt u (by wr_omega) eid heid_in
+      refine ⟨u, List.mem_range.mpr (by wr_omega), List.mem_map.mpr ⟨eid, List.mem_filter.mpr ⟨heid_in, ?_⟩, ?_⟩⟩
       · rw [gl.eSup_eq eid he_lt, hsup0]; rfl
       · rw [gl.eOrig_eq eid he_lt hsup0]
   · intro j hj hsup0
     have he_lt : W_J.joinEdges.getD j 0 < gl.CG.J.m := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hje_lt _ (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hje_lt _ (List.getElem_mem (by wr_omega))
     have h0 : gl.eSup.getD (W_J.joinEdges.getD j 0) 0 = 0 := by rw [gl.eSup_eq _ he_lt, hsup0]
-    rw [hj3 j (by omega) h0, gl.eOrig_eq _ he_lt hsup0]
+    rw [hj3 j (by wr_omega) h0, gl.eOrig_eq _ he_lt hsup0]
   · rw [start_adjOf_eq _ htrP_lt]; exact htrP_len
   · rw [start_adjOf_eq _ hjnP_lt]; exact hjnP_len
   · intro i; exact ⟨le_trans (length_adjOf_le _ i) htrP_len, le_trans (length_adjOf_le _ i) hjnP_len⟩
@@ -597,13 +597,13 @@ theorem liftPhase1Scan_meets {w : ℕ} {prog : Program} {f initP scanVP scanTP s
   rcases hpre with ⟨hRJ, hWJ, heCap, htrCap, hwJW, huW, hvoW, hesW, heoW, hgW, hsW, humW, hulW, hcW,
     hbpW, hblW, hepW, helW, htpW, htlW, hjpW, hjlW, hljW, h2gW, h2eW, h2tW, h2mW, hc2W, hjN2W, hjM2W,
     hwJ2W, hrN2W⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbr_len : W_J.branches.length = R_J.graph.n := hWJ.1
   have htr_len : W_J.branchTrees.length = R_J.graph.n := hWJ.2.1
   have hje_len : W_J.joinEdges.length = R_J.graph.m := hWJ.2.2.1
   have hwJ_enc_len : W_J.encode.length =
       (encLists W_J.branches).length + (encLists W_J.branchTrees).length + (encList W_J.joinEdges).length := by
-    simp [RowWitness.encode]; omega
+    simp [RowWitness.encode]; wr_omega
   sep_step from (R_J.graph.n, gl.CG.J.n, gl.G.n, gl.c) -- initP
   have hwJ_split : Assn.list wJPtr W_J.encode =
       Assn.list wJPtr (encLists W_J.branches) *
@@ -629,19 +629,19 @@ theorem liftPhase1Scan_meets {w : ℕ} {prog : Program} {f initP scanVP scanTP s
   sep_apply (show (eLenCell ↦ 0) = (eLenCell ↦ ([] : List (ℕ × ℕ)).length) from rfl)
   sep_apply (show (trLenCell ↦ 0) = (trLenCell ↦ ([] : List (ℕ × ℕ)).length) from rfl)
   have hvOwn : ∀ v < gl.CG.J.n, gl.uList.length ≤ v → 0 < gl.vOwner.getD v 0 ∧ gl.vOwner.getD v 0 - 1 < gl.c := by
-    intro v hv hge; rw [gl.vOwner_eq v hv]; obtain ⟨hi, heq, _⟩ := gl.CG.vOwner_priv v hv hge; omega
+    intro v hv hge; rw [gl.vOwner_eq v hv]; obtain ⟨hi, heq, _⟩ := gl.CG.vOwner_priv v hv hge; wr_omega
   have hbr_lt : ∀ u < W_J.branches.length, ∀ v ∈ W_J.branches.getD u [], v < gl.CG.J.n :=
-    fun u hu v hv => (hWJ.2.2.2.1 u (by omega)).2.1 v (List.mem_toFinset.mpr hv)
+    fun u hu v hv => (hWJ.2.2.2.1 u (by wr_omega)).2.1 v (List.mem_toFinset.mpr hv)
   have hbr_disj : ∀ u₁ < W_J.branches.length, ∀ u₂ < W_J.branches.length, u₁ ≠ u₂ →
       Disjoint (W_J.branches.getD u₁ []).toFinset (W_J.branches.getD u₂ []).toFinset :=
-    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by omega) u₂ (by omega) hne
+    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by wr_omega) u₂ (by wr_omega) hne
   have hseen0 := seenBPairsValid_nil gl.G.n
   have hused0 := usedStateValid_nil gl.c
   have hhu_lt := gl.CG.hu_lt
   have hvo_len := gl.vOwner_len
   sep_step from (gl.G.n, gl.CG.J.n, gl.c, gl.uList, gl.vOwner, W_J.branches,
                  List.replicate gl.CG.J.n R_J.graph.n, List.replicate gl.G.n 0, List.replicate gl.c 0, [], []) -- scanVP
-  set resV := scanAllVertsFold gl.uList.length gl.uList gl.vOwner W_J.branches W_J.branches.length
+  wr_set resV := scanAllVertsFold gl.uList.length gl.uList gl.vOwner W_J.branches W_J.branches.length
     (List.replicate gl.CG.J.n R_J.graph.n, List.replicate gl.G.n 0, List.replicate gl.c 0, [], [])
   have hresV_used : UsedStateValid gl.c resV.2.2.1 resV.2.2.2.1 :=
     (scanAllVertsFold_preserves rfl hhu_lt hvo_len hvOwn hbr_lt hbr_disj List.length_replicate hseen0 hused0
@@ -649,22 +649,22 @@ theorem liftPhase1Scan_meets {w : ℕ} {prog : Program} {f initP scanVP scanTP s
   have hsLt : ∀ eid < gl.CG.J.m, gl.eSup.getD eid 0 ≠ 0 → gl.eSup.getD eid 0 - 1 < gl.c := by
     intro eid heid hne; rw [gl.eSup_eq eid heid] at hne ⊢; exact (gl.CG.eSup_piece eid heid hne).1
   have htr_lt : ∀ u < W_J.branchTrees.length, ∀ eid ∈ W_J.branchTrees.getD u [], eid < gl.CG.J.m :=
-    fun u hu eid heid => ((hWJ.2.2.2.1 u (by omega)).2.2.2.2.1 eid heid).1
+    fun u hu eid heid => ((hWJ.2.2.2.1 u (by wr_omega)).2.2.2.2.1 eid heid).1
   have hes_len := gl.eSup_len
   have heo_len := gl.eOrig_len
   sep_step from (gl.c, gl.CG.J.m, eCap, trCap, gl.eSup, gl.eOrig, W_J.branchTrees,
                  resV.2.2.1, resV.2.2.2.1, [], []) -- scanTP
-  set resT := scanAllTreesFold gl.eSup gl.eOrig W_J.branchTrees W_J.branchTrees.length
+  wr_set resT := scanAllTreesFold gl.eSup gl.eOrig W_J.branchTrees W_J.branchTrees.length
     (resV.2.2.1, resV.2.2.2.1, [], [])
   have hresT_used : UsedStateValid gl.c resT.1 resT.2.1 :=
     (scanAllTreesFold_preserves hes_len hsLt htr_lt hresV_used W_J.branchTrees.length le_rfl).1
   have hje_lt : ∀ eid ∈ W_J.joinEdges, eid < gl.CG.J.m := fun eid heid => by
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem heid
-    have h1 := (hWJ.2.2.2.2.2 ⟨j, by omega⟩).1; rwa [List.getD_eq_getElem _ _ hj] at h1
+    have h1 := (hWJ.2.2.2.2.2 ⟨j, by wr_omega⟩).1; rwa [List.getD_eq_getElem _ _ hj] at h1
   sep_apply (show Assn.block lJoinPtr R_J.graph.m = Assn.block lJoinPtr W_J.joinEdges.length by rw [hje_len])
   sep_apply (show Assn.block jnPairsPtr (2 * R_J.graph.m) = Assn.block jnPairsPtr (2 * W_J.joinEdges.length) by rw [hje_len])
   sep_step from (gl.c, gl.CG.J.m, gl.eSup, gl.eOrig, W_J.joinEdges, resT.1, resT.2.1) -- scanJP
-  set resJ := scanJoinsFold gl.eSup gl.eOrig W_J.joinEdges W_J.joinEdges.length (resT.1, resT.2.1, lJoin0, [])
+  wr_set resJ := scanJoinsFold gl.eSup gl.eOrig W_J.joinEdges W_J.joinEdges.length (resT.1, resT.2.1, lJoin0, [])
   sep_apply (show Assn.block (jnPairsPtr + 2 * resJ.2.2.2.length) (2 * W_J.joinEdges.length - 2 * resJ.2.2.2.length) =
       Assn.block (jnPairsPtr + 2 * resJ.2.2.2.length) (2 * R_J.graph.m - 2 * resJ.2.2.2.length) by rw [hje_len])
   sep_apply hwJ_split.symm
@@ -796,11 +796,11 @@ theorem liftWitnessPhase1_meets {w : ℕ} {prog : Program} {f scanP buildCSRP : 
   have hWJ := hscanPre.2.1
   have htrCap := hscanPre.2.2.2.1
   sep_step from (gl, X_J, R_J, W_J, eCap, trCap) -- jPtr := scanP(...)
-  set resV := scanAllVertsFold gl.uList.length gl.uList gl.vOwner W_J.branches W_J.branches.length
+  wr_set resV := scanAllVertsFold gl.uList.length gl.uList gl.vOwner W_J.branches W_J.branches.length
     (List.replicate gl.CG.J.n R_J.graph.n, List.replicate gl.G.n 0, List.replicate gl.c 0, [], [])
-  set resT := scanAllTreesFold gl.eSup gl.eOrig W_J.branchTrees W_J.branchTrees.length
+  wr_set resT := scanAllTreesFold gl.eSup gl.eOrig W_J.branchTrees W_J.branchTrees.length
     (resV.2.2.1, resV.2.2.2.1, [], [])
-  set resJ := scanJoinsFold gl.eSup gl.eOrig W_J.joinEdges W_J.joinEdges.length
+  wr_set resJ := scanJoinsFold gl.eSup gl.eOrig W_J.joinEdges W_J.joinEdges.length
     (resT.1, resT.2.1, lJoinInit, [])
   obtain ⟨hum_len, htrP_lt, hjnP_lt, htrP_len, hjnP_len, hpost⟩ :=
     phase1_scanned_valid hWJ ‹lJoinInit.length = W_J.joinEdges.length›
@@ -819,15 +819,15 @@ theorem liftWitnessPhase1_meets {w : ℕ} {prog : Program} {f scanP buildCSRP : 
       Assn.block trPairsPtr (2 * trCap) := by
     calc _ ≤ Assn.block trPairsPtr (2 * resT.2.2.2.length) *
               Assn.block (trPairsPtr + 2 * resT.2.2.2.length) (2 * trCap - 2 * resT.2.2.2.length) :=
-          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; omega)) le_rfl
-      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by omega)]
+          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; wr_omega)) le_rfl
+      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by wr_omega)]
   have hrepack_jn : Assn.list jnPairsPtr (edgeCells resJ.2.2.2) *
       Assn.block (jnPairsPtr + 2 * resJ.2.2.2.length) (2 * R_J.graph.m - 2 * resJ.2.2.2.length) ≤
       Assn.block jnPairsPtr (2 * R_J.graph.m) := by
     calc _ ≤ Assn.block jnPairsPtr (2 * resJ.2.2.2.length) *
               Assn.block (jnPairsPtr + 2 * resJ.2.2.2.length) (2 * R_J.graph.m - 2 * resJ.2.2.2.length) :=
-          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; omega)) le_rfl
-      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by omega)]
+          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; wr_omega)) le_rfl
+      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by wr_omega)]
   have hrepack_tl : (trLenCell ↦ resT.2.2.2.length) ≤ Assn.block trLenCell 1 := by
     rw [← Assn.list_singleton]; exact Assn.list_le_block rfl
   have hrepack_jl : (jnLenCell ↦ resJ.2.2.2.length) ≤ Assn.block jnLenCell 1 := by
@@ -845,10 +845,10 @@ theorem liftWitnessPhase1_meets {w : ℕ} {prog : Program} {f scanP buildCSRP : 
     rw [hstart_jn])
   have hcost_tr : buildCSRFromBlockCost gl.c resT.2.2.2.length ≤
       buildCSRFromBlockCost gl.c (encLists W_J.branchTrees).length := by
-    unfold buildCSRFromBlockCost adjBuildCost; omega
+    unfold buildCSRFromBlockCost adjBuildCost; wr_omega
   have hcost_jn : buildCSRFromBlockCost gl.c resJ.2.2.2.length ≤
       buildCSRFromBlockCost gl.c R_J.graph.m := by
-    unfold buildCSRFromBlockCost adjBuildCost; omega
+    unfold buildCSRFromBlockCost adjBuildCost; wr_omega
   unfold liftWitnessPhase1Cost
   sep_step -- return jPtr
 

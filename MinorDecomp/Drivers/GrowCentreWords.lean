@@ -60,7 +60,7 @@ theorem emitGrowCentre_meets {w : ℕ} {p : Program} {f collectP verticesP : ℕ
   sep_enter ⟨labels, mask⟩ with hw ha hout hn
   let xs := growCentreVertices mask
   have hxs : xs.length ≤ mask.length := subOrigV_length_le _ _
-  have hxfit : out + 1 + xs.length < 2 ^ w := by omega
+  have hxfit : out + 1 + xs.length < 2 ^ w := by wr_omega
   have hx : ∀ v ∈ xs, v < labels.length :=
     fun _ hv => (mem_subOrigV_iff.mp hv).1.trans_le hn
   sep_step from mask

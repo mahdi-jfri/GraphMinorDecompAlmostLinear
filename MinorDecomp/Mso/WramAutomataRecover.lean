@@ -126,19 +126,19 @@ theorem recoverNode_meets {w total Q : ℕ} {p : Program} {f : ℕ}
   sep_words
   have hdt_w : dtAddr + x.deltaTbl.length ≤ 2 ^ w := by
     by_cases hne : x.deltaTbl = []
-    · simp [hne] at *; try omega
+    · simp [hne] at *; try wr_omega
     · exact (by assumption : x.deltaTbl ≠ [] → _) hne
   have hdp_w : dpAddr + x.dpS.length ≤ 2 ^ w := by
     by_cases hne : x.dpS = []
-    · simp [hne] at *; try omega
+    · simp [hne] at *; try wr_omega
     · exact (by assumption : x.dpS ≠ [] → _) hne
   have htgt_w : tgtAddr + x.target.length ≤ 2 ^ w := by
     by_cases hne : x.target = []
-    · simp [hne] at *; try omega
+    · simp [hne] at *; try wr_omega
     · exact (by assumption : x.target ≠ [] → _) hne
   have hval_w : valAddr + x.val.length ≤ 2 ^ w := by
     by_cases hne : x.val = []
-    · simp [hne] at *; try omega
+    · simp [hne] at *; try wr_omega
     · exact (by assumption : x.val ≠ [] → _) hne
   sep_step -- baseD
   subst baseD
@@ -148,7 +148,7 @@ theorem recoverNode_meets {w total Q : ℕ} {p : Program} {f : ℕ}
   subst baseR
   sep_step -- found := 0
   have hrec0 : RecNodeInv total Q x 0 0 x.target x.val :=
-    ⟨by omega, fun _ => ⟨rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩, fun h => absurd h (by omega)⟩
+    ⟨by wr_omega, fun _ => ⟨rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩, fun h => absurd h (by wr_omega)⟩
   sep_for (fun idx (st : ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     ⟨[total, Q, x.a, x.l, x.r, x.u, x.nT, x.tgt, dtAddr, dpAddr, tgtAddr, valAddr,
       x.a * total, x.l * Q, x.r * Q, st.1, idx,
@@ -162,16 +162,16 @@ theorem recoverNode_meets {w total Q : ℕ} {p : Program} {f : ℕ}
   · obtain ⟨hfound_le, hf0, hf1⟩ := hinv_1
     have hqr_lt : idx % Q < Q := Nat.mod_lt _ hQ
     have hql_lt : (idx / Q) % Q < Q := Nat.mod_lt _ hQ
-    have ht_lt : idx / Q < 2 ^ w := lt_of_le_of_lt (Nat.div_le_self _ _) (by omega)
+    have ht_lt : idx / Q < 2 ^ w := lt_of_le_of_lt (Nat.div_le_self _ _) (by wr_omega)
     have hv_lt : (idx / Q) / Q < 2 ^ w := lt_of_le_of_lt (Nat.div_le_self _ _) ht_lt
-    have hdl_eq : x.dpS[x.l * Q + (idx / Q) % Q]'(by omega) =
-        x.dpS.getD (x.l * Q + (idx / Q) % Q) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hdr_eq : x.dpS[x.r * Q + idx % Q]'(by omega) =
-        x.dpS.getD (x.r * Q + idx % Q) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hq_eq : x.deltaTbl[x.a * total + idx]'(by omega) =
-        x.deltaTbl.getD (x.a * total + idx) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hdl_eq : x.dpS[x.l * Q + (idx / Q) % Q]'(by wr_omega) =
+        x.dpS.getD (x.l * Q + (idx / Q) % Q) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hdr_eq : x.dpS[x.r * Q + idx % Q]'(by wr_omega) =
+        x.dpS.getD (x.r * Q + idx % Q) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hq_eq : x.deltaTbl[x.a * total + idx]'(by wr_omega) =
+        x.deltaTbl.getD (x.a * total + idx) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- if found == 0
-    · obtain ⟨hct_eq, hcv_eq, hnone⟩ := hf0 (by omega)
+    · obtain ⟨hct_eq, hcv_eq, hnone⟩ := hf0 (by wr_omega)
       subst hct_eq hcv_eq
       sep_step -- qr
       sep_step -- t
@@ -195,55 +195,55 @@ theorem recoverNode_meets {w total Q : ℕ} {p : Program} {f : ℕ}
               · sep_step -- mem[target + r] := qr
                 sep_step -- found := 1
                 sep_run
-                refine ⟨by omega, fun h => by omega, fun _ =>
-                  ⟨idx, by omega, by omega, by omega, by omega, ?_, rfl⟩⟩
-                simp [show x.l < x.nT by omega, show x.r < x.nT by omega]
+                refine ⟨by wr_omega, fun h => by wr_omega, fun _ =>
+                  ⟨idx, by wr_omega, by wr_omega, by wr_omega, by wr_omega, ?_, rfl⟩⟩
+                simp [show x.l < x.nT by wr_omega, show x.r < x.nT by wr_omega]
               · sep_step -- Stmt.nop
                 sep_step -- found := 1
                 sep_run
-                refine ⟨by omega, fun h => by omega, fun _ =>
-                  ⟨idx, by omega, by omega, by omega, by omega, ?_, rfl⟩⟩
-                simp [show x.l < x.nT by omega, show ¬ x.r < x.nT by omega]
+                refine ⟨by wr_omega, fun h => by wr_omega, fun _ =>
+                  ⟨idx, by wr_omega, by wr_omega, by wr_omega, by wr_omega, ?_, rfl⟩⟩
+                simp [show x.l < x.nT by wr_omega, show ¬ x.r < x.nT by wr_omega]
             · sep_step -- Stmt.nop
               sep_step -- if r < nT
               · sep_step -- mem[target + r] := qr
                 sep_step -- found := 1
                 sep_run
-                refine ⟨by omega, fun h => by omega, fun _ =>
-                  ⟨idx, by omega, by omega, by omega, by omega, ?_, rfl⟩⟩
-                simp [show ¬ x.l < x.nT by omega, show x.r < x.nT by omega]
+                refine ⟨by wr_omega, fun h => by wr_omega, fun _ =>
+                  ⟨idx, by wr_omega, by wr_omega, by wr_omega, by wr_omega, ?_, rfl⟩⟩
+                simp [show ¬ x.l < x.nT by wr_omega, show x.r < x.nT by wr_omega]
               · sep_step -- Stmt.nop
                 sep_step -- found := 1
                 sep_run
-                refine ⟨by omega, fun h => by omega, fun _ =>
-                  ⟨idx, by omega, by omega, by omega, by omega, ?_, rfl⟩⟩
-                simp [show ¬ x.l < x.nT by omega, show ¬ x.r < x.nT by omega]
+                refine ⟨by wr_omega, fun h => by wr_omega, fun _ =>
+                  ⟨idx, by wr_omega, by wr_omega, by wr_omega, by wr_omega, ?_, rfl⟩⟩
+                simp [show ¬ x.l < x.nT by wr_omega, show ¬ x.r < x.nT by wr_omega]
           · sep_run
-            refine ⟨by omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by omega⟩
+            refine ⟨by wr_omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by wr_omega⟩
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
             · exact hnone j hlt
-            · omega
+            · wr_omega
         · sep_run
-          refine ⟨by omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by omega⟩
+          refine ⟨by wr_omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by wr_omega⟩
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
           · exact hnone j hlt
-          · omega
+          · wr_omega
       · sep_run
-        refine ⟨by omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by omega⟩
+        refine ⟨by wr_omega, fun _ => ⟨rfl, rfl, fun j hj => ?_⟩, fun h => by wr_omega⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
         · exact hnone j hlt
-        · omega
-    · obtain ⟨witIdx, hw_lt, hw_l, hw_r, hw_tr, hct_eq, hcv_eq⟩ := hf1 (by omega)
+        · wr_omega
+    · obtain ⟨witIdx, hw_lt, hw_l, hw_r, hw_tr, hct_eq, hcv_eq⟩ := hf1 (by wr_omega)
       sep_run
-      exact ⟨by omega, fun h => by omega, fun _ =>
-        ⟨witIdx, by omega, hw_l, hw_r, hw_tr, hct_eq, hcv_eq⟩⟩
+      exact ⟨by wr_omega, fun h => by wr_omega, fun _ =>
+        ⟨witIdx, by wr_omega, hw_l, hw_r, hw_tr, hct_eq, hcv_eq⟩⟩
   · obtain ⟨hfound_le, hf0, hf1⟩ := hinv_1
     have hfound1 : found = 1 := by
       by_cases h0 : found = 0
       · exfalso
         obtain ⟨j, hj, h1, h2, h3⟩ := hex_wit
         exact (hf0 h0).2.2 j hj ⟨h1, h2, h3⟩
-      · omega
+      · wr_omega
     obtain ⟨witIdx, hw_lt, hw_l, hw_r, hw_tr, hct_eq, hcv_eq⟩ := hf1 hfound1
     rw [hct_eq, hcv_eq]
     sep_run
@@ -473,17 +473,17 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
       dsimp only [tgt1]; split_ifs
       · by_cases hw' : w' < x.nT
         · rw [List.getD_eq_getElem _ _ (by simp [hct_len, hw']), List.getElem_set_ne hwl.symm,
-            ← List.getD_eq_getElem _ _ (by omega)]
-        · rw [List.getD_eq_default _ _ (by simp [hct_len]; omega),
-            List.getD_eq_default _ _ (by omega)]
+            ← List.getD_eq_getElem _ _ (by wr_omega)]
+        · rw [List.getD_eq_default _ _ (by simp [hct_len]; wr_omega),
+            List.getD_eq_default _ _ (by wr_omega)]
       · rfl
     have h2 : tgt2.getD w' 0 = tgt1.getD w' 0 := by
       dsimp only [tgt2]; split_ifs
       · by_cases hw' : w' < x.nT
         · rw [List.getD_eq_getElem _ _ (by simp [htgt1_len, hw']), List.getElem_set_ne hwr.symm,
-            ← List.getD_eq_getElem _ _ (by omega)]
-        · rw [List.getD_eq_default _ _ (by simp [htgt1_len]; omega),
-            List.getD_eq_default _ _ (by omega)]
+            ← List.getD_eq_getElem _ _ (by wr_omega)]
+        · rw [List.getD_eq_default _ _ (by simp [htgt1_len]; wr_omega),
+            List.getD_eq_default _ _ (by wr_omega)]
       · rfl
     exact h2.trans h1
   have hno0 := no_child_eq_zero x.AT ⟨u, hu_lt⟩
@@ -494,15 +494,15 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
     by_cases hl : l < x.nT
     · have hgt : step < j := htop.2.2.2.2 step j (hord_len ▸ hhi) (hord_len ▸ hj)
         (Or.inl (by rw [List.getD_eq_getElem _ _ (by rw [hl_len]; exact hu_lt)]; exact heq.symm))
-      omega
-    · have := htop.2.2.1 _ (List.getElem_mem (hord_len ▸ hj)); omega
+      wr_omega
+    · have := htop.2.2.1 _ (List.getElem_mem (hord_len ▸ hj)); wr_omega
   have hr_after_step : ∀ j < step + 1, ∀ (hj : j < x.nT), x.tOrder[j]'(hord_len ▸ hj) ≠ r := by
     intro j hjlt hj heq
     by_cases hr : r < x.nT
     · have hgt : step < j := htop.2.2.2.2 step j (hord_len ▸ hhi) (hord_len ▸ hj)
         (Or.inr (by rw [List.getD_eq_getElem _ _ (by rw [hr_len]; exact hu_lt)]; exact heq.symm))
-      omega
-    · have := htop.2.2.1 _ (List.getElem_mem (hord_len ▸ hj)); omega
+      wr_omega
+    · have := htop.2.2.1 _ (List.getElem_mem (hord_len ▸ hj)); wr_omega
   have hchild_ne : ∀ (j : ℕ) (hj : j < x.nT), j < step →
       let w' := x.tOrder[j]'(hord_len ▸ hj)
       ∀ (hw' : w' < x.nT),
@@ -510,12 +510,12 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
         (x.tRight[w']'(hr_len ▸ hw') < x.nT → x.tRight[w']'(hr_len ▸ hw') ≠ l ∧ x.tRight[w']'(hr_len ▸ hw') ≠ r) := by
     intro j hj hjl w' hw'
     have hwu : w' ≠ u := fun heq => by
-      have := (List.Nodup.getElem_inj_iff htop.2.1).mp heq; omega
+      have := (List.Nodup.getElem_inj_iff htop.2.1).mp heq; wr_omega
     constructor
     · intro hwl
       constructor
       · intro heq
-        have hl : l < x.nT := by omega
+        have hl : l < x.nT := by wr_omega
         have hp1 := x.AT.left_pos ⟨w', hw'⟩ hwl
         have hp2 := x.AT.left_pos ⟨u, hu_lt⟩ hl
         have hf : (⟨x.tLeft[w']'(hl_len ▸ hw'), hwl⟩ : Fin x.nT) = ⟨l, hl⟩ := Fin.ext heq
@@ -523,7 +523,7 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
         have hinit := List.append_inj_left' (hp1.symm.trans hp2) rfl
         exact hwu (congrArg Fin.val (x.AT.pos_inj hinit))
       · intro heq
-        have hr : r < x.nT := by omega
+        have hr : r < x.nT := by wr_omega
         have hp1 := x.AT.left_pos ⟨w', hw'⟩ hwl
         have hp2 := x.AT.right_pos ⟨u, hu_lt⟩ hr
         have hf : (⟨x.tLeft[w']'(hl_len ▸ hw'), hwl⟩ : Fin x.nT) = ⟨r, hr⟩ := Fin.ext heq
@@ -533,7 +533,7 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
     · intro hwr
       constructor
       · intro heq
-        have hl : l < x.nT := by omega
+        have hl : l < x.nT := by wr_omega
         have hp1 := x.AT.right_pos ⟨w', hw'⟩ hwr
         have hp2 := x.AT.left_pos ⟨u, hu_lt⟩ hl
         have hf : (⟨x.tRight[w']'(hr_len ▸ hw'), hwr⟩ : Fin x.nT) = ⟨l, hl⟩ := Fin.ext heq
@@ -541,7 +541,7 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
         have := hp1.symm.trans hp2
         have := List.append_inj_right' this rfl; simp at this
       · intro heq
-        have hr : r < x.nT := by omega
+        have hr : r < x.nT := by wr_omega
         have hp1 := x.AT.right_pos ⟨w', hw'⟩ hwr
         have hp2 := x.AT.right_pos ⟨u, hu_lt⟩ hr
         have hf : (⟨x.tRight[w']'(hr_len ▸ hw'), hwr⟩ : Fin x.nT) = ⟨r, hr⟩ := Fin.ext heq
@@ -553,12 +553,12 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
   · obtain ⟨hw', ha', ht', hv', hpl, hpr, hdel⟩ := hdone j hj hlt
     let w' := x.tOrder[j]'(hord_len ▸ hj)
     have hwu : w' ≠ u := fun heq => by
-      have := (List.Nodup.getElem_inj_iff htop.2.1).mp heq; omega
+      have := (List.Nodup.getElem_inj_iff htop.2.1).mp heq; wr_omega
     have htgt_w' : tgt2.getD w' 0 = curTgt.getD w' 0 :=
-      htgt2_ne w' (hl_after_step j (by omega) hj) (hr_after_step j (by omega) hj)
+      htgt2_ne w' (hl_after_step j (by wr_omega) hj) (hr_after_step j (by wr_omega) hj)
     have hval_w' : val1.getD w' 0 = curVal.getD w' 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_ne hwu.symm,
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_ne hwu.symm,
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     have hcne := hchild_ne j hj hlt hw'
     have htgt_wl : x.tLeft[w']'(hl_len ▸ hw') < x.nT →
         tgt2.getD (x.tLeft[w']'(hl_len ▸ hw')) 0 = curTgt.getD (x.tLeft[w']'(hl_len ▸ hw')) 0 :=
@@ -588,16 +588,16 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
       _ = tgt2.getD w' 0 := htgt_w'.symm
   · subst j
     have htgt_u : tgt2.getD u 0 = tgt_u :=
-      htgt2_ne u (hl_after_step step (by omega) hj) (hr_after_step step (by omega) hj)
+      htgt2_ne u (hl_after_step step (by wr_omega) hj) (hr_after_step step (by wr_omega) hj)
     have hval_u : val1.getD u 0 = vMask := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; simp [val1]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [val1]
     have htgt_l : ∀ hl : l < x.nT, tgt2.getD l 0 = ql := fun hl => by
       have h1 : tgt1.getD l 0 = ql := by
         dsimp only [tgt1]; rw [if_pos hl, List.getD_eq_getElem _ _ (by simp [hct_len, hl]),
           List.getElem_set_self]
       dsimp only [tgt2]; split_ifs with hr
       · rw [List.getD_eq_getElem _ _ (by simp [htgt1_len, hl]),
-          List.getElem_set_ne (hlr_ne hl hr).symm, ← List.getD_eq_getElem _ _ (by omega), h1]
+          List.getElem_set_ne (hlr_ne hl hr).symm, ← List.getD_eq_getElem _ _ (by wr_omega), h1]
       · exact h1
     have htgt_r : ∀ hr : r < x.nT, tgt2.getD r 0 = qr := fun hr => by
       dsimp only [tgt2]; rw [if_pos hr, List.getD_eq_getElem _ _ (by simp [htgt1_len, hr]),
@@ -608,22 +608,22 @@ private theorem recoverTopDown_step {σ nv : ℕ} {A : DTA (Fin σ × (Fin nv �
     have hql_eq : (if l < x.nT then tgt2.getD l 0 else A.init.1) = ql := by
       split_ifs with hl
       · exact htgt_l hl
-      · have hl_nT : l = x.nT := by omega
+      · have hl_nT : l = x.nT := by wr_omega
         have hidx_l' : 0 < x.dpS.getD (l * A.numStates + ql) 0 := hidx_l
         rw [hl_nT] at hidx_l'
         exact ((hdp_val.2.1 ql hql_lt).mp hidx_l').symm
     have hqr_eq : (if r < x.nT then tgt2.getD r 0 else A.init.1) = qr := by
       split_ifs with hr
       · exact htgt_r hr
-      · have hr_nT : r = x.nT := by omega
+      · have hr_nT : r = x.nT := by wr_omega
         have hidx_r' : 0 < x.dpS.getD (r * A.numStates + qr) 0 := hidx_r
         rw [hr_nT] at hidx_r'
         exact ((hdp_val.2.1 qr hqr_lt).mp hidx_r').symm
     have ha_lt' : a < σ := ha_lt
     have hdt_fit_idx : a * (2 ^ nv * A.numStates * A.numStates) + idx < (deltaTableList A).length := by
       rw [length_deltaTableList]
-      have := Nat.mul_le_mul_right (2 ^ nv * A.numStates * A.numStates) (show a + 1 ≤ σ by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have := Nat.mul_le_mul_right (2 ^ nv * A.numStates * A.numStates) (show a + 1 ≤ σ by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     rw [List.getD_eq_getElem _ _ hdt_fit_idx] at hidx_tr
     have hget := getElem_deltaTableList_flat A ⟨a, ha_lt⟩ hidx_lt
     refine Fin.ext ?_
@@ -648,17 +648,17 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
     Meets w p f ((recoverTopDownSpec w A).withCost fun x _ =>
       (130 * (2 ^ nv * A.numStates * A.numStates) + 150) * x.nT + 60) := by
   sep_enter x with htop hdp_val hqAcc_lt hqAcc_reach hdt_w_lt hdp_w_lt
-  set Q := A.numStates
-  set V := 2 ^ nv
-  set total := V * Q * Q
+  wr_set Q := A.numStates
+  wr_set V := 2 ^ nv
+  wr_set total := V * Q * Q
   have hQ_pos : 0 < Q := Fin.pos A.init
   have hV_pos : 0 < V := Nat.two_pow_pos nv
   have hnT_pos : 0 < x.nT := x.AT.pos_N
-  have hσ_pos : 0 < σ := by obtain ⟨ha, _⟩ := x.AT.label_eq ⟨0, hnT_pos⟩; omega
+  have hσ_pos : 0 < σ := by obtain ⟨ha, _⟩ := x.AT.label_eq ⟨0, hnT_pos⟩; wr_omega
   have htot_w : total < 2 ^ w := by
-    have : total ≤ σ * total := Nat.le_mul_of_pos_left total hσ_pos; omega
+    have : total ≤ σ * total := Nat.le_mul_of_pos_left total hσ_pos; wr_omega
   have hQ_w : Q < 2 ^ w := by
-    have : Q ≤ (x.nT + 1) * Q := Nat.le_mul_of_pos_left Q (by omega); omega
+    have : Q ≤ (x.nT + 1) * Q := Nat.le_mul_of_pos_left Q (by wr_omega); wr_omega
   have hord_len : x.tOrder.length = x.nT := htop.1
   have htl_len : x.tLabel.length = x.nT := x.AT.len_label
   have hl_len : x.tLeft.length = x.nT := x.AT.len_left
@@ -666,13 +666,13 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
   sep_words
   have htgt_w : tgtAddr + x.nT ≤ 2 ^ w := (by assumption : 0 < x.nT → _) hnT_pos
   sep_step -- mem[target + 0] := qAcc
-  set tgt0 := (List.replicate x.nT 0).set 0 x.qAcc
-  set val0 := List.replicate x.nT 0
+  wr_set tgt0 := (List.replicate x.nT 0).set 0 x.qAcc
+  wr_set val0 := List.replicate x.nT 0
   sep_apply (show Assn.free valAddr x.nT ≤ Assn.list valAddr val0 * Assn.gc from Assn.le_mul_gc _)
   have htgt0_len : tgt0.length = x.nT := by simp [tgt0]
   have hval0_len : val0.length = x.nT := by simp [val0]
   have htgt0_zero : tgt0.getD 0 0 = x.qAcc := by
-    rw [List.getD_eq_getElem _ _ (by simp [tgt0]; omega)]; simp [tgt0]
+    rw [List.getD_eq_getElem _ _ (by simp [tgt0]; wr_omega)]; simp [tgt0]
   have hcost_step : ∀ (step : ℕ), step < x.nT →
       ((130 * total + 130) * (x.nT - step) + 25 : ℤ) -
       ((130 * total + 130) * (x.nT - (step + 1)) + 25 : ℤ) =
@@ -680,11 +680,11 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
     intro step hs
     have hnat : (130 * total + 130) * (x.nT - step) =
         (130 * total + 130) * (x.nT - (step + 1)) + (130 * total + 130) := by
-      rw [show x.nT - step = (x.nT - (step + 1)) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.nT - step = (x.nT - (step + 1)) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     have h1 : (((130 * total + 130) * (x.nT - step) : ℕ) : ℤ) =
         (((130 * total + 130) * (x.nT - (step + 1)) : ℕ) : ℤ) + ((130 * total + 130 : ℕ) : ℤ) := by
       exact_mod_cast hnat
-    push_cast at h1 ⊢; linarith
+    push_cast at h1 ⊢; wr_linarith
   have hdone0 : RecoverDone A x htop 0 ((List.replicate x.nT 0).set 0 x.qAcc) (List.replicate x.nT 0) :=
     fun _ _ h => absurd h (Nat.not_lt_zero _)
   sep_for (fun step (st : List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -705,12 +705,12 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
     have hdone := hinv_4
     have hcs := hcost_step step hhi
     have hu_lt : x.tOrder[step]'(hord_len ▸ hhi) < x.nT := htop.2.2.1 _ (List.getElem_mem _)
-    set u := x.tOrder[step]'(hord_len ▸ hhi)
+    wr_set u := x.tOrder[step]'(hord_len ▸ hhi)
     obtain ⟨ha_lt, hnode_eq⟩ := subtreeAt_arrayTree_node x.AT ⟨u, hu_lt⟩
-    set a := x.tLabel[u]'(htl_len ▸ hu_lt)
-    set l := x.tLeft[u]'(hl_len ▸ hu_lt)
-    set r := x.tRight[u]'(hr_len ▸ hu_lt)
-    set tgt_u := curTgt.getD u 0
+    wr_set a := x.tLabel[u]'(htl_len ▸ hu_lt)
+    wr_set l := x.tLeft[u]'(hl_len ▸ hu_lt)
+    wr_set r := x.tRight[u]'(hr_len ▸ hu_lt)
+    wr_set tgt_u := curTgt.getD u 0
     have hl_le : l ≤ x.nT := x.AT.left_le ⟨u, hu_lt⟩
     have hr_le : r ≤ x.nT := x.AT.right_le ⟨u, hu_lt⟩
     have hlr_ne : l < x.nT → r < x.nT → l ≠ r := fun hl hr heq => by
@@ -749,10 +749,10 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
       have hql2 : ql.1 < Q := ql.2
       have hidx : idx < total := by
         have hv1 : v.1 * Q + ql.1 + 1 ≤ V * Q := by
-          have := Nat.mul_le_mul_right Q (show v.1 + 1 ≤ V by omega)
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          have := Nat.mul_le_mul_right Q (show v.1 + 1 ≤ V by wr_omega)
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         have hv2 := Nat.mul_le_mul_right Q hv1
-        rw [Nat.add_mul, Nat.one_mul] at hv2; omega
+        rw [Nat.add_mul, Nat.one_mul] at hv2; wr_omega
       have hmod : idx % Q = qr.1 := by
         dsimp only [idx]; rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hqr2]
       have hdiv : idx / Q = v.1 * Q + ql.1 := by
@@ -763,38 +763,38 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
       · rw [hql_eq]
         split_ifs at hql_r with hl
         · exact (hdp_val.2.2 ⟨l, hl⟩ ql).mpr hql_r
-        · have hl_nT : l = x.nT := by omega
+        · have hl_nT : l = x.nT := by wr_omega
           rw [hl_nT, hdp_val.2.1 ql.1 ql.2]
           simp only [DTA.dpReach, decide_eq_true_eq] at hql_r
           exact congrArg Fin.val hql_r
       · rw [hmod]
         split_ifs at hqr_r with hr
         · exact (hdp_val.2.2 ⟨r, hr⟩ qr).mpr hqr_r
-        · have hr_nT : r = x.nT := by omega
+        · have hr_nT : r = x.nT := by wr_omega
           rw [hr_nT, hdp_val.2.1 qr.1 qr.2]
           simp only [DTA.dpReach, decide_eq_true_eq] at hqr_r
           exact congrArg Fin.val hqr_r
       · have hdt_len : (deltaTableList A).length = σ * total := length_deltaTableList A
         have hdt_fit : a * total + idx < (deltaTableList A).length := by
           rw [hdt_len]
-          have := Nat.mul_le_mul_right total (show a + 1 ≤ σ by omega)
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          have := Nat.mul_le_mul_right total (show a + 1 ≤ σ by wr_omega)
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         rw [List.getD_eq_getElem _ _ hdt_fit]
         have hget := getElem_deltaTableList A ⟨a, ha_lt⟩ v ql qr
         exact hget.trans (congrArg Fin.val htr)
     have hdt_fit : a * total + total ≤ (deltaTableList A).length := by
       rw [length_deltaTableList]
-      have := Nat.mul_le_mul_right total (show a + 1 ≤ σ by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have := Nat.mul_le_mul_right total (show a + 1 ≤ σ by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hlQ_fit : l * Q + Q ≤ x.dpS.length := by
       rw [hdp_val.1]
-      have := Nat.mul_le_mul_right Q (show l + 1 ≤ x.nT + 1 by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have := Nat.mul_le_mul_right Q (show l + 1 ≤ x.nT + 1 by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hrQ_fit : r * Q + Q ≤ x.dpS.length := by
       rw [hdp_val.1]
-      have := Nat.mul_le_mul_right Q (show r + 1 ≤ x.nT + 1 by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
-    have htgt_get : curTgt[u]'(by omega) = tgt_u := (List.getD_eq_getElem _ _ (by omega)).symm
+      have := Nat.mul_le_mul_right Q (show r + 1 ≤ x.nT + 1 by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
+    have htgt_get : curTgt[u]'(by wr_omega) = tgt_u := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- u := mem[tOrder + step]
     try subst u_1
     sep_step -- a := mem[tLabel + u]
@@ -846,7 +846,7 @@ theorem recoverTopDown_meets {σ nv w : ℕ} {A : DTA (Fin σ × (Fin nv → Boo
       x.AT.pos_inj (x.AT.pos_surj (x.AT.pos u) hp).choose_spec
     have htd := DTA.topDown_sound A x.T tgtFn valFn (fun pos a hlab => by
       have hp : x.T.ValidPos pos := BTree.validPos_of_labelAt?_eq_some hlab
-      set u := (x.AT.pos_surj pos hp).choose
+      wr_set u := (x.AT.pos_surj pos hp).choose
       have hu_pos : x.AT.pos u = pos := (x.AT.pos_surj pos hp).choose_spec
       obtain ⟨ha, ht, hv, hdel⟩ := hall_u u
       obtain ⟨ha', hlab_u⟩ := x.AT.label_eq u

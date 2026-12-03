@@ -94,7 +94,7 @@ def withDiagChords (diag : Fin B.cells.length → ℕ → Fin B.M.F) : BandSpher
         (show P.verts[(⟨p, Nat.lt_trans hp hq⟩ : Fin P.verts.length)] =
               P.verts[(⟨q, hq⟩ : Fin P.verts.length)] from heq)
       have : p = q := congrArg Fin.val this
-      omega
+      wr_omega
     simp only [CellRefinement.withDiag, hne, ↓reduceIte]
     exact hseg p q hp hq he hnp hnq hmid k hek
   Γ_sep := B.Γ_sep

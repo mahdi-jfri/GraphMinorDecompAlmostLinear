@@ -43,7 +43,7 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
   have hcm := cm_isContractMatching hG.1 hnd hvlt
   have hG'n : (cmGraph x.G (mmVerts (mmRun x.G.edges))).n = x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 := rfl
   have hk4 : x.k + 4 ≤ (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hW0 : u + ((x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) +
       1) + 2 * ((x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1)) +
       (22 * RT x.k * (x.G.n + x.G.m + 2 * ((x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1))) +
@@ -54,16 +54,16 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
   sep_step
   try subst m
   sep_step
-  rb_side omega
+  rb_side wr_omega
   have h22 : 22 * RT x.k ≤ 22 * RT x.k * (x.G.n + x.G.m + 2 * L1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hW1 : u + ((x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) +
       1) + 2 * L1 + (22 * RT x.k * (x.G.n + x.G.m + 2 * L1) + 2 * x.G.n + 10)) < 2 ^ w := by
     rw [hL1]; exact hW0
   sep_step
-  rb_side omega
+  rb_side wr_omega
   sep_step
-  rb_side omega
+  rb_side wr_omega
   sep_apply (list_encode_two ge x.G).symm
   -- Lemma 5.7
   sep_apply rb_rep u (show bmtZ (RT x.k) x.k x.G.n x.G.m (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) =
@@ -73,7 +73,7 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
   sep_apply rb_cut3 (W := u)
     (a1 := x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 1)
     (a2 := 2 * L1) (a3 := 22 * RT x.k * (x.G.n + x.G.m + 2 * L1) + 2 * x.G.n + 10)
-    (b2 := t) (b3 := a) (by omega) (by omega)
+    (b2 := t) (b3 := a) (by wr_omega) (by wr_omega)
   sep_apply rb_rep u (show x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) +
       (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 1 = (cmGraph x.G (mmVerts (mmRun x.G.edges))).n + (cmGraph x.G (mmVerts (mmRun x.G.edges))).n +
       (cmGraph x.G (mmVerts (mmRun x.G.edges))).n + 1 from rfl)
@@ -87,8 +87,8 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
   rb_side (exact hM)
   rb_side (exact hcm)
   rb_side (exact hDl)
-  rb_side (rw [hG'n]; omega)
-  rb_side omega
+  rb_side (rw [hG'n]; wr_omega)
+  rb_side wr_omega
   clear huct
   have hTt : (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D).IsTreeDecomposition x.G := by
     with_reducible assumption
@@ -110,12 +110,12 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
     simp [impSize, Graph.size]
   have hQle : RT x.k * impSize x.G (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D) ≤
       RT x.k * (x.G.n + x.G.m + 2 * L1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have h22' : 22 * RT x.k * (x.G.n + x.G.m + 2 * L1) =
       22 * (RT x.k * (x.G.n + x.G.m + 2 * L1)) := by ring
   have htlZ : tlZ (RT x.k) x.G (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D) ≤
       22 * RT x.k * (x.G.n + x.G.m + 2 * L1) + 2 * x.G.n + 10 := by
-    unfold tlZ; omega
+    unfold tlZ; wr_omega
   sep_apply Assn.list_append t (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D).encode
     (List.replicate (2 * L1 - (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D).encode.length) 0)
   sep_apply rb_cut2 (W := a) htlZ
@@ -123,20 +123,20 @@ theorem bmt_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f uct tl : ℕ}
   rb_side (exact hG)
   rb_side (exact hTt)
   rb_side (exact hTu)
-  rb_side (exact fun s t' hst => (hTa s t' hst).trans (by omega))
-  rb_side (rw [hsz]; omega)
-  rb_side omega
+  rb_side (exact fun s t' hst => (hTa s t' hst).trans (by wr_omega))
+  rb_side (rw [hsz]; wr_omega)
+  rb_side wr_omega
   clear htl
   have hc : ucTDCost x.G.n (cmGraph x.G (mmVerts (mmRun x.G.edges))).n x.D.encode.length +
       tlCost (RT x.k) x.G (uncTD (cmPiL x.G.n (mmVerts (mmRun x.G.edges))) x.G.n x.D) x.k + 100 ≤
       bmtCost (RT x.k) x.k x.G.n x.G.m (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) := by
     unfold bmtCost tlCost ucTDCost
     rw [hG'n, ← hL1]
-    omega
+    wr_omega
   sep_run
   all_goals try sep_entail
   all_goals try (refine ms_le_gc ?_)
-  all_goals omega
+  all_goals wr_omega
 
 set_option maxHeartbeats 8000000 in
 /-- Case 1 of one round of Main Lemma 4.1, for the calls of `bodlRec` on graphs with fewer than
@@ -161,13 +161,13 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
   have hG'n : (cmGraph x.G (mmVerts (mmRun x.G.edges))).n = x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 := rfl
   clear hcm hMG hnd hvlt hE
   have hk4 : x.k + 4 ≤ (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hA : bmZ (RT x.k) x.k x.G.n x.G.m (mmVerts (mmRun x.G.edges)).length =
       x.G.n + (2 + (x.G.m + x.G.m)) + (13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8) +
       (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1) +
       bmtZ (RT x.k) x.k x.G.n x.G.m (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) +
       brZ (RT x.k) x.k (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) := by
-    unfold bmZ bmA bmL1 bmtZ niSparsifierTank; omega
+    unfold bmZ bmA bmL1 bmtZ niSparsifierTank; wr_omega
   rw [hA] at hWw
   have hW0 : W + (x.G.n + (2 + (x.G.m + x.G.m)) + (13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8) +
       (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1) +
@@ -183,26 +183,26 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
   sep_step
   try subst m
   sep_step
-  rb_side omega
+  rb_side wr_omega
   try subst n2
   sep_step
-  rb_side omega
+  rb_side wr_omega
   have h22 : 22 * RT x.k ≤ 22 * RT x.k * (x.G.n + x.G.m + 2 * L1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hW1 : W + (x.G.n + (2 + (x.G.m + x.G.m)) + (13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8) +
       L1 + ((x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 1) +
         2 * L1 + (22 * RT x.k * (x.G.n + x.G.m + 2 * L1) + 2 * x.G.n + 10)) +
       brZ (RT x.k) x.k (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2)) < 2 ^ w := by
     rw [hL1]; exact hW0
   sep_step
-  rb_side omega
+  rb_side wr_omega
   sep_step
-  rb_side omega
+  rb_side wr_omega
   sep_step
-  rb_side omega
+  rb_side wr_omega
   try subst u
   sep_step
-  rb_side omega
+  rb_side wr_omega
   have hB : bmtZ (RT x.k) x.k x.G.n x.G.m (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) =
       (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 1) +
         2 * L1 + (22 * RT x.k * (x.G.n + x.G.m + 2 * L1) + 2 * x.G.n + 10) := by
@@ -212,22 +212,22 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
     (a4 := (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1))
     (a5 := bmtZ (RT x.k) x.k x.G.n x.G.m (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2))
     (a6 := brZ (RT x.k) x.k (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2)) (b2 := W + x.G.n) (b3 := sp) (b4 := d)
-    (b5 := d + L1) (b6 := b) rfl (by omega) (by omega) (by omega) (by omega)
+    (b5 := d + L1) (b6 := b) rfl (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
   sep_apply (list_encode_two ge x.G).symm
   -- `G / M`
   sep_step from ((x.G, (mmVerts (mmRun x.G.edges))) : Graph × List ℕ)
-  rb_side omega
+  rb_side wr_omega
   rb_side (exact hG.1)
   clear hcmb
   -- the sparsifier
   rb_tank sp (13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8)
   sep_apply (show Assn.tank sp (13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8) =
       Assn.tank sp (niSparsifierTank (cmGraph x.G (mmVerts (mmRun x.G.edges))).n (cmGraph x.G (mmVerts (mmRun x.G.edges))).m + 0) by
-    congr 1; rw [hG'n, hG'm]; unfold niSparsifierTank; omega)
+    congr 1; rw [hG'n, hG'm]; unfold niSparsifierTank; wr_omega)
   sep_step from ((cmGraph x.G (mmVerts (mmRun x.G.edges)), x.k, 0) : Graph × ℕ × ℕ)
-  rb_side omega
+  rb_side wr_omega
   rb_side (exact hG'v)
-  rb_side (rw [hG'n, hG'm]; unfold niSparsifierTank; omega)
+  rb_side (rw [hG'n, hG'm]; unfold niSparsifierTank; wr_omega)
   clear hspar
   sep_apply tl_tank_zero (sp + niSparsifierTank (cmGraph x.G (mmVerts (mmRun x.G.edges))).n (cmGraph x.G (mmVerts (mmRun x.G.edges))).m)
   simp only [niSparsifierAssn]
@@ -244,12 +244,12 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
     rw [hG''n]
   have hGm : G'.m ≤ x.k * G'.n := by rw [hG''n]; exact hG''m
   sep_step from (⟨G', x.k, (x.k + 4) * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2 + 1)⟩ : BrArg)
-  rb_side (show G'.n < N; omega)
+  rb_side (show G'.n < N; wr_omega)
   rb_side (exact hG''s)
   rb_side (exact hLe)
   rb_side (exact hGm)
-  rb_side (rw [hG''n]; omega)
-  rb_side omega
+  rb_side (rw [hG''n]; wr_omega)
+  rb_side wr_omega
   clear hrec
   have hDl : D.IsLean (cmGraph x.G (mmVerts (mmRun x.G.edges))) x.k :=
     TreeDecomp.IsLean.of_isSparsifier hG'v hG''p (by with_reducible assumption)
@@ -260,7 +260,7 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
   sep_step from (⟨x.G, x.k, D, x.L⟩ : BmtArg)
   rb_side (exact hG)
   rb_side (exact hDl)
-  rb_side omega
+  rb_side wr_omega
   clear hbt
   have hc : (50 * x.G.n + 80 * x.G.m + 100) +
       niSparsifierTank (cmGraph x.G (mmVerts (mmRun x.G.edges))).n (cmGraph x.G (mmVerts (mmRun x.G.edges))).m +
@@ -269,13 +269,13 @@ theorem brM_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f cmb sp
       bmCost (RT x.k) x.k x.G := by
     rw [hG'n, hG'm, hG''n]
     unfold bmCost bmC bmL1 bmtCost
-    omega
+    wr_omega
   have hT : niSparsifierTank (cmGraph x.G (mmVerts (mmRun x.G.edges))).n (cmGraph x.G (mmVerts (mmRun x.G.edges))).m =
       13 * x.G.m + 8 * (x.G.n - (mmVerts (mmRun x.G.edges)).length / 2) + 8 := by
-    rw [hG'n, hG'm]; unfold niSparsifierTank; omega
+    rw [hG'n, hG'm]; unfold niSparsifierTank; wr_omega
   sep_run
   all_goals try sep_entail
   all_goals try (refine ms_le_gc ?_)
-  all_goals omega
+  all_goals wr_omega
 
 end MinorDecomp

@@ -27,7 +27,7 @@ theorem ConnChipStarInitIn.result_leaf_index {x : ConnChipStarInitIn} {q : ConnC
     ∃ e < x.loop.m, z.1 = e+1 := by
   have hn := (x.result_degree_le_one_iff h hS hlabels hN hTE hzeroA hzeroN hm z).mp hz
   have hb := x.result_active_le h hlabels hzeroA z
-  exact ⟨z.1-1,by omega,by omega⟩
+  exact ⟨z.1-1,by wr_omega,by wr_omega⟩
 
 /-- Every initialized leaf is labelled by an edge of the original hypergraph. -/
 theorem ConnChipStarInitIn.result_leaf_mem {G : HGraph ℕ ℕ} {x : ConnChipStarInitIn}
@@ -39,10 +39,10 @@ theorem ConnChipStarInitIn.result_leaf_mem {G : HGraph ℕ ℕ} {x : ConnChipSta
     (z : (x.result q).ActiveNode) (hz : (x.result q).activeTree.degree z ≤ 1) :
     (x.result q).nLeafEdge.getD z.1 0 ∈ G.edges := by
   obtain ⟨e,he,hze⟩ := x.result_leaf_index h hS hlabels hN hTE hzeroA hzeroN hm z hz
-  rw [hze,x.result_leafLabel h hS (by omega) (by omega),← hcover]
+  rw [hze,x.result_leafLabel h hS (by wr_omega) (by wr_omega),← hcover]
   apply List.mem_toFinset.mpr
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact List.getElem_mem (by omega)
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact List.getElem_mem (by wr_omega)
 
 /-- Distinct leaves retain distinct original hyperedge labels. -/
 theorem ConnChipStarInitIn.result_leaf_inj {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -56,10 +56,10 @@ theorem ConnChipStarInitIn.result_leaf_inj {x : ConnChipStarInitIn} {q : ConnChi
     (heq : (x.result q).nLeafEdge.getD z.1 0 = (x.result q).nLeafEdge.getD w.1 0) : z = w := by
   obtain ⟨e,he,hze⟩ := x.result_leaf_index h hS hlabels hN hTE hzeroA hzeroN hm z hz
   obtain ⟨f,hf,hwf⟩ := x.result_leaf_index h hS hlabels hN hTE hzeroA hzeroN hm w hw
-  rw [hze,hwf,x.result_leafLabel h hS (by omega) (by omega),
-    x.result_leafLabel h hS (by omega) (by omega)] at heq
-  have hef := getD_inj_of_nodup hnd (by omega) (by omega) heq
-  exact Subtype.ext (by omega)
+  rw [hze,hwf,x.result_leafLabel h hS (by wr_omega) (by wr_omega),
+    x.result_leafLabel h hS (by wr_omega) (by wr_omega)] at heq
+  have hef := getD_inj_of_nodup hnd (by wr_omega) (by wr_omega) heq
+  exact Subtype.ext (by wr_omega)
 
 /-- Every original hyperedge labels one of the initialized leaves. -/
 theorem ConnChipStarInitIn.result_leaf_surj {G : HGraph ℕ ℕ} {x : ConnChipStarInitIn}
@@ -74,12 +74,12 @@ theorem ConnChipStarInitIn.result_leaf_surj {G : HGraph ℕ ℕ} {x : ConnChipSt
   rw [← hcover,List.mem_toFinset] at he
   obtain ⟨i,hi,hie⟩ := List.mem_iff_getElem.mp he
   have hcap : (x.result q).capN = x.loop.S.capN := by rw [x.result_eq h]; rfl
-  let z : (x.result q).ActiveNode := ⟨i+1,by rw [hcap]; omega,by
-    rw [x.result_active h hlabels hzeroA (by omega)]
-    exact ite_eq_left (by omega)⟩
-  refine ⟨z,x.result_leaf_degree_le_one h hS hlabels hTE hzeroA hzeroN z (by change i+1 ≠ 0; omega),?_⟩
+  let z : (x.result q).ActiveNode := ⟨i+1,by rw [hcap]; wr_omega,by
+    rw [x.result_active h hlabels hzeroA (by wr_omega)]
+    exact ite_eq_left (by wr_omega)⟩
+  refine ⟨z,x.result_leaf_degree_le_one h hS hlabels hTE hzeroA hzeroN z (by change i+1 ≠ 0; wr_omega),?_⟩
   change (x.result q).nLeafEdge.getD (i+1) 0 = e
-  rw [x.result_leafLabel h hS (by omega) hi,List.getD_eq_getElem _ _ hi]
+  rw [x.result_leafLabel h hS (by wr_omega) hi,List.getD_eq_getElem _ _ hi]
   exact hie
 
 end MinorDecomp

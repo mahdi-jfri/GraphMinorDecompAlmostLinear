@@ -59,7 +59,7 @@ end
 private lemma l107p_inner_extend_zero (p : ℕ) (xs : List ℕ) (rem : ℕ) (hrem : 0 < rem) :
     Assn.list p xs * Assn.free (p + xs.length) rem =
       Assn.list p (xs ++ [0]) * Assn.free (p + xs.length + 1) (rem - 1) := by
-  have h1 : rem = 1 + (rem - 1) := by omega
+  have h1 : rem = 1 + (rem - 1) := by wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   rw [show Assn.free (p + xs.length) 1 = Assn.list (p + xs.length) [0] from rfl,
     ← mul_assoc, ← Assn.list_append]
@@ -79,18 +79,18 @@ public theorem l107InitInnerRow_meets {w : ℕ} {p : Program} {f : ℕ}
      35 * (eList.length - idx) + 12,
      [Assn.list pMask eCtrMask, Assn.list pList eList,
       Assn.list pRow (target.take idx), Assn.free (pRow + idx) (eList.length - idx)]⟩) with st
-  · have hidx : idx < eList.length := by omega
+  · have hidx : idx < eList.length := by wr_omega
     have ⟨he_lt, he_val⟩ := hcond idx hidx
     rw [List.getD_eq_getElem eList 0 hidx] at he_lt he_val
     rw [List.getD_eq_getElem eCtrMask 0 he_lt] at he_val
-    have htakeL : (target.take idx).length = idx := by simp [target]; omega
+    have htakeL : (target.take idx).length = idx := by simp [target]; wr_omega
     sep_step; (try subst e)
     sep_step; (try subst b)
-    have hext := l107p_inner_extend_zero pRow (target.take idx) (eList.length - idx) (by omega)
+    have hext := l107p_inner_extend_zero pRow (target.take idx) (eList.length - idx) (by wr_omega)
     rw [htakeL] at hext
     sep_apply hext
     sep_step
-    rw [List.set_append, ite_eq_right (by omega), htakeL, Nat.sub_self, List.set_cons_zero,
+    rw [List.set_append, ite_eq_right (by wr_omega), htakeL, Nat.sub_self, List.set_cons_zero,
       he_val, List.take_succ_eq_append_getElem (by simp [target, hidx])]
     simp [target]
   · rw [show target.take eList.length = target from List.take_of_length_le (by simp [target])]
@@ -145,16 +145,16 @@ public theorem l107MarkMappedSlice_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[pSrc, start, len, pInv, pMask, t, st.1, st.2], t ≤ len, 42 * (len - t) + 12,
      [Assn.list pSrc src, Assn.list pInv inv,
       Assn.list pMask (l107MarkListMask mask (((src.drop start).take t).map fun e => inv.getD e 0))]⟩) with st
-  · have ht : t < len := by omega
+  · have ht : t < len := by wr_omega
     have ⟨he_lt, hidx_lt⟩ := hlt t ht
-    rw [List.getD_eq_getElem src 0 (by omega)] at he_lt hidx_lt
+    rw [List.getD_eq_getElem src 0 (by wr_omega)] at he_lt hidx_lt
     rw [List.getD_eq_getElem inv 0 he_lt] at hidx_lt
     have hmlen := l107MarkListMask_length mask (((src.drop start).take t).map fun e => inv.getD e 0)
     sep_step; (try subst e)
     sep_step; (try subst idx)
     sep_step
     rw [← l107MarkListMask_append_singleton,
-      List.take_succ_eq_append_getElem (by simp; omega), List.map_append, List.map_singleton,
+      List.take_succ_eq_append_getElem (by simp; wr_omega), List.map_append, List.map_singleton,
       List.getElem_drop, List.getD_eq_getElem inv 0 he_lt]
   · sep_step
 
@@ -242,7 +242,7 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
   have h1add := (l107p_words_meta_bounds B).2
-  have hp1_g := l107p_words_get_start B (i := 1) (by omega)
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
   have hnc_g := l107p_words_get_nc B
   have hsurv_len : ((B.l107PeelSurvKs m).map Fin.val).length = (B.l107PeelSurvKs m).length :=
     List.length_map _
@@ -260,7 +260,7 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
       | cons k tl ih =>
         have hc := cell_encode_length B.cells[k]
         simp only [List.length_cons, List.map_cons, List.sum_cons]
-        omega
+        wr_omega
     simpa [remEnc] using haux (B.l107PeelSurvKs m)
   sep_step; (try subst p1); rw [hp1_g]
   sep_step; (try subst nc); rw [hnc_g]
@@ -278,7 +278,7 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
      90 * remEnc j + 40,
      [Assn.list pSph B.words, Assn.list pSurv survKs, Assn.list pSide side,
       Assn.list pEInv eInv, Assn.list pRow (l107InnerMaskPref B m q hmq E_ctr eList i j)]⟩) with st
-  · have hj : j < (B.l107PeelSurvKs m).length := by omega
+  · have hj : j < (B.l107PeelSurvKs m).length := by wr_omega
     let ck : Fin B.cells.length := (B.l107PeelSurvKs m)[j]'hj
     have hck_mem : ck ∈ B.l107PeelSurvKs m := List.getElem_mem hj
     have hks_g : survKs[j]'(by simp [survKs, hj]) = ck.1 := by
@@ -287,8 +287,8 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
       dsimp only [remEnc]
       rw [List.drop_eq_getElem_cons hj, List.map_cons, List.sum_cons]
     have hclen := cell_encode_length B.cells[ck]
-    have hfaPart_lt : 3 + B.cells.length + ck.1 < B.parts.length := by omega
-    have hfaStart_g := l107p_words_get_start B (i := 3 + B.cells.length + ck.1) (by omega)
+    have hfaPart_lt : 3 + B.cells.length + ck.1 < B.parts.length := by wr_omega
+    have hfaStart_g := l107p_words_get_start B (i := 3 + B.cells.length + ck.1) (by wr_omega)
     have hfa_g := B.l107p_words_getD_faceA ck
     have hfa_add : partStart B.parts (3 + B.cells.length + ck.1) + 2 ≤ B.words.length := by
       have h : partStart B.parts (3 + B.cells.length + ck.1) +
@@ -296,44 +296,44 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
         partStart_add_le B.parts hfaPart_lt
       rw [B.l107p_parts_getD_ref ck] at h
       have : 2 ≤ (B.refWords ck).length := by simp [BandSphere.refWords]
-      omega
+      wr_omega
     have hfa_lt : (B.refs ck).faceA.1 < B.M.F := (B.refs ck).faceA.2
     sep_step; (try subst k); rw [hks_g]
     sep_step; (try subst faPart)
     sep_step; (try subst faStart); rw [hfaStart_g]
-    sep_step; (try subst fa); rw [← List.getD_eq_getElem _ 0 (by omega), hfa_g]
+    sep_step; (try subst fa); rw [← List.getD_eq_getElem _ 0 (by wr_omega), hfa_g]
     sep_step; (try subst s)
     sep_step
-    · rw [← List.getD_eq_getElem side 0 (by omega)] at hcond
-      have hsfs : B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs ck).faceA B.fOpen :=
+    · rw [← List.getD_eq_getElem side 0 (by wr_omega)] at hcond
+      have hsfs : B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs ck).faceA B.fOpen :=
         (hsideIff (B.refs ck).faceA).mp hcond
-      have h3k_lt : 3 + ck.1 < B.parts.length := by omega
-      have hcStart_g := l107p_words_get_start B (i := 3 + ck.1) (by omega)
+      have h3k_lt : 3 + ck.1 < B.parts.length := by wr_omega
+      have hcStart_g := l107p_words_get_start B (i := 3 + ck.1) (by wr_omega)
       have hcadd : partStart B.parts (3 + ck.1) + B.cells[ck].encode.length ≤ B.words.length := by
         have h : partStart B.parts (3 + ck.1) + (B.parts.getD (3 + ck.1) []).length ≤ B.words.length :=
           partStart_add_le B.parts h3k_lt
         rwa [B.l107p_parts_getD_cell ck] at h
       have hports_g : B.words.getD (partStart B.parts (3 + ck.1)) 0 = B.cells[ck].ports.length := by
-        have h := encParts_getD_part B.parts h3k_lt (j := 0) (by rw [B.l107p_parts_getD_cell ck]; omega)
+        have h := encParts_getD_part B.parts h3k_lt (j := 0) (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
         rw [Nat.add_zero, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_portsLen] at h; exact h
       have hverts_g : B.words.getD (partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length) 0 =
           B.cells[ck].verts.length := by
         have h := encParts_getD_part B.parts h3k_lt (j := 1 + B.cells[ck].ports.length)
-          (by rw [B.l107p_parts_getD_cell ck]; omega)
+          (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
         rw [show partStart B.parts (3 + ck.1) + (1 + B.cells[ck].ports.length) =
-            partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length by omega,
+            partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length by wr_omega,
           B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_vertsLen] at h; exact h
       have hedges_g : B.words.getD (partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
           B.cells[ck].verts.length) 0 = B.cells[ck].edges.length := by
         have h := encParts_getD_part B.parts h3k_lt
           (j := 2 + B.cells[ck].ports.length + B.cells[ck].verts.length)
-          (by rw [B.l107p_parts_getD_cell ck]; omega)
+          (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
         rw [show partStart B.parts (3 + ck.1) + (2 + B.cells[ck].ports.length + B.cells[ck].verts.length) =
-            partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 + B.cells[ck].verts.length by omega,
+            partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 + B.cells[ck].verts.length by wr_omega,
           B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_edgesLen] at h; exact h
       have heStart_eq : partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
           B.cells[ck].verts.length + 1 =
-          partStart B.parts (3 + ck.1) + 3 + B.cells[ck].ports.length + B.cells[ck].verts.length := by omega
+          partStart B.parts (3 + ck.1) + 3 + B.cells[ck].ports.length + B.cells[ck].verts.length := by wr_omega
       have hEdge_bounds : ∀ t < B.cells[ck].edges.length,
           B.words.getD (partStart B.parts (3 + ck.1) + 3 + B.cells[ck].ports.length +
             B.cells[ck].verts.length + t) 0 < eInv.length ∧
@@ -344,9 +344,9 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
             B.cells[ck].verts.length + t) 0 = B.cells[ck].edges[t]'ht := by
           have h := encParts_getD_part B.parts h3k_lt
             (j := 3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t)
-            (by rw [B.l107p_parts_getD_cell ck]; omega)
+            (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
           rw [show partStart B.parts (3 + ck.1) + (3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t) =
-              partStart B.parts (3 + ck.1) + 3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t by omega,
+              partStart B.parts (3 + ck.1) + 3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t by wr_omega,
             B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_edge B.cells[ck] ht] at h; exact h
         rw [hw_get, heInvL, l107InnerMaskPref_length]
         have he_mem_c : B.cells[ck].edges[t]'ht ∈ B.cells[ck].edges := List.getElem_mem ht
@@ -365,11 +365,11 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
         exact l107ChildInvTable_getD (B.cell_edges B.cells[ck] (List.getElem_mem ck.2) e he).1
       sep_step; sep_step; (try subst cPart)
       sep_step; sep_step; (try subst cStart); rw [hcStart_g]
-      sep_step; sep_step; (try subst nPorts); rw [← List.getD_eq_getElem B.words 0 (by omega), hports_g]
+      sep_step; sep_step; (try subst nPorts); rw [← List.getD_eq_getElem B.words 0 (by wr_omega), hports_g]
       sep_step; sep_step; (try subst vOff)
-      sep_step; sep_step; (try subst nVerts); rw [← List.getD_eq_getElem B.words 0 (by omega), hverts_g]
+      sep_step; sep_step; (try subst nVerts); rw [← List.getD_eq_getElem B.words 0 (by wr_omega), hverts_g]
       sep_step; sep_step; (try subst eOff)
-      sep_step; sep_step; (try subst nEdges); rw [← List.getD_eq_getElem B.words 0 (by omega), hedges_g]
+      sep_step; sep_step; (try subst nEdges); rw [← List.getD_eq_getElem B.words 0 (by wr_omega), hedges_g]
       have hrowL := l107InnerMaskPref_length B m q hmq E_ctr eList i j
       rw [← heStart_eq] at hEdge_bounds hmap_eq
       sep_step from (⟨B.words, partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
@@ -378,8 +378,8 @@ public theorem l107ScanSurvInnerRow_meets {w : ℕ} {p : Program} {f markMapP : 
       rw [hmap_eq, l107InnerMaskPref_succ_pos B m q hmq E_ctr eList hnd i hj (hsub ck hck_mem) hsfs]
       dsimp only [l107MarkMappedSliceCost]
       sep_step
-    · rw [← List.getD_eq_getElem side 0 (by omega)] at hcond
-      have hnsfs : ¬ B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs ck).faceA B.fOpen :=
+    · rw [← List.getD_eq_getElem side 0 (by wr_omega)] at hcond
+      have hnsfs : ¬ B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs ck).faceA B.fOpen :=
         fun h => hcond ((hsideIff (B.refs ck).faceA).mpr h)
       rw [l107InnerMaskPref_succ_neg B m q hmq E_ctr eList i hj hnsfs]
       sep_step; sep_step

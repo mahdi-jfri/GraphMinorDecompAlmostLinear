@@ -96,7 +96,7 @@ end
 
 private theorem take_eq_dropLast {l : List ℕ} {k : ℕ} (h : k + 1 = l.length) :
     (l.drop 0).take k = l.dropLast := by
-  rw [List.drop_zero, List.dropLast_eq_take]; congr 1; omega
+  rw [List.drop_zero, List.dropLast_eq_take]; congr 1; wr_omega
 
 private theorem seg_verts_dropLast (x : LpRunCycSpliceIn)
     (hm : x.mid.edges.length + 1 = x.mid.verts.length) (hrev : x.rev ≤ 1) :
@@ -109,7 +109,7 @@ private theorem seg_verts_dropLast (x : LpRunCycSpliceIn)
   · simp only [h1, one_ne_zero, ↓reduceIte, Path.reverse]
     rw [List.dropLast_reverse]
     congr 1
-    rw [List.take_of_length_le (by simp; omega)]
+    rw [List.take_of_length_le (by simp; wr_omega)]
     exact List.drop_one
 
 private theorem seg_edges (x : LpRunCycSpliceIn) (hrev : x.rev ≤ 1) :
@@ -133,7 +133,7 @@ private theorem seg_lens (x : LpRunCycSpliceIn)
     x.seg.verts.dropLast.length = x.mid.edges.length ∧
       x.seg.edges.length = x.mid.edges.length := by
   unfold LpRunCycSpliceIn.seg
-  split_ifs <;> simp [Path.reverse] <;> omega
+  split_ifs <;> simp [Path.reverse] <;> wr_omega
 
 private theorem patch_mid (A X Y : List ℕ) (r k1 k2 : ℕ) (h1 : X.length = k1)
     (h2 : Y.length = k2) :
@@ -159,7 +159,7 @@ public theorem lpRunCyclesSplice_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   obtain ⟨hsv, hse⟩ := seg_lens x hm
   have hDV := D_verts_eq x
   have hDE := D_edges_eq x
-  have hadl : x.arc.verts.dropLast.length = x.arc.edges.length := by simp; omega
+  have hadl : x.arc.verts.dropLast.length = x.arc.edges.length := by simp; wr_omega
   have hDVL : x.D.verts.length = x.arc.edges.length + x.mid.edges.length := by
     rw [hDV, List.length_append, hadl, hsv]
   have hDEL : x.D.edges.length = x.arc.edges.length + x.mid.edges.length := by

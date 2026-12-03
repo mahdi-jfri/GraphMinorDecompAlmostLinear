@@ -51,11 +51,11 @@ theorem restoreGrowVertices_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hsplit : (out.take i).length = i := by simp [List.length_take, hlen, hinv]
     have hsz : (out.take i ++ xs.drop i).length = xs.length := by
       simp only [List.length_append, List.length_drop, hsplit]
-      omega
-    have hread : (out.take i ++ xs.drop i)[i]'(by omega) = xs[i] := by
-      simp only [List.getElem_append_right (by omega : (out.take i).length ≤ i),
+      wr_omega
+    have hread : (out.take i ++ xs.drop i)[i]'(by wr_omega) = xs[i] := by
+      simp only [List.getElem_append_right (by wr_omega : (out.take i).length ≤ i),
         hsplit, Nat.sub_self, List.getElem_drop, Nat.add_zero]
-    have hi : i < out.length := by omega
+    have hi : i < out.length := by wr_omega
     have hv := hidx _ (List.getElem_mem hhi)
     have hval : out[i] = labels[xs[i]] := by
       change (xs.map (fun v => labels.getD v 0))[i] = _

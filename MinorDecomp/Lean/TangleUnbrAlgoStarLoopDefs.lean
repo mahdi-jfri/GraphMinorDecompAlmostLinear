@@ -41,7 +41,7 @@ theorem connChipStarPrefixWork_eq_size (G : HGraph ℕ ℕ) {m : ℕ}
   unfold connChipStarPrefixWork HGraph.size
   rw [← hE,Finset.sum_add_distrib]
   simp only [Finset.sum_const,smul_eq_mul,mul_one]
-  omega
+  wr_omega
 
 /-- The processed singleton boundaries fit within the reserved total. -/
 theorem connChipStarAdhSum_mono (G : HGraph ℕ ℕ) {i m : ℕ} (hi : i ≤ m) :

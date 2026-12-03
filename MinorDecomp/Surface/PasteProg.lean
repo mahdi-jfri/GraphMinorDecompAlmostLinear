@@ -200,7 +200,7 @@ theorem pcPasteTail_meets {w : ℕ} {p : Program} {f emitMap hostCells childCell
   subst hk
   simp only [List.length_nil, Nat.zero_add]
   sep_step
-  rw [surf_set_acc (surfMapOut x.s1 x.s2 x.n1 x.n2) (by omega)
+  rw [surf_set_acc (surfMapOut x.s1 x.s2 x.n1 x.n2) (by wr_omega)
     (x.cells1.length - 1 + x.cells2.length)]
   sep_step
   have hHl := surfHostOut_length_le x.cells1 x.i₀ x.fm
@@ -209,7 +209,7 @@ theorem pcPasteTail_meets {w : ℕ} {p : Program} {f emitMap hostCells childCell
       (surfHostOut x.cells1 x.i₀ x.fm x.cells1.length).length +
       (surfChildOut x.cells2 x.vE x.eE x.cm x.cells2.length).length := by
     simp [PcTailIdx.out]
-    omega
+    wr_omega
   sep_step from (⟨x.RW, x.p1, x.cells1, x.i₀, x.s1.rk, x.s1.K, x.s1.K, x.n1, x.fm,
     surfMapOut x.s1 x.s2 x.n1 x.n2 ++ [x.cells1.length - 1 + x.cells2.length],
     x.r - (surfMapOut x.s1 x.s2 x.n1 x.n2).length - 1⟩ : PcHostIdx)
@@ -218,7 +218,7 @@ theorem pcPasteTail_meets {w : ℕ} {p : Program} {f emitMap hostCells childCell
       surfHostOut x.cells1 x.i₀ x.fm x.cells1.length,
     x.r - (surfMapOut x.s1 x.s2 x.n1 x.n2).length - 1 -
       (surfHostOut x.cells1 x.i₀ x.fm x.cells1.length).length⟩ : PcChildIdx)
-  rw [surf_tail_out x rfl rfl rfl rfl (by omega)]
+  rw [surf_tail_out x rfl rfl rfl rfl (by wr_omega)]
   sep_step
   all_goals first | exact hR1 | exact hR2
 
@@ -246,21 +246,21 @@ theorem surf_tail_maps {N₁ N₂ : NodeMap} (x₁ : Fin N₁.F) (x₂ : Fin N�
       surfCount (fun u => surfMarkAt N₁.toMap x₁.1 m u == 0) N₁.F := (a1 _ le_rfl).symm
   refine ⟨fun z hz => ?_, fun z hz => a2 z hz, fun z hz => ?_, fun z hz => ?_, fun z => ?_⟩
   · show (if z ≤ N₁.F then _ else 0) = surfCount (N₁.outFace x₁) z
-    rw [ite_eq_left (by omega)]
-    exact a1 z (by omega)
+    rw [ite_eq_left (by wr_omega)]
+    exact a1 z (by wr_omega)
   · show _ + (if z ≤ N₂.F then _ else 0) =
       surfCount (N₁.outFace x₁) N₁.F + surfCount (N₂.outFace x₂) z
-    rw [ite_eq_left (by omega), e1, b1 z (by omega)]
+    rw [ite_eq_left (by wr_omega), e1, b1 z (by wr_omega)]
   · show surfCount (N₁.outFace x₁) N₁.F + surfCount (N₂.outFace x₂) z = _
     rw [e1, b2 z hz]
   · show surfCount (N₁.outFace x₁) N₁.F + surfCount (N₂.outFace x₂) z ≤ _
     rw [e1]
     rcases Nat.lt_or_ge z N₂.F with h | h
     · have := surfCount_le (N₂.outFace x₂) z
-      omega
+      wr_omega
     · rw [b2 z h]
       have := surfCount_le (fun u => surfMarkAt N₂.toMap x₂.1 m u == 0) N₂.F
-      omega
+      wr_omega
 
 /-- The free words of one side split into the areas of `pcPrep`. -/
 theorem surf_free_side {a K F m wk cs mk wl rk : ℕ} (hK : K = F + 4 * m) (hwk : wk = a + 4 * K)
@@ -269,7 +269,7 @@ theorem surf_free_side {a K F m wk cs mk wl rk : ℕ} (hK : K = F + 4 * m) (hwk 
       Assn.free cs m * Assn.free mk K * Assn.free wl K * Assn.free rk (K + 1) := by
   subst hK hwk hcs hmk hwl hrk
   rw [show 15 * F + 33 * m + 1 = 4 * (F + 4 * m) + ((4 * m + 8 * F) + (m + ((F + 4 * m) +
-    ((F + 4 * m) + (F + 4 * m + 1))))) by omega]
+    ((F + 4 * m) + (F + 4 * m + 1))))) by wr_omega]
   simp only [Assn.free_add', mul_assoc, Nat.add_assoc]
 
 /-- Prepare one map (`pcPrep`) with its tables in the `15F + 33m + 1` free words from `a` on,
@@ -335,12 +335,12 @@ theorem pcPrepAt_meets {w : ℕ} {p : Program} {f prep : ℕ}
   sep_step
   sep_step
   sep_step
-  sep_apply (surf_free_side (wl := mk + k) hk hwk hcs hmk rfl (by omega))
+  sep_apply (surf_free_side (wl := mk + k) hk hwk hcs hmk rfl (by wr_omega))
   sep_step from (⟨M, W, vE, mode, f0, ω, dsz⟩ :
     (M : NodeMap) × List ℕ × List ℕ × ℕ × Fin M.F × List ℕ × ℕ)
   have hcl := h.length_eq
   sep_apply (surf_list_after (P := Assn.block wk (4 * ω.length + 8 * M.F)) (b := cs) (l := csL)
-    le_rfl (by omega))
+    le_rfl (by wr_omega))
   rw [hcl]
   sep_step
 
@@ -355,18 +355,18 @@ theorem surf_side_block {a K F m : ℕ} {l0 l1 l2 l3 lm lw lr : List ℕ}
         Assn.list (a + 4 * K + (4 * m + 8 * F) + m + K + K) lr ≤
       Assn.block a (15 * F + 33 * m + 1) := by
   have e : 15 * F + 33 * m + 1 = l0.length + l1.length + l2.length + l3.length +
-      (4 * m + 8 * F + m) + lm.length + lw.length + lr.length := by omega
+      (4 * m + 8 * F + m) + lm.length + lw.length + lr.length := by wr_omega
   rw [e]
   refine surf_list_after (surf_list_after (surf_list_after (surf_block_after
     (surf_list_after (surf_list_after (surf_list_after (Assn.list_le_block rfl) ?_) ?_) ?_)
-    ?_) ?_) ?_) ?_ <;> omega
+    ?_) ?_) ?_) ?_ <;> wr_omega
 
 /-- The header, the table of keys and the two sides make one block before the output. -/
 theorem surf_head_block {d a1 a2 out S1 S2 : ℕ} {D : List ℕ} (ha1 : a1 = d + D.length)
     (ha2 : a2 = a1 + S1) (hout : out = a2 + S2) :
     Assn.list d D * Assn.block a1 S1 * Assn.block a2 S2 ≤ Assn.block d (out - d) := by
-  rw [show out - d = D.length + S1 + S2 by omega]
-  exact surf_block_after (surf_block_after (Assn.list_le_block rfl) ha1) (by omega)
+  rw [show out - d = D.length + S1 + S2 by wr_omega]
+  exact surf_block_after (surf_block_after (Assn.list_le_block rfl) ha1) (by wr_omega)
 
 /-- The output words, then a block. -/
 theorem surf_out_block (out : ℕ) (W : List ℕ) (n : ℕ) :
@@ -383,7 +383,7 @@ theorem surf_free_layout2 {hp X dsz S1 S2 r rem a1 a2 out : ℕ} (ha1 : a1 = hp 
       Assn.free (out + r + rem) (hp + X - (out + r + rem)) := by
   subst ha1 ha2 hout
   conv_lhs => rw [show X = 2 + (dsz + (S1 + (S2 + (r + (rem + (hp + X -
-    (hp + 2 + dsz + S1 + S2 + r + rem))))))) by omega]
+    (hp + 2 + dsz + S1 + S2 + r + rem))))))) by wr_omega]
   simp only [Assn.free_add', mul_assoc, Nat.add_assoc]
 
 /-- The side of `pcPaste` for the map `N` with its boundary cycle face at the flag `x`, `m`
@@ -435,7 +435,7 @@ theorem pcTailIdx_out_length_le (x : PcTailIdx) :
   have h2 := surfCount_le (fun z => x.s2.mr z == 0) x.s2.K
   simp only [PcTailIdx.out, List.length_append, List.length_cons, List.length_nil,
     surfMapOut_length]
-  omega
+  wr_omega
 
 /-- The tables of one side, as `pcPrepAt` leaves them, make one block. -/
 theorem pc_side_block (N : NodeMap) (x m F a : ℕ) :
@@ -533,11 +533,11 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   have hRwl : idx.R.words.length = 1 + 4 * idx.R.map.F + 1 +
       (idx.R.cells.flatMap Cell.encode).length := by
     simp [SurfaceRendition.words, hRl]
-    omega
+    wr_omega
   have hBwl : idx.B.encode.length = 1 + 4 * idx.B.map.F + 2 +
       (idx.B.cells.flatMap Cell.encode).length + 1 := by
     simp [Rendition.encode, hBl]
-    omega
+    wr_omega
   have hFc : idx.child.map.F = idx.B.map.F := rfl
   have hcost : idx.cost 10000 = 10000 * (idx.R.words.length + idx.Z.length +
       idx.B.encode.length + idx.vEmb.length + idx.eEmb.length + idx.labBound + 1) := rfl
@@ -547,11 +547,11 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
     fun v hv => idx.port_le_labBound hRv.1 happ hv
   have hmxb : idx.cell.ports.foldl max 0 + 1 ≤ idx.labBound := by
     have := surf_foldl_max_le (l := idx.cell.ports) (B := idx.labBound - 1)
-      (fun v hv => by have := hport v hv; omega) (a := 0) (Nat.zero_le _)
-    have := hport _ (List.getElem_mem (show 0 < idx.cell.ports.length by omega))
-    omega
+      (fun v hv => by have := hport v hv; wr_omega) (a := 0) (Nat.zero_le _)
+    have := hport _ (List.getElem_mem (show 0 < idx.cell.ports.length by wr_omega))
+    wr_omega
   have hvE : ∀ x ∈ idx.vEmb, x + 1 < 2 ^ w := fun x hx => by
-    have := idx.vEmb_le_labBound hx; omega
+    have := idx.vEmb_le_labBound hx; wr_omega
   have hfl1 := surf_cells_length_le idx.R.cells
   have hfl2 := surf_cells_length_le idx.B.cells
   have hq := surf_drop_cells hRdrop idx.i₀
@@ -573,16 +573,16 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   sep_step
   sep_apply (surf_free_layout2 (a2 := a2) (out := out)
     (S1 := 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1)
-    (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1) ha1 (by omega) (by omega)
+    (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1) ha1 (by wr_omega) (by wr_omega)
     (X := idx.cost 10000 + idx.rem) (rem := idx.rem)
     (r := 4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-      idx.B.encode.length + 2) (by omega))
+      idx.B.encode.length + 2) (by wr_omega))
   sep_apply (surf_free_two hp_1)
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2 +
       ((idx.R.cells.take idx.i₀).flatMap Cell.encode).length + 1,
     idx.cell.ports.length, List.foldl max 0 idx.cell.ports + 2)
-  obtain rfl : rPtr = base := by omega
+  obtain rfl : rPtr = base := by wr_omega
   rw [g6]
   sep_step from (⟨idx.R.map, idx.R.words, idx.vEmb, 0, ⟨idx.cell.face, hface⟩,
     idx.cell.ports, List.foldl max 0 idx.cell.ports + 2⟩ :
@@ -596,11 +596,11 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   have hb1 : (surfSide (idx.R.map.rimFold csL) (idx.R.map.F + 2) idx.cell.ports.length
       (idx.R.map.F + 4 * idx.cell.ports.length)).Bounded
         (idx.child.map.F + 4 * idx.cell.ports.length) := by
-    rw [← h_2]; exact surfSide_bounded hL₁ (by omega)
+    rw [← h_2]; exact surfSide_bounded hL₁ (by wr_omega)
   have hb2 : (surfSide (idx.child.map.rimFold csL_1) (idx.child.map.F + 2) idx.cell.ports.length
       (idx.child.map.F + 4 * idx.cell.ports.length)).Bounded
         (idx.R.map.F + 4 * idx.cell.ports.length) := by
-    rw [← h_4]; exact surfSide_bounded hL₂ (by omega)
+    rw [← h_4]; exact surfSide_bounded hL₂ (by wr_omega)
   have hn1le := surfCount_le (fun u => surfMarkAt (idx.R.map.rimFold csL).toMap
     (idx.R.map.F + 2) idx.cell.ports.length u == 0) (idx.R.map.F + 4 * idx.cell.ports.length)
   have hn2le := surfCount_le (fun u => surfMarkAt (idx.child.map.rimFold csL_1).toMap
@@ -623,17 +623,21 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
       List.flatMap Cell.encode idx.B.cells ++ rest := ⟨_, hBdrop⟩
   have hK : idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length) + idx.R.words.length +
-      idx.B.encode.length < 2 ^ w := by omega
+      idx.B.encode.length < 2 ^ w := by
+    clear * - hcw hcost hRwl hBwl hFc g10; wr_omega
   have t6 : ∀ z, NodeMap.pasteInRN (idx.R.map.rimFold csL) (idx.child.map.rimFold csL_1)
-      ⟨_, hx₁⟩ ⟨_, hx₂⟩ z < 2 ^ w := fun z => (t5 z).trans_lt (by omega)
+      ⟨_, hx₁⟩ ⟨_, hx₂⟩ z < 2 ^ w := fun z => (t5 z).trans_lt (by clear * - hn1le hK; wr_omega)
   have hN : surfCount (fun u => surfMarkAt (idx.R.map.rimFold csL).toMap (idx.R.map.F + 2)
         idx.cell.ports.length u == 0) (idx.R.map.F + 4 * idx.cell.ports.length) +
       surfCount (fun u => surfMarkAt (idx.child.map.rimFold csL_1).toMap (idx.child.map.F + 2)
         idx.cell.ports.length u == 0) (idx.child.map.F + 4 * idx.cell.ports.length) +
       (idx.R.map.F + 4 * idx.cell.ports.length) + (idx.child.map.F + 4 * idx.cell.ports.length) <
-      2 ^ w := by omega
-  have hA1 : a1 + 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by omega
-  have hA2 : a2 + 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by omega
+      2 ^ w := by
+    clear * - hn1le hn2le hcw hcost hRwl hBwl hFc g10; wr_omega
+  have hA1 : a1 + 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by
+    clear * - ha1 hcw hcost hRwl hBwl hFc hmxb g10; wr_omega
+  have hA2 : a2 + 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by
+    clear * - ha1 ha2 hcw hcost hRwl hBwl hFc hmxb g10; wr_omega
   have hlen : 1 + 4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + 1 +
       (surfHostOut idx.R.cells idx.i₀ (NodeMap.pasteInLN (idx.R.map.rimFold csL) ⟨_, hx₁⟩)
@@ -642,11 +646,14 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
         (idx.child.map.rimFold csL_1) ⟨_, hx₁⟩ ⟨_, hx₂⟩) idx.B.cells.length).length ≤
       4 * (idx.R.map.F + 4 * idx.cell.ports.length +
         (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-        idx.B.encode.length + 2 := by omega
+        idx.B.encode.length + 2 := by
+    clear * - hHl hCl hRwl hBwl hFc; wr_omega
   have hO : out + (4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-      idx.B.encode.length + 2) < 2 ^ w := by omega
-  have hC : idx.R.cells.length + idx.B.cells.length < 2 ^ w := by omega
+      idx.B.encode.length + 2) < 2 ^ w := by
+    clear * - ha1 ha2 hout hcw hcost hRwl hBwl hFc hmxb g10; wr_omega
+  have hC : idx.R.cells.length + idx.B.cells.length < 2 ^ w := by
+    clear * - hfl1 hfl2 hRwl hBwl hcw hcost; wr_omega
   sep_step from (pcTailIdxOf idx csL csL_1 idx.cell.ports.length hx₁ hx₂
     (4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
@@ -661,6 +668,14 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   sep_step
   sep_step
   subst hk
+  have hW2 : out + (cellPasteWords idx csL csL_1).length ≤ out + 4 * (idx.R.map.F +
+      4 * idx.cell.ports.length + (idx.child.map.F + 4 * idx.cell.ports.length)) +
+      idx.R.words.length + idx.B.encode.length + 2 := by
+    clear * - hWl hlen; wr_omega
+  -- drop large hypotheses no longer needed before the final arithmetic steps
+  clear hwords hWl hlen hRex hBex hK hN hA1 hA2 hO hC t1 t2 t3 t4 t5 t6 hb1 hb2 hn1le hn2le
+    hHl hCl hx₁ hx₂ hc₁ hc₂ hL₁ hL₂ h_1 h_2 h_3 h_4 hRW hBW' hRdrop hBdrop hRv hBv
+    hnd' hpt2' hnd hpt2 hport hvE hface happ hBo hBapp hpre hce
   sep_apply (pc_side_block (idx.R.map.rimFold csL) (idx.R.map.F + 2) idx.cell.ports.length
     idx.R.map.F a1)
   sep_apply (pc_side_block (idx.child.map.rimFold csL_1) (idx.child.map.F + 2)
@@ -669,14 +684,11 @@ theorem pcPasteBack_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
     (D := tab (List.foldl max 0 idx.cell.ports + 2) (surfDictKey idx.cell.ports))
     (S1 := 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1)
     (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1)
-    (by simp only [tab, List.length_map, List.length_range]; omega) (by omega) (by omega))
+    (by simp only [tab, List.length_map, List.length_range]; wr_omega) (by wr_omega) (by wr_omega))
   sep_apply (surf_out_block out (cellPasteWords idx csL csL_1) _)
-  have hW2 : out + (cellPasteWords idx csL csL_1).length ≤ out + 4 * (idx.R.map.F +
-      4 * idx.cell.ports.length + (idx.child.map.F + 4 * idx.cell.ports.length)) +
-      idx.R.words.length + idx.B.encode.length + 2 := by omega
   have hW3 : out + 4 * (idx.R.map.F + 4 * idx.cell.ports.length + (idx.child.map.F +
       4 * idx.cell.ports.length)) + idx.R.words.length + idx.B.encode.length + 2 ≤
-      hp_1 + idx.cost 10000 := by omega
+      hp_1 + idx.cost 10000 := by wr_omega
   have hpc1 : pcPrepCost idx.R.map.F idx.cell.ports.length =
       2000 * idx.R.map.F + 2000 * idx.cell.ports.length + 2000 := rfl
   have hpc2 : pcPrepCost idx.child.map.F idx.cell.ports.length =
@@ -722,11 +734,11 @@ theorem pcPaste_meets {w : ℕ} {p : Program} {f locate maxp back : ℕ}
   have hRwl : idx.R.words.length = 1 + 4 * idx.R.map.F + 1 +
       (idx.R.cells.flatMap Cell.encode).length := by
     simp [SurfaceRendition.words, hRl]
-    omega
+    wr_omega
   have hBwl : idx.B.encode.length = 1 + 4 * idx.B.map.F + 2 +
       (idx.B.cells.flatMap Cell.encode).length + 1 := by
     simp [Rendition.encode, hBl]
-    omega
+    wr_omega
   have hFc : idx.child.map.F = idx.B.map.F := rfl
   have hcost : idx.cost 10000 = 10000 * (idx.R.words.length + idx.Z.length +
       idx.B.encode.length + idx.vEmb.length + idx.eEmb.length + idx.labBound + 1) := rfl
@@ -738,37 +750,37 @@ theorem pcPaste_meets {w : ℕ} {p : Program} {f locate maxp back : ℕ}
   obtain ⟨g1, g2, g3, g4, -, g6, -, -, -, g10⟩ := surf_cell_read hq
   clear hq
   sep_step
-  obtain rfl : f1 = idx.R.map.F := hf1.trans (surf_getElem_of_getD hRW.1 rfl (by omega))
+  obtain rfl : f1 = idx.R.map.F := hf1.trans (surf_getElem_of_getD hRW.1 rfl (by wr_omega))
   sep_step
   obtain rfl : nc1 = idx.R.cells.length :=
-    hnc1_1.trans (surf_getElem_of_getD hnc1 (by omega) (by omega))
+    hnc1_1.trans (surf_getElem_of_getD hnc1 (by wr_omega) (by wr_omega))
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2, idx.R.cells, idx.i₀)
   subst hq
   sep_step
-  obtain rfl : m = idx.cell.ports.length := hm.trans (surf_getElem_of_getD g1 rfl (by omega))
+  obtain rfl : m = idx.cell.ports.length := hm.trans (surf_getElem_of_getD g1 rfl (by wr_omega))
   sep_step
   obtain rfl : b = idx.cell.verts.length :=
-    hb.trans (surf_getElem_of_getD g2 (by omega) (by omega))
+    hb.trans (surf_getElem_of_getD g2 (by wr_omega) (by wr_omega))
   sep_step
   obtain rfl : c = idx.cell.edges.length :=
-    hc.trans (surf_getElem_of_getD g3 (by omega) (by omega))
+    hc.trans (surf_getElem_of_getD g3 (by wr_omega) (by wr_omega))
   sep_step
-  obtain rfl : f0 = idx.cell.face := hf0.trans (surf_getElem_of_getD g4 (by omega) (by omega))
+  obtain rfl : f0 = idx.cell.face := hf0.trans (surf_getElem_of_getD g4 (by wr_omega) (by wr_omega))
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2 +
     ((idx.R.cells.take idx.i₀).flatMap Cell.encode).length + 1, idx.cell.ports.length)
-  obtain rfl : rPtr = base := by omega
+  obtain rfl : rPtr = base := by wr_omega
   rw [g6] at hmx
   subst hmx
   sep_step
-  obtain rfl : f2 = idx.child.map.F := hf2.trans (surf_getElem_of_getD hBW.1 rfl (by omega))
+  obtain rfl : f2 = idx.child.map.F := hf2.trans (surf_getElem_of_getD hBW.1 rfl (by wr_omega))
   sep_step
-  obtain rfl : ou = idx.B.outer := hou_1.trans (surf_getElem_of_getD hou (by omega) (by omega))
+  obtain rfl : ou = idx.B.outer := hou_1.trans (surf_getElem_of_getD hou (by wr_omega) (by wr_omega))
   sep_step
   obtain rfl : nc2 = idx.B.cells.length :=
-    hnc2_1.trans (surf_getElem_of_getD hnc2 (by omega) (by omega))
+    hnc2_1.trans (surf_getElem_of_getD hnc2 (by wr_omega) (by wr_omega))
   sep_step from idx
   sep_step
-  all_goals omega
+  all_goals wr_omega
 
 /-! ### The module -/
 

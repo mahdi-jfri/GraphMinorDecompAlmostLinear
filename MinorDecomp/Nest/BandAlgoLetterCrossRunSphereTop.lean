@@ -128,11 +128,11 @@ public theorem lcRunSphereEndPtr_meets {w : ℕ} {p : Program} {fn : ℕ}
         (3 * n + 2) * nG + 2 * ((3 * n + 2) * mG) + nG + mG := by
     unfold lcRunSphereLevelsSpace; simp only [Nat.mul_assoc]
   rw [hSp] at hFit
-  set LSv := (3 * n + 2) * S
-  set Lnv := (3 * n + 2) * nG
-  set Lmv := (3 * n + 2) * mG
+  wr_set LSv := (3 * n + 2) * S
+  wr_set Lnv := (3 * n + 2) * nG
+  wr_set Lmv := (3 * n + 2) * mG
   have hLin : pLvlBuf + (278 * S + 172 + 2 * nG + 24 * LSv + 3 * (3 * n + 2) + 3 +
-      Lnv + 2 * Lmv + nG + mG) < 2 ^ w := by omega
+      Lnv + 2 * Lmv + nG + mG) < 2 ^ w := by wr_omega
   sep_step; subst hL
   sep_step; subst hLS
   sep_step; subst hLn
@@ -336,25 +336,25 @@ private theorem sphereTopAux_free_split (x : SphereTopAuxIn)
       Assn.free (sphereTopAuxLvlPtr x) x.lvlSpace *
       Assn.free (x.hp + sphereTopAuxTotSpace x) x.rem *
       Assn.free (x.hp + sphereTopAuxTotSpace x + x.rem) (x.sphSpace - sphereTopAuxTotSpace x) := by
-  set a1 := 3 * x.nG + 2 * x.mG + 8 * x.nVal
-  set a2 := 215 * x.S + 285
-  set a3 := 3430 * x.S + 2058
-  set a4 := x.lvlSpace
-  set a5 := x.sphSpace - sphereTopAuxTotSpace x
+  wr_set a1 := 3 * x.nG + 2 * x.mG + 8 * x.nVal
+  wr_set a2 := 215 * x.S + 285
+  wr_set a3 := 3430 * x.S + 2058
+  wr_set a4 := x.lvlSpace
+  wr_set a5 := x.sphSpace - sphereTopAuxTotSpace x
   have hsum : x.sphSpace + x.rem = 75 + (a1 + (a2 + (a3 + (a4 + (x.rem + a5))))) := by
-    dsimp only [a1, a2, a3, a4, a5]; unfold sphereTopAuxTotSpace at hSpLe ⊢; omega
+    dsimp only [a1, a2, a3, a4, a5]; unfold sphereTopAuxTotSpace at hSpLe ⊢; wr_omega
   rw [hsum, free_peel x.hp 75, free_peel (x.hp + 75) a1, free_peel (x.hp + 75 + a1) a2,
     free_peel (x.hp + 75 + a1 + a2) a3, free_peel (x.hp + 75 + a1 + a2 + a3) a4,
     free_peel (x.hp + 75 + a1 + a2 + a3 + a4) x.rem]
   have hp1 : x.hp + 75 = sphereTopAuxPrepPtr x := rfl
   have hp2 : x.hp + 75 + a1 = sphereTopAuxChordsPtr x := by
-    clear hSpLe hsum; dsimp only [a1]; unfold sphereTopAuxChordsPtr; omega
+    clear hSpLe hsum; dsimp only [a1]; unfold sphereTopAuxChordsPtr; wr_omega
   have hp3 : x.hp + 75 + a1 + a2 = sphereTopAuxMapPtr x := by
-    rw [hp2]; clear hSpLe hsum hp2; dsimp only [a2]; unfold sphereTopAuxMapPtr; omega
+    rw [hp2]; clear hSpLe hsum hp2; dsimp only [a2]; unfold sphereTopAuxMapPtr; wr_omega
   have hp4 : x.hp + 75 + a1 + a2 + a3 = sphereTopAuxLvlPtr x := by
-    rw [hp3]; clear hSpLe hsum hp3; dsimp only [a3]; unfold sphereTopAuxLvlPtr; omega
+    rw [hp3]; clear hSpLe hsum hp3; dsimp only [a3]; unfold sphereTopAuxLvlPtr; wr_omega
   have hp5 : x.hp + 75 + a1 + a2 + a3 + a4 = x.hp + sphereTopAuxTotSpace x := by
-    clear hSpLe hsum hp1 hp2 hp3 hp4; dsimp only [a1, a2, a3, a4]; unfold sphereTopAuxTotSpace; omega
+    clear hSpLe hsum hp1 hp2 hp3 hp4; dsimp only [a1, a2, a3, a4]; unfold sphereTopAuxTotSpace; wr_omega
   rw [hp5, hp4, hp3, hp2, hp1]
   simp only [mul_assoc]
 
@@ -385,7 +385,7 @@ private lemma ptr_bds_aux {hp n nG mG S lv M : ℕ}
     ch + 215 * S + 285 + (3430 * S + 2058) < M ∧
     mp + 3430 * S + 2058 < M ∧
     pa + 2692 * S + 1566 < M := by
-  dsimp only; omega
+  dsimp only; wr_omega
 
 private theorem lcRunSphereBodyAux_meets {w : ℕ} {p : Program}
     {fn endPtrP prepP chordsP mapP levelsP descP : ℕ} (x : SphereTopAuxIn)
@@ -409,9 +409,9 @@ private theorem lcRunSphereBodyAux_meets {w : ℕ} {p : Program}
     Meets w p fn ((sphereTopAuxBodySpec x).withCost fun _ _ => sphereTopAuxBodyCost x) := by
   have hTotFit : x.hp + 75 + (3 * x.nG + 2 * x.mG + 8 * x.nVal) + (215 * x.S + 285) +
       (3430 * x.S + 2058) + x.lvlSpace < 2 ^ w := by
-    unfold sphereTopAuxTotSpace at hSpLe; omega
+    unfold sphereTopAuxTotSpace at hSpLe; wr_omega
   have hLvlTot : sphereTopAuxLvlPtr x + x.lvlSpace = x.hp + sphereTopAuxTotSpace x := by
-    unfold sphereTopAuxLvlPtr sphereTopAuxMapPtr sphereTopAuxChordsPtr sphereTopAuxTotSpace; omega
+    unfold sphereTopAuxLvlPtr sphereTopAuxMapPtr sphereTopAuxChordsPtr sphereTopAuxTotSpace; wr_omega
   have hBPrep : x.hp + 75 = sphereTopAuxPrepPtr x := rfl
   have hBCh : sphereTopAuxPrepPtr x + 3 * x.nG + 2 * x.mG + 8 * x.nVal =
       sphereTopAuxChordsPtr x := rfl
@@ -475,7 +475,7 @@ private theorem lcRunSphereBodyAux_meets {w : ℕ} {p : Program}
     (PExtra := Assn.free (x.hp + sphereTopAuxTotSpace x + x.rem) (x.sphSpace - sphereTopAuxTotSpace x))
     (hL := by simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl)
     (hRepack := hRepack) (hExtra := Assn.noDebt_free _ _) ?_) ?_
-  · unfold lcRunSphereEndPtrCost; omega
+  · unfold lcRunSphereEndPtrCost; wr_omega
   refine Assn.mul_le_mul_of_le ?_ le_rfl
   exact le_trans (Assn.le_pure_mul
     (And.intro
@@ -490,9 +490,9 @@ private theorem lcRunSphereTopAux_meets {w : ℕ} {p : Program}
     (hCyl1 : 1 < x.cylEnc.length) (hCyl2 : 2 < x.cylEnc.length)
     (hCylS0 : x.s0 + 1 < x.cylEnc.length) (hCylS1 : x.s1 + 1 < x.cylEnc.length)
     (hCylAt1 : x.cylEnc[1]'hCyl1 = x.s0) (hCylAt2 : x.cylEnc[2]'hCyl2 = x.s1)
-    (hCylAtS0 : x.cylEnc[x.s0]'(by omega) = x.sVal)
+    (hCylAtS0 : x.cylEnc[x.s0]'(by wr_omega) = x.sVal)
     (hCylAtS01 : x.cylEnc[x.s0 + 1]'hCylS0 = x.KVal)
-    (hCylAtS1 : x.cylEnc[x.s1]'(by omega) = x.nG)
+    (hCylAtS1 : x.cylEnc[x.s1]'(by wr_omega) = x.nG)
     (hCylAtS11 : x.cylEnc[x.s1 + 1]'hCylS1 = x.mG)
     (hCr24 : 24 < x.cropDesc.length) (hCrAt24 : x.cropDesc[24]'hCr24 = x.pPcrop)
     (hPc0 : 0 < x.pCropEnc.length) (hPcAt0 : x.pCropEnc[0]'hPc0 = x.rVal)
@@ -554,25 +554,25 @@ private theorem sphereTop_ptr_eqs (hp n nG mG S : ℕ) :
   simp only [lcRunSphPrepPtr, lcRunSphChordsPtr, lcRunSphWorkPtr, lcRunSphMapPtr, lcRunSphLvlPtr,
     lcRunMapPasteOff, lcRunMapCellsOff, lcRunSphereChordsSpace, lcRunSphereChordsCopySpace,
     lcRunChordsWorkSpace, lcRunSphereMapSpace, lcRunSphereTotalSpace]
-  refine ⟨trivial, trivial, by omega, trivial, by omega, by omega, by omega, by omega, by omega,
-    trivial, by omega⟩
+  refine ⟨trivial, trivial, by wr_omega, trivial, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    trivial, by wr_omega⟩
 
 private lemma slt_of_tot {hp n nG mG S tot sp rem M : ℕ}
     (h1 : 75 + (3 * nG + 2 * mG + 8 * n) + (215 * S + 285) + (3430 * S + 2058) +
       lcRunSphereLevelsSpace (3 * n + 2) S nG mG = tot)
-    (h2 : tot ≤ sp) (h3 : hp + sp + rem < M) : S < M := by omega
+    (h2 : tot ≤ sp) (h3 : hp + sp + rem < M) : S < M := by wr_omega
 
 private lemma lvl_fit_of_tot {hp n nG mG S tot sp rem M : ℕ}
     (h1 : 75 + (3 * nG + 2 * mG + 8 * n) + (215 * S + 285) + (3430 * S + 2058) +
       lcRunSphereLevelsSpace (3 * n + 2) S nG mG = tot)
     (h2 : tot ≤ sp) (h3 : hp + sp + rem < M) :
     hp + 75 + 3 * nG + 2 * mG + 8 * n + 215 * S + 285 + 3430 * S + 2058 +
-      lcRunSphereLevelsSpace (3 * n + 2) S nG mG < M := by omega
+      lcRunSphereLevelsSpace (3 * n + 2) S nG mG < M := by wr_omega
 
 private lemma cost_with_body {c0 c1 c2 c3 c4 c5 cAll : ℕ}
     (h : c0 + c1 + c2 + c3 + c4 + c5 + 1000 ≤ cAll) :
     c0 + (lcRunSphereEndPtrCost + c1 + c2 + c3 + c4 + c5 + 200) + 100 ≤ cAll := by
-  unfold lcRunSphereEndPtrCost; omega
+  unfold lcRunSphereEndPtrCost; wr_omega
 
 private theorem sphereTop_prep_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (ptCr : LcRunCropPtrs) (ptRc : LcRunRectPtrs) (ptRf : LcRunRefinePtrs) :
@@ -698,22 +698,22 @@ public theorem lcRunSphere_meets_main {w : ℕ} {p : Program}
       (lcRunSphMapPtr hp idx.n idx.S.graph.n idx.S.graph.m (lcRunSphereSize idx st)) hF hEL
   obtain ⟨RDesc, hSplitDesc⟩ := lcRunSph_split_desc idx st ptCr ptRc ptRf hp hF hEL
   have hRepack := lcRunSph_repack_tabs idx st ptCr ptRc ptRf hp hF hEL
-  set nG := idx.S.graph.n
-  set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
-  set uPrep := lcRunSphPrepIn idx st ptCr ptRc ptRf
-  set uCh := lcRunSphChordsIn idx st ptCr ptRc ptRf hF.hMA_val.2.2 hF.hMR_val.2.2
-  set uMap := lcRunSphMapIn idx st ptCr ptRc ptRf hF.hMA_val.2.2 hF.hMR_val.2.2
-  set uLvl := lcRunSphLevelsIn idx st ptCr ptRc
-  set uDesc := lcRunSphDescBIn idx st ptRc hp hF.hMA_val.2.2 hF.hMR_val.2.2
-  set pPrep := lcRunSphPrepPtr hp
-  set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
-  set pDescBuf := pChBuf + 24 + 14 * S
-  set pWork := pDescBuf + 137
-  set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
-  set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
-  set ptSp := lcRunSphereBuildPtrs hp idx.n nG mG S
-  set chPtrs := lcRunChordsBuildPtrs
+  wr_set nG := idx.S.graph.n
+  wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
+  wr_set uPrep := lcRunSphPrepIn idx st ptCr ptRc ptRf
+  wr_set uCh := lcRunSphChordsIn idx st ptCr ptRc ptRf hF.hMA_val.2.2 hF.hMR_val.2.2
+  wr_set uMap := lcRunSphMapIn idx st ptCr ptRc ptRf hF.hMA_val.2.2 hF.hMR_val.2.2
+  wr_set uLvl := lcRunSphLevelsIn idx st ptCr ptRc
+  wr_set uDesc := lcRunSphDescBIn idx st ptRc hp hF.hMA_val.2.2 hF.hMR_val.2.2
+  wr_set pPrep := lcRunSphPrepPtr hp
+  wr_set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
+  wr_set pDescBuf := pChBuf + 24 + 14 * S
+  wr_set pWork := pDescBuf + 137
+  wr_set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
+  wr_set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
+  wr_set ptSp := lcRunSphereBuildPtrs hp idx.n nG mG S
+  wr_set chPtrs := lcRunChordsBuildPtrs
     ptCr.pOmG ptRc.pInX ptRc.pInY ptRc.pInR ptRc.pInL
     ptRf.pAT0 ptRf.pAT1 ptRf.pAT2 ptRf.pALb ptRf.pChordA
     ptRf.pRT0 ptRf.pRT1 ptRf.pRT2 ptRf.pRLb ptRf.pChordR

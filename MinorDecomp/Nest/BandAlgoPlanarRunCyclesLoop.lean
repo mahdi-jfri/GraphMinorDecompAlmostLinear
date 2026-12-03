@@ -123,7 +123,7 @@ private theorem lpRunCycLoop_free_split (b c k N : ℕ) (hk : k < N) :
       Assn.free (b + k * (27 * c)) (27 * c) *
         Assn.free (b + (k + 1) * (27 * c)) ((N - (k + 1)) * (27 * c)) := by
   rw [show (N - k) * (27 * c) = 27 * c + (N - (k + 1)) * (27 * c) by
-    rw [show N - k = (N - (k + 1)) + 1 by omega]; ring, Assn.free_add',
+    rw [show N - k = (N - (k + 1)) + 1 by wr_omega]; ring, Assn.free_add',
     show b + k * (27 * c) + 27 * c = b + (k + 1) * (27 * c) by ring]
 
 set_option maxHeartbeats 2000000 in
@@ -148,7 +148,7 @@ public theorem lpRunCyclesLoop_meets {w : ℕ} {p : Program} {fn levelP : ℕ}
         pD2E pD2EO pG2 pG2O (y.x.lvV 0 k) (y.x.lvE 0 k) (y.x.lvG 0 k) (y.x.lvV 1 k)
         (y.x.lvE 1 k) (y.x.lvG 1 k),
       Assn.free (b + k * (27 * y.cap)) ((y.x.nLev - k) * (27 * y.cap))]⟩) with z0
-  · have hk : i < y.x.nLev := by omega
+  · have hk : i < y.x.nLev := by wr_omega
     obtain ⟨hok, hfit⟩ := hlev i hk
     have hc7 : 7 ≤ y.cap := hok.hg.hrrR.hcap
     have h27 : i * (27 * y.cap) + 27 * y.cap ≤ y.x.nLev * (27 * y.cap) := by

@@ -185,25 +185,25 @@ theorem mult_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges :
       | zero => intro _; rw [csrSumLenGe2_zero, hCSR.2.1]
       | succ m ih =>
         intro hm
-        rw [csrSumLenGe2_succ, ite_eq_left (hparts m (by omega)).1, ih (by omega),
-          csrSlice_length hCSR (by omega)]
-        have hle := hCSR.2.2.2 m (by omega); omega
+        rw [csrSumLenGe2_succ, ite_eq_left (hparts m (by wr_omega)).1, ih (by wr_omega),
+          csrSlice_length hCSR (by wr_omega)]
+        have hle := hCSR.2.2.2 m (by wr_omega); wr_omega
     rw [hrec numParts le_rfl, hCSR.2.2.1]
   rw [hcnt_eq, hsum_eq]
   -- Pick one witness copy `eCopy i` for each part `i < numParts`; they are distinct and outside `edges`.
   by_cases hnp0 : numParts = 0
   · subst hnp0
     have hlen0 : edges.length = 0 := by rw [← hCSR.2.2.1, hCSR.2.1]
-    omega
+    wr_omega
   · by_cases hnp1 : numParts = 1
     · subst hnp1
-      obtain ⟨hge2, X, hXk, hXall, e', he'lt, he'not, he'X⟩ := hparts 0 (by omega)
+      obtain ⟨hge2, X, hXk, hXall, e', he'lt, he'not, he'X⟩ := hparts 0 (by wr_omega)
       -- Since `|X| < k ≤ |V(H)|`, some vertex `v ∈ H.verts \ X` exists, hence an edge `eStar` with `H.inc eStar ≠ X`.
       have hex_v : ∃ v ∈ H.verts, v ∉ X := by
         by_contra hall
         push Not at hall
         have hle := Finset.card_le_card hall
-        omega
+        wr_omega
       obtain ⟨v, hvH, hvNot⟩ := hex_v
       obtain ⟨eStar, heStarH, hvStar⟩ := HGraph.mem_verts.mp hvH
       have heStar_lt : eStar < d := by rw [hH_edges, Finset.mem_range] at heStarH; exact heStarH
@@ -224,7 +224,7 @@ theorem mult_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges :
       rw [Finset.card_insert_of_notMem (by simp [heStar_ne', heStar_not]),
         Finset.card_insert_of_notMem (by simp [he'not]),
         List.toFinset_card_of_nodup hEnd, Finset.card_range] at hcard
-      omega
+      wr_omega
     · -- `numParts ≥ 2`: `numParts` distinct copies outside `edges` give `edges.length + numParts ≤ d`,
       -- so `edges.length - numParts + 3 ≤ edges.length + numParts ≤ d`!
       have hcopies : ∃ f : ℕ → ℕ,
@@ -236,8 +236,8 @@ theorem mult_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges :
         · intro i hi j hj heq
           simp only [hi, hj, ↓reduceDIte] at heq
           by_contra hne
-          have h1ne : 0 < (csrSlice off edges i).length := by have := (hparts i hi).1; omega
-          have h2ne : 0 < (csrSlice off edges j).length := by have := (hparts j hj).1; omega
+          have h1ne : 0 < (csrSlice off edges i).length := by have := (hparts i hi).1; wr_omega
+          have h2ne : 0 < (csrSlice off edges j).length := by have := (hparts j hj).1; wr_omega
           have he1 : (csrSlice off edges i)[0]'h1ne ∈ csrSlice off edges i := List.getElem_mem h1ne
           have he2 : (csrSlice off edges j)[0]'h2ne ∈ csrSlice off edges j := List.getElem_mem h2ne
           have h1X := hXall i hi _ he1
@@ -260,7 +260,7 @@ theorem mult_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges :
         Finset.card_image_of_injOn (fun a ha b hb h =>
           hf_inj a (Finset.mem_range.mp ha) b (Finset.mem_range.mp hb) h),
         Finset.card_range, List.toFinset_card_of_nodup hEnd, Finset.card_range] at hcard
-      omega
+      wr_omega
 
 /-! ## `SplitChain` correctness for Lemma 13.10 -/
 
@@ -320,7 +320,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
   have hV1_eq : hV1_raw = hV1 := Subsingleton.elim _ _
   subst hV1_eq
   have h0_ne_nN : 0 ≠ S.nodeNext := by
-    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; omega
+    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; wr_omega
   have ht0_act1 : 0 < S₁.capN ∧ S₁.nActive.getD 0 0 = 1 ∧ S₁.nIsLeaf.getD 0 0 = 0 :=
     ⟨hSp.capN_eq.symm ▸ hinv.t0_act.1,
      by rw [hSp.nActive_other 0 h0_ne_nN]; exact hinv.t0_act.2.1,
@@ -339,7 +339,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
   have hC_nbrs_card : C_nbrs.card = C.length := by
     rw [card_image_of_injOn (φ0.injE.mono (fun e he => hCsub e (List.mem_toFinset.mp he))),
       List.toFinset_card_of_nodup hCnd]
-  have hC_nbrs_ne : C_nbrs.Nonempty := Finset.card_pos.mp (by omega)
+  have hC_nbrs_ne : C_nbrs.Nonempty := Finset.card_pos.mp (by wr_omega)
   have hC_nbrs_inc : ∀ s ∈ C_nbrs, (hV0.toSBD.torso t0).inc s = X := by
     intro s hs
     obtain ⟨e, he, rfl⟩ := mem_image.mp hs
@@ -374,7 +374,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
   -- `hIsoC : HGraphIso ((hV0.toSBD.torso t0).contractSet ((hV0.toSBD.torso t0).compl C_nbrs)) (hV1.toSBD.torso tCN1) id gC`
   -- Prove `C_nbrs` is a multiplicity-1-violator in `T0` with remaining copy `fE0 eCopy` (for Lemma 13.9).
   have hviol : (hV0.toSBD.torso t0).IsMultViolator (C.length - 1) C_nbrs :=
-    ⟨hC_nbrs_sub, hC_nbrs_card.trans (by omega), fun e₁ h1 e₂ h2 => (hC_nbrs_inc e₁ h1).trans (hC_nbrs_inc e₂ h2).symm⟩
+    ⟨hC_nbrs_sub, hC_nbrs_card.trans (by wr_omega), fun e₁ h1 e₂ h2 => (hC_nbrs_inc e₁ h1).trans (hC_nbrs_inc e₂ h2).symm⟩
   have hcopy139 : ∃ e' ∈ (hV0.toSBD.torso t0).compl C_nbrs,
       ∀ e ∈ C_nbrs, (hV0.toSBD.torso t0).inc e' = (hV0.toSBD.torso t0).inc e :=
     ⟨fE0 eCopy, heCopy_nbr_compl, fun e he => heCopy_nbr_inc.trans (hC_nbrs_inc e he).symm⟩
@@ -413,13 +413,13 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
   · -- `root_noSmall`
     intro p hp hnoS
     rw [← htN1_eq]
-    have h1 := (no_chips_contractSet_of_isMultViolator_with_copy hinv.root_normal hp (by omega : 1 ≤ C.length - 1)
+    have h1 := (no_chips_contractSet_of_isMultViolator_with_copy hinv.root_normal hp (by wr_omega : 1 ≤ C.length - 1)
       hviol hcopy139).1 (hinv.root_noSmall p hp hnoS)
     exact (hIsoR.no_smallChip_iff).mpr h1
   · -- `root_noBig`
     intro p hp hnoB
     rw [← htN1_eq]
-    have h1 := (no_chips_contractSet_of_isMultViolator_with_copy hinv.root_normal hp (by omega : 1 ≤ C.length - 1)
+    have h1 := (no_chips_contractSet_of_isMultViolator_with_copy hinv.root_normal hp (by wr_omega : 1 ≤ C.length - 1)
       hviol hcopy139).2 (hinv.root_noBig p hp hnoB)
     exact (hIsoR.no_bigChip_iff).mpr h1
   · -- `root_tubr`
@@ -432,7 +432,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
     obtain ⟨hnd, hge2, hsub, X', hX'k, hX'all, e', he'T, he'not, he'X'⟩ :=
       hinv.parts_ok (i + 1) (Nat.succ_lt_succ hi)
     have hdisj_i : Disjoint C.toFinset (Cs[i]'hi).toFinset :=
-      hinv.parts_disj 0 (Nat.zero_lt_succ _) (i + 1) (Nat.succ_lt_succ hi) (by omega)
+      hinv.parts_disj 0 (Nat.zero_lt_succ _) (i + 1) (Nat.succ_lt_succ hi) (by wr_omega)
     have he'_notC : e' ∉ C := he'not C List.mem_cons_self
     refine ⟨hnd, hge2, fun e he => (hunsplit_inc e (hsub e he) (fun hm =>
       Finset.disjoint_left.mp hdisj_i (List.mem_toFinset.mpr hm) (List.mem_toFinset.mpr he))).1,
@@ -444,7 +444,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
     exact (hunsplit_inc e (hsub e he) heNotC).2.trans (hX'all e he)
   · -- `parts_disj`
     intro i hi j hj hne
-    exact hinv.parts_disj (i + 1) (Nat.succ_lt_succ hi) (j + 1) (Nat.succ_lt_succ hj) (by omega)
+    exact hinv.parts_disj (i + 1) (Nat.succ_lt_succ hi) (j + 1) (Nat.succ_lt_succ hj) (by wr_omega)
   · -- `mult_bound`
     intro Y
     rw [← htN1_eq]
@@ -471,19 +471,19 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
         hcc_c.1.trans (congrArg (fun n => (hV0.toSBD.torso t0).classCount Y - n + 1) hC_nbrs_card)
       rcases hinv.mult_bound Y with hle2 | ⟨i, hi, hiall, hile⟩
       · left; change (hV0.toSBD.torso t0).classCount Y ≤ 2 at hle2
-        exact hcc_eq1.symm ▸ (by omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ 2)
+        exact hcc_eq1.symm ▸ (by wr_omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ 2)
       · cases i with
         | zero =>
           left; change (hV0.toSBD.torso t0).classCount Y ≤ C.length + 1 at hile
-          exact hcc_eq1.symm ▸ (by omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ 2)
+          exact hcc_eq1.symm ▸ (by wr_omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ 2)
         | succ j =>
           right
           have hj : j < Cs.length := Nat.lt_of_succ_lt_succ hi
           change (hV0.toSBD.torso t0).classCount Y ≤ (Cs[j]'hj).length + 1 at hile
           have hdisj_j : Disjoint C.toFinset (Cs[j]'hj).toFinset :=
-            hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) hi (by omega)
+            hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) hi (by wr_omega)
           refine ⟨j, hj, fun e he => ?_,
-            hcc_eq1.symm ▸ (by omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ (Cs[j]'hj).length + 1)⟩
+            hcc_eq1.symm ▸ (by wr_omega : (hV0.toSBD.torso t0).classCount Y - C.length + 1 ≤ (Cs[j]'hj).length + 1)⟩
           have heNotC : e ∉ C := fun hm =>
             Finset.disjoint_left.mp hdisj_j (List.mem_toFinset.mpr hm) (List.mem_toFinset.mpr he)
           have heT := (hinv.parts_ok (j + 1) hi).2.2.1 e he
@@ -495,7 +495,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
         exact hcc_eq2.symm ▸ hle2
       · cases i with
         | zero =>
-          have h0_lt : 0 < C.length := by omega
+          have h0_lt : 0 < C.length := by wr_omega
           have he0 := List.getElem_mem h0_lt
           exact (hYX ((hiall _ he0).symm.trans (hCX _ he0))).elim
         | succ j =>
@@ -503,7 +503,7 @@ private lemma multChainInv_step {G : HGraph ℕ ℕ} {k : ℕ} {S S₁ : SBDStat
           have hj : j < Cs.length := Nat.lt_of_succ_lt_succ hi
           change (hV0.toSBD.torso t0).classCount Y ≤ (Cs[j]'hj).length + 1 at hile
           have hdisj_j : Disjoint C.toFinset (Cs[j]'hj).toFinset :=
-            hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) hi (by omega)
+            hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) hi (by wr_omega)
           refine ⟨j, hj, fun e he => ?_, hcc_eq2.symm ▸ hile⟩
           have heNotC : e ∉ C := fun hm =>
             Finset.disjoint_left.mp hdisj_j (List.mem_toFinset.mpr hm) (List.mem_toFinset.mpr he)
@@ -557,7 +557,7 @@ theorem multSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
          (Gc.IsTangleUnbreakable k → (hVA'.valid.toSBD.torso z).IsTangleUnbreakable k))) := by
   classical
   obtain ⟨hVA0, hdeg2_iff, hno_int_sep, hIsoTriv⟩ := trivSBDInv_validAdh hTriv
-  set Cs := csrBigParts off edges numParts
+  wr_set Cs := csrBigParts off edges numParts
   have hCs_eq : Cs = (List.range numParts).map (csrSlice off edges) := by
     unfold Cs csrBigParts
     have hflt : (List.range numParts).filter (fun j => decide (2 ≤ (csrSlice off edges j).length)) =
@@ -570,7 +570,7 @@ theorem multSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
     have hi' : i < numParts := hCs_len ▸ hi
     simp only [hCs_eq, List.getElem_map, List.getElem_range]
   have ht0_act : 0 < St0.capN ∧ St0.nActive.getD 0 0 = 1 ∧ St0.nIsLeaf.getD 0 0 = 0 := by
-    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; omega
+    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; wr_omega
     refine ⟨h0lt, ?_, ?_⟩
     · rw [hTriv.nActive_eq 0 h0lt]; simp
     · rw [hTriv.nIsLeaf_eq 0 (Nat.zero_le _)]; simp
@@ -681,7 +681,7 @@ theorem multSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
     rw [HGraph.multiplicity_le_iff_classCount]
     intro Y
     rcases hfin.mult_bound Y with hle2 | ⟨_, hi, _, _⟩
-    · omega
+    · wr_omega
     · simp at hi
   · exact Or.inl (hfin.other_lt z hz hz0)
 

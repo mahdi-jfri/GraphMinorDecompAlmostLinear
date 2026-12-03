@@ -170,14 +170,14 @@ lemma lhRunSphChordRailsAssn_le_block (x : LhRunSphChordCopyRailsInput) (pBuf : 
   unfold lhRunSphChordRailsUsed lhRunSphChordRails4 at hCap
   unfold lhRunSphChordRailsAssn lhRunSphChordRailsUsed lhRunSphChordRails4
   dsimp only at hCap ⊢
-  set r0 := x.rails0.getD x.aS ⟨[], []⟩
-  set r1 := (x.rails0.getD x.bS ⟨[], []⟩).reverse
-  set r2 := x.rails1.getD x.aS ⟨[], []⟩
-  set r3 := (x.rails1.getD x.bS ⟨[], []⟩).reverse
-  set u0 := r0.verts.length + r0.edges.length
-  set u1 := r1.verts.length + r1.edges.length
-  set u2 := r2.verts.length + r2.edges.length
-  set u3 := r3.verts.length + r3.edges.length
+  wr_set r0 := x.rails0.getD x.aS ⟨[], []⟩
+  wr_set r1 := (x.rails0.getD x.bS ⟨[], []⟩).reverse
+  wr_set r2 := x.rails1.getD x.aS ⟨[], []⟩
+  wr_set r3 := (x.rails1.getD x.bS ⟨[], []⟩).reverse
+  wr_set u0 := r0.verts.length + r0.edges.length
+  wr_set u1 := r1.verts.length + r1.edges.length
+  wr_set u2 := r2.verts.length + r2.edges.length
+  wr_set u3 := r3.verts.length + r3.edges.length
   have hb0 : Assn.list pBuf r0.verts * Assn.list (pBuf + r0.verts.length) r0.edges ≤
       Assn.block pBuf u0 :=
     (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block rfl)).trans
@@ -230,18 +230,18 @@ theorem lhRunSphChordCopyRails_meets {w : ℕ} {p : Program} {fn copyRail1P : �
   rcases x with ⟨rails0, rails1, aS, bS, cap⟩
   rcases hV with ⟨ha0, hb0, ha1, hb1, hE0, hE1, hE2, hE3, hCap, hpR0, hpR1, hpO, hpB, hw2⟩
   dsimp only [lhRunSphChordCopyRailsCost, lhRunSphChordRailsUsed, lhRunSphChordRails4] at *
-  set r0 := rails0.getD aS ⟨[], []⟩ with hr0
-  set r1 := (rails0.getD bS ⟨[], []⟩).reverse with hr1
-  set r2 := rails1.getD aS ⟨[], []⟩ with hr2
-  set r3 := (rails1.getD bS ⟨[], []⟩).reverse with hr3
+  wr_set r0 := rails0.getD aS ⟨[], []⟩ with hr0
+  wr_set r1 := (rails0.getD bS ⟨[], []⟩).reverse with hr1
+  wr_set r2 := rails1.getD aS ⟨[], []⟩ with hr2
+  wr_set r3 := (rails1.getD bS ⟨[], []⟩).reverse with hr3
   have hr1V : r1.verts.length = (rails0.getD bS ⟨[], []⟩).verts.length := List.length_reverse
   have hr1E : r1.edges.length = (rails0.getD bS ⟨[], []⟩).edges.length := List.length_reverse
   have hr3V : r3.verts.length = (rails1.getD bS ⟨[], []⟩).verts.length := List.length_reverse
   have hr3E : r3.edges.length = (rails1.getD bS ⟨[], []⟩).edges.length := List.length_reverse
-  set u0 := r0.verts.length + r0.edges.length
-  set u1 := r1.verts.length + r1.edges.length
-  set u2 := r2.verts.length + r2.edges.length
-  set u3 := r3.verts.length + r3.edges.length
+  wr_set u0 := r0.verts.length + r0.edges.length
+  wr_set u1 := r1.verts.length + r1.edges.length
+  wr_set u2 := r2.verts.length + r2.edges.length
+  wr_set u3 := r3.verts.length + r3.edges.length
   sep_apply free12_split_cr pOut12
   -- Call 1: rails0[aS], rev = 0
   sep_step from (⟨rails0, aS, 0, cap⟩ : LhRunSphChordCopyRail1Input)
@@ -249,7 +249,7 @@ theorem lhRunSphChordCopyRails_meets {w : ℕ} {p : Program} {fn copyRail1P : �
   simp only [↓reduceIte, ← hr0] at *
   rw [hl0]
   sep_step; sep_step; sep_step; sep_step
-  have hpos1 : pos1 = pBuf + u0 := by omega
+  have hpos1 : pos1 = pBuf + u0 := by wr_omega
   rw [hpos1]
   -- Call 2: rails0[bS], rev = 1
   sep_step from (⟨rails0, bS, 1, cap - u0⟩ : LhRunSphChordCopyRail1Input)
@@ -257,7 +257,7 @@ theorem lhRunSphChordCopyRails_meets {w : ℕ} {p : Program} {fn copyRail1P : �
   simp only [one_ne_zero, ↓reduceIte, ← hr1] at *
   rw [hl1]
   sep_step; sep_step; sep_step; sep_step
-  have hpos2 : pos2 = pBuf + u0 + u1 := by omega
+  have hpos2 : pos2 = pBuf + u0 + u1 := by wr_omega
   rw [hpos2]
   -- Call 3: rails1[aS], rev = 0
   sep_step from (⟨rails1, aS, 0, cap - u0 - u1⟩ : LhRunSphChordCopyRail1Input)
@@ -265,7 +265,7 @@ theorem lhRunSphChordCopyRails_meets {w : ℕ} {p : Program} {fn copyRail1P : �
   simp only [↓reduceIte, ← hr2] at *
   rw [hl2]
   sep_step; sep_step; sep_step; sep_step
-  have hpos3 : pos3 = pBuf + u0 + u1 + u2 := by omega
+  have hpos3 : pos3 = pBuf + u0 + u1 + u2 := by wr_omega
   rw [hpos3]
   -- Call 4: rails1[bS], rev = 1
   sep_step from (⟨rails1, bS, 1, cap - u0 - u1 - u2⟩ : LhRunSphChordCopyRail1Input)
@@ -279,16 +279,16 @@ theorem lhRunSphChordCopyRails_meets {w : ℕ} {p : Program} {fn copyRail1P : �
     (pBuf + u0 + u1 + u2) r3.verts.length (pBuf + u0 + u1 + u2 + r3.verts.length)
   have hfreeEq : Assn.free (pBuf + u0 + u1 + u2 + u3) (cap - u0 - u1 - u2 - u3) =
       Assn.free (pBuf + (u0 + u1 + u2 + u3)) (cap - (u0 + u1 + u2 + u3)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   sep_apply hfreeEq
   refine SE.ret (v := pBuf + (u0 + u1 + u2 + u3)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pRails0, pRails1, pOut12, pBuf
   dsimp only [lhRunSphChordRailsMeta12, lhRunSphChordRailsAssn, lhRunSphChordRailsUsed,
     lhRunSphChordRails4]
   sep_entail
   all_goals dsimp only [lhRunSphChordCopyRail1Cost, u0, u1, u2, u3, r0, r2] at *
-  all_goals omega
+  all_goals wr_omega
 
 end
 

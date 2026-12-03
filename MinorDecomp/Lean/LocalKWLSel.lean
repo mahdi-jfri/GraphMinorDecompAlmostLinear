@@ -54,7 +54,7 @@ lemma kwSelN_nodup {B D : List ℕ} {t n : ℕ} (hB : B.Nodup) (hn : n ≤ B.len
   unfold kwSelN
   refine List.Nodup.map_on (fun i hi j hj hij => ?_) (List.nodup_range.filter _)
   simp only [List.mem_filter, List.mem_range] at hi hj
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hij
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hij
   exact (List.Nodup.getElem_inj_iff hB).mp hij
 
 /-- **Every pair `X ⊆ Z ⊆ bd(A)` is a guess.** -/
@@ -65,7 +65,7 @@ lemma kwSel_guess {bdl : List ℕ} {X Z : Finset ℕ} (hXZ : X ⊆ Z)
   refine ⟨bdl.map fun v => if v ∈ X then 2 else if v ∈ Z then 1 else 0, by simp, ?_, ?_, ?_⟩
   · intro x hx
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp hx
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · ext v
     rw [List.mem_toFinset, kwSelL, mem_kwSelN, List.length_map]
     constructor
@@ -74,12 +74,12 @@ lemma kwSel_guess {bdl : List ℕ} {X Z : Finset ℕ} (hXZ : X ⊆ Z)
       rw [List.getD_eq_getElem _ _ hi]
       by_contra hc
       simp only [hc, ↓reduceIte] at hd
-      split_ifs at hd <;> omega
+      split_ifs at hd <;> wr_omega
     · intro hv
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (List.mem_toFinset.mp (hZ (hXZ hv)))
       refine ⟨i, hi, ?_, List.getD_eq_getElem _ _ hi⟩
       rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map]
-      simp only [hv, ↓reduceIte]; omega
+      simp only [hv, ↓reduceIte]; wr_omega
   · ext v
     rw [List.mem_toFinset, kwSelL, mem_kwSelN, List.length_map]
     constructor
@@ -90,12 +90,12 @@ lemma kwSel_guess {bdl : List ℕ} {X Z : Finset ℕ} (hXZ : X ⊆ Z)
       · exact hXZ hx
       · by_contra hc
         simp only [hx, hc, ↓reduceIte] at hd
-        omega
+        wr_omega
     · intro hv
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (List.mem_toFinset.mp (hZ hv))
       refine ⟨i, hi, ?_, List.getD_eq_getElem _ _ hi⟩
       rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 /-- Writing one more entry after the list `L`. -/
 private lemma kw_set_end {L O : List ℕ} (h : L.length < O.length) (x : ℕ) :
@@ -137,16 +137,16 @@ theorem kwSel_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some k
       [Assn.list bP B, Assn.list dP D,
         Assn.list oP (kwSelN B D t i ++ O.drop (kwSelN B D t i).length)]⟩) with ⟨d₀, b₀⟩
   · have hc := length_kwSelN_le B D t i
-    have hdi : D[i] < 3 := hD _ (List.getElem_mem (by omega))
-    have hgd : D.getD i 0 = D[i] := List.getD_eq_getElem _ _ (by omega)
-    have hgb : B.getD i 0 = B[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hdi : D[i] < 3 := hD _ (List.getElem_mem (by wr_omega))
+    have hgd : D.getD i 0 = D[i] := List.getD_eq_getElem _ _ (by wr_omega)
+    have hgb : B.getD i 0 = B[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     sep_step
     sep_step
-    · have ht : t ≤ D.getD i 0 := by rw [hgd]; omega
+    · have ht : t ≤ D.getD i 0 := by rw [hgd]; wr_omega
       have hlen1 : (kwSelN B D t (i + 1)).length = (kwSelN B D t i).length + 1 := by
         rw [kwSelN_succ]; simp only [ht, ↓reduceIte, List.length_append, List.length_singleton]
       sep_step
-      have hset := kw_set_end (L := kwSelN B D t i) (O := O) (by omega) (B.getD i 0)
+      have hset := kw_set_end (L := kwSelN B D t i) (O := O) (by wr_omega) (B.getD i 0)
       rw [hgb] at hset
       sep_step
       rw [hset]
@@ -155,7 +155,7 @@ theorem kwSel_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some k
       simp only [ht, ↓reduceIte]
       rw [hgb]
       all_goals simp
-    · have ht : ¬ t ≤ D.getD i 0 := by rw [hgd]; omega
+    · have ht : ¬ t ≤ D.getD i 0 := by rw [hgd]; wr_omega
       have hlen1 : (kwSelN B D t (i + 1)).length = (kwSelN B D t i).length := by
         rw [kwSelN_succ]; simp only [ht, ↓reduceIte, List.append_nil]
       sep_step

@@ -68,12 +68,12 @@ private theorem lift_markList_meets_30' {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨xs, A, val⟩ with hbound hfitL hfitA hval hw1
   have hlen_enc : (encList xs).length = xs.length + 1 := by simp [encList]
   sep_step
-  have hlen0 : (encList xs)[0]'(by omega) = xs.length := rfl
+  have hlen0 : (encList xs)[0]'(by wr_omega) = xs.length := rfl
   rw [hlen0] at hlen; subst hlen
   sep_for fun i => ⟨[pList, arr, val, xs.length, i, 0], i ≤ xs.length,
       18 * (xs.length - i) + 5,
       [Assn.list pList (encList xs), Assn.list arr (markListFun (xs.take i) val A)]⟩
-  · have hget : (encList xs)[i + 1]'(by omega) = xs[i]'hhi := by simp [encList]
+  · have hget : (encList xs)[i + 1]'(by wr_omega) = xs[i]'hhi := by simp [encList]
     have hx_lt : xs[i]'hhi < (markListFun (xs.take i) val A).length := by
       rw [markListFun_length]; exact hbound _ (List.getElem_mem hhi)
     sep_step; rw [hget] at hx; subst hx; rw [markListFun_take_succ hhi]; sep_run
@@ -785,15 +785,15 @@ theorem cylinderContract_of_contracts
       sep_enter ⟨u, S, r⟩ with hu _ _ _ hhFit
       have hge := (cyl_miss_budget_bounds (C_lean := C_lean) (C'_lean := C'_lean) (C_disk := C_disk)
         (m_rm := m_rm) (T_m := T_m) (T_rm := T_rm) (T_rim := T_rim) (N := S.size) hu).2.2.2.2.2.2
-      omega
+      wr_omega
     · have hp_proc := hpMain.get (n := "cyl_fits")
         (b := fun idx => cylFits (idx ("ln_" ++ fitsLean)) (idx "cyl_fitsRmLoop") (idx "cyl_fitsTail"))
         (by simp [cylMainMod])
       sep_enter ⟨u, N, r⟩ with hfit
       have hge : 2 ≤ fitsSpace (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm) u N := by
         unfold fitsSpace
-        exact le_trans (by omega) (Nat.le_self_pow (by omega) (u + N + 2))
-      omega
+        exact le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) (u + N + 2))
+      wr_omega
 
 end
 

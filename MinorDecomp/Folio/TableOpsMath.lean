@@ -54,14 +54,14 @@ theorem RowSpec.toConcreteRow_isValid {a d : ℕ} (spec : RowSpec a d) :
     exact ⟨Nat.lt_trans hlt.1 hlt.2, hlt.2⟩
   · intro e he
     have hlt := spec.rEdges_lt e he
-    omega
+    wr_omega
   · refine List.Nodup.map_on ?_ spec.rEdges_nd
     intro e1 he1 e2 he2 hsym
     have h1 := spec.rEdges_lt e1 he1
     have h2 := spec.rEdges_lt e2 he2
     rcases Sym2.eq_iff.mp hsym with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact Prod.ext ha hb
-    · omega
+    · wr_omega
   · simp [RowSpec.toConcreteRow, spec.constituents_len]
   · intro u hu
     have hlt : u < spec.constituents.length := by rw [spec.constituents_len]; exact hu
@@ -95,10 +95,10 @@ def RowSpec.toConcreteRow_toRow_iso {a d : ℕ} (spec : RowSpec a d) {X : List �
       (spec.toConcreteRow.toRow X hnd (hlen.symm ▸ spec.toConcreteRow_isValid))
       (spec.toRow (X := X.toFinset) (fun i => X.getD i.1 0)
         (fun i => by
-          rw [List.mem_toFinset, List.getD_eq_getElem X 0 (by omega)]
-          exact List.getElem_mem (by omega))
+          rw [List.mem_toFinset, List.getD_eq_getElem X 0 (by wr_omega)]
+          exact List.getElem_mem (by wr_omega))
         (fun i j hij => Fin.ext (injOn_getD_of_nodup hnd
-          (Finset.mem_range.mpr (by omega)) (Finset.mem_range.mpr (by omega)) hij))) where
+          (Finset.mem_range.mpr (by wr_omega)) (Finset.mem_range.mpr (by wr_omega)) hij))) where
   toGraphIso :=
     { toEquiv := Equiv.refl (Fin spec.rN)
       map_rel_iff' := by
@@ -108,19 +108,19 @@ def RowSpec.toConcreteRow_toRow_iso {a d : ℕ} (spec : RowSpec a d) {X : List �
         constructor
         · intro hmem
           have hlt := spec.rEdges_lt _ hmem
-          have hne : u.1 ≠ v.1 := by omega
+          have hne : u.1 ≠ v.1 := by wr_omega
           refine ⟨hne, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
           by_cases huv : u.1 ≤ v.1
           · exact Or.inl ⟨min_eq_left huv, max_eq_right huv⟩
-          · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+          · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
         · rintro ⟨hne, e, he, hj⟩
           have hlt := spec.rEdges_lt e he
           have heq : (min u.1 v.1, max u.1 v.1) = e := by
             rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-            · exact Prod.ext (by rw [← h1, ← h2]; exact min_eq_left (by omega))
-                (by rw [← h1, ← h2]; exact max_eq_right (by omega))
-            · exact Prod.ext (by rw [← h1, ← h2]; exact min_eq_right (by omega))
-                (by rw [← h1, ← h2]; exact max_eq_left (by omega))
+            · exact Prod.ext (by rw [← h1, ← h2]; exact min_eq_left (by wr_omega))
+                (by rw [← h1, ← h2]; exact max_eq_right (by wr_omega))
+            · exact Prod.ext (by rw [← h1, ← h2]; exact min_eq_right (by wr_omega))
+                (by rw [← h1, ← h2]; exact max_eq_left (by wr_omega))
           exact heq.symm ▸ he }
   map_label := by
     intro u
@@ -150,10 +150,10 @@ theorem RowSpec.toConcreteRow_detail_le {a d : ℕ} (spec : RowSpec a d) :
   have h1 := ConcreteRow.toRow_detail X hnd spec.toConcreteRow (hlen.symm ▸ spec.toConcreteRow_isValid)
   have h2 := hiso.detail_eq
   have h3 := spec.toRow_detail_le (X := X.toFinset) (fun i => X.getD i.1 0)
-    (fun i => by rw [List.mem_toFinset, List.getD_eq_getElem X 0 (by omega)]; exact List.getElem_mem (by omega))
+    (fun i => by rw [List.mem_toFinset, List.getD_eq_getElem X 0 (by wr_omega)]; exact List.getElem_mem (by wr_omega))
     (fun i j hij => Fin.ext (injOn_getD_of_nodup hnd
-      (Finset.mem_range.mpr (by omega)) (Finset.mem_range.mpr (by omega)) hij))
-  omega
+      (Finset.mem_range.mpr (by wr_omega)) (Finset.mem_range.mpr (by wr_omega)) hij))
+  wr_omega
 
 /-- Every abstract `Row X.toFinset` of detail `≤ d` is name-fixing isomorphic to
 `spec.toConcreteRow.toRow X` for some `spec ∈ allCanonicalRowSpecs X.length d`. -/
@@ -164,13 +164,13 @@ theorem exists_iso_canonical_concreteRow {X : List ℕ} (hnd : X.Nodup) {d : ℕ
   have hcard : X.toFinset.card = X.length := List.toFinset_card_of_nodup hnd
   let names : Fin X.toFinset.card → ℕ := fun i => X.getD i.1 0
   have hbij : ∀ i, names i ∈ X.toFinset := fun i => by
-    have hi : i.1 < X.length := by omega
+    have hi : i.1 < X.length := by wr_omega
     dsimp only [names]
     rw [List.mem_toFinset, List.getD_eq_getElem X 0 hi]
     exact List.getElem_mem hi
   have hinj : Function.Injective names := fun i j hij =>
-    Fin.ext (injOn_getD_of_nodup hnd (Finset.mem_range.mpr (by omega))
-      (Finset.mem_range.mpr (by omega)) hij)
+    Fin.ext (injOn_getD_of_nodup hnd (Finset.mem_range.mpr (by wr_omega))
+      (Finset.mem_range.mpr (by wr_omega)) hij)
   obtain ⟨spec0, hspec0, ⟨iso0⟩⟩ := exists_iso_mem_allCanonicalRowSpecs names hbij hinj R hdet
   have hcast : ∀ (a : ℕ) (ha : X.toFinset.card = a) (sp : RowSpec X.toFinset.card d),
       sp ∈ allCanonicalRowSpecs X.toFinset.card d →
@@ -267,7 +267,7 @@ theorem isRowIsoPerm_eq_true_iff {X : List ℕ} (hnd : X.Nodup) {R₁ R₂ : Con
         Equiv.trans_apply, Equiv.ofBijective_apply, finCongr_apply, Fin.val_cast]
       constructor
       · rintro ⟨i, hi, rfl⟩
-        have hia : i < X.length := (hR₂.2.2.1 _ (by have := (isPermOf_eq_true_iff.mp hp).2.1 u.1 u.2; omega)).2 i hi
+        have hia : i < X.length := (hR₂.2.2.1 _ (by have := (isPermOf_eq_true_iff.mp hp).2.1 u.1 u.2; wr_omega)).2 i hi
         have hbi := hlab i hia
         have h1 : (R₁.labels.getD u.1 []).contains i = true := by
           rw [hbi]; exact List.contains_iff_mem.mpr hi
@@ -283,7 +283,7 @@ theorem isRowIsoPerm_eq_true_iff {X : List ℕ} (hnd : X.Nodup) {R₁ R₂ : Con
     refine ⟨⟨hn, hp⟩, fun u hu => ⟨fun i hi => ?_, fun v hv => ?_⟩⟩
     · have hl := hlab ⟨u, hu⟩
       have hpu_lt : perm.getD u R₁.graph.n < R₂.graph.n := by
-        have := (isPermOf_eq_true_iff.mp hp).2.1 u hu; omega
+        have := (isPermOf_eq_true_iff.mp hp).2.1 u hu; wr_omega
       have hiff : i ∈ R₁.labels.getD u [] ↔ i ∈ R₂.labels.getD (perm.getD u R₁.graph.n) [] := by
         have hmem := Finset.ext_iff.mp hl (X.getD i 0)
         simp only [ConcreteRow.toRow, List.mem_toFinset, List.mem_map, permToEquiv,
@@ -337,7 +337,7 @@ theorem rowIsoCheck_eq_true_iff {X : List ℕ} (hnd : X.Nodup) {R₁ R₂ : Conc
       simp only [perm, List.length_map, List.length_finRange]
     have hperm_get : ∀ (u : ℕ) (hu : u < R₁.graph.n), perm.getD u R₁.graph.n = (iso.toGraphIso ⟨u, hu⟩).1 := by
       intro u hu
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [perm, List.getElem_map, List.getElem_finRange]
       rfl
     have hperm_mem : perm ∈ allLists R₁.graph.n R₁.graph.n := by
@@ -357,13 +357,13 @@ theorem rowIsoCheck_eq_true_iff {X : List ℕ} (hnd : X.Nodup) {R₁ R₂ : Conc
       refine hmem R₁.graph.n R₁.graph.n perm hperm_len fun x hx => ?_
       obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx
       have hu2 : (iso.toGraphIso u).1 < R₂.graph.n := (iso.toGraphIso u).2
-      omega
+      wr_omega
     have hp : isPermOf R₁.graph.n perm = true := by
       rw [isPermOf_eq_true_iff]
       refine ⟨hperm_len, fun u hu => by
         rw [hperm_get u hu]
         have hu2 : (iso.toGraphIso ⟨u, hu⟩).1 < R₂.graph.n := (iso.toGraphIso ⟨u, hu⟩).2
-        omega,
+        wr_omega,
         fun u hu v hv heq => ?_⟩
       rw [hperm_get u hu, hperm_get v hv] at heq
       exact congrArg Fin.val (iso.toGraphIso.injective (Fin.ext heq))
@@ -409,7 +409,7 @@ theorem RowWitness.pullback_isValid {G : Graph} {X : List ℕ} (hnd : X.Nodup)
   obtain ⟨hn, hp, hadj, hlab⟩ := (isRowIsoPerm_eq_true_iff hnd hR₁ hR₂).mp hiso
   have hp' := isPermOf_eq_true_iff.mp hp
   have hperm0 : ∀ u < R₁.graph.n, perm.getD u 0 = perm.getD u R₁.graph.n := fun u hu => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hbr_get : ∀ u < R₁.graph.n,
       (W₂.pullback R₁ R₂ perm).branches.getD u [] = W₂.branches.getD (perm.getD u R₁.graph.n) [] := fun u hu => by
     rw [RowWitness.pullback, List.getD_eq_getElem _ _ (by simp [hu]), List.getElem_map,
@@ -421,7 +421,7 @@ theorem RowWitness.pullback_isValid {G : Graph} {X : List ℕ} (hnd : X.Nodup)
   refine ⟨by simp [RowWitness.pullback], by simp [RowWitness.pullback], by simp [RowWitness.pullback],
     ?_, ?_, ?_⟩
   · intro u hu
-    have hpu : perm.getD u R₁.graph.n < R₂.graph.n := by have := hp'.2.1 u hu; omega
+    have hpu : perm.getD u R₁.graph.n < R₂.graph.n := by have := hp'.2.1 u hu; wr_omega
     have hw := hW₂.2.2.2.1 (perm.getD u R₁.graph.n) hpu
     dsimp only at hw ⊢
     rw [hbr_get u hu, htr_get u hu]
@@ -432,8 +432,8 @@ theorem RowWitness.pullback_isValid {G : Graph} {X : List ℕ} (hnd : X.Nodup)
     exact hw.2.2.1.trans hl
   · intro u hu v hv huv
     rw [hbr_get u hu, hbr_get v hv]
-    have hpu : perm.getD u R₁.graph.n < R₂.graph.n := by have := hp'.2.1 u hu; omega
-    have hpv : perm.getD v R₁.graph.n < R₂.graph.n := by have := hp'.2.1 v hv; omega
+    have hpu : perm.getD u R₁.graph.n < R₂.graph.n := by have := hp'.2.1 u hu; wr_omega
+    have hpv : perm.getD v R₁.graph.n < R₂.graph.n := by have := hp'.2.1 v hv; wr_omega
     exact hW₂.2.2.2.2.1 _ hpu _ hpv (fun h => huv (hp'.2.2 u hu v hv h))
   · intro j
     have he_mem : R₁.graph.edge j ∈ R₁.graph.edges := List.getElem_mem j.2
@@ -556,12 +556,12 @@ private lemma reachIter_complete_walk {H : Graph} {cls : List ℕ} {u : ℕ}
       have hy_lt : y.1 < H.n := Finset.mem_range.mp hy_mem.1
       have hy_step : (reachStep H cls u vis).getD y.1 false = true :=
         (reachStep_getD_true hy_lt).mpr (Or.inr ⟨hy_mem.2, x.1, hx_lt, hx, hadj⟩)
-      exact ih s (reachStep H cls u vis) (by simp at hlen; omega) hy_step
+      exact ih s (reachStep H cls u vis) (by simp at hlen; wr_omega) hy_step
 
 theorem branchConnectedBool_eq_true_iff {H : Graph} {cls : List ℕ} {u : ℕ} :
     branchConnectedBool H cls u = true ↔
       H.IsConnectedSet ((Finset.range H.n).filter fun v => cls.getD v (u + 1) = u) := by
-  set B : Finset ℕ := (Finset.range H.n).filter fun v => cls.getD v (u + 1) = u
+  wr_set B : Finset ℕ := (Finset.range H.n).filter fun v => cls.getD v (u + 1) = u
   unfold branchConnectedBool
   cases hf : (List.range H.n).find? fun v => cls.getD v (u + 1) == u with
   | none =>
@@ -612,7 +612,7 @@ theorem branchConnectedBool_eq_true_iff {H : Graph} {cls : List ℕ} {u : ℕ} :
             simpa using Finset.card_le_card (Finset.filter_subset _ (Finset.range H.n))
           have hsup := p.1.length_support
           rw [List.toFinset_card_of_nodup hnd] at hcard
-          omega
+          wr_omega
         have hv0_init : ((List.range H.n).map fun x => x == v0).getD v0 false = true := by
           rw [List.getD_eq_getElem _ _ (by simp [hv0_lt]), List.getElem_map, List.getElem_range]
           simp
@@ -674,7 +674,7 @@ theorem rowHasModelBool_eq_true_iff {H : Graph} {a : ℕ} (ha : a ≤ H.n)
       List.any_eq_true, adjBool_eq_true_iff] at hok
     rcases hok with ⟨⟨⟨_, hnames⟩, hconn⟩, hjoins⟩
     have hget_eq : ∀ (v u : ℕ), v < H.n → cls.getD v (u + 1) = cls.getD v R.graph.n := fun v u hv => by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     let br : Fin R.graph.n → Finset ℕ := fun u =>
       (Finset.range H.n).filter fun v => cls.getD v R.graph.n = u.1
     refine ⟨RowModel.mkOfAdj br ?_ ?_ ?_ ?_ ?_⟩
@@ -708,7 +708,7 @@ theorem rowHasModelBool_eq_true_iff {H : Graph} {a : ℕ} (ha : a ≤ H.n)
         have hji : j = i := by
           rw [List.getD_eq_getElem _ _ (by simp [hja]), List.getElem_range] at hjeq; exact hjeq
         subst hji
-        refine ⟨⟨by omega, ?_⟩, hja⟩
+        refine ⟨⟨by wr_omega, ?_⟩, hja⟩
         have hn := hnames j hja
         split_ifs at hn with hlt
         · have hmem := List.contains_iff_mem.mp hn
@@ -741,16 +741,16 @@ theorem rowHasModelBool_eq_true_iff {H : Graph} {a : ℕ} (ha : a ≤ H.n)
       rcases hx with ⟨v, _, rfl⟩
       cases hf : (List.finRange R.graph.n).find? (fun u => decide (v ∈ M.branch u)) with
       | none => simp
-      | some u => have hu2 : u.1 < R.graph.n := u.2; dsimp only; omega
+      | some u => have hu2 : u.1 < R.graph.n := u.2; dsimp only; wr_omega
     have hcls_iff : ∀ (v : ℕ) (hv : v < H.n) (dval : ℕ) (u : Fin R.graph.n),
         cls.getD v dval = u.1 ↔ v ∈ M.branch u := by
       intro v hv dval u
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [cls, List.getElem_map, List.getElem_range]
       cases hf : (List.finRange R.graph.n).find? (fun w => decide (v ∈ M.branch w)) with
       | none =>
         constructor
-        · intro h; have hu2 : u.1 < R.graph.n := u.2; dsimp only at h; omega
+        · intro h; have hu2 : u.1 < R.graph.n := u.2; dsimp only at h; wr_omega
         · intro hvM; exact absurd (decide_eq_true hvM) (List.find?_eq_none.mp hf u (List.mem_finRange u))
       | some w =>
         have hvw : v ∈ M.branch w := of_decide_eq_true (by simpa using List.find?_some hf)
@@ -765,14 +765,14 @@ theorem rowHasModelBool_eq_true_iff {H : Graph} {a : ℕ} (ha : a ≤ H.n)
       intro v hv
       constructor
       · intro hge u hvu
-        have := (hcls_iff v hv R.graph.n u).mpr hvu; have := u.2; omega
+        have := (hcls_iff v hv R.graph.n u).mpr hvu; have := u.2; wr_omega
       · intro hnone hlt
         exact hnone ⟨cls.getD v R.graph.n, hlt⟩ ((hcls_iff v hv R.graph.n ⟨_, hlt⟩).mp rfl)
     refine ⟨cls, hcls_mem, ?_⟩
     simp only [assignIsRowModel, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
       List.any_eq_true, adjBool_eq_true_iff]
     refine ⟨⟨⟨hcls_len, fun i hi => ?_⟩, fun u hu => ?_⟩, fun e he => ?_⟩
-    · have hiH : i < H.n := by omega
+    · have hiH : i < H.n := by wr_omega
       have hlab_iff : ∀ (u : Fin R.graph.n), i ∈ R.labels.getD u.1 [] ↔ i ∈ M.branch u := by
         intro u
         have h := Finset.ext_iff.mp (M.branch_inter_names u) i
@@ -839,14 +839,14 @@ theorem graphOfBits_isSimple (n : ℕ) (bits : List ℕ) : (graphOfBits n bits).
     have hlt := mem_completeGraph_edges_iff.mp (hsub.subset he)
     exact ⟨Nat.lt_trans hlt.1 hlt.2, hlt.2⟩
   · intro e he
-    have hlt := mem_completeGraph_edges_iff.mp (hsub.subset he); omega
+    have hlt := mem_completeGraph_edges_iff.mp (hsub.subset he); wr_omega
   · refine List.Nodup.map_on ?_ hnd
     intro e1 he1 e2 he2 hsym
     have h1 := mem_completeGraph_edges_iff.mp (hsub.subset he1)
     have h2 := mem_completeGraph_edges_iff.mp (hsub.subset he2)
     rcases Sym2.eq_iff.mp hsym with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact Prod.ext ha hb
-    · omega
+    · wr_omega
 
 /-- If two graphs have the same vertex count and adjacency relation, they realize the same rows. -/
 theorem hasModel_congr_adj {G₁ G₂ : Graph} {X : Finset ℕ} {R : Row X}
@@ -871,7 +871,7 @@ theorem exists_bits_adj_eq {H : Graph} (hH : H.IsValid) :
     rw [mem_allLists_iff_exact]
     refine ⟨by simp [bits], fun x hx => ?_⟩
     simp only [bits, List.mem_map] at hx
-    rcases hx with ⟨_, _, rfl⟩; split_ifs <;> omega
+    rcases hx with ⟨_, _, rfl⟩; split_ifs <;> wr_omega
   have hsel : ∀ (l : List (ℕ × ℕ)),
       selectByBits l (l.map fun e => if folioAdjBool H e.1 e.2 then 1 else 0) =
         l.filter fun e => folioAdjBool H e.1 e.2 := by
@@ -895,14 +895,14 @@ theorem exists_bits_adj_eq {H : Graph} (hH : H.IsValid) :
     have hne : x ≠ y := hadj.1
     have hmem : (min x y, max x y) ∈ (allPairs H.n).filter fun e => folioAdjBool H e.1 e.2 := by
       rw [List.mem_filter]
-      refine ⟨mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩, adjBool_eq_true_iff.mpr ?_⟩
+      refine ⟨mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩, adjBool_eq_true_iff.mpr ?_⟩
       by_cases hxy : x ≤ y
       · rwa [min_eq_left hxy, max_eq_right hxy]
-      · rw [min_eq_right (by omega), max_eq_left (by omega)]; exact SimpleGraph.adj_symm H.adj hadj
+      · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)]; exact SimpleGraph.adj_symm H.adj hadj
     refine ⟨hne, (min x y, max x y), hmem, ?_⟩
     by_cases hxy : x ≤ y
     · exact Or.inl ⟨min_eq_left hxy, max_eq_right hxy⟩
-    · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+    · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
 
 /-- Check whether candidate graph `H` matches the target canonical row-model vector `vec` for
 `allCanonicalRowSpecs a d` (used in Lemma 14.1's recursion at general detail `d`, via
@@ -1012,7 +1012,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
                   exact le_trans (List.length_filterMap_le _ _) (by simp)
               _ = (List.range a).length * a := by simp [List.map_const', List.sum_replicate]
         _ = a * a := by simp
-    omega
+    wr_omega
   -- Step 1: subdivide every spurious named edge of `H₀`.
   let H₁ : Graph :=
     { n := H₀.n + spurious.length
@@ -1024,12 +1024,12 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     intro e he
     change e.1 < H₀.n + spurious.length ∧ e.2 < H₀.n + spurious.length
     rcases List.mem_append.mp he with h1 | h2
-    · have hlt := hH₀_v e (List.mem_filter.mp h1).1; exact ⟨by omega, by omega⟩
+    · have hlt := hH₀_v e (List.mem_filter.mp h1).1; exact ⟨by wr_omega, by wr_omega⟩
     · obtain ⟨k, hk, hmem⟩ := List.mem_flatMap.mp h2
       have hk' := List.mem_range.mp hk
       have hsp := hsp_mem k hk'
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-      rcases hmem with rfl | rfl <;> exact ⟨by omega, by omega⟩
+      rcases hmem with rfl | rfl <;> exact ⟨by wr_omega, by wr_omega⟩
   have hH₁_adj_old : ∀ x < H₀.n, ∀ y < H₀.n,
       H₁.adj.Adj x y ↔
         H₀.adj.Adj x y ∧ ¬(x < a ∧ y < a ∧ ¬ G.adj.Adj (X.getD x 0) (X.getD y 0)) := by
@@ -1043,7 +1043,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
           have hf := h1.2
           simp only [Bool.not_eq_true', Bool.and_eq_false_iff, Bool.not_eq_false',
             decide_eq_false_iff_not, adjBool_eq_true_iff] at hf
-          rcases hf with (h | h) | h <;> first | omega | exact hng h
+          rcases hf with (h | h) | h <;> first | wr_omega | exact hng h
         refine ⟨⟨hne, e, h1.1, hj⟩, ?_⟩
         rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact hbad
@@ -1052,7 +1052,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
       · exfalso
         obtain ⟨k, _, hmem⟩ := List.mem_flatMap.mp h2
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-        rcases hmem with rfl | rfl <;> rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+        rcases hmem with rfl | rfl <;> rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> wr_omega
     · rintro ⟨⟨hne, e, he, hj⟩, hok⟩
       refine ⟨hne, e, List.mem_append_left _ (List.mem_filter.mpr ⟨he, ?_⟩), hj⟩
       by_contra hfl
@@ -1073,18 +1073,18 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     · rintro ⟨_, e, he, hj⟩
       rcases List.mem_append.mp he with h1 | h2
       · have := hH₀_v e (List.mem_filter.mp h1).1
-        rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> omega
+        rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> wr_omega
       · obtain ⟨k', hk', hmem⟩ := List.mem_flatMap.mp h2
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
         rcases hmem with rfl | rfl <;> rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
-        · dsimp only at h1' h2'; have hk'k : k' = k := by omega
+        · dsimp only at h1' h2'; have hk'k : k' = k := by wr_omega
           rw [hk'k] at h1'; exact Or.inl h1'.symm
-        · dsimp only at h1' h2'; omega
-        · dsimp only at h1' h2'; omega
-        · dsimp only at h1' h2'; have hk'k : k' = k := by omega
+        · dsimp only at h1' h2'; wr_omega
+        · dsimp only at h1' h2'; wr_omega
+        · dsimp only at h1' h2'; have hk'k : k' = k := by wr_omega
           rw [hk'k] at h2'; exact Or.inr h2'.symm
     · intro hEq
-      have hne : x ≠ H₀.n + k := by omega
+      have hne : x ≠ H₀.n + k := by wr_omega
       rcases hEq with rfl | rfl
       · refine ⟨hne, ((spurious.getD k (0, 0)).1, H₀.n + k), List.mem_append_right _ ?_, Or.inl ⟨rfl, rfl⟩⟩
         exact List.mem_flatMap.mpr ⟨k, List.mem_range.mpr hk, by simp⟩
@@ -1094,11 +1094,11 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     rintro k₁ k₂ ⟨_, e, he, hj⟩
     rcases List.mem_append.mp he with h1 | h2
     · have := hH₀_v e (List.mem_filter.mp h1).1
-      rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> omega
+      rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> wr_omega
     · obtain ⟨k, hk, hmem⟩ := List.mem_flatMap.mp h2
       have hsp := hsp_mem k (List.mem_range.mp hk)
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-      rcases hmem with rfl | rfl <;> rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> omega
+      rcases hmem with rfl | rfl <;> rcases hj with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> wr_omega
   -- Helper: any edge `x - y` of `H₀` missing from `H₁` is in `spurious`.
   have hex_spurious : ∀ x y, H₀.adj.Adj x y → ¬ H₁.adj.Adj x y →
       ∃ k < spurious.length,
@@ -1111,12 +1111,12 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     have hne : x ≠ y := hxy.1
     have hmem : (min x y, max x y) ∈ spurious := by
       rw [List.mem_filter]
-      refine ⟨mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩, ?_⟩
+      refine ⟨mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩, ?_⟩
       simp only [Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, adjBool_eq_true_iff]
       by_cases hle : x ≤ y
       · rw [min_eq_left hle, max_eq_right hle]
         exact ⟨hxy, fun h => hbad.2.2 (adjBool_eq_true_iff.mp h)⟩
-      · rw [min_eq_right (by omega), max_eq_left (by omega)]
+      · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)]
         exact ⟨SimpleGraph.adj_symm H₀.adj hxy,
           fun h => hbad.2.2 (SimpleGraph.adj_symm G.adj (adjBool_eq_true_iff.mp h))⟩
     obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hmem
@@ -1124,7 +1124,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     rw [List.getD_eq_getElem _ _ hk, hkeq]
     by_cases hle : x ≤ y
     · exact Or.inl ⟨(min_eq_left hle).symm, (max_eq_right hle).symm⟩
-    · exact Or.inr ⟨(max_eq_left (by omega)).symm, (min_eq_right (by omega)).symm⟩
+    · exact Or.inr ⟨(max_eq_left (by wr_omega)).symm, (min_eq_right (by wr_omega)).symm⟩
   -- `folioVia H₁ X ... 0 = folioVia H₀ X ... 0`.
   have hH₁_fol : folioVia H₁ X.toFinset (fun v => X.idxOf v) (injOn_idxOf_toFinset hnd) 0 =
       folioVia H₀ X.toFinset (fun v => X.idxOf v) (injOn_idxOf_toFinset hnd) 0 := by
@@ -1141,7 +1141,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
       rw [Finset.not_nonempty_iff_eq_empty] at hemp
       have hpos : 0 < R.detail :=
         Finset.card_pos.mpr ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ u, hemp⟩⟩
-      omega
+      wr_omega
     let R' := R.map (fun v => X.idxOf v) (injOn_idxOf_toFinset hnd)
     constructor
     · -- `H₁ → H₀`: intersect every branch with `Finset.range H₀.n`.
@@ -1155,7 +1155,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         have hmem_lbl : X.idxOf v ∈ R'.label u := Finset.mem_image.mpr ⟨v, hv, rfl⟩
         have hmem_br : X.idxOf v ∈ M.branch u :=
           (Finset.mem_inter.mp ((M.branch_inter_names u).symm ▸ hmem_lbl)).1
-        exact ⟨X.idxOf v, Finset.mem_inter.mpr ⟨hmem_br, Finset.mem_range.mpr (by omega)⟩⟩
+        exact ⟨X.idxOf v, Finset.mem_inter.mpr ⟨hmem_br, Finset.mem_range.mpr (by wr_omega)⟩⟩
       refine ⟨RowModel.mkOfAdj B₀ (fun u v hv => Finset.mem_range.mp (Finset.mem_inter.mp hv).2) ?_ ?_ ?_ ?_⟩
       · intro u
         have : Nonempty (B₀ u : Set ℕ) := (hB₀_ne u).to_subtype
@@ -1191,21 +1191,21 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
                   ⟨p.1, Finset.mem_inter.mpr ⟨p.2, Finset.mem_range.mpr hp⟩⟩
                   ⟨z.1, Finset.mem_inter.mpr ⟨z.2, Finset.mem_range.mpr hz⟩⟩ :=
                 ((hH₁_adj_old p.1 hp z.1 hz).mp hpz).1
-              exact hstep.reachable.trans (ih z q w' (by simp at hlen; omega) hz hq)
+              exact hstep.reachable.trans (ih z q w' (by simp at hlen; wr_omega) hz hq)
             · have hzlt : z.1 < H₀.n + spurious.length := (hH₁_v.adj_lt hpz).2
               let k := z.1 - H₀.n
-              have hk : k < spurious.length := by omega
-              have hzk : z.1 = H₀.n + k := by omega
+              have hk : k < spurious.length := by wr_omega
+              have hzk : z.1 = H₀.n + k := by wr_omega
               have hp_end := (hH₁_adj_new p.1 hp k hk).mp (hzk ▸ hpz)
               cases w' with
-              | nil => omega
+              | nil => wr_omega
               | @cons _ t _ hzt w'' =>
                 have ht : t.1 < H₀.n := by
                   by_contra hge
                   exact hH₁_no_new_new k (t.1 - H₀.n)
-                    (by rw [← hzk, show H₀.n + (t.1 - H₀.n) = t.1 by omega]; exact hzt)
+                    (by rw [← hzk, show H₀.n + (t.1 - H₀.n) = t.1 by wr_omega]; exact hzt)
                 have ht_end := (hH₁_adj_new t.1 ht k hk).mp (hzk ▸ SimpleGraph.adj_symm H₁.adj hzt)
-                have hreach := ih t q w'' (by simp at hlen; omega) ht hq
+                have hreach := ih t q w'' (by simp at hlen; wr_omega) ht hq
                 by_cases hpt : p.1 = t.1
                 · convert hreach using 1; exact Subtype.ext hpt
                 · have hsp := hsp_mem k hk
@@ -1230,7 +1230,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
           have hmem := (M.branch_inter_names u).symm ▸ hxLbl
           obtain ⟨hxM, hxImg⟩ := Finset.mem_inter.mp hmem
           have hxa : x < a := Finset.mem_range.mp (himg ▸ hxImg)
-          exact ⟨⟨hxM, by omega⟩, hxImg⟩
+          exact ⟨⟨hxM, by wr_omega⟩, hxImg⟩
       · intro u v huv
         obtain ⟨x, hx, y, hy, hxy⟩ := M.exists_adj_join huv
         have hlt : x < H₀.n + spurious.length ∧ y < H₀.n + spurious.length := hH₁_v.adj_lt hxy
@@ -1240,20 +1240,20 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
               y, Finset.mem_inter.mpr ⟨hy, Finset.mem_range.mpr hy0⟩,
               ((hH₁_adj_old x hx0 y hy0).mp hxy).1⟩
           · let k := y - H₀.n
-            have hk : k < spurious.length := by omega
-            have hyk : y = H₀.n + k := by omega
+            have hk : k < spurious.length := by wr_omega
+            have hyk : y = H₀.n + k := by wr_omega
             have hx_end := (hH₁_adj_new x hx0 k hk).mp (hyk ▸ hxy)
             obtain ⟨z₀, hz₀⟩ := hB₀_ne v
             have hz₀M : z₀ ∈ M.branch v := (Finset.mem_inter.mp hz₀).1
             have hz₀0 : z₀ < H₀.n := Finset.mem_range.mp (Finset.mem_inter.mp hz₀).2
             obtain ⟨w⟩ := (M.branch_connected v).preconnected ⟨y, hy⟩ ⟨z₀, hz₀M⟩
             cases w with
-            | nil => omega
+            | nil => wr_omega
             | @cons _ t _ hyt _ =>
               have ht0 : t.1 < H₀.n := by
                 by_contra hge
                 exact hH₁_no_new_new k (t.1 - H₀.n)
-                  (by rw [← hyk, show H₀.n + (t.1 - H₀.n) = t.1 by omega]; exact hyt)
+                  (by rw [← hyk, show H₀.n + (t.1 - H₀.n) = t.1 by wr_omega]; exact hyt)
               have ht_end := (hH₁_adj_new t.1 ht0 k hk).mp (hyk ▸ SimpleGraph.adj_symm H₁.adj hyt)
               have hxt : x ≠ t.1 := fun h =>
                 Finset.disjoint_left.mp (M.branch_disjoint u v (R'.graph.ne_of_adj huv)) hx (h ▸ t.2)
@@ -1269,22 +1269,22 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         · have hy0 : y < H₀.n := by
             by_contra hge
             exact hH₁_no_new_new (x - H₀.n) (y - H₀.n)
-              (by rw [show H₀.n + (x - H₀.n) = x by omega, show H₀.n + (y - H₀.n) = y by omega]; exact hxy)
+              (by rw [show H₀.n + (x - H₀.n) = x by wr_omega, show H₀.n + (y - H₀.n) = y by wr_omega]; exact hxy)
           let k := x - H₀.n
-          have hk : k < spurious.length := by omega
-          have hxk : x = H₀.n + k := by omega
+          have hk : k < spurious.length := by wr_omega
+          have hxk : x = H₀.n + k := by wr_omega
           have hy_end := (hH₁_adj_new y hy0 k hk).mp (hxk ▸ SimpleGraph.adj_symm H₁.adj hxy)
           obtain ⟨z₀, hz₀⟩ := hB₀_ne u
           have hz₀M : z₀ ∈ M.branch u := (Finset.mem_inter.mp hz₀).1
           have hz₀0 : z₀ < H₀.n := Finset.mem_range.mp (Finset.mem_inter.mp hz₀).2
           obtain ⟨w⟩ := (M.branch_connected u).preconnected ⟨x, hx⟩ ⟨z₀, hz₀M⟩
           cases w with
-          | nil => omega
+          | nil => wr_omega
           | @cons _ t _ hxt _ =>
             have ht0 : t.1 < H₀.n := by
               by_contra hge
               exact hH₁_no_new_new k (t.1 - H₀.n)
-                (by rw [← hxk, show H₀.n + (t.1 - H₀.n) = t.1 by omega]; exact hxt)
+                (by rw [← hxk, show H₀.n + (t.1 - H₀.n) = t.1 by wr_omega]; exact hxt)
             have ht_end := (hH₁_adj_new t.1 ht0 k hk).mp (hxk ▸ SimpleGraph.adj_symm H₁.adj hxt)
             have hty : t.1 ≠ y := fun h =>
               Finset.disjoint_left.mp (M.branch_disjoint u v (R'.graph.ne_of_adj huv)) t.2 (h ▸ hy)
@@ -1309,7 +1309,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         · have := M.branch_subset u v h1; exact Nat.lt_of_lt_of_le this (Nat.le_add_right _ _)
         · obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp h2
           have hk' := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
-          change H₀.n + k < H₀.n + spurious.length; omega
+          change H₀.n + k < H₀.n + spurious.length; wr_omega
       · intro u
         obtain ⟨x₀, hx₀⟩ := (M.branch_connected u).nonempty
         have hx₀' : x₀ ∈ B₁ u := Finset.mem_union_left _ hx₀
@@ -1364,12 +1364,12 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         rcases Finset.mem_union.mp hxu with hu1 | hu2 <;> rcases Finset.mem_union.mp hxv with hv1 | hv2
         · exact Finset.disjoint_left.mp (M.branch_disjoint u v huv) hu1 hv1
         · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hv2
-          have := M.branch_subset u _ hu1; omega
+          have := M.branch_subset u _ hu1; wr_omega
         · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hu2
-          have := M.branch_subset v _ hv1; omega
+          have := M.branch_subset v _ hv1; wr_omega
         · obtain ⟨k₁, hk₁, rfl⟩ := Finset.mem_image.mp hu2
           obtain ⟨k₂, hk₂, hkeq⟩ := Finset.mem_image.mp hv2
-          have : k₁ = k₂ := by omega
+          have : k₁ = k₂ := by wr_omega
           subst this
           exact Finset.disjoint_left.mp (M.branch_disjoint u v huv)
             (Finset.mem_filter.mp hk₁).2 (Finset.mem_filter.mp hk₂).2
@@ -1380,7 +1380,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         · rintro ⟨hx1 | hx2, hxImg⟩
           · exact (M.branch_inter_names u) ▸ Finset.mem_inter.mpr ⟨hx1, hxImg⟩
           · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hx2
-            have hxa : H₀.n + k < a := Finset.mem_range.mp (himg ▸ hxImg); omega
+            have hxa : H₀.n + k < a := Finset.mem_range.mp (himg ▸ hxImg); wr_omega
         · intro hxLbl
           obtain ⟨hxM, hxImg⟩ := Finset.mem_inter.mp ((M.branch_inter_names u).symm ▸ hxLbl)
           exact ⟨Or.inl hxM, hxImg⟩
@@ -1414,8 +1414,8 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     rcases List.mem_append.mp he with h1 | h2
     · exact hH₁_v e h1
     · have hp := mem_completeGraph_edges_iff.mp (List.mem_filter.mp h2).1
-      exact ⟨by change e.1 < H₀.n + spurious.length; omega,
-        by change e.2 < H₀.n + spurious.length; omega⟩
+      exact ⟨by change e.1 < H₀.n + spurious.length; wr_omega,
+        by change e.2 < H₀.n + spurious.length; wr_omega⟩
   have hH₂_adj : ∀ x y, H₂.adj.Adj x y ↔
       H₁.adj.Adj x y ∨ (x < a ∧ y < a ∧ G.adj.Adj (X.getD x 0) (X.getD y 0)) := by
     intro x y
@@ -1427,27 +1427,27 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
         have hp := mem_completeGraph_edges_iff.mp h2.1
         have hg := adjBool_eq_true_iff.mp h2.2
         rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact Or.inr ⟨by omega, hp.2, hg⟩
-        · exact Or.inr ⟨hp.2, by omega, SimpleGraph.adj_symm G.adj hg⟩
+        · exact Or.inr ⟨by wr_omega, hp.2, hg⟩
+        · exact Or.inr ⟨hp.2, by wr_omega, SimpleGraph.adj_symm G.adj hg⟩
     · rintro (⟨hne, e, he, hj⟩ | ⟨hx, hy, hg⟩)
       · exact ⟨hne, e, List.mem_append_left _ he, hj⟩
       · have hne : x ≠ y := fun h => by subst h; exact hg.1 rfl
         have hmem : (min x y, max x y) ∈ (allPairs a).filter fun p => folioAdjBool G (X.getD p.1 0) (X.getD p.2 0) := by
           rw [List.mem_filter]
-          refine ⟨mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩, adjBool_eq_true_iff.mpr ?_⟩
+          refine ⟨mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩, adjBool_eq_true_iff.mpr ?_⟩
           by_cases hle : x ≤ y
           · rw [min_eq_left hle, max_eq_right hle]; exact hg
-          · rw [min_eq_right (by omega), max_eq_left (by omega)]; exact SimpleGraph.adj_symm G.adj hg
+          · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)]; exact SimpleGraph.adj_symm G.adj hg
         refine ⟨hne, (min x y, max x y), List.mem_append_right _ hmem, ?_⟩
         by_cases hle : x ≤ y
         · exact Or.inl ⟨min_eq_left hle, max_eq_right hle⟩
-        · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+        · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
   have hH₂_named : ∀ i < a, ∀ j < a, H₂.adj.Adj i j ↔ G.adj.Adj (X.getD i 0) (X.getD j 0) := by
     intro i hi j hj
     rw [hH₂_adj]
     constructor
     · rintro (h1 | ⟨_, _, hg⟩)
-      · have h1' := (hH₁_adj_old i (by omega) j (by omega)).mp h1
+      · have h1' := (hH₁_adj_old i (by wr_omega) j (by wr_omega)).mp h1
         by_contra hng; exact h1'.2 ⟨hi, hj, hng⟩
       · exact hg
     · intro hg; exact Or.inr ⟨hi, hj, hg⟩
@@ -1459,7 +1459,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
   have hC_v : C_graph.IsValid := by
     intro e he
     have hp := mem_completeGraph_edges_iff.mp (List.mem_filter.mp he).1
-    exact ⟨by change e.1 < a; omega, hp.2⟩
+    exact ⟨by change e.1 < a; wr_omega, hp.2⟩
   have hC_adj : ∀ x y, C_graph.adj.Adj x y ↔ x < a ∧ y < a ∧ G.adj.Adj (X.getD x 0) (X.getD y 0) := by
     intro x y
     constructor
@@ -1468,20 +1468,20 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
       have hp := mem_completeGraph_edges_iff.mp he.1
       have hg := adjBool_eq_true_iff.mp he.2
       rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨by omega, hp.2, hg⟩
-      · exact ⟨hp.2, by omega, SimpleGraph.adj_symm G.adj hg⟩
+      · exact ⟨by wr_omega, hp.2, hg⟩
+      · exact ⟨hp.2, by wr_omega, SimpleGraph.adj_symm G.adj hg⟩
     · rintro ⟨hx, hy, hg⟩
       have hne : x ≠ y := fun h => by subst h; exact hg.1 rfl
       have hmem : (min x y, max x y) ∈ C_graph.edges := by
         rw [List.mem_filter]
-        refine ⟨mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩, adjBool_eq_true_iff.mpr ?_⟩
+        refine ⟨mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩, adjBool_eq_true_iff.mpr ?_⟩
         by_cases hle : x ≤ y
         · rw [min_eq_left hle, max_eq_right hle]; exact hg
-        · rw [min_eq_right (by omega), max_eq_left (by omega)]; exact SimpleGraph.adj_symm G.adj hg
+        · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)]; exact SimpleGraph.adj_symm G.adj hg
       refine ⟨hne, (min x y, max x y), hmem, ?_⟩
       by_cases hle : x ≤ y
       · exact Or.inl ⟨min_eq_left hle, max_eq_right hle⟩
-      · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+      · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
   let ports : Fin 1 → Finset ℕ := fun _ => Finset.range a
   let P_G : ∀ i : Fin 1, Piece (ports i) := fun _ =>
     { graph := G
@@ -1497,7 +1497,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
       valid := hH₁_v
       portVert_lt := fun i hi => by
         have hilt := Finset.mem_range.mp hi
-        change i < H₀.n + spurious.length; omega
+        change i < H₀.n + spurious.length; wr_omega
       portVert_inj := Set.injOn_id _ }
   let G_asm := assemble C_graph ports P_G
   let A₁ : Assembly G_asm (Context.ofGraph C_graph hC_v) ports P_G :=
@@ -1506,7 +1506,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
     { ports_subset := fun _ => Finset.Subset.refl _
       ctx_lt := fun v hv => by
         have hlt : v < a := Finset.mem_range.mp hv
-        change v < H₀.n + spurious.length; omega
+        change v < H₀.n + spurious.length; wr_omega
       emb := fun _ v => v
       emb_lt := fun _ _ hv => hv
       emb_inj := fun _ _ _ _ _ h => h
@@ -1552,7 +1552,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
           exact Finset.disjoint_left.mp (R.label_disjoint u v huv) hj1 hj2 }
     have hR_X_det : R_X.detail ≤ 0 := by
       have : R_X.detail = R.detail := by unfold Row.detail; congr 1; ext u; simp [R_X]
-      omega
+      wr_omega
     have hEq := (hfol_eq R_X hR_X_det).symm
     rw [Row.map_id_hasModel_iff] at hEq
     have himgX : (Finset.range a).image (fun j => X.getD j 0) = X.toFinset := by
@@ -1817,7 +1817,7 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
           subst hxy; exact Finset.disjoint_left.mp (R.label_disjoint u v huv) hx hy }
     have hR_r_det : R_r.detail ≤ 0 := by
       have : R_r.detail = R.detail := by unfold Row.detail; congr 1; ext u; simp [R_r]
-      omega
+      wr_omega
     have hiff := folio_eq_iff.mp hasm_fol R_r hR_r_det
     have hconv : ∀ (K : Graph),
         (R.map (fun v => X.idxOf v) (injOn_idxOf_toFinset hnd)).HasModel K ↔ R_r.HasModel K := by
@@ -1835,8 +1835,8 @@ theorem exists_bounded_simple_folio0_and_adj_of_kps613
   obtain ⟨bits, _, hbits_adj⟩ := exists_bits_adj_eq hH₂_v
   let H := graphOfBits H₂.n bits
   have hH₀_le' : H₀.n ≤ f (a, 0) := hH₀_le
-  refine ⟨H, graphOfBits_isSimple _ _, by change a ≤ H₀.n + spurious.length; omega,
-    by change H₀.n + spurious.length ≤ f (a, 0) + a * a; omega, ?_, ?_⟩
+  refine ⟨H, graphOfBits_isSimple _ _, by change a ≤ H₀.n + spurious.length; wr_omega,
+    by change H₀.n + spurious.length ≤ f (a, 0) + a * a; wr_omega, ?_, ?_⟩
   · intro i hi j hj
     change (graphOfBits H₂.n bits).adj.Adj i j ↔ G.adj.Adj (X.getD i 0) (X.getD j 0)
     rw [hbits_adj]; exact hH₂_named i hi j hj

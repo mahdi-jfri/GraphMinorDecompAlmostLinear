@@ -121,7 +121,7 @@ theorem lcRun_chordsEx_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < 
       (∀ u ∈ (lcCrossRing4Edges rIn).flatten, u < idx.S.graph.n)) :
     let G := idx.S.graph
     let ex := 3 * idx.n + 2; let aS := 2 + ex; let bS := 8 * idx.n - 3 - ex
-    let Ci := idx.C ⟨cr.g + 1 + ex, by dsimp only [ex]; omega⟩
+    let Ci := idx.C ⟨cr.g + 1 + ex, by dsimp only [ex]; wr_omega⟩
     let rMask := markListMask G.n Ci.verts
     let omMask := markListMask G.n cr.Ω_g
     let jA := rc2.selAll.getD aS 0; let jB := rc2.selAll.getD bS 0
@@ -206,8 +206,8 @@ theorem lcRun_chordsEx_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < 
   have hpS2 := lcRun_chord_piece_props ch.S2 hS2_c hS2_m ψ3 hψ3
   have haS_eq : 2 + (3 * idx.n + 2) = su.aS.1 := by simp [LetterCrossSetup.aS, letterRailA, letterEx]
   have hbS_eq : 8 * idx.n - 3 - (3 * idx.n + 2) = su.bS.1 := by simp [LetterCrossSetup.bS, letterRailB, letterEx]
-  have hCi : idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩ = idx.C (su.ring (letterEx idx.n)) :=
-    hring_eq (letterEx idx.n) (by omega)
+  have hCi : idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩ = idx.C (su.ring (letterEx idx.n)) :=
+    hring_eq (letterEx idx.n) (by wr_omega)
   have hradXa : (if h : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K then
       idx.P ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, h⟩ else ⟨[], []⟩) = su.radX su.aS := by
     simpa [haS_eq] using hradX_eq su.aS
@@ -270,25 +270,25 @@ theorem lcRun_chordsEx_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < 
     have h1 := (su.cyc.harcG (letterEx idx.n)).1.2.2.1
     have h2 : (su.cyc.arcG (letterEx idx.n)).verts.length ≤ (idx.C (su.ring (letterEx idx.n))).verts.length :=
       lcRun_nodup_subset_length_le (su.cyc.harcG (letterEx idx.n)).1.2.1 (su.cyc.harcG (letterEx idx.n)).2.2.2.2.1
-    have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring (letterEx idx.n)); omega
+    have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring (letterEx idx.n)); wr_omega
   have harcW_le : (su.cyc.arcW (letterEx idx.n)).edges.length ≤ idx.cylEnc.length := by
     have h1 := (su.cyc.harcW (letterEx idx.n)).1.2.2.1
     have h2 : (su.cyc.arcW (letterEx idx.n)).verts.length ≤ (idx.C (su.ring (letterEx idx.n))).verts.length :=
       lcRun_nodup_subset_length_le (su.cyc.harcW (letterEx idx.n)).1.2.1 (su.cyc.harcW (letterEx idx.n)).2.2.2.2.1
-    have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring (letterEx idx.n)); omega
+    have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring (letterEx idx.n)); wr_omega
   have hrXAl : (su.radX su.aS).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
   have hrYAl : (su.radY su.aS).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
   have hrXBl : (su.radX su.bS).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
   have hrYBl : (su.radY su.bS).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
   dsimp only [su] at hpW1_eq hpW2_eq haxA1 hfXA1 hlXA hayA1 hfYA1 hlYA haxB1 hfXB1 hlXB hayB1 hfYB1 hlYB harcG_le harcW_le hrXAl hrYAl hrXBl hrYBl ⊢
   have hpW1_v : rfc.toSetup.pathW1.verts.length ≤ 4 * S_sz := by
-    rw [← hpW1_eq, lcChordPathDet_verts_length (rfc.toSetup.cyc.harcG (letterEx idx.n)).1.2.2.1]; omega
+    rw [← hpW1_eq, lcChordPathDet_verts_length (rfc.toSetup.cyc.harcG (letterEx idx.n)).1.2.2.1]; wr_omega
   have hpW1_e : rfc.toSetup.pathW1.edges.length ≤ 4 * S_sz := by
-    rw [← hpW1_eq, lcChordPathDet_edges_length]; omega
+    rw [← hpW1_eq, lcChordPathDet_edges_length]; wr_omega
   have hpW2_v : rfc.toSetup.pathW2.verts.length ≤ 4 * S_sz := by
-    rw [← hpW2_eq, lcChordPathDet_verts_length (rfc.toSetup.cyc.harcW (letterEx idx.n)).1.2.2.1]; omega
+    rw [← hpW2_eq, lcChordPathDet_verts_length (rfc.toSetup.cyc.harcW (letterEx idx.n)).1.2.2.1]; wr_omega
   have hpW2_e : rfc.toSetup.pathW2.edges.length ≤ 4 * S_sz := by
-    rw [← hpW2_eq, lcChordPathDet_edges_length]; omega
+    rw [← hpW2_eq, lcChordPathDet_edges_length]; wr_omega
   have hA_eb : ∀ e, (∃ c ∈ sc.ext.rc.outerCells, e ∈ c.edges) →
       e < idx.S.graph.m ∧ 10 * (lcEdgeCellTabDet cr.outerCells idx.S.graph.m).getD e 0 + 10 ≤
         (lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length).length := by
@@ -296,7 +296,7 @@ theorem lcRun_chordsEx_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < 
     have hpos : 0 < cr.outerCells.length := by
       rw [houterCells_eq]; cases h : sc.ext.rc.outerCells with | nil => simp [h] at hc | cons _ _ => simp
     exact ⟨(hCA.1 c hc e he).1,
-      by rw [lcRefineChordTabDet_length]; have := lcRun_edgeCellTab_lt cr.outerCells idx.S.graph.m e hpos; omega⟩
+      by rw [lcRefineChordTabDet_length]; have := lcRun_edgeCellTab_lt cr.outerCells idx.S.graph.m e hpos; wr_omega⟩
   have hR_eb : ∀ e, (∃ c ∈ liftRectCells sc.ext.rc rc.prep.rect, e ∈ c.edges) →
       e < idx.S.graph.m ∧ 10 * (lcEdgeCellTabDet rc2.rectCells idx.S.graph.m).getD e 0 + 10 ≤
         (lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length).length := by
@@ -304,27 +304,27 @@ theorem lcRun_chordsEx_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < 
     have hpos : 0 < rc2.rectCells.length := by
       rw [hrectCells_eq]; cases h : liftRectCells sc.ext.rc rc.prep.rect with | nil => simp [h] at hc | cons _ _ => simp
     exact ⟨(hCR.1 c hc e he).1,
-      by rw [lcRefineChordTabDet_length]; have := lcRun_edgeCellTab_lt rc2.rectCells idx.S.graph.m e hpos; omega⟩
+      by rw [lcRefineChordTabDet_length]; have := lcRun_edgeCellTab_lt rc2.rectCells idx.S.graph.m e hpos; wr_omega⟩
   have hcyc_tr : ∀ {M₁ M₂ : NodeMap} (hM : M₁ = M₂) {f1 f2 : ℕ} (hf : f1 = f2)
       (h1 : f1 < M₁.F) (h2 : f2 < M₂.F) (L i1 i2 : ℕ) (Φ : List ℕ),
       M₁.toMap.IsCycle (lcChordCycleDet M₁ ⟨f1, h1⟩ L i1 i2 Φ).1 →
       M₂.toMap.IsCycle (lcChordCycleDet M₂ ⟨f2, h2⟩ L i1 i2 Φ).1 := by
     intro M₁ M₂ hM f1 f2 hf; subst hM; subst hf; intros; assumption
   have hget0 : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (c : LetterChord M f Ω),
-      c.nds.getD 0 0 = c.nds[0]'(by have := c.hlen; omega) := fun c =>
-    List.getD_eq_getElem _ _ (by have := c.hlen; omega)
+      c.nds.getD 0 0 = c.nds[0]'(by have := c.hlen; wr_omega) := fun c =>
+    List.getD_eq_getElem _ _ (by have := c.hlen; wr_omega)
   have hgetL : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (c : LetterChord M f Ω),
-      c.nds.getLastD 0 = c.nds[c.Φ.length]'(by have := c.hlen; omega) := fun c => by
-    have hlt : c.Φ.length < c.nds.length := by have := c.hlen; omega
-    have hsub : c.nds.length - 1 = c.Φ.length := by have := c.hlen; omega
+      c.nds.getLastD 0 = c.nds[c.Φ.length]'(by have := c.hlen; wr_omega) := fun c => by
+    have hlt : c.Φ.length < c.nds.length := by have := c.hlen; wr_omega
+    have hsub : c.nds.length - 1 = c.Φ.length := by have := c.hlen; wr_omega
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, hsub,
       List.getElem?_eq_getElem hlt, Option.getD_some]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega,
-    by rw [List.getD_eq_getElem (rfc.toSetup.radX rfc.toSetup.aS).verts 0 (by omega)]; exact su.cyc.hax_C (letterEx idx.n) su.aS,
-    by rw [List.getD_eq_getElem (rfc.toSetup.radY rfc.toSetup.aS).verts 0 (by omega)]; exact su.cyc.hay_C (letterEx idx.n) su.aS,
-    by rw [List.getD_eq_getElem (rfc.toSetup.radX rfc.toSetup.bS).verts 0 (by omega)]; exact su.cyc.hax_C (letterEx idx.n) su.bS,
-    by rw [List.getD_eq_getElem (rfc.toSetup.radY rfc.toSetup.bS).verts 0 (by omega)]; exact su.cyc.hay_C (letterEx idx.n) su.bS,
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by rw [List.getD_eq_getElem (rfc.toSetup.radX rfc.toSetup.aS).verts 0 (by wr_omega)]; exact su.cyc.hax_C (letterEx idx.n) su.aS,
+    by rw [List.getD_eq_getElem (rfc.toSetup.radY rfc.toSetup.aS).verts 0 (by wr_omega)]; exact su.cyc.hay_C (letterEx idx.n) su.aS,
+    by rw [List.getD_eq_getElem (rfc.toSetup.radX rfc.toSetup.bS).verts 0 (by wr_omega)]; exact su.cyc.hax_C (letterEx idx.n) su.bS,
+    by rw [List.getD_eq_getElem (rfc.toSetup.radY rfc.toSetup.bS).verts 0 (by wr_omega)]; exact su.cyc.hay_C (letterEx idx.n) su.bS,
     hpW1_v, hpW1_e, hpW2_v, hpW2_e,
     fun e he => hA_eb e (hCA.2.2.2.2 e (hW1p.2.2.2.2.2.1 e he)),
     fun e he => hR_eb e (hCR.2.2.2.2 e (hS1p.2.2.2.2.1 e he)),
@@ -441,7 +441,7 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
       ∀ b ∈ (sp.sphCells.getD k emptyCell).ports, a ≠ b →
       chordLookup10 chTab k a b = sp.sphChord k a b)
     (i : ℕ) (hi : i < 3 * idx.n + 2) :
-    let hRing_lt : cr.g + 1 + i < idx.s := by omega
+    let hRing_lt : cr.g + 1 + i < idx.s := by wr_omega
     let G := idx.S.graph
     let rA := 2 + i; let rB := 8 * idx.n - 3 - i
     let Ci := idx.C ⟨cr.g + 1 + i, hRing_lt⟩
@@ -484,9 +484,9 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
          (mapT2Table sp.A_sph.toMap) (cycleMarkArray sp.A_sph.toMap (lcFlagsFin sp.A_sph Γ))
          sp.fOpen side →
        side = lcSideMaskDet sp.A_sph.toMap (lcFlagsFin sp.A_sph Γ) ⟨sp.fOpen, hfO⟩)) := by
-  set su := rfc.toSetup
-  have hlt_ring : cr.g + 1 + i < idx.s := by omega
-  let iFin : Fin (3 * idx.n + 3) := ⟨i, by omega⟩
+  wr_set su := rfc.toSetup
+  have hlt_ring : cr.g + 1 + i < idx.s := by wr_omega
+  let iFin : Fin (3 * idx.n + 3) := ⟨i, by wr_omega⟩
   let iFin2 : Fin (3 * idx.n + 2) := ⟨i, hi⟩
   let rAF : Fin (8 * idx.n) := letterRailA hn10 iFin
   let rBF : Fin (8 * idx.n) := letterRailB hn10 iFin
@@ -549,9 +549,9 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hP
     rcases hP with rfl | rfl | rfl | rfl
     · exact lcRun_midPath_verts_pos _ _ _ _ _ _ _ hrailA_len
-    · have h1 := (su.cyc.harcG iFin).1.2.2.1; simp only [Path.reverse, List.length_reverse]; omega
+    · have h1 := (su.cyc.harcG iFin).1.2.2.1; simp only [Path.reverse, List.length_reverse]; wr_omega
     · exact lcRun_midPath_verts_pos _ _ _ _ _ _ _ hrailB_len
-    · have h1 := (su.cyc.harcW iFin).1.2.2.1; omega
+    · have h1 := (su.cyc.harcW iFin).1.2.2.1; wr_omega
   have hD_sph : sp.D.getD i ⟨[], []⟩ = shC.sph.D iFin2 := shC.hD_det iFin2
   have hD_cyc := shC.sph.D_cyc iFin2
   have hD_len_le : (sp.D.getD i ⟨[], []⟩).verts.length ≤ 10 * S_sz := by
@@ -559,10 +559,10 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Path.reverse, List.length_reverse]
     have hmA := lcRun_midPath_edges_le (su.radX rAF) (su.cyc.ax iFin rAF) (sc.ext.bX0 (sc.ext.sel rAF))
       (rc2.rails_S.getD (2 + i) ⟨[], []⟩) (su.radY rAF) (su.cyc.ay iFin rAF) (sc.ext.bY0 (sc.ext.sel rAF))
-      haxA_b (by omega) hayA_b (by omega)
+      haxA_b (by wr_omega) hayA_b (by wr_omega)
     have hmB := lcRun_midPath_edges_le (su.radX rBF) (su.cyc.ax iFin rBF) (sc.ext.bX0 (sc.ext.sel rBF))
       (rc2.rails_S.getD (8 * idx.n - 3 - i) ⟨[], []⟩) (su.radY rBF) (su.cyc.ay iFin rBF) (sc.ext.bY0 (sc.ext.sel rBF))
-      haxB_b (by omega) hayB_b (by omega)
+      haxB_b (by wr_omega) hayB_b (by wr_omega)
     have hXAl : (su.radX rAF).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
     have hYAl : (su.radY rAF).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
     have hXBl : (su.radX rBF).verts.length ≤ idx.cylEnc.length := lcRun_ray_verts_le_cylEnc idx _
@@ -573,13 +573,13 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
       have h1 := (su.cyc.harcG iFin).1.2.2.1
       have h2 : (su.cyc.arcG iFin).verts.length ≤ (idx.C (su.ring iFin)).verts.length :=
         lcRun_nodup_subset_length_le (su.cyc.harcG iFin).1.2.1 (su.cyc.harcG iFin).2.2.2.2.1
-      have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring iFin); omega
+      have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring iFin); wr_omega
     have haW_le : (su.cyc.arcW iFin).edges.length ≤ idx.cylEnc.length := by
       have h1 := (su.cyc.harcW iFin).1.2.2.1
       have h2 : (su.cyc.arcW iFin).verts.length ≤ (idx.C (su.ring iFin)).verts.length :=
         lcRun_nodup_subset_length_le (su.cyc.harcW iFin).1.2.1 (su.cyc.harcW iFin).2.2.2.2.1
-      have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring iFin); omega
-    omega
+      have h3 := lcRun_ring_verts_le_cylEnc idx (su.ring iFin); wr_omega
+    wr_omega
   have hΓ_get : sp.Γ.getD i [] =
       traceCycleDet (sp.D.getD i ⟨[], []⟩) (lcIsNodeFn sp.A_sph idx.S.graph.n)
         (lcEdgeCellFn sp.sphCells idx.S.graph.m) sp.sphChord := by
@@ -611,12 +611,12 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
     rw [hCi, hradXA, hradYA, hradXB, hradYB,
       hax_eq iFin rAF, hay_eq iFin rAF, hax_eq iFin rBF, hay_eq iFin rBF,
       hbxA, hbyA, hbxB, hbyB, haG_i, haW_i]
-    refine ⟨haxA_b, by omega, by omega, hayA_b, by omega, by omega,
-      haxB_b, by omega, by omega, hayB_b, by omega, by omega,
-      by rw [List.getD_eq_getElem (su.radX rAF).verts 0 (by omega)]; exact su.cyc.hax_C iFin rAF,
-      by rw [List.getD_eq_getElem (su.radY rAF).verts 0 (by omega)]; exact su.cyc.hay_C iFin rAF,
-      by rw [List.getD_eq_getElem (su.radX rBF).verts 0 (by omega)]; exact su.cyc.hax_C iFin rBF,
-      by rw [List.getD_eq_getElem (su.radY rBF).verts 0 (by omega)]; exact su.cyc.hay_C iFin rBF,
+    refine ⟨haxA_b, by wr_omega, by wr_omega, hayA_b, by wr_omega, by wr_omega,
+      haxB_b, by wr_omega, by wr_omega, hayB_b, by wr_omega, by wr_omega,
+      by rw [List.getD_eq_getElem (su.radX rAF).verts 0 (by wr_omega)]; exact su.cyc.hax_C iFin rAF,
+      by rw [List.getD_eq_getElem (su.radY rAF).verts 0 (by wr_omega)]; exact su.cyc.hay_C iFin rAF,
+      by rw [List.getD_eq_getElem (su.radX rBF).verts 0 (by wr_omega)]; exact su.cyc.hax_C iFin rBF,
+      by rw [List.getD_eq_getElem (su.radY rBF).verts 0 (by wr_omega)]; exact su.cyc.hay_C iFin rBF,
       hsegs_ok, hD_get⟩
   · refine ⟨by rw [hD_sph]; exact hD_cyc.2.1, hD_len_le,
       fun v hv => by rw [hD_sph] at hv; exact hD_cyc.2.2.2.2.1 v hv,
@@ -626,7 +626,7 @@ theorem lcRun_level_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
         have hpos : 0 < sp.sphCells.length := by
           rw [shC.hsphCells]; exact Nat.lt_of_le_of_lt (Nat.zero_le k.1) k.2
         have hlt := lcRun_edgeCellTab_lt sp.sphCells idx.S.graph.m e hpos
-        rw [hchTab_len]; omega,
+        rw [hchTab_len]; wr_omega,
       hΓ_trace_eq, hΓ_lt,
       fun hfO side hside => lcRun_side_eq_of_isFaceSideArray hSphVal _ hfO hside⟩
 

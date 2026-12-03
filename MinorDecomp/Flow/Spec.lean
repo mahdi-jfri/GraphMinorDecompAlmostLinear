@@ -98,7 +98,7 @@ theorem isIncidence_wram_incidences {G : Graph} (hG : G.IsValid) :
     rwa [List.getD_eq_getElem G.edges (0, 0) j.2]
   · change start (Wram.incNbrList G) G.n ≤ 2 * G.m
     rw [Wram.start_incNbrList_eq hG]
-    omega
+    wr_omega
 
 /-! ## Marks, answers and specification -/
 

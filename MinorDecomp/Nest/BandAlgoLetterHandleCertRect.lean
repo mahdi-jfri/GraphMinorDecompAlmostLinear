@@ -81,7 +81,7 @@ theorem letterHandle_prep_of_rect (hCyl : R.IsCylindrical)
     intro h
     have := congrArg Fin.val h
     simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-    omega
+    wr_omega
   have hAll_disjA := letter_disj_of_eq (letterHandle_allA_eq radX₀ radY₀ radG) hAll_disj
   have hAll_disjB := letter_disj_of_eq (letterHandle_allB_eq radX₀ radY₀ radG)
     (letter_disj_rotate hAll_disj mP)

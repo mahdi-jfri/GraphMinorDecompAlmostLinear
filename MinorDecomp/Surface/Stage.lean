@@ -186,7 +186,7 @@ structure Stage (G : Graph) {σ : ℕ} (WD : WorkDisk σ) (t0 : Fin σ) (M : ℕ
   /-- The live radial paths are radial paths of the nest. -/
   hP : T.IsRays hRc arcChoice hN hs P
   /-- The invariant, at the last cycle `C_{s-1}`. -/
-  inv : StageInv WD t0 M w S P (T.ringOuter hRc arcChoice hN ⟨s - 1, by omega⟩)
+  inv : StageInv WD t0 M w S P (T.ringOuter hRc arcChoice hN ⟨s - 1, by wr_omega⟩)
 
 namespace Stage
 

@@ -76,7 +76,7 @@ lemma rowSpecsPrefix_full (k δ : ℕ) :
       simp only [List.flatMap_cons, List.attach_cons, List.flatMap_map, ha, ↓reduceDIte]
       congr 1
       exact ih (fun x hx => hl x (List.mem_cons_of_mem _ hx))
-  exact hgo (List.range (k + δ + 1)) (fun x hx => by have := List.mem_range.mp hx; omega)
+  exact hgo (List.range (k + δ + 1)) (fun x hx => by have := List.mem_range.mp hx; wr_omega)
 
 lemma rowSpecsPrefix_succ (k δ rN : ℕ) (hrN : rN ≤ k + δ) :
     rowSpecsPrefix k δ (rN + 1) =
@@ -98,14 +98,14 @@ lemma rowSpecsPrefix_take_bounds (k δ rN : ℕ) (hrN : rN ≤ k + δ) (j : ℕ)
     rw [← rowSpecsPrefix_full k δ]
     have hgo : ∀ m, rN + 1 ≤ m → m ≤ k + δ + 1 → (rowSpecsPrefix k δ (rN + 1)).Sublist (rowSpecsPrefix k δ m) := by
       intro m; induction m with
-      | zero => intro h _; omega
+      | zero => intro h _; wr_omega
       | succ m ihm =>
         intro hle hm
         rcases eq_or_lt_of_le hle with heq | hlt
         · rw [heq]
-        · rw [rowSpecsPrefix_succ k δ m (by omega)]
-          exact (ihm (by omega) (by omega)).trans (List.sublist_append_left _ _)
-    exact hgo (k + δ + 1) (by omega) le_rfl
+        · rw [rowSpecsPrefix_succ k δ m (by wr_omega)]
+          exact (ihm (by wr_omega) (by wr_omega)).trans (List.sublist_append_left _ _)
+    exact hgo (k + δ + 1) (by wr_omega) le_rfl
   have hsub := hsub1.trans hsub2
   exact ⟨(hsub.flatMap RowSpec.encodeFlat).length_le, hsub.length_le⟩
 
@@ -211,15 +211,15 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
       gfEmitEdgeSubsetsCost x.1.length x.2.1.length)) :
     Meets w prog f ((gfGenRowTableStepSpec w).withCost fun inp _ => gfGenRowTableStepCost inp.k inp.δ) := by
   sep_enter ⟨k, δ, rN, aIdx, hrN_le, ha_lt⟩ with htblW hassW hcbW hpUW hpVW hebW htmW homW hnrW hKW
-  set K := k + δ
-  set rTbl := rowTable k δ
-  set allAs := allLists (rN + 1) k
-  set aL := allAs[aIdx]'ha_lt
-  set specsP := rowSpecsPrefix k δ rN
-  set curSpecs := specsP ++ (allAs.take aIdx).flatMap (rowSpecsForAssign k δ rN hrN_le)
-  set curWords := curSpecs.flatMap RowSpec.encodeFlat
-  have h1w : 1 < 2 ^ w := by omega
-  have h2w : 2 < 2 ^ w := by omega
+  wr_set K := k + δ
+  wr_set rTbl := rowTable k δ
+  wr_set allAs := allLists (rN + 1) k
+  wr_set aL := allAs[aIdx]'ha_lt
+  wr_set specsP := rowSpecsPrefix k δ rN
+  wr_set curSpecs := specsP ++ (allAs.take aIdx).flatMap (rowSpecsForAssign k δ rN hrN_le)
+  wr_set curWords := curSpecs.flatMap RowSpec.encodeFlat
+  have h1w : 1 < 2 ^ w := by wr_omega
+  have h2w : 2 < 2 ^ w := by wr_omega
   have hps_le : (allPairs rN).length ≤ K * K := le_trans (allPairs_length_le rN) (Nat.mul_le_mul hrN_le hrN_le)
   have ha_info : aL.length = k ∧ ∀ x ∈ aL, x < rN + 1 := allLists_mem_info (List.getElem_mem ha_lt)
   have hcur_bounds := rowSpecsPrefix_take_bounds k δ rN hrN_le aIdx
@@ -232,13 +232,13 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
   have hstep_words : (specsP ++ (allAs.take (aIdx + 1)).flatMap (rowSpecsForAssign k δ rN hrN_le)).flatMap RowSpec.encodeFlat =
       curWords ++ (rowSpecsForAssign k δ rN hrN_le aL).flatMap RowSpec.encodeFlat := by
     rw [hstep_specs, List.flatMap_append]
-  have hod_step : odomNext (rN + 1) k aL = allAs[aIdx + 1]? := odomNext_allLists (by omega) aIdx ha_lt
+  have hod_step : odomNext (rN + 1) k aL = allAs[aIdx + 1]? := odomNext_allLists (by wr_omega) aIdx ha_lt
   sep_step from (k, δ, rN, aL, 2 * K + 2) -- cLen := buildConstP(...)
-  set empTot := ((List.range rN).filter fun u =>
+  wr_set empTot := ((List.range rN).filter fun u =>
     ((List.range k).filter fun i => aL.getD i rN == u).isEmpty).length
-  set encC := encLists (rowConsList k rN aL)
+  wr_set encC := encLists (rowConsList k rN aL)
   sep_step -- if 0 < cLen
-  · have hdet : empTot ≤ δ := by by_contra hc; simp only [hc, ↓reduceIte] at h; omega
+  · have hdet : empTot ≤ δ := by by_contra hc; simp only [hc, ↓reduceIte] at h; wr_omega
     simp only [hdet, ↓reduceIte] at h ⊢
     obtain ⟨hcLen_eq, _, hcLen_le⟩ := h
     have heb_split : Assn.block ebA (K * K) =
@@ -246,7 +246,7 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
       rw [← Assn.block_add, Nat.add_sub_of_le hps_le]
     sep_apply heb_split
     have htbl_cur_len : (curWords ++ List.replicate (rTbl.length - curWords.length) 0).length = rTbl.length := by
-      simp; omega
+      simp; wr_omega
     have hemit_words : (rowSpecsForAssign k δ rN hrN_le aL).flatMap RowSpec.encodeFlat =
         emitEdgeSubsetsWords encC (allPairs rN) := by
       rw [rowSpecsForAssign_flatMap_eq]
@@ -260,10 +260,10 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
       have h1 := hnxt_bounds.1; rw [hstep_words, List.length_append, hemit_words] at h1; exact h1
     have hnr_fit : curSpecs.length + (allSublists (allPairs rN)).length + 1 < 2 ^ w := by
       rw [allSublists_length]
-      have hpow : 2 ^ (allPairs rN).length ≤ 2 ^ (K * K) := Nat.pow_le_pow_right (by omega) hps_le
-      omega
+      have hpow : 2 ^ (allPairs rN).length ≤ 2 ^ (K * K) := Nat.pow_le_pow_right (by wr_omega) hps_le
+      wr_omega
     have hps_lt_w : ∀ p ∈ allPairs rN, p.1 < 2 ^ w ∧ p.2 < 2 ^ w := fun p hp => by
-      have hlt := mem_completeGraph_edges_iff.mp hp; omega
+      have hlt := mem_completeGraph_edges_iff.mp hp; wr_omega
     sep_step; sep_step; sep_step; sep_step -- seq_assoc; pos := mem[outMeta]; seq_assoc; numRows := mem[outMeta + 1]
     have hpos_eq : pos = curWords.length := by simpa using hpos
     have hnr_eq : numRows = curSpecs.length := by simpa using hnumRows
@@ -275,7 +275,7 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
         Assn.block cbA (2 * K + 2) := by
       calc _ ≤ Assn.block cbA encC.length * Assn.block (cbA + encC.length) (2 * K + 2 - encC.length) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-        _ = Assn.block cbA (2 * K + 2) := by rw [← Assn.block_add, Nat.add_sub_of_le (by omega)]
+        _ = Assn.block cbA (2 * K + 2) := by rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)]
     sep_apply hcb_repack
     sep_apply heb_split.symm
     sep_apply (Assn.list_le_block (a := tmA) (n := 2) rfl)
@@ -308,25 +308,25 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
     have hcost_emit : gfEmitEdgeSubsetsCost (allPairs rN).length encC.length ≤
         gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) := by
       unfold gfEmitEdgeSubsetsCost
-      have hpow : 2 ^ (allPairs rN).length ≤ 2 ^ (K * K) := Nat.pow_le_pow_right (by omega) hps_le
+      have hpow : 2 ^ (allPairs rN).length ≤ 2 ^ (K * K) := Nat.pow_le_pow_right (by wr_omega) hps_le
       have hmul : 2 ^ (allPairs rN).length * (30 * encC.length + 210 * (allPairs rN).length + 240) ≤
           2 ^ (K * K) * (30 * (2 * K + 2) + 210 * (K * K) + 240) :=
-        Nat.mul_le_mul hpow (by omega)
-      linarith
+        Nat.mul_le_mul hpow (by wr_omega)
+      wr_linarith
     sep_step from (k, rN + 1, aL) -- hasA := odomP(...)
     sep_step -- return hasA
-    · unfold gfGenRowTableStepCost; dsimp only [K] at hcost_emit ⊢; push_cast; linarith
+    · unfold gfGenRowTableStepCost; dsimp only [K] at hcost_emit ⊢; push_cast; wr_linarith
     · rcases (by assumption : (hasA = 1 ∧ _) ∨ (hasA = 0 ∧ _)) with ⟨rfl, nxt, hsome⟩ | ⟨rfl, hnone⟩
       · have hlt1 : aIdx + 1 < allAs.length := by
-          by_contra hc; have hn := List.getElem?_eq_none (l := allAs) (i := aIdx + 1) (by omega)
+          by_contra hc; have hn := List.getElem?_eq_none (l := allAs) (i := aIdx + 1) (by wr_omega)
           rw [hod_step, hn] at hsome; cases hsome
         have hnxt : nxt = allAs[aIdx + 1]'hlt1 := by
           rw [hod_step, List.getElem?_eq_getElem hlt1] at hsome; exact (Option.some.inj hsome).symm
         exact Or.inl ⟨rfl, hlt1, by rw [hsome, Option.getD_some, hnxt]⟩
       · have hge : allAs.length ≤ aIdx + 1 := by
           rw [hod_step] at hnone; exact List.getElem?_eq_none_iff.mp hnone
-        exact Or.inr ⟨rfl, by dsimp only [allAs] at hge ⊢; omega, by rw [hnone]; rfl⟩
-  · have hndet : ¬ empTot ≤ δ := by intro hdet; simp only [hdet, ↓reduceIte] at h; omega
+        exact Or.inr ⟨rfl, by dsimp only [allAs] at hge ⊢; wr_omega, by rw [hnone]; rfl⟩
+  · have hndet : ¬ empTot ≤ δ := by intro hdet; simp only [hdet, ↓reduceIte] at h; wr_omega
     simp only [hndet, ↓reduceIte] at h ⊢
     have hnil_a : rowSpecsForAssign k δ rN hrN_le aL = [] := by
       unfold rowSpecsForAssign
@@ -341,17 +341,17 @@ theorem gfGenRowTableStep_meets {w : ℕ} {prog : Program}
     sep_step -- return hasA
     · unfold gfGenRowTableStepCost; dsimp only [K]; push_cast
       have h0 : (0 : ℤ) ≤ (gfEmitEdgeSubsetsCost ((k + δ) * (k + δ)) (2 * (k + δ) + 2) : ℤ) := Nat.cast_nonneg _
-      linarith
+      wr_linarith
     · rcases (by assumption : (hasA = 1 ∧ _) ∨ (hasA = 0 ∧ _)) with ⟨rfl, nxt, hsome⟩ | ⟨rfl, hnone⟩
       · have hlt1 : aIdx + 1 < allAs.length := by
-          by_contra hc; have hn := List.getElem?_eq_none (l := allAs) (i := aIdx + 1) (by omega)
+          by_contra hc; have hn := List.getElem?_eq_none (l := allAs) (i := aIdx + 1) (by wr_omega)
           rw [hod_step, hn] at hsome; cases hsome
         have hnxt : nxt = allAs[aIdx + 1]'hlt1 := by
           rw [hod_step, List.getElem?_eq_getElem hlt1] at hsome; exact (Option.some.inj hsome).symm
         exact Or.inl ⟨rfl, hlt1, by rw [hsome, Option.getD_some, hnxt]⟩
       · have hge : allAs.length ≤ aIdx + 1 := by
           rw [hod_step] at hnone; exact List.getElem?_eq_none_iff.mp hnone
-        exact Or.inr ⟨rfl, by dsimp only [allAs] at hge ⊢; omega, by rw [hnone]; rfl⟩
+        exact Or.inr ⟨rfl, by dsimp only [allAs] at hge ⊢; wr_omega, by rw [hnone]; rfl⟩
 
 end
 

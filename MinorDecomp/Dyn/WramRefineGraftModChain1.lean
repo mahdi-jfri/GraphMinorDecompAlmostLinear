@@ -32,7 +32,7 @@ lemma refGraftMod_encodeBagRow_getD_mem {B j : ℕ} {S : Finset ℕ} (hj : j < S
     (encodeBagRow B S).getD j 0 ∈ S := by
   unfold encodeBagRow
   have hlen : (S.sort (· ≤ ·)).length = S.card := Finset.length_sort _
-  rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   exact (Finset.mem_sort _).mp (List.getElem_mem _)
 
 /-- The first `|S|` entries of a bag row go up. -/
@@ -40,7 +40,7 @@ lemma refGraftMod_encodeBagRow_pairwise {B : ℕ} {S : Finset ℕ} :
     ((encodeBagRow B S).take S.card).Pairwise (· < ·) := by
   unfold encodeBagRow
   have hlen : (S.sort (· ≤ ·)).length = S.card := Finset.length_sort _
-  rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+  rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
   exact ((Finset.pairwise_sort S (· ≤ ·)).and (Finset.sort_nodup S (· ≤ ·))).imp fun h =>
     lt_of_le_of_ne h.1 h.2
 
@@ -68,14 +68,14 @@ lemma size_prods :
     R.d.nTot ≤ R.d.nReach ∧ R.d.BV.length ≤ R.d.nReach := by
   have h1 := R.nTot_le
   have h2 : R.d.BV.length ≤ R.d.nReach := by
-    have := R.nBlk_le; unfold RefGraftIn.nReach; omega
+    have := R.nBlk_le; unfold RefGraftIn.nReach; wr_omega
   have hB : dynBagCap R.d.k ≤ dynBagCap R.d.k * dynBagCap R.d.k := Nat.le_mul_self _
   refine ⟨(Nat.mul_le_mul_right _ h1).trans (Nat.mul_le_mul_left _ hB),
     Nat.mul_le_mul_right _ h1, (Nat.mul_le_mul_right _ h2).trans (Nat.mul_le_mul_left _ hB),
     Nat.mul_le_mul_left _ hB, h1, h2⟩
 
 /-- The length of buffer `i`. -/
-lemma sL (i : ℕ) (hi : i < 53 := by omega) : (R.s i).length = R.d.bufLen := R.hs i hi
+lemma sL (i : ℕ) (hi : i < 53 := by wr_omega) : (R.s i).length = R.d.bufLen := R.hs i hi
 
 /-! ## The input of Phase 1 -/
 
@@ -137,7 +137,7 @@ lemma bfs_facts :
     (pref_subset_exploration (G := R.d.G) (VG := Finset.range R.d.n) R.hpref R.d.X)
   have hrootF := R.d.D.tree.root_mem_of_isPrefix_nonempty hFpref hFne
   have hqL : R.d.nTot ≤ (R.s 0).length := by
-    rw [R.hs 0 (by omega), R.bufLen_eq]; have := R.nTot_le; omega
+    rw [R.hs 0 (by wr_omega), R.bufLen_eq]; have := R.nTot_le; wr_omega
   obtain ⟨h1, h2, -, h4, -⟩ := refGraft_bfsPrefix_spec (qInit := R.s 0) hFpref hrootF R.hinj
     R.hlt R.hleft R.hright R.hdisj R.hch R.hinF hqL
   have hexp : R.d1.expOrd = (refGraftBfsPrefixIter R.d.h.cap R.d.a.left R.d.a.right R.d.inF
@@ -148,8 +148,8 @@ lemma bfs_facts :
   · obtain ⟨a1, a2, a3, a4⟩ := h1 k hk
     exact ⟨a1, a2, a3, a4⟩
   · have hmem : R.d1.expOrd.getD i 0 ∈ R.d1.expOrd.take R.d.nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hi' : i < (R.d1.expOrd.take R.d.nTot).length := by rw [List.length_take]; omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hi' : i < (R.d1.expOrd.take R.d.nTot).length := by rw [List.length_take]; wr_omega
       rw [← List.getElem_take (j := R.d.nTot) (h := hi')]
       exact List.getElem_mem hi'
     rw [hexp] at hmem
@@ -159,7 +159,7 @@ lemma bfs_facts :
     obtain ⟨i, hi, hval⟩ := List.mem_iff_getElem.mp hmem
     rw [List.length_take] at hi
     rw [List.getElem_take] at hval
-    exact ⟨i, by omega, by rw [List.getD_eq_getElem _ _ (by omega)]; exact hval⟩
+    exact ⟨i, by wr_omega, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hval⟩
 
 /-- The numbering of the vertices (`refGraft_assignIds_spec`). -/
 lemma ids_facts :
@@ -176,7 +176,7 @@ lemma ids_facts :
         R.d1.rIds.2.2.getD (R.d1.rIds.2.1.getD v 0 - 1) 0 = v) := by
   obtain ⟨-, -, hin, hsurj⟩ := R.bfs_facts
   have hv : R.d.nTot * dynBagCap R.d.k ≤ (R.s 1).length := by
-    rw [R.hs 1 (by omega), R.bufLen_eq]; have := R.size_prods; omega
+    rw [R.hs 1 (by wr_omega), R.bufLen_eq]; have := R.size_prods; wr_omega
   exact refGraft_assignIds_spec R.hAT R.hinj R.hVGn R.hinX hin hsurj R.hbl R.hbag hv
 
 /-- The edges of the explored bags (`refGraft_collectGEdges_spec`). -/
@@ -189,9 +189,9 @@ lemma edges_facts :
   obtain ⟨-, -, hin, hsurj⟩ := R.bfs_facts
   have hP := R.size_prods
   have hu : R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) ≤ (R.s 2).length := by
-    rw [R.hs 2 (by omega), R.bufLen_eq]; omega
+    rw [R.hs 2 (by wr_omega), R.bufLen_eq]; wr_omega
   have hv : R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) ≤ (R.s 3).length := by
-    rw [R.hs 3 (by omega), R.bufLen_eq]; omega
+    rw [R.hs 3 (by wr_omega), R.bufLen_eq]; wr_omega
   exact refGraft_collectGEdges_spec R.hAT R.hinj hin hsurj R.hbl R.hbag R.hedges hu hv
 
 /-- The ends of an edge of an explored bag are vertices of `G`. -/
@@ -232,14 +232,14 @@ lemma hx_facts :
   have hm : 2 * R.d1.rG.1 ≤ 2 * R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) := by
     have : 2 * (R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k)) =
       2 * R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) := by ring
-    omega
+    wr_omega
   have hm2 : 2 * R.d.BV.length * dynBagCap R.d.k = 2 * (R.d.BV.length * dynBagCap R.d.k) := by
     ring
-  have hxuL : (R.s 4).length = R.d.bufLen := R.hs 4 (by omega)
-  have hxvL : (R.s 5).length = R.d.bufLen := R.hs 5 (by omega)
+  have hxuL : (R.s 4).length = R.d.bufLen := R.hs 4 (by wr_omega)
+  have hxvL : (R.s 5).length = R.d.bufLen := R.hs 5 (by wr_omega)
   have hbuf := R.bufLen_eq
-  have hcU : 2 * R.d1.rG.1 ≤ (R.s 4).length := by rw [hxuL]; omega
-  have hcV : 2 * R.d1.rG.1 ≤ (R.s 5).length := by rw [hxvL]; omega
+  have hcU : 2 * R.d1.rG.1 ≤ (R.s 4).length := by rw [hxuL]; wr_omega
+  have hcV : 2 * R.d1.rG.1 ≤ (R.s 5).length := by rw [hxvL]; wr_omega
   obtain ⟨hE1, hE2, hE3, hEiff⟩ := refGraft_emitHxEdges_spec (edgeU := R.d1.rG.2.1)
     (edgeV := R.d1.rG.2.2) (mapV := R.d1.rIds.2.1) hcU hcV
   change R.d1.rHx1.1 ≤ 2 * R.d1.rG.1 at hE1
@@ -250,9 +250,9 @@ lemma hx_facts :
       let mv := R.d1.rIds.2.1.getD (R.d1.rG.2.2.getD e 0) 0
       0 < mu ∧ 0 < mv ∧ ((a = mu - 1 ∧ b = mv - 1) ∨ (a = mv - 1 ∧ b = mu - 1)) at hEiff
   have hcU2 : R.d1.rHx1.1 + 2 * R.d.BV.length * dynBagCap R.d.k ≤ R.d1.rHx1.2.1.length := by
-    rw [hE2, hxuL]; omega
+    rw [hE2, hxuL]; wr_omega
   have hcV2 : R.d1.rHx1.1 + 2 * R.d.BV.length * dynBagCap R.d.k ≤ R.d1.rHx1.2.2.length := by
-    rw [hE3, hxvL]; omega
+    rw [hE3, hxvL]; wr_omega
   obtain ⟨hX1, hX2, hX3, -, -, hX6, hX7, hX8, hXiff⟩ := refGraft_addBlkEdges_spec
     (numV := R.d1.rIds.1) (mapV := R.d1.rIds.2.1) (inBlk0 := List.replicate R.d.h.cap 0)
     (parL := R.d.a.par) (blL := R.d.a.bagLen) (bagFlat := R.d.a.bag) R.hinj R.hlt rfl R.hblk_nd
@@ -280,19 +280,19 @@ lemma hx_facts :
     obtain ⟨hun, hvn⟩ := R.edge_ends_lt hex
     have h1 := (hIinv _ hun hmu).1
     have h2 := (hIinv _ hvn hmv).1
-    rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> omega
+    rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> wr_omega
   · obtain ⟨bIdx, hbIdx, blkV, -, v, hvAdh, hmv, hor⟩ :=
-      (hXiff _ _).mp ⟨k, by omega, hk, rfl, rfl⟩
+      (hXiff _ _).mp ⟨k, by wr_omega, hk, rfl, rfl⟩
     have hvVG : v ∈ Finset.range R.d.n :=
       R.hAT.1.1 blkV (R.d.D.toRootedTD.adhesion_subset_bag blkV hvAdh)
     have h1 := (hIinv v (Finset.mem_range.mp hvVG) hmv).1
-    rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> omega
+    rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> wr_omega
 
 /-- The number of vertices of `H` is at most `nTot B + |BV|`. -/
 lemma NH_le : R.d1.NH ≤ R.d.nTot * dynBagCap R.d.k + R.d.BV.length := by
   have := R.ids_facts.1
   change R.d1.rIds.1 + R.d.BV.length ≤ _
-  omega
+  wr_omega
 
 /-! ## The facts that `refGraftPhase1` asks for -/
 
@@ -339,8 +339,8 @@ theorem valid1 : RefGraftPhase1Valid ws R.d1 := by
     by change (R.s 4).length = (R.s 5).length; rw [R.sL 4, R.sL 5], ?_, ?_, fun k hk => ?_, hHlt,
     ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · change R.d.nTot ≤ (R.s 0).length; rw [R.sL 0]; omega
-  · change R.d.nTot * dynBagCap R.d.k ≤ (R.s 1).length; rw [R.sL 1]; omega
+  · change R.d.nTot ≤ (R.s 0).length; rw [R.sL 0]; wr_omega
+  · change R.d.nTot * dynBagCap R.d.k ≤ (R.s 1).length; rw [R.sL 1]; wr_omega
   · obtain ⟨x, -, hx⟩ := hin i hi
     change R.d1.expOrd.getD i 0 < R.d.h.cap ∧ R.d.a.bagLen.getD (R.d1.expOrd.getD i 0) 0 ≤
       dynBagCap R.d.k ∧ ∀ j < R.d.a.bagLen.getD (R.d1.expOrd.getD i 0) 0,
@@ -349,7 +349,7 @@ theorem valid1 : RefGraftPhase1Valid ws R.d1 := by
     refine ⟨R.hlt x, (R.hbl x).2, fun j hj => ?_⟩
     exact Finset.mem_range.mp (R.hAT.1.1 x (refGraftMod_encodeBagRow_getD_mem hj))
   · change R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) ≤ (R.s 2).length
-    rw [R.sL 2]; omega
+    rw [R.sL 2]; wr_omega
   · exact R.edge_ends_lt ((hGiff _ _).mp ⟨e, he, rfl, rfl⟩).2
   · change 2 * R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) +
       2 * R.d.BV.length * dynBagCap R.d.k ≤ (R.s 4).length
@@ -358,9 +358,9 @@ theorem valid1 : RefGraftPhase1Valid ws R.d1 := by
         2 * R.d.BV.length * dynBagCap R.d.k =
       2 * (R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k)) +
         2 * (R.d.BV.length * dynBagCap R.d.k) := by ring
-    omega
+    wr_omega
   · change ((R.s 6).take (dynBagCap R.d.k)).length = dynBagCap R.d.k
-    rw [List.length_take, R.sL 6]; omega
+    rw [List.length_take, R.sL 6]; wr_omega
   · obtain ⟨b, hbB, hbe⟩ := R.hblk_get k hk
     have hbApp : b ∈ R.d.D.tree.appendices
         (exploration R.d.G (Finset.range R.d.n) R.d.D.toRootedTD R.d.W.toFinset R.d.X) := by
@@ -384,9 +384,9 @@ theorem valid1 : RefGraftPhase1Valid ws R.d1 := by
     refine ⟨R.hlt b, R.hlt p, fun h => hne (R.hinj h), (R.hbl b).2, (R.hbl p).2,
       fun j hj => Finset.mem_range.mp (R.hAT.1.1 b (refGraftMod_encodeBagRow_getD_mem hj)),
       refGraftMod_encodeBagRow_pairwise, refGraftMod_encodeBagRow_pairwise⟩
-  · change R.d1.NH ≤ (R.s 7).length; rw [R.sL 7]; omega
-  · change R.d1.NH + 1 ≤ (R.s 8).length; rw [R.sL 8]; omega
-  · change R.d1.NH ≤ (R.s 9).length; rw [R.sL 9]; omega
+  · change R.d1.NH ≤ (R.s 7).length; rw [R.sL 7]; wr_omega
+  · change R.d1.NH + 1 ≤ (R.s 8).length; rw [R.sL 8]; wr_omega
+  · change R.d1.NH ≤ (R.s 9).length; rw [R.sL 9]; wr_omega
   · change 2 * R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) +
       2 * R.d.BV.length * dynBagCap R.d.k ≤ (R.s 10).length
     rw [R.sL 10]
@@ -394,21 +394,21 @@ theorem valid1 : RefGraftPhase1Valid ws R.d1 := by
         2 * R.d.BV.length * dynBagCap R.d.k =
       2 * (R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k)) +
         2 * (R.d.BV.length * dynBagCap R.d.k) := by ring
-    omega
-  · change R.d1.NH ≤ (R.s 11).length; rw [R.sL 11]; omega
-  · change R.d1.NH ≤ (R.s 12).length; rw [R.sL 12]; omega
-  · change R.d1.NH ≤ (R.s 13).length; rw [R.sL 13]; omega
-  · change R.d1.NH ≤ (R.s 14).length; rw [R.sL 14]; omega
+    wr_omega
+  · change R.d1.NH ≤ (R.s 11).length; rw [R.sL 11]; wr_omega
+  · change R.d1.NH ≤ (R.s 12).length; rw [R.sL 12]; wr_omega
+  · change R.d1.NH ≤ (R.s 13).length; rw [R.sL 13]; wr_omega
+  · change R.d1.NH ≤ (R.s 14).length; rw [R.sL 14]; wr_omega
   · change ((R.s 15).take 3).length = 3
-    rw [List.length_take, R.sL 15]; omega
+    rw [List.length_take, R.sL 15]; wr_omega
   · change R.d.h.cap * (dynBagCap R.d.k * dynBagCap R.d.k) + R.d.h.cap * dynBagCap R.d.k +
       R.d.h.cap + R.d.n + dynBagCap R.d.k * dynBagCap R.d.k + 3 * dynBagCap R.d.k +
       R.d.BV.length + (R.s 0).length + (R.s 1).length + (R.s 2).length + (R.s 3).length +
       2 * (R.s 4).length + (R.s 5).length + (R.s 10).length + (R.s 14).length + 64 < 2 ^ ws
     rw [R.sL 0, R.sL 1, R.sL 2, R.sL 3,
       R.sL 4, R.sL 5, R.sL 10, R.sL 14]
-    have hsz : R.d.BV.length ≤ R.d.bufLen := by omega
-    omega
+    have hsz : R.d.BV.length ≤ R.d.bufLen := by wr_omega
+    wr_omega
 
 /-! ## The output of the pure phase spec -/
 
@@ -441,8 +441,8 @@ lemma p1_hyps :
   simp only [R.sL 0, R.sL 1, R.sL 2, R.sL 3,
     R.sL 4, R.sL 5, R.sL 8, R.sL 9, R.sL 10,
     R.sL 12, R.sL 13, R.sL 14]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- The pure phase spec of rs9 (`refGraft_phase1_spec`) on the input `d1`. -/
 noncomputable def p1Sub :=

@@ -52,9 +52,9 @@ theorem refGraftMod_target_eq
       refGraftTargetIfaceSet p1.nEdges nBlk p1.numV B p1.edgeU p1.edgeV blkL blL bagFlat inXL
         p1.mapV p1.compId cid =
         refGraftUnitIface G VG AT.toRootedTD Tpref X (p1.eUnit ⟨cid, hcid⟩).1 := by
-  set D := AT.toRootedTD
-  set F := exploration G VG D Tpref X
-  set N_H := p1.numV + nBlk
+  wr_set D := AT.toRootedTD
+  wr_set F := exploration G VG D Tpref X
+  wr_set N_H := p1.numV + nBlk
   have hcomp_get0 : ∀ u < N_H, p1.compId.getD u 0 = p1.compId.getD u N_H := fun u hu => by
     rw [List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu),
       List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu)]
@@ -87,7 +87,7 @@ theorem refGraftMod_target_eq
     have hget : ∀ (j : ℕ) (hj : j < (AT.bag b).card), (encodeBagRow B (AT.bag b)).getD j 0 =
         ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) := fun j hj => by
       unfold encodeBagRow
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hlen]; omega),
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hlen]; wr_omega),
         List.getElem_append_left (by rw [hlen]; exact hj)]
     simp only [refGraftBagRowXSet, Finset.mem_image, Finset.mem_filter, Finset.mem_range,
         Finset.mem_inter]
@@ -99,7 +99,7 @@ theorem refGraftMod_target_eq
       have hvVG : ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) ∈ VG := hAT.1.1 b hmem_b
       have hmem_X : ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) ∈ X := by
         by_contra hx
-        rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hin1; omega
+        rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hin1; wr_omega
       exact ⟨hmem_b, hmem_X⟩
     · rintro ⟨hxb, hxX⟩
       obtain ⟨j, hj, hjx⟩ := List.mem_iff_getElem.mp ((Finset.mem_sort (· ≤ ·)).mpr hxb)
@@ -119,11 +119,11 @@ theorem refGraftMod_target_eq
     constructor
     · rintro ⟨bIdx, ⟨hbIdx, hbc⟩, hx⟩
       obtain ⟨b, hbB, hb_eq⟩ := hblk_mem bIdx hbIdx
-      rw [hcomp_get0 (p1.numV + bIdx) (by omega)] at hbc
+      rw [hcomp_get0 (p1.numV + bIdx) (by wr_omega)] at hbc
       rw [hb_eq, (hbl b).1, hbag b, hbagRowX_mem b x] at hx
       exact ⟨bIdx, hbIdx, b, hbB, hb_eq, hbc, hx⟩
     · rintro ⟨bIdx, hbIdx, b, _, hb_eq, hbc, hx⟩
-      refine ⟨bIdx, ⟨hbIdx, by rw [hcomp_get0 (p1.numV + bIdx) (by omega)]; exact hbc⟩, ?_⟩
+      refine ⟨bIdx, ⟨hbIdx, by rw [hcomp_get0 (p1.numV + bIdx) (by wr_omega)]; exact hbc⟩, ?_⟩
       rw [hb_eq, (hbl b).1, hbag b, hbagRowX_mem b x]; exact hx
   -- Split by unit kind: unblocked C vs blocked b
   cases hu_case : (p1.eUnit ⟨cid, hcid⟩).1 with
@@ -157,29 +157,29 @@ theorem refGraftMod_target_eq
         rcases hor with ⟨hu0, hv1, hcid_u, rfl⟩ | ⟨hnu, hv0, hcid_v, rfl⟩
         · have huX : p1.edgeU.getD e 0 ∉ X := by
             intro hx; rw [hinX _ (hVGn _ huVG),
-                ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; omega
+                ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; wr_omega
           have hvX : p1.edgeV.getD e 0 ∈ X := by
             by_contra hx; rw [hinX _ (hVGn _ hvVG),
-                ite_eq_right_iff.mpr fun h => absurd h hx] at hv1; omega
+                ite_eq_right_iff.mpr fun h => absurd h hx] at hv1; wr_omega
           have huFX : p1.edgeU.getD e 0 ∈ D.bags F \ X :=
             Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.1⟩, huX⟩
           have hpos := (p1.hmapV_pos_iff _ (hVGn _ huVG)).mpr huFX
           have hlt_u := (p1.hmapV_inv _ (hVGn _ huVG) hpos).1
-          rw [hcomp_get0 _ (by omega)] at hcid_u
+          rw [hcomp_get0 _ (by wr_omega)] at hcid_u
           have huC : p1.edgeU.getD e 0 ∈ C :=
             (p1.hunb_vert_iff cid hcid C hu_case _ huFX).mpr hcid_u
           exact ⟨hvX, t, htF, p1.edgeU.getD e 0, Finset.mem_inter.mpr ⟨huC, htu_mem.1⟩, hte⟩
         · have hvX : p1.edgeV.getD e 0 ∉ X := by
             intro hx; rw [hinX _ (hVGn _ hvVG),
-                ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+                ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
           have huX : p1.edgeU.getD e 0 ∈ X := by
             by_contra hx; rw [hinX _ (hVGn _ huVG),
-                ite_eq_right_iff.mpr fun h => absurd h hx] at hnu; omega
+                ite_eq_right_iff.mpr fun h => absurd h hx] at hnu; wr_omega
           have hvFX : p1.edgeV.getD e 0 ∈ D.bags F \ X :=
             Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.2⟩, hvX⟩
           have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
           have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-          rw [hcomp_get0 _ (by omega)] at hcid_v
+          rw [hcomp_get0 _ (by wr_omega)] at hcid_v
           have hvC : p1.edgeV.getD e 0 ∈ C :=
             (p1.hunb_vert_iff cid hcid C hu_case _ hvFX).mpr hcid_v
           exact ⟨huX, t, htF, p1.edgeV.getD e 0, Finset.mem_inter.mpr ⟨hvC, htu_mem.2⟩,
@@ -205,7 +205,7 @@ theorem refGraftMod_target_eq
         have hpos := (p1.hmapV_pos_iff u (hVGn u huVG)).mpr huFX
         have hlt_u := (p1.hmapV_inv u (hVGn u huVG) hpos).1
         have hu_cid : p1.compId.getD (p1.mapV.getD u 0 - 1) 0 = cid := by
-          rw [hcomp_get0 _ (by omega)]
+          rw [hcomp_get0 _ (by wr_omega)]
           exact (p1.hunb_vert_iff cid hcid C hu_case u huFX).mp huC
         by_cases hux : u < x
         · obtain ⟨e, he, heu, hev⟩ := (p1.hedge_spec u x).mpr ⟨hux, t, htF, hte⟩
@@ -213,11 +213,11 @@ theorem refGraftMod_target_eq
               ite_eq_right_iff.mpr fun h => absurd h huX],
             by rw [hev, hinX x (hVGn x hxVG), ite_eq_left_iff.mpr fun h => absurd hxX h],
             by rw [heu]; exact hu_cid, hev⟩⟩
-        · have hxu : x < u := by omega
+        · have hxu : x < u := by wr_omega
           have hte' : s(x, u) ∈ AT.edges t := by rwa [Sym2.eq_swap]
           obtain ⟨e, he, heu, hev⟩ := (p1.hedge_spec x u).mpr ⟨hxu, t, htF, hte'⟩
           refine ⟨e, he, Or.inr ⟨by rw [heu, hinX x (hVGn x hxVG),
-              ite_eq_left_iff.mpr fun h => absurd hxX h]; omega,
+              ite_eq_left_iff.mpr fun h => absurd hxX h]; wr_omega,
             by rw [hev, hinX u (hVGn u huVG), ite_eq_right_iff.mpr fun h => absurd h huX],
             by rw [hev]; exact hu_cid, heu⟩⟩
       · right
@@ -256,22 +256,22 @@ theorem refGraftMod_target_eq
         · have huVG : p1.edgeU.getD e 0 ∈ VG := hAT.1.1 t htu_mem.1
           have huX : p1.edgeU.getD e 0 ∉ X := by
             intro hx; rw [hinX _ (hVGn _ huVG),
-                ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; omega
+                ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; wr_omega
           have huFX : p1.edgeU.getD e 0 ∈ D.bags F \ X :=
             Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.1⟩, huX⟩
           have hpos := (p1.hmapV_pos_iff _ (hVGn _ huVG)).mpr huFX
           have hlt_u := (p1.hmapV_inv _ (hVGn _ huVG) hpos).1
-          rw [hcomp_get0 _ (by omega)] at hcid_u
+          rw [hcomp_get0 _ (by wr_omega)] at hcid_u
           exact hno_v _ hlt_u hcid_u
         · have hvVG : p1.edgeV.getD e 0 ∈ VG := hAT.1.1 t htu_mem.2
           have hvX : p1.edgeV.getD e 0 ∉ X := by
             intro hx; rw [hinX _ (hVGn _ hvVG),
-                ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+                ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
           have hvFX : p1.edgeV.getD e 0 ∈ D.bags F \ X :=
             Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.2⟩, hvX⟩
           have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
           have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-          rw [hcomp_get0 _ (by omega)] at hcid_v
+          rw [hcomp_get0 _ (by wr_omega)] at hcid_v
           exact hno_v _ hlt_v hcid_v
       · have hb'_nid := (honly_b bIdx hbIdx).mp hbc
         have : b' = b := hinj (hb'_eq.symm.trans hb'_nid)
@@ -306,13 +306,13 @@ lemma p1_vert {v : ℕ}
   obtain ⟨t, -, ht⟩ := (R.d.D.toRootedTD.mem_bags_iff).mp hv
   have hvn : v < R.d.n := Finset.mem_range.mp (R.hAT.1.1 t ht)
   have hvX : v ∉ R.d.X := by
-    intro hx; rw [R.hinX v hvn, ite_eq_left hx] at hX; omega
+    intro hx; rw [R.hinX v hvn, ite_eq_left hx] at hX; wr_omega
   have hpos := (R.p1.hmapV_pos_iff v hvn).mpr (Finset.mem_sdiff.mpr ⟨hv, hvX⟩)
   have hinv := (R.p1.hmapV_inv v hvn hpos).1
   have hlen := R.p1.hcompId_len
-  refine ⟨hpos, by omega, ?_⟩
-  rw [R.comp_get0 _ (by omega)]
-  exact R.p1.hcompId_lt _ (by omega)
+  refine ⟨hpos, by wr_omega, ?_⟩
+  rw [R.comp_get0 _ (by wr_omega)]
+  exact R.p1.hcompId_lt _ (by wr_omega)
 
 /-- Both ends of an edge of phase 1 lie in the bag of an explored node. The edge lies in the
 bag of its top node (`RootedTD.topEdgeNode_spec`). -/
@@ -349,7 +349,7 @@ lemma p1_lens :
   rw [hU, hV, hex, hUl, hVl, RefGraftPhase1In.expOrd_length]
   change _ ≤ (R.s 2).length ∧ _ ≤ (R.s 3).length ∧ _ ≤ (R.s 0).length ∧ _
   rw [R.sL 2, R.sL 3, R.sL 0]
-  exact ⟨by omega, by omega, by omega, R.p1.hnumV_le, hn, R.p1.hnumComps_le⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, R.p1.hnumV_le, hn, R.p1.hnumComps_le⟩
 
 /-! ## The input of phase 2 -/
 
@@ -419,7 +419,7 @@ lemma sizes2 :
   have hBB : dynBagCap R.d.k ≤ dynBagCap R.d.k * dynBagCap R.d.k := Nat.le_mul_self _
   have hc1 : R.p1.numComps * dynBagCap R.d.k ≤
       (R.d.nTot * dynBagCap R.d.k + R.d.BV.length) * dynBagCap R.d.k :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have hc2 : (R.d.nTot * dynBagCap R.d.k + R.d.BV.length) * dynBagCap R.d.k =
       R.d.nTot * (dynBagCap R.d.k * dynBagCap R.d.k) + R.d.BV.length * dynBagCap R.d.k := by
     ring
@@ -439,11 +439,11 @@ lemma sizes2 :
   have hmx : R.d.maxNodes = R.d.nReach * dynBagCap R.d.k := rfl
   have hN : R.d.nReach ≤ R.d.nReach * (dynBagCap R.d.k * dynBagCap R.d.k) :=
     Nat.le_mul_of_pos_right _ (Nat.mul_pos hB hB)
-  refine ⟨by omega, by omega, by omega, by omega, by omega, hm1, hm2⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hm1, hm2⟩
 
 /-- The bag stride is at least `19`. -/
 lemma B_ge : 19 ≤ dynBagCap R.d.k := by
-  unfold dynBagCap dynEllAut leanDynWidth; omega
+  unfold dynBagCap dynEllAut leanDynWidth; wr_omega
 
 /-- The sizes of phase 2 fit in a buffer. -/
 lemma buf2 :
@@ -455,12 +455,12 @@ lemma buf2 :
   have hbuf := R.bufLen_eq
   have hB := R.B_ge
   have hBB : dynBagCap R.d.k ≤ dynBagCap R.d.k * dynBagCap R.d.k := Nat.le_mul_self _
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- A buffer cut to a length that fits has that length. -/
-lemma take_len (i k : ℕ) (hk : k ≤ R.d.bufLen) (hi : i < 53 := by omega) :
+lemma take_len (i k : ℕ) (hk : k ≤ R.d.bufLen) (hi : i < 53 := by wr_omega) :
     ((R.s i).take k).length = k := by
-  rw [List.length_take, R.sL i hi]; omega
+  rw [List.length_take, R.sL i hi]; wr_omega
 
 /-! ## The bridges of phase 2 -/
 
@@ -507,12 +507,12 @@ lemma hS_base3 : expandSubBase R.d.sBL R.d.ms R.d.ms + R.cn.nCN + R.p1.numComps 
   have h5 := R.p1_lens.2.2.2.2.2
   have h6 := (R.size_prods).2.2.2.2.2
   rw [← R.hp.mX_eq]
-  omega
+  wr_omega
 
 /-- The base of the slots of the blockages leaves room for the chains. -/
 lemma hS_base : expandSubBase R.d.sBL R.d.ms R.d.ms + R.cn.nCN ≤ R.d.sBase := by
   have := R.hS_base3
-  omega
+  wr_omega
 
 /-- The trees of the units (`refGraft_buildCompTrees_spec`). -/
 noncomputable def p2bSub :=
@@ -569,7 +569,7 @@ lemma totalNodes_le : R.d2.totalNodes ≤ R.d.nTot * dynBagCap R.d.k := by
     unfold RefGraftPhase2In.totalNodes
     rw [e3]
     exact Finset.sum_le_sum fun cid _ => by split_ifs <;> simp
-  omega
+  wr_omega
 
 /-- The facts of the edges that phase 2 asks for. -/
 lemma v2_edges : ∀ e < R.p1.nEdges,
@@ -602,8 +602,8 @@ lemma v2_blk : ∀ bIdx < R.d.BV.length,
         R.d.inX.length := by
   intro bIdx hb
   obtain ⟨b, -, hbe⟩ := R.hblk_get bIdx hb
-  rw [hbe, R.hp.inX_len, R.comp_get0 _ (by omega)]
-  refine ⟨R.hlt b, by rw [(R.hbl b).1]; exact (R.hbl b).2, R.p1.hcompId_lt _ (by omega),
+  rw [hbe, R.hp.inX_len, R.comp_get0 _ (by wr_omega)]
+  refine ⟨R.hlt b, by rw [(R.hbl b).1]; exact (R.hbl b).2, R.p1.hcompId_lt _ (by wr_omega),
     fun j hj => ?_⟩
   exact Finset.mem_range.mp (R.hAT.1.1 b (R.bag_entry b hj))
 
@@ -668,7 +668,7 @@ lemma v2_word :
   rw [w1, w2] at hW
   have hcapP : R.d.h.cap * dynBagCap R.d.k ≤ R.d.h.cap * (dynBagCap R.d.k * dynBagCap R.d.k) :=
     Nat.mul_le_mul_left _ hBB
-  omega
+  wr_omega
 
 /-- The lengths of the kinds and the blockages of the units. -/
 lemma v2_kinds :
@@ -676,7 +676,7 @@ lemma v2_kinds :
     (R.p1.blkOfCid.take R.p1.numComps).length = R.p1.numComps := by
   have hnC := R.p1.hnumComps_le
   rw [List.length_take, List.length_take, R.p1.hisUnb_len, R.p1.hblkOfCid_len]
-  omega
+  wr_omega
 
 /-- **The pre of phase 2 holds.** -/
 theorem valid2 : RefGraftPhase2Valid ws R.d2 := by

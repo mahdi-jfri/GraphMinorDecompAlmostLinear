@@ -65,8 +65,8 @@ theorem l107cm_main_split (a s0 s1 s2 s3 N : ℕ) (h : 2 + s0 + s1 + s2 + s3 ≤
       Assn.free a 2 * Assn.free (a + 2) s0 * Assn.free (a + 2 + s0) s1 *
         Assn.free (a + 2 + s0 + s1) s2 * Assn.free (a + 2 + s0 + s1 + s2) s3 *
         Assn.free (a + 2 + s0 + s1 + s2 + s3) (N - (2 + s0 + s1 + s2 + s3)) := by
-  obtain ⟨r, rfl⟩ : ∃ r, N = 2 + s0 + s1 + s2 + s3 + r := ⟨N - (2 + s0 + s1 + s2 + s3), by omega⟩
-  rw [show 2 + s0 + s1 + s2 + s3 + r - (2 + s0 + s1 + s2 + s3) = r by omega,
+  obtain ⟨r, rfl⟩ : ∃ r, N = 2 + s0 + s1 + s2 + s3 + r := ⟨N - (2 + s0 + s1 + s2 + s3), by wr_omega⟩
+  rw [show 2 + s0 + s1 + s2 + s3 + r - (2 + s0 + s1 + s2 + s3) = r by wr_omega,
     Assn.free_add' a (2 + s0 + s1 + s2 + s3), Assn.free_add' a (2 + s0 + s1 + s2),
     Assn.free_add' a (2 + s0 + s1), Assn.free_add' a (2 + s0), Assn.free_add' a 2]
   simp only [Nat.add_assoc]
@@ -87,18 +87,18 @@ theorem l107cm_main_fold (a s0 s1 nV nE t5 hs : ℕ) (W0 W1 L2 vf ef : List ℕ)
       Assn.block a (s0 + s1 + 2 + nV + nE + t5 + hs) := by
   rw [show s0 + s1 + 2 + nV + nE + t5 + hs = W0.length + (s0 - W0.length) + W1.length +
     (s1 - W1.length) + L2.length + vf.length + (nV - vf.length) + ef.length +
-    (nE - ef.length) + t5 + hs by omega]
+    (nE - ef.length) + t5 + hs by wr_omega]
   rw [Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add,
     Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
   gcongr
   all_goals first
-    | exact l107cm_list_le_block' (by omega) rfl
-    | exact l107cm_block_le' (by omega) rfl
+    | exact l107cm_list_le_block' (by wr_omega) rfl
+    | exact l107cm_block_le' (by wr_omega) rfl
 
 /-- The end of the block of the answer and the free memory after it are one block. -/
 theorem l107cm_tail_fold (X e E : ℕ) (hX : X ≤ e) (hE : e ≤ E) :
     Assn.block X (e - X) * Assn.free e (E - e) ≤ Assn.block X (E - X) := by
-  rw [show E - X = (e - X) + (E - e) by omega, Assn.block_add, show X + (e - X) = e by omega]
+  rw [show E - X = (e - X) + (E - e) by wr_omega, Assn.block_add, show X + (e - X) = e by wr_omega]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
 
 variable {D : ℕ → ℕ}
@@ -150,13 +150,13 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
   have kWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have kg3 : ∀ h, x.idx.d.words[3]'h = partStart x.idx.d.parts 2 :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have kg4 : ∀ h, x.idx.d.words[4]'h = partStart x.idx.d.parts 3 :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have kg5 : ∀ h, x.idx.d.words[5]'h = partStart x.idx.d.parts 4 :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have knV := x.nV_len
   have knE := x.nE_len
   -- The bounds on the time and the memory.
@@ -172,8 +172,8 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
   have ktot : x.tot = x.idx.I.enc.length + x.idx.d.words.length + x.idx.asgEnc.length + 1 :=
     rfl
   have kdr : x.idx.drEnc.length = x.idx.d.words.length := rfl
-  have kP : x.tot ≤ (x.idx.I.n + 1) * x.tot := Nat.le_mul_of_pos_left _ (by omega)
-  have kn1 : x.idx.I.n + 1 ≤ (x.idx.I.n + 1) * x.tot := Nat.le_mul_of_pos_right _ (by omega)
+  have kP : x.tot ≤ (x.idx.I.n + 1) * x.tot := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have kn1 : x.idx.I.n + 1 ≤ (x.idx.I.n + 1) * x.tot := Nat.le_mul_of_pos_right _ (by wr_omega)
   have kcost : x.idx.cost l107ChildCostConst = 1000000 * ((x.idx.I.n + 1) * x.tot) := by
     simp only [PlanarChildrenIdx.cost, l107ChildCostConst, L107ChildIn.tot,
       PlanarChildrenIdx.drEnc]
@@ -187,7 +187,7 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
   have kCap : l107ChildHostCap xhL xnV xnE = xhL + 3 * (xnV + xnE) + 20 := rfl
   have kfit : 2 + xS0 + xS1 + l107ChildFreeSize xnV xnE + (xS3) ≤
       x.idx.cost l107ChildCostConst := by
-    omega
+    wr_omega
   have kBc : x.hostEnc.length ≤ l107ChildHostCap xhL xnV xnE := by
     have h := l107ChildHostRend_encode_length_le x.idx.d.host_rend.2.2.1.1 x.idx.d.hole
       (x.idx.d.holeV x.idx.m x.idx.Z₂l.toFinset x.idx.side)
@@ -196,7 +196,7 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
       (x.idx.d.freeE x.idx.m x.idx.Z₂l.toFinset x.idx.side) (G := x.idx.I.S.graph)
     have h2 : BandKind.planar.openings * (xnV + xnE) = 2 * (xnV + xnE) := rfl
     rw [kCap]
-    exact le_trans h (by omega)
+    exact le_trans h (by wr_omega)
   have k0 : (l107Op0 : Fin BandKind.planar.openings).1 = 0 := rfl
   have k1 : (l107Op1 : Fin BandKind.planar.openings).1 = 1 := rfl
   -- The memory, cut into its regions.
@@ -215,10 +215,10 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
   -- The two openings.
   sep_step from ((x, l107Op0) : L107ChildIn D × Fin BandKind.planar.openings)
   rename' ch => ch0
-  obtain rfl : c1 = hp + 2 + xS0 := by omega
+  obtain rfl : c1 = hp + 2 + xS0 := by wr_omega
   sep_step from ((x, l107Op1) : L107ChildIn D × Fin BandKind.planar.openings)
   rename' ch => ch1
-  obtain rfl : fr = hp + 2 + xS0 + xS1 := by omega
+  obtain rfl : fr = hp + 2 + xS0 + xS1 := by wr_omega
   -- The free vertices and edges.
   sep_step from x
   -- The answer.
@@ -243,35 +243,33 @@ theorem l107ChildMain_meets {w : ℕ} {p : Program} {f openP freeP packP : ℕ}
         (l107ChildOpenWords x l107Op1 (hp + 2 + xS0) ch1).length) + 1200 := by
     simp only [L107ChildIn2.packCost, L107ChildIn2.packACost, L107ChildIn2.packBCost,
       L107ChildIn2.packALen, L107ChildIn2.packBLen]
-    omega
+    wr_omega
   sep_step from (⟨x, ch0, ch1⟩ : L107ChildIn2 D)
   sep_step
-  -- The side conditions: the bound of the constant, the answer, and the room of the answer.
-  on_goal 1 => omega
+  -- The side condition: the answer.
   on_goal 2 => exact x.answer ch0 ch1
-  on_goal 2 => omega
   -- The time of the four calls fits in the time of the step.
   have kbud : l107ChildOpenCost x l107Op0 + l107ChildOpenCost x l107Op1 +
       l107ChildFreeCost xnV xnE x.idx.Z₂l.length + (⟨x, ch0, ch1⟩ : L107ChildIn2 D).packCost + 101 ≤
       x.idx.cost l107ChildCostConst := by
-    omega
+    wr_omega
   -- The memory before the answer, and the memory after it, are blocks.
   sep_apply (l107cm_main_fold (hp + 2) xS0 xS1 xnV xnE (5 * xnV + 5 * xnE) (l107ChildHostSize xhL)
     (l107ChildOpenWords x l107Op0 (hp + 2) ch0) (l107ChildOpenWords x l107Op1 (hp + 2 + xS0) ch1)
-    [(xvf).length, (xef).length] xvf xef (by omega) (by omega) rfl
+    [(xvf).length, (xef).length] xvf xef (by wr_omega) (by wr_omega) rfl
     (l107ChildSetList_length_le _ _) (l107ChildSetList_length_le _ _))
   sep_apply (l107cm_block_le' (a := hp + 2) (b := hp + 2)
     (n := xS0 + xS1 + 2 + xnV + xnE + (5 * xnV + 5 * xnE) + l107ChildHostSize xhL)
     (k := hp + 2 + xS0 + xS1 + 2 + 6 * (vE - vS) + 6 * (eE - vE) + l107ChildHostSize xhL -
-      (hp + 2)) rfl (by omega))
+      (hp + 2)) rfl (by wr_omega))
   sep_apply (l107cm_tail_fold (hp + 2 + xS0 + xS1 + 2 + 6 * (vE - vS) + 6 * (eE - vE) +
       l107ChildHostSize xhL + (encParts (x.ansParts ch0 ch1)).length) e
     (hp + 1000000 * (x.idx.I.n + 1) * (x.idx.I.enc.length + x.idx.drEnc.length +
-      x.idx.asgEnc.length + 1)) (by omega) (by omega))
+      x.idx.asgEnc.length + 1)) (by wr_omega) (by wr_omega))
   -- The rest of the time is not a debt.
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [show ∀ c A B : Assn, c * (A * B) = B * A * c from fun c A B => by ac_rfl]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 end
 

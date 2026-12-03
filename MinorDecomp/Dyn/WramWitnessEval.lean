@@ -141,20 +141,22 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
   have hQ_pos : 0 < Q := Fin.pos d.A.init
   have hB_pos : 0 < B := Nat.succ_pos ℓ
   have hP_pos : 0 < P := Nat.pow_pos hB_pos
-  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by omega)
+  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by wr_omega)
   have hQ_le_S : Q ≤ S := by
     have h1' : 1 * Q ≤ P * Q := Nat.mul_le_mul_right Q hP_pos
-    have h2' : P * Q ≤ P * (1 + Q) := Nat.mul_le_mul_left P (by omega)
-    omega
+    have h2' : P * Q ≤ P * (1 + Q) := Nat.mul_le_mul_left P (by wr_omega)
+    wr_omega
   have hws_prep : d.n + P + σ * 2 * Q * Q + witEvalScrWords ℓ + 64 < 2 ^ ws := by
-    dsimp only [P, S, σ, Q] at hws hP_le_S ⊢; omega
+    dsimp only [P, S, σ, Q] at hws hP_le_S ⊢; wr_omega
   obtain ⟨hlc_ws, hB_ws, hpow3_ws, hcap_ws, hsig_ws, hrc_ws, hpowB_ws⟩ := prep_ws_bounds hQ_pos hws_prep
   have hctx_len : (witCtxList ℓ d.n numColors d.vcol d.A).length = 8 + d.n + σ * 2 * Q * Q := by
-    simp [witCtxList, encodeWitDelta_length, σ, Q]; omega
+    simp [witCtxList, encodeWitDelta_length, σ, Q]; wr_omega
   have hpCtx_end : pCtx + (8 + d.n + σ * 2 * Q * Q) ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpScr_end : pScr + witEvalScrWords ℓ ≤ 2 ^ ws := by
-    have := hwords_7 (List.ne_nil_of_length_pos (by rw [h]; exact witEvalScrWords_pos ℓ)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by rw [h]; exact witEvalScrWords_pos ℓ)); wr_omega
+  have hpScr_in : pScr + 8 * (ℓ + 1) + (ℓ + 1) * (ℓ + 1) < 2 ^ ws := by
+    unfold witEvalScrWords at hpScr_end; wr_omega
   sep_apply (Assn.list_le_block (a := pScr) h)
   sep_step from (⟨d.n, d.vcol, d.A, d.arity, d.HB, d.X, d.idx⟩ : WitPrepLocalIn ℓ numColors)
   let π := hornerDecodeLocalCol ℓ d.idx
@@ -175,12 +177,12 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
     exact Nat.add_le_add hborn_le_B h1'
   have hσ_pos : 0 < σ := by unfold σ treeAlphabetSize; positivity
   have hscr_def : witEvalScrWords ℓ = 8 * B + B * B + 4 := rfl
-  have hmeta_end : pScr + 8 * B + B * B + 4 ≤ 2 ^ ws := by omega
+  have hmeta_end : pScr + 8 * B + B * B + 4 ≤ 2 ^ ws := by wr_omega
   have hpCtx_8n : pCtx + 8 + d.n < 2 ^ ws := by
     have : 0 < σ * 2 * Q * Q := by positivity
-    omega
-  have hQ_ws : Q + 16 < 2 ^ ws := by dsimp only [Q, P, S] at hQ_le_S hws ⊢; omega
-  have hn_ws : d.n < 2 ^ ws := by omega
+    wr_omega
+  have hQ_ws : Q + 16 < 2 ^ ws := by dsimp only [Q, P, S] at hQ_le_S hws ⊢; wr_omega
+  have hn_ws : d.n < 2 ^ ws := by wr_omega
   sep_apply (witCtxList_split_assn pCtx ℓ d.n numColors d.vcol d.A)
   sep_step -- ell
   sep_step -- n
@@ -228,7 +230,7 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
       have h1 : ((d.HB.verts \ d.X).sort (· ≤ ·)).length ≤ B := hborn_le_B
       have h2 : codes.length ≤ B + B * B := hcodes_le_cap
       rw [hc0]
-      dsimp only [B, σ, Q] at h1 h2 hws_prep hscr_def ⊢; omega
+      dsimp only [B, σ, Q] at h1 h2 hws_prep hscr_def ⊢; wr_omega
     dsimp only [codes, items, J_eff, colMap, π] at hrepack
     rw [hJ0] at hrepack ⊢
     sep_step from d
@@ -236,10 +238,10 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
     sep_apply (witCtxList_split_assn pCtx ℓ d.n numColors d.vcol d.A).symm
     sep_step -- return 0
     have hB2_nn : (0 : ℤ) ≤ ((ℓ : ℤ) + 1) * ((ℓ : ℤ) + 1) := by positivity
-    unfold witOnePiCost; dsimp only [Q]; push_cast; linarith
-  · have har_ge1 : d.arity ≥ 1 := by omega
+    unfold witOnePiCost; dsimp only [Q]; push_cast; wr_linarith
+  · have har_ge1 : d.arity ≥ 1 := by wr_omega
     have hJ_ne0 : (if d.arity = 0 then graphEdgesFinset (leafBG d.HB d.X) else d.HB.edges) = d.HB.edges := by
-      simp [show d.arity ≠ 0 by omega]
+      simp [show d.arity ≠ 0 by wr_omega]
     dsimp only [codes, items, J_eff, colMap, π] at hrepack
     rw [hJ_ne0] at hrepack ⊢
     have hq1_lt' : ∀ π' t a, d.q₁.wit π' t = some a → a < d.n := hq1_lt har_ge1
@@ -254,8 +256,8 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
       sep_apply (witCtxList_split_assn pCtx ℓ d.n numColors d.vcol d.A).symm
       sep_step -- return 0
       have hB2_nn : (0 : ℤ) ≤ ((ℓ : ℤ) + 1) * ((ℓ : ℤ) + 1) := by positivity
-      unfold witOnePiCost; dsimp only [Q]; push_cast; linarith
-    · have har2 : d.arity = 2 := by omega
+      unfold witOnePiCost; dsimp only [Q]; push_cast; wr_linarith
+    · have har2 : d.arity = 2 := by wr_omega
       have hq2_lt' : ∀ π' t a, d.q₂.wit π' t = some a → a < d.n := hq2_lt har2
       sep_apply (show (if d.arity ≥ 1 then Assn.list pState1 (encodeWitState ℓ d.n Q d.q₁) else 1) =
           Assn.list pState1 (encodeWitState ℓ d.n Q d.q₁) by simp [har_ge1])
@@ -270,7 +272,7 @@ theorem witEvalOnePi_meets {ws ℓ numColors : ℕ} {prog : Program}
       sep_apply (witCtxList_split_assn pCtx ℓ d.n numColors d.vcol d.A).symm
       sep_step -- return 0
       have hB2_nn : (0 : ℤ) ≤ ((ℓ : ℤ) + 1) * ((ℓ : ℤ) + 1) := by positivity
-      unfold witOnePiCost; dsimp only [Q]; push_cast; linarith
+      unfold witOnePiCost; dsimp only [Q]; push_cast; wr_linarith
 
 end WramWitEvalOnePi
 
@@ -370,8 +372,8 @@ private lemma witFlat_take_step {ℓ n Q : ℕ} (q : WitnessStateOf ℓ Q) {k : 
     have hlen_l : ((List.range j).flatMap fun i =>
         (List.finRange Q).map fun s => encodeOptWit n (q.wit (hornerDecodeLocalCol ℓ i) s)).length = j * Q := by
       rw [List.length_flatMap]; simp
-    rw [hwf, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
-  rw [h1 (k + 1) (by omega), h1 k (by omega), List.range_succ, List.flatMap_append, List.flatMap_cons,
+    rw [hwf, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
+  rw [h1 (k + 1) (by wr_omega), h1 k (by wr_omega), List.range_succ, List.flatMap_append, List.flatMap_cons,
     List.flatMap_nil, List.append_nil]
 
 set_option maxHeartbeats 800000 in
@@ -392,23 +394,23 @@ theorem witEvalLoop_meets {ws ℓ numColors : ℕ} {prog : Program} {f onePiP : 
   have hB_pos : 0 < B := Nat.succ_pos ℓ
   have hP_pos : 0 < P := Nat.pow_pos hB_pos
   have hPQ_add : P + P * Q = S := by dsimp only [S]; ring
-  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by omega)
+  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by wr_omega)
   have hpOut_end : pStateOut + S ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by rw [h]; exact Nat.mul_pos hP_pos (by omega))); omega
-  have h1_ws : 1 < 2 ^ ws := by omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by rw [h]; exact Nat.mul_pos hP_pos (by wr_omega))); wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_apply (Assn.list_le_block (a := pStateOut) h)
   have hout_split : Assn.block pStateOut S = Assn.block pStateOut P * Assn.block (pStateOut + P) (P * Q) := by
     rw [← hPQ_add, Assn.block_add]
   sep_apply hout_split
   let qOut := witOrderedResult d
-  set baseOut := (hornerLocalCols ℓ).map fun π => (qOut.base π).1
-  set witFlat := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit d.n (qOut.wit π s)
+  wr_set baseOut := (hornerLocalCols ℓ).map fun π => (qOut.base π).1
+  wr_set witFlat := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit d.n (qOut.wit π s)
   have hbase_len : baseOut.length = P := by simp [baseOut, hornerLocalCols, P]
   have hwit_len : witFlat.length = P * Q := by
     have hlen := encodeWitState_length ℓ d.n Q qOut
     unfold encodeWitState at hlen; rw [List.length_append] at hlen
     change baseOut.length + witFlat.length = S at hlen
-    rw [hbase_len, ← hPQ_add] at hlen; omega
+    rw [hbase_len, ← hPQ_add] at hlen; wr_omega
   sep_step -- idx := 0
   sep_apply (show Assn.block pStateOut P = Assn.list pStateOut (baseOut.take 0) * Assn.block (pStateOut + 0) (P - 0) by simp)
   sep_apply (show Assn.block (pStateOut + P) (P * Q) =
@@ -437,23 +439,23 @@ theorem witEvalLoop_meets {ws ℓ numColors : ℕ} {prog : Program} {f onePiP : 
     from (0, 0, 0, 0) with st
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < P := by omega
+    have hk_lt : k < P := by wr_omega
     have hstep_cost : ((P - k : ℕ) : ℤ) * ((witOnePiCost ℓ Q + 120 : ℕ) : ℤ) -
         ((P - (k + 1) : ℕ) : ℤ) * ((witOnePiCost ℓ Q + 120 : ℕ) : ℤ) =
         ((witOnePiCost ℓ Q + 120 : ℕ) : ℤ) := by
-      rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+      rw [Nat.cast_sub (by wr_omega), Nat.cast_sub (by wr_omega)]; push_cast; ring
     have hkQ_lt : k * Q < P * Q := Nat.mul_lt_mul_of_pos_right hk_lt hQ_pos
-    have hpOB_ws : pStateOut + k < 2 ^ ws := by omega
-    have hpOP_ws : pStateOut + P < 2 ^ ws := by omega
-    have hpOW_ws : pStateOut + P + k * Q < 2 ^ ws := by omega
+    have hpOB_ws : pStateOut + k < 2 ^ ws := by wr_omega
+    have hpOP_ws : pStateOut + P < 2 ^ ws := by wr_omega
+    have hpOW_ws : pStateOut + P + k * Q < 2 ^ ws := by wr_omega
     have hsplit_b : Assn.block (pStateOut + k) (P - k) =
         Assn.block (pStateOut + k) 1 * Assn.block (pStateOut + (k + 1)) (P - (k + 1)) := by
-      conv_rhs => rw [show pStateOut + (k + 1) = pStateOut + k + 1 by omega, ← Assn.block_add]
-      congr 1; omega
+      conv_rhs => rw [show pStateOut + (k + 1) = pStateOut + k + 1 by wr_omega, ← Assn.block_add]
+      congr 1; wr_omega
     have hsplit_w : Assn.block (pStateOut + P + k * Q) ((P - k) * Q) =
         Assn.block (pStateOut + P + k * Q) Q * Assn.block (pStateOut + P + (k + 1) * Q) ((P - (k + 1)) * Q) := by
       have h1' : (P - k) * Q = Q + (P - (k + 1)) * Q := by
-        have : P - k = 1 + (P - (k + 1)) := by omega
+        have : P - k = 1 + (P - (k + 1)) := by wr_omega
         rw [this, Nat.add_mul, one_mul]
       have h2' : pStateOut + P + k * Q + Q = pStateOut + P + (k + 1) * Q := by ring
       rw [h1', Assn.block_add, h2']
@@ -483,20 +485,20 @@ theorem witEvalLoop_meets {ws ℓ numColors : ℕ} {prog : Program} {f onePiP : 
     sep_apply hbase_succ
     sep_apply hwit_succ
     sep_step -- idx := idx + 1
-    push_cast at hstep_cost ⊢; linarith
+    push_cast at hstep_cost ⊢; wr_linarith
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = P := by omega
+    have hk_eq : k = P := by wr_omega
     subst hk_eq
     sep_apply (show Assn.block (pStateOut + P) (P - P) = 1 by rw [Nat.sub_self]; exact Assn.block_zero _)
     sep_apply (show Assn.block (pStateOut + P + P * Q) ((P - P) * Q) = 1 by
       rw [Nat.sub_self, Nat.zero_mul]; exact Assn.block_zero _)
     sep_apply (show Assn.list pStateOut (baseOut.take P) * Assn.list (pStateOut + P) (witFlat.take (P * Q)) =
         Assn.list pStateOut (encodeWitState ℓ d.n Q qOut) by
-      rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
+      rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega)]
       exact (encodeWitState_split_assn pStateOut ℓ d.n Q qOut).symm)
     sep_step -- return 0
-  · dsimp only [P, Q]; push_cast; linarith
+  · dsimp only [P, Q]; push_cast; wr_linarith
 
 /-- Top-level witness automaton transition evaluator matching `tdAutEvalSpec`:
 symmetrically orders `(Y, qy)` and `(Z, qz)` via `childLtP` when `arity = 2`, then invokes
@@ -556,12 +558,12 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
   have hQ_pos : 0 < Q := Fin.pos A.init
   have hB_pos : 0 < B := Nat.succ_pos ℓ₀
   have hP_pos : 0 < P := Nat.pow_pos hB_pos
-  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by omega)
+  have hP_le_S : P ≤ S := Nat.le_mul_of_pos_right P (by wr_omega)
   have hctx_len : (witCtxList ℓ₀ n numColors vcol A).length = 8 + n + σ * 2 * Q * Q := by
-    simp [witCtxList, encodeWitDelta_length, σ, Q]; omega
+    simp [witCtxList, encodeWitDelta_length, σ, Q]; wr_omega
   have hpCtx_end : pCtx + (8 + n + σ * 2 * Q * Q) ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
-  have h1 : 1 < 2 ^ ws := by omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
   sep_apply (witCtxList_split_assn pCtx ℓ₀ n numColors vcol A)
   sep_step -- n
   sep_step -- Q
@@ -581,20 +583,20 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
     unfold witEvalCost; dsimp only [P, Q, B]
     have h1' : localColCount ℓ₀ * (witOnePiCost ℓ₀ A.numStates + 120) + 80 * localColCount ℓ₀ =
         localColCount ℓ₀ * (witOnePiCost ℓ₀ A.numStates + 200) := by ring
-    linarith
+    wr_linarith
   have hcost_Z : ((P * (witOnePiCost ℓ₀ Q + 120) + 80 + (80 * B + 80 * P + 100 * (P * Q) + 120) + 200 : ℕ) : ℤ) ≤
       (witEvalCost ℓ₀ Q : ℤ) := by exact_mod_cast hcost_le
   sep_step -- if arity == 2
   · have har2 : d.arity = 2 := hcond
-    have hsy_eq : d.sy = encodeWitState ℓ₀ n Q d.qy := (hsy (by omega)).2.1
+    have hsy_eq : d.sy = encodeWitState ℓ₀ n Q d.qy := (hsy (by wr_omega)).2.1
     have hsz_eq : d.sz = encodeWitState ℓ₀ n Q d.qz := (hsz har2).2.1
-    have hqy_lt : ∀ π t a, d.qy.wit π t = some a → a < n := (hsy (by omega)).2.2
+    have hqy_lt : ∀ π t a, d.qy.wit π t = some a → a < n := (hsy (by wr_omega)).2.2
     have hqz_lt : ∀ π t a, d.qz.wit π t = some a → a < n := (hsz har2).2.2
     have hZcard : d.Z_adh.card ≤ B := le_trans (Finset.card_le_card hZsub) hBcard
     have hYcard : d.Y_adh.card ≤ B := le_trans (Finset.card_le_card hYsub) hBcard
     have hclt_ws : d.Z_adh.card + d.Y_adh.card + localColCount ℓ₀ * (1 + Q) + n + 16 < 2 ^ ws := by
-      have hscr_ge : 8 * B ≤ witEvalScrWords ℓ₀ := by unfold witEvalScrWords; dsimp only [B]; omega
-      dsimp only [B, S, P, Q] at hZcard hYcard hws hscr_ge ⊢; omega
+      have hscr_ge : 8 * B ≤ witEvalScrWords ℓ₀ := by unfold witEvalScrWords; dsimp only [B]; wr_omega
+      dsimp only [B, S, P, Q] at hZcard hYcard hws hscr_ge ⊢; wr_omega
     sep_apply (show (if d.arity ≥ 1 then Assn.list pStateY d.sy else 1) =
         Assn.list pStateY (encodeWitState ℓ₀ n Q d.qy) by simp [har2, hsy_eq])
     sep_apply (show (if d.arity = 2 then Assn.list pStateZ d.sz else 1) =
@@ -616,8 +618,8 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
         unfold witOrderedResult din qOut tdAutEvalResult witAutFamily hornerWitnessAutomatonOf
         simp [har2, hsw_true]
       have hqOut_lt : ∀ π t a, qOut.wit π t = some a → a < n := by
-        rw [← hres]; unfold witOrderedResult din; simp only [har2, show (2 : ℕ) ≠ 0 by omega,
-          show (2 : ℕ) ≠ 1 by omega, ↓reduceIte]
+        rw [← hres]; unfold witOrderedResult din; simp only [har2, show (2 : ℕ) ≠ 0 by wr_omega,
+          show (2 : ℕ) ≠ 1 by wr_omega, ↓reduceIte]
         exact witnessTransOrderedOf_wit_lt A hV_lt hqz_lt (fun q₂ h => by cases Option.some.inj h; exact hqy_lt)
       sep_apply (show Assn.list pStateZ (encodeWitState ℓ₀ n Q d.qz) =
           (if din.arity ≥ 1 then Assn.list pStateZ (encodeWitState ℓ₀ n Q din.q₁) else 1) by simp [din, har2])
@@ -645,7 +647,7 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
       have hZ_Z : ((80 * d.Z_adh.card : ℕ) : ℤ) ≤ ((80 * B : ℕ) : ℤ) := by
         exact_mod_cast Nat.mul_le_mul_left 80 hZcard
       have hPQ_nn : (0 : ℤ) ≤ ↑(localColCount ℓ₀) * ↑A.numStates := by positivity
-      dsimp only [din, P, Q, B] at hcost_Z hZ_Z ⊢; push_cast at hcost_Z hZ_Z ⊢; linarith
+      dsimp only [din, P, Q, B] at hcost_Z hZ_Z ⊢; push_cast at hcost_Z hZ_Z ⊢; wr_linarith
     · have hsw_false : hornerChildLt (d.Z_adh, d.qz) (d.Y_adh, d.qy) = false := by
         rw [hsw] at hcond_1
         cases h : hornerChildLt (d.Z_adh, d.qz) (d.Y_adh, d.qy)
@@ -660,8 +662,8 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
         unfold witOrderedResult din qOut tdAutEvalResult witAutFamily hornerWitnessAutomatonOf
         simp [har2, hsw_false]
       have hqOut_lt : ∀ π t a, qOut.wit π t = some a → a < n := by
-        rw [← hres]; unfold witOrderedResult din; simp only [har2, show (2 : ℕ) ≠ 0 by omega,
-          show (2 : ℕ) ≠ 1 by omega, ↓reduceIte]
+        rw [← hres]; unfold witOrderedResult din; simp only [har2, show (2 : ℕ) ≠ 0 by wr_omega,
+          show (2 : ℕ) ≠ 1 by wr_omega, ↓reduceIte]
         exact witnessTransOrderedOf_wit_lt A hV_lt hqy_lt (fun q₂ h => by cases Option.some.inj h; exact hqz_lt)
       sep_apply (show Assn.list pStateY (encodeWitState ℓ₀ n Q d.qy) =
           (if din.arity ≥ 1 then Assn.list pStateY (encodeWitState ℓ₀ n Q din.q₁) else 1) by simp [din, har2])
@@ -689,7 +691,7 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
       have hZ_Z : ((80 * d.Z_adh.card : ℕ) : ℤ) ≤ ((80 * B : ℕ) : ℤ) := by
         exact_mod_cast Nat.mul_le_mul_left 80 hZcard
       have hPQ_nn : (0 : ℤ) ≤ ↑(localColCount ℓ₀) * ↑A.numStates := by positivity
-      dsimp only [din, P, Q, B] at hcost_Z hZ_Z ⊢; push_cast at hcost_Z hZ_Z ⊢; linarith
+      dsimp only [din, P, Q, B] at hcost_Z hZ_Z ⊢; push_cast at hcost_Z hZ_Z ⊢; wr_linarith
   · have har_ne2 : d.arity ≠ 2 := hcond
     sep_step -- skip
     let din : WitEvalOnePiIn ℓ₀ numColors :=
@@ -698,15 +700,15 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
       unfold witOrderedResult din qOut tdAutEvalResult witAutFamily hornerWitnessAutomatonOf
       by_cases h0 : d.arity = 0
       · simp [h0]
-      · have h1' : d.arity = 1 := by omega
+      · have h1' : d.arity = 1 := by wr_omega
         simp [h1']
     have hqOut_lt : ∀ π t a, qOut.wit π t = some a → a < n := by
       rw [← hres]; unfold witOrderedResult din
       by_cases h0 : d.arity = 0
       · simp only [h0, ↓reduceIte]; exact witnessInitOf_wit_lt A (fun v hv => hV_lt v hv)
-      · have h1' : d.arity = 1 := by omega
-        simp only [h1', show (1 : ℕ) ≠ 0 by omega, ↓reduceIte]
-        exact witnessTransOrderedOf_wit_lt A hV_lt (hsy (by omega)).2.2 (fun _ h => by cases h)
+      · have h1' : d.arity = 1 := by wr_omega
+        simp only [h1', show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte]
+        exact witnessTransOrderedOf_wit_lt A hV_lt (hsy (by wr_omega)).2.2 (fun _ h => by cases h)
     have hsy_if : (if d.arity ≥ 1 then Assn.list pStateY d.sy else 1) =
         (if din.arity ≥ 1 then Assn.list pStateY (encodeWitState ℓ₀ n Q din.q₁) else 1) := by
       dsimp only [din]; split_ifs with h1'
@@ -739,7 +741,7 @@ theorem witEval_meets {ws ℓ₀ numColors n : ℕ} {vcol : ℕ → Fin (2 ^ num
       rw [hell_eq]; exact ⟨rfl, hqOut_lt⟩
     sep_step -- return 0
     have hPQ_nn : (0 : ℤ) ≤ ↑(localColCount ℓ₀) * ↑A.numStates := by positivity
-    dsimp only [din, P, Q, B] at hcost_Z ⊢; push_cast at hcost_Z ⊢; linarith
+    dsimp only [din, P, Q, B] at hcost_Z ⊢; push_cast at hcost_Z ⊢; wr_linarith
 
 /-- Complete deterministic Word-RAM module for the witness automaton transition evaluator
 (depends on `witEncodeLocalCol`, `witRunChain`, `witMinUpdate` from `witnessAutMod`). -/

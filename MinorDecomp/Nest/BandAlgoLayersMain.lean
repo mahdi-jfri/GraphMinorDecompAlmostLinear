@@ -195,16 +195,16 @@ public theorem layerMarkSlice_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (st : ℕ) =>
     ⟨[arrPtr, off, len, maskPtr, mask0.length, i, st], i ≤ len, 40 * (len - i) + 10,
      [Assn.list arrPtr arr, Assn.list maskPtr (acc i)]⟩) with x0
-  · have hi : i < len := by omega
+  · have hi : i < len := by wr_omega
     have haccL : (acc i).length = mask0.length := foldl_set1_len _ _
-    have hstep : acc (i + 1) = stepF (acc i) (arr[off + i]'(by omega)) := by
+    have hstep : acc (i + 1) = stepF (acc i) (arr[off + i]'(by wr_omega)) := by
       dsimp only [acc]
-      have htk : (arr.drop off).take (i + 1) = (arr.drop off).take i ++ [arr[off + i]'(by omega)] := by
-        rw [List.take_succ_eq_append_getElem (by simp; omega), List.getElem_drop]
+      have htk : (arr.drop off).take (i + 1) = (arr.drop off).take i ++ [arr[off + i]'(by wr_omega)] := by
+        rw [List.take_succ_eq_append_getElem (by simp; wr_omega), List.getElem_drop]
       rw [htk, List.foldl_append, List.foldl_cons, List.foldl_nil]
     sep_step
-    by_cases hlt : arr[off + i]'(by omega) < mask0.length
-    · have hstep' : acc (i + 1) = (acc i).set (arr[off + i]'(by omega)) 1 := by
+    by_cases hlt : arr[off + i]'(by wr_omega) < mask0.length
+    · have hstep' : acc (i + 1) = (acc i).set (arr[off + i]'(by wr_omega)) 1 := by
         rw [hstep]; dsimp only [stepF]; rw [haccL, ite_eq_left hlt]
       sep_run; rw [hx]; exact hstep'.symm
     · have hstep' : acc (i + 1) = acc i := by
@@ -225,13 +225,13 @@ public theorem layerMarkFlagLabs_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list labPtr (tab M.F M.labN), Assn.list sidePtr side,
       Assn.list onCPtr onC, Assn.list maskPtr (markFlagLabsFold M side onC useOnC z mask0)]⟩)
     with ⟨s0, oc0, take0, c0, v0⟩
-  · have hz : z < M.F := by omega
+  · have hz : z < M.F := by wr_omega
     have hlabL : (tab M.F M.labN).length = M.F := surf_length_tab M.F M.labN
     have hmaskL : (markFlagLabsFold M side onC useOnC z mask0).length = mask0.length :=
       markFlagLabsFold_len M side onC useOnC z mask0
-    have hgs : side[z]'(by omega) = side.getD z 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hgoc : onC[z]'(by omega) = onC.getD z 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hglab : (tab M.F M.labN)[z]'(by omega) = M.labN z := by simp
+    have hgs : side[z]'(by wr_omega) = side.getD z 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hgoc : onC[z]'(by wr_omega) = onC.getD z 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hglab : (tab M.F M.labN)[z]'(by wr_omega) = M.labN z := by simp
     have hstep : markFlagLabsFold M side onC useOnC (z + 1) mask0 =
         if side.getD z 0 = 1 ∨ (useOnC = 1 ∧ onC.getD z 0 = 1) then
           let c := M.labN z
@@ -279,7 +279,7 @@ public theorem layerMarkSideCells_meets {w : ℕ} {p : Program} {fn markSlice : 
   have hprefLe : ∀ k, prefLen k ≤ tot := fun k => by
     have hsp : xss.flatten = (xss.take k).flatten ++ (xss.drop k).flatten := by
       rw [← List.flatten_append, List.take_append_drop]
-    have := congrArg List.length hsp; simp only [List.length_append] at this; dsimp [prefLen, tot]; omega
+    have := congrArg List.length hsp; simp only [List.length_append] at this; dsimp [prefLen, tot]; wr_omega
   sep_apply (show Assn.list maskPtr mask0 = Assn.list maskPtr (markSideCellsFold xss side faceAs 0 mask0) by rfl)
   sep_for (fun k (st : ℕ × ℕ × ℕ × ℕ × ℕ) =>
     ⟨[flatPtr, offsPtr, xss.length, sidePtr, faceAsPtr, maskPtr, mask0.length,
@@ -290,10 +290,10 @@ public theorem layerMarkSideCells_meets {w : ℕ} {p : Program} {fn markSlice : 
       Assn.list sidePtr side, Assn.list faceAsPtr faceAs,
       Assn.list maskPtr (markSideCellsFold xss side faceAs k mask0)]⟩)
     with ⟨fa0, s0, lo0, hi0, r0⟩
-  · have hk : k < xss.length := by omega
+  · have hk : k < xss.length := by wr_omega
     have hofLen : (csrListOffs xss).length = xss.length + 1 := by simp [csrListOffs]
-    have hfa_lt : faceAs[k]'(by omega) < side.length := hfaLt _ (List.getElem_mem (by omega))
-    have hfa_g : faceAs[k]'(by omega) = faceAs.getD k 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hfa_lt : faceAs[k]'(by wr_omega) < side.length := hfaLt _ (List.getElem_mem (by wr_omega))
+    have hfa_g : faceAs[k]'(by wr_omega) = faceAs.getD k 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hs_g : side[faceAs.getD k 0]'(hfa_g ▸ hfa_lt) = side.getD (faceAs.getD k 0) 0 :=
       (List.getD_eq_getElem _ _ (hfa_g ▸ hfa_lt)).symm
     have hmaskL : (markSideCellsFold xss side faceAs k mask0).length = mask0.length :=
@@ -312,13 +312,13 @@ public theorem layerMarkSideCells_meets {w : ℕ} {p : Program} {fn markSlice : 
         List.getD_eq_getElem xss [] hk]
     sep_step
     sep_step
-    have hs_eq : side[faceAs[k]'(by omega)]'hfa_lt = side.getD (faceAs.getD k 0) 0 := by
+    have hs_eq : side[faceAs[k]'(by wr_omega)]'hfa_lt = side.getD (faceAs.getD k 0) 0 := by
       rw [← hs_g]; congr 1
     by_cases hs1 : side.getD (faceAs.getD k 0) 0 = 1
     · rw [hstep, ite_eq_left hs1]
-      have hlo_g : (csrListOffs xss)[k]'(by omega) = prefLen k := by
+      have hlo_g : (csrListOffs xss)[k]'(by wr_omega) = prefLen k := by
         simp only [csrListOffs, List.getElem_ofFn]; rfl
-      have hhi_g : (csrListOffs xss)[k + 1]'(by omega) = prefLen (k + 1) := by
+      have hhi_g : (csrListOffs xss)[k + 1]'(by wr_omega) = prefLen (k + 1) := by
         simp only [csrListOffs, List.getElem_ofFn]; rfl
       have hslice : (xss.flatten.drop (prefLen k)).take (xss[k]'hk).length = xss[k]'hk := by
         have hsp : xss.flatten = (xss.take k).flatten ++ ((xss[k]'hk) ++ (xss.drop (k + 1)).flatten) := by
@@ -328,7 +328,7 @@ public theorem layerMarkSideCells_meets {w : ℕ} {p : Program} {fn markSlice : 
       sep_step
       sep_step; obtain rfl : lo = prefLen k := hlo_1.trans hlo_g
       sep_step; obtain rfl : hi = prefLen (k + 1) := hhi_1.trans hhi_g
-      have hdiff : prefLen (k + 1) - prefLen k = (xss[k]'hk).length := by omega
+      have hdiff : prefLen (k + 1) - prefLen k = (xss[k]'hk).length := by wr_omega
       sep_step from (xss.flatten, prefLen k, (xss[k]'hk).length, markSideCellsFold xss side faceAs k mask0)
       rw [hslice]
     · rw [hstep, ite_eq_right hs1]
@@ -498,10 +498,10 @@ private lemma markSideCellsFold_eq_cells (cells : List Cell) (getL : Cell → Li
   | zero => rfl
   | succ r ih =>
     simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [ih (by omega)]
+    rw [ih (by wr_omega)]
     have hget : (cells.map getL).getD r [] = getL (cells.getD r ⟨[], [], [], 0⟩) := by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map,
-        List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map,
+        List.getD_eq_getElem _ _ (by wr_omega)]
     rw [hget]
 
 set_option maxHeartbeats 1200000 in
@@ -531,8 +531,8 @@ public theorem layerSideMasks_meets {w : ℕ} {p : Program}
       (mapT0Table x.M.toMap).getD u 0 < x.M.F ∧
       (mapT1Table x.M.toMap).getD u 0 < x.M.F ∧
       (mapT2Table x.M.toMap).getD u 0 < x.M.F := fun u hu => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-      List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega)]
     simp [mapT0Table, mapT1Table, mapT2Table]
   sep_step from ⟨x.M.toMap, x.Γ⟩
   sep_step from (x.M.F, mapT0Table x.M.toMap, mapT1Table x.M.toMap, mapT2Table x.M.toMap,
@@ -636,7 +636,7 @@ public theorem bandLayersMod_traceCycle_meets {w : ℕ} {p : Program} {idx : Str
 public theorem bandLayersMod_sideMasks_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw : 2 < 2 ^ w) (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandSideMasks") ((layerSideMasksSpec w).withCost fun x _ => layerSideMasksCost x) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hmc := markCycleFlags_meets hw (hpl.get (n := "bl.markCyc") (by simp [bandLayersMod]; rfl))
   have hrel := traceRelaxFlag_meets hw1 (hpl.get (n := "bl.relaxFlag") (by simp [bandLayersMod]; rfl))
   have hss := traceSideScan_meets hw1 (hpl.get (n := "bl.sideScan") (by simp [bandLayersMod]; rfl)) hrel

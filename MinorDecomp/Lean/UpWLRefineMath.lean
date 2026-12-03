@@ -30,7 +30,7 @@ lemma pwEnds_getD (d : ℕ) (Cs : List (List ℕ)) {i : ℕ} (hi : i < Cs.length
       simp only [pwEnds_cons, List.getD_cons_succ, List.take_succ_cons, List.flatten_cons,
         List.length_append]
       rw [ih (d + C.length) (by simpa using hi)]
-      omega
+      wr_omega
 
 lemma pwEnds_le (d : ℕ) (Cs : List (List ℕ)) : ∀ x ∈ pwEnds d Cs, x ≤ d + Cs.flatten.length := by
   induction Cs generalizing d with
@@ -40,8 +40,8 @@ lemma pwEnds_le (d : ℕ) (Cs : List (List ℕ)) : ∀ x ∈ pwEnds d Cs, x ≤ 
     simp only [pwEnds_cons, List.mem_cons] at hx
     simp only [List.flatten_cons, List.length_append]
     rcases hx with rfl | hx
-    · omega
-    · have := ih (d + C.length) x hx; omega
+    · wr_omega
+    · have := ih (d + C.length) x hx; wr_omega
 
 lemma pwPartCost_mono {β β' r n n' : ℕ} (hb : β ≤ β') (hn : n ≤ n') :
     pwPartCost β r n ≤ pwPartCost β' r n' := by

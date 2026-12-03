@@ -58,15 +58,15 @@ theorem dynMSO2KBound_facts (M k : ℕ) :
       witEvalScrWords (dynEllAut k) ≤ dynShrinkScrFactor M k := by
     unfold dynShrinkScrFactor
     generalize M * (60 + 20 * (3 * k + 3)) = a
-    omega
+    wr_omega
   have hI : dynCapFactor M k + dynShrinkScrFactor M k +
       refRefineScrFactor M k * (dynCapFactor M k + 1) ≤ dynInitScrFactor M k := by
-    unfold dynInitScrFactor; omega
+    unfold dynInitScrFactor; wr_omega
   unfold dynMSO2KBound at hG
   generalize refRefineScrFactor M k * (dynCapFactor M k + 1) = b at hI ⊢
   generalize dynBagCap k * dynBagCap k = c at hG hB
   generalize 3 ^ dynBagCap k = d at hG ⊢
-  omega
+  wr_omega
 
 /-! ## 2. The middle tower -/
 
@@ -77,7 +77,7 @@ def dynMSO2Mid (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) : ℕ :=
 
 theorem sixtyFour_le_dynMSO2Base (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
     64 ≤ dynMSO2Base g K q := by
-  unfold dynMSO2Base; omega
+  unfold dynMSO2Base; wr_omega
 
 theorem dynMSO2Base_le_mid (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
     dynMSO2Base g K q ≤ dynMSO2Mid g K q :=
@@ -88,10 +88,10 @@ of the tower bound it (`pow_le_tower2_add_two`) and `|code| + 15 ≤ 16 * |code|
 theorem dynMSO2Mid_pow_le (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
     dynMSO2Mid g K q ^ 8 ≤ dynMSO2C g K q := by
   have hb := sixtyFour_le_dynMSO2Base g K q
-  have h8 : 8 ≤ dynMSO2Mid g K q := le_trans (by omega) (dynMSO2Base_le_mid g K q)
+  have h8 : 8 ≤ dynMSO2Mid g K q := le_trans (by wr_omega) (dynMSO2Base_le_mid g K q)
   calc dynMSO2Mid g K q ^ 8 ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g K q) :=
-        pow_le_tower2_add_two (by omega) h8
-    _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; omega)
+        pow_le_tower2_add_two (by wr_omega) h8
+    _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
 
 variable {g : ℕ → ℕ} {K M k numColors : ℕ}
 
@@ -104,7 +104,7 @@ theorem dynFormulaBase_le_dynMSO2Base (hg : dynMSO2KBound M k ≤ g k) {A : ℕ}
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hℓ, -, -⟩ := dynMSO2KBound_facts M k
   unfold dynFormulaBase dynMSO2Base
   dsimp only
-  omega
+  wr_omega
 
 /-- **The sizes of `dynInit` that do not grow with `n` are at most `dynMSO2Mid`:** the factors
 of `(M, k)`, the number of states of the automaton of the formula, the alphabet, the number of
@@ -120,7 +120,7 @@ theorem dynMSO2Mid_facts (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numC
   have hx : tower2 (φ.encode.length + 13) (dynFormulaBase ℓ numColors φ.encode.length 0) ≤ T :=
     tower2_mono_right (dynFormulaBase_le_dynMSO2Base hg (Nat.zero_le K) φ)
   have hgk : 64 + K + g k ≤ dynMSO2Base g K (k, numColors, φ.encode) := by
-    unfold dynMSO2Base; dsimp only; omega
+    unfold dynMSO2Base; dsimp only; wr_omega
   have hQ := witnessDTA_numStates_le ℓ numColors 0 φ
   have hσ := queryBase_le ℓ numColors 0 φ
   have hP := (dynFormulaBase_facts ℓ numColors φ.encode.length 0).2.2.2.2.2.1
@@ -128,12 +128,12 @@ theorem dynMSO2Mid_facts (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numC
   have hW := compileWitWsNeed_le ℓ numColors 0 φ
   generalize dynFormulaBase ℓ numColors φ.encode.length 0 = x at *
   have h1 : 2 ^ x ≤ tower2 2 x := tower2_le_succ 1 x
-  have h2 : tower2 2 x ≤ tower2 (φ.encode.length + 13) x := tower2_mono_left (by omega)
+  have h2 : tower2 2 x ≤ tower2 (φ.encode.length + 13) x := tower2_mono_left (by wr_omega)
   have h11 : tower2 (φ.encode.length + 11) x ≤ tower2 (φ.encode.length + 13) x :=
-    tower2_mono_left (by omega)
+    tower2_mono_left (by wr_omega)
   generalize (witnessDTA ℓ numColors φ).numStates = Q at *
   generalize 2 ^ numColors = P at *
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## 3. The sizes that grow with `n` -/
 
@@ -158,7 +158,7 @@ theorem poly_le_pow_four {T n : ℕ} (hT : 64 ≤ T) :
   have e3 : T * (T * T * (n + 1)) = T * T * T * (n + 1) := by ring
   have e2 : T * (T * (n + 1)) = T * T * (n + 1) := by ring
   rw [e]
-  omega
+  wr_omega
 
 /-- **The arrays of `dynInit` take at most `T ^ 4 * (n + 1)` words** for the middle tower `T`. -/
 theorem dynInitArraysWords_le_mid (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numColors)
@@ -181,16 +181,16 @@ theorem dynInitArraysWords_le_mid (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2For
   generalize dynBagCap k = B at *
   generalize dynScl k = S at *
   generalize localColCount (dynEllAut k) = L at *
-  have hn : n ≤ T * (n + 1) := le_trans (Nat.le_succ n) (Nat.le_mul_of_pos_left _ (by omega))
+  have hn : n ≤ T * (n + 1) := le_trans (Nat.le_succ n) (Nat.le_mul_of_pos_left _ (by wr_omega))
   calc _ ≤ T * (n + 1) + T * (n + 1) + T * (n + 1) + T * (n + 1) + T * (n + 1) * T +
         T * (n + 1) * (T * T) + T * (n + 1) + T * (n + 1) + T * (n + 1) + T * (n + 1) +
         T * (n + 1) + T * (n + 1) * T + T * (n + 1) * (T * (1 + T)) + 2 +
         (8 + T * (n + 1) + T * 2 * T * T) + T * (n + 1) + T * (n + 1) := by
-          gcongr <;> omega
+          gcongr <;> wr_omega
     _ ≤ 16 * (T * T * T * (n + 1)) + 16 * (T * T * (n + 1)) + 16 * (T * (n + 1)) +
         300 * (n + 1) := by
-          have : T * T * T ≤ T * T * T * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
-          nlinarith
+          have : T * T * T ≤ T * T * T * (n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+          wr_nlinarith
     _ ≤ T ^ 4 * (n + 1) := poly_le_pow_four hT
 
 /-- **The word bound of the steady-state operations is at most `T ^ 4 * (n + 1)`** for the
@@ -219,16 +219,16 @@ theorem dynOpsWsBound_le_mid (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula 
   generalize clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k) = E at *
   generalize witEvalScrWords (dynEllAut k) = F at *
   generalize leanSmallClosureC k = c at *
-  have hn : n ≤ T * (n + 1) := le_trans (Nat.le_succ n) (Nat.le_mul_of_pos_left _ (by omega))
+  have hn : n ≤ T * (n + 1) := le_trans (Nat.le_succ n) (Nat.le_mul_of_pos_left _ (by wr_omega))
   calc _ ≤ T * (n + 1) + T * (n + 1) * (T * T) + T * (n + 1) * T +
         T * (n + 1) * (T * (1 + T)) + 3 * T + T + T + T * (n + 1) +
         2 * T * (T * (n + 1) + 1) + T * (n + 1) + T + T + T * 2 * T * T + T + 256 := by
-          gcongr <;> omega
+          gcongr <;> wr_omega
     _ ≤ 16 * (T * T * T * (n + 1)) + 16 * (T * T * (n + 1)) + 16 * (T * (n + 1)) +
         300 * (n + 1) := by
-          have : T * T * T ≤ T * T * T * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
-          have : T ≤ T * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
-          nlinarith
+          have : T * T * T ≤ T * T * T * (n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+          have : T ≤ T * (n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+          wr_nlinarith
     _ ≤ T ^ 4 * (n + 1) := poly_le_pow_four hT
 
 /-- For `T ≥ 64`, a size at most `T ^ 4 * (n + 1)` plus a few multiples of `T * (n + 1)` and
@@ -237,15 +237,15 @@ theorem pow_four_add_le_pow_five {T n X : ℕ} (hT : 64 ≤ T)
     (hX : X ≤ T ^ 4 * (n + 1) + 8 * (T * (n + 1)) + 8 * T + 300) : X ≤ T ^ 5 * (n + 1) := by
   have h4 : T ≤ T ^ 4 := by
     calc T = T ^ 1 := (pow_one T).symm
-      _ ≤ T ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ T ^ 4 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hN : T * (n + 1) ≤ T ^ 4 * (n + 1) := Nat.mul_le_mul_right _ h4
-  have hT1 : T ≤ T * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hT1 : T ≤ T * (n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have h5 : 64 * (T ^ 4 * (n + 1)) ≤ T ^ 5 * (n + 1) := by
     rw [show T ^ 5 * (n + 1) = T * (T ^ 4 * (n + 1)) by ring]
     exact Nat.mul_le_mul_right _ hT
   generalize T ^ 4 * (n + 1) = W at *
   generalize T ^ 5 * (n + 1) = V at *
   generalize T * (n + 1) = U at *
-  omega
+  wr_omega
 
 end MinorDecomp.Dyn

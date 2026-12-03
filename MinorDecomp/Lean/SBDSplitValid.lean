@@ -27,8 +27,8 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
     let tN : S.ActiveNode := ⟨t, hSp.t_lt, hSp.t_act⟩
     have ht_deg : 2 ≤ S.activeTree.degree tN := by
       by_contra hlt
-      have h1 := (hV.leaf_flag tN).1.mpr (by omega)
-      have := hSp.t_int; dsimp only [tN] at h1; omega
+      have h1 := (hV.leaf_flag tN).1.mpr (by wr_omega)
+      have := hSp.t_int; dsimp only [tN] at h1; wr_omega
     let C_nbrs := C.toFinset.image (arenaEdgeNbr hV tN ht_deg)
     ∃ (hV' : S'.Valid G) (tCN' tN' : S'.ActiveNode) (π : S'.ActiveNode → S.ActiveNode),
       tCN'.1 = S.nodeNext ∧ tN'.1 = t ∧
@@ -39,13 +39,13 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
   obtain ⟨hV, hadh⟩ := hVA
   let tN : S.ActiveNode := ⟨t, hSp.t_lt, hSp.t_act⟩
   have ht_lt_next : t < S.nodeNext := hV.active_lt t hSp.t_lt hSp.t_act
-  have ht_ne_tC : t ≠ S.nodeNext := by omega
+  have ht_ne_tC : t ≠ S.nodeNext := by wr_omega
   have ht_deg : 2 ≤ S.activeTree.degree tN := by
     by_contra hlt
-    have h1 := (hV.leaf_flag tN).1.mpr (by omega)
-    have := hSp.t_int; dsimp only [tN] at h1; omega
+    have h1 := (hV.leaf_flag tN).1.mpr (by wr_omega)
+    have := hSp.t_int; dsimp only [tN] at h1; wr_omega
   have htC_cap : S.nodeNext < S'.capN := by
-    have := hSp.struct'.nodeNext_le; rw [hSp.nodeNext_eq] at this; omega
+    have := hSp.struct'.nodeNext_le; rw [hSp.nodeNext_eq] at this; wr_omega
   let tCN' : S'.ActiveNode := ⟨S.nodeNext, htC_cap, hSp.nActive_tC⟩
   let tN' : S'.ActiveNode := ⟨t, hSp.capN_eq ▸ hSp.t_lt, by rw [hSp.nActive_other t ht_ne_tC]; exact hSp.t_act⟩
   have htCN'_ne_tN' : tCN' ≠ tN' := fun h => ht_ne_tC (congrArg Subtype.val h).symm
@@ -53,19 +53,19 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
   -- Active node and tree-edge characterizations in `S'`.
   have hS'_act_lt : ∀ x < S'.capN, S'.nActive.getD x 0 = 1 → x < S'.nodeNext := fun x hx ha => by
     by_cases hxc : x = S.nodeNext
-    · rw [hxc, hSp.nodeNext_eq]; omega
+    · rw [hxc, hSp.nodeNext_eq]; wr_omega
     · rw [hSp.nActive_other x hxc] at ha
-      have := hV.active_lt x (hSp.capN_eq ▸ hx) ha; rw [hSp.nodeNext_eq]; omega
+      have := hV.active_lt x (hSp.capN_eq ▸ hx) ha; rw [hSp.nodeNext_eq]; wr_omega
   have hte'_iff : ∀ te, S'.isActiveTE te ↔ te = S.teNext ∨ S.isActiveTE te := fun te => by
     constructor
     · rintro ⟨h1, h2, ha⟩
       by_cases hte : te = S.teNext
       · exact Or.inl hte
       · rw [hSp.teActive_other te hte] at ha
-        exact Or.inr ⟨h1, by rw [hSp.teNext_eq] at h2; omega, ha⟩
+        exact Or.inr ⟨h1, by rw [hSp.teNext_eq] at h2; wr_omega, ha⟩
     · rintro (rfl | ⟨h1, h2, ha⟩)
-      · exact ⟨hV.teNext_pos, by rw [hSp.teNext_eq]; omega, hSp.teActive_new⟩
-      · exact ⟨h1, by rw [hSp.teNext_eq]; omega, by rw [hSp.teActive_other te (by omega)]; exact ha⟩
+      · exact ⟨hV.teNext_pos, by rw [hSp.teNext_eq]; wr_omega, hSp.teActive_new⟩
+      · exact ⟨h1, by rw [hSp.teNext_eq]; wr_omega, by rw [hSp.teActive_other te (by wr_omega)]; exact ha⟩
   -- Quotient map `π : S'.ActiveNode → S.ActiveNode` mapping `tCN' ↦ tN` and fixing all others.
   let π : S'.ActiveNode → S.ActiveNode := fun x' =>
     if hx : x'.1 = S.nodeNext then tN
@@ -75,7 +75,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
   have hπ_tC : π tCN' = tN := Subtype.ext (by simp [hπ_val, tCN', tN])
   have hπ_tN : π tN' = tN := Subtype.ext (by simp [hπ_val, tN', tN, ht_ne_tC])
   have hπ_surj : Function.Surjective π := fun y => by
-    have hy_ne : y.1 ≠ S.nodeNext := by have := hV.active_lt y.1 y.2.1 y.2.2; omega
+    have hy_ne : y.1 ≠ S.nodeNext := by have := hV.active_lt y.1 y.2.1 y.2.2; wr_omega
     refine ⟨⟨y.1, by rw [hSp.capN_eq]; exact y.2.1, by rw [hSp.nActive_other y.1 hy_ne]; exact y.2.2⟩,
       Subtype.ext (by rw [hπ_val, ite_eq_right hy_ne])⟩
   have hπ_inj : ∀ x' y' : S'.ActiveNode, π x' = π y' →
@@ -98,38 +98,38 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       S'.hEdge.getD (2 * te) 0 = te ∧ S'.hEdge.getD (2 * te + 1) 0 = te := by
     intro te hte'
     rcases (hte'_iff te).mp hte' with rfl | hteS
-    · refine ⟨by rw [hSp.hNew.1, hSp.nodeNext_eq]; omega,
+    · refine ⟨by rw [hSp.hNew.1, hSp.nodeNext_eq]; wr_omega,
         by rw [hSp.hNew.1, hSp.nActive_other t ht_ne_tC]; exact hSp.t_act,
-        by rw [hSp.hNew.2.1, hSp.nodeNext_eq]; omega,
+        by rw [hSp.hNew.2.1, hSp.nodeNext_eq]; wr_omega,
         by rw [hSp.hNew.2.1]; exact hSp.nActive_tC,
         by rw [hSp.hNew.1, hSp.hNew.2.1]; exact ht_ne_tC,
         hSp.hNew.2.2.1, hSp.hNew.2.2.2.1, hSp.hNew.2.2.2.2.1, hSp.hNew.2.2.2.2.2⟩
     · have hv := hV.te_valid te hteS
-      have hlt2 : 2 * te + 1 < 2 * S.teNext := by have := hteS.2.1; omega
+      have hlt2 : 2 * te + 1 < 2 * S.teNext := by have := hteS.2.1; wr_omega
       have h0 := hSp.hNode_old te hteS (2 * te) (by simp)
       have h1 := hSp.hNode_old te hteS (2 * te + 1) (by simp)
       have hlt_u : S'.hNode.getD (2 * te) 0 < S'.nodeNext := by
-        rw [h0]; split_ifs <;> rw [hSp.nodeNext_eq] <;> omega
+        rw [h0]; split_ifs <;> rw [hSp.nodeNext_eq] <;> wr_omega
       have hact_u : S'.nActive.getD (S'.hNode.getD (2 * te) 0) 0 = 1 := by
         rw [h0]; split_ifs
         · exact hSp.nActive_tC
-        · rw [hSp.nActive_other _ (by omega)]; exact hv.2.1
+        · rw [hSp.nActive_other _ (by wr_omega)]; exact hv.2.1
       have hlt_v : S'.hNode.getD (2 * te + 1) 0 < S'.nodeNext := by
-        rw [h1]; split_ifs <;> rw [hSp.nodeNext_eq] <;> omega
+        rw [h1]; split_ifs <;> rw [hSp.nodeNext_eq] <;> wr_omega
       have hact_v : S'.nActive.getD (S'.hNode.getD (2 * te + 1) 0) 0 = 1 := by
         rw [h1]; split_ifs
         · exact hSp.nActive_tC
-        · rw [hSp.nActive_other _ (by omega)]; exact hv.2.2.2.1
+        · rw [hSp.nActive_other _ (by wr_omega)]; exact hv.2.2.2.1
       have hne_uv : S'.hNode.getD (2 * te) 0 ≠ S'.hNode.getD (2 * te + 1) 0 := by
         rw [h0, h1]; split_ifs with c0 c1 c1
         · exact (hv.2.2.2.2.1 (c0.1.trans c1.1.symm)).elim
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · exact hv.2.2.2.2.1
       exact ⟨hlt_u, hact_u, hlt_v, hact_v, hne_uv,
-        by rw [hSp.hOpp_old _ (by omega)]; exact hv.2.2.2.2.2.1,
+        by rw [hSp.hOpp_old _ (by wr_omega)]; exact hv.2.2.2.2.2.1,
         by rw [hSp.hOpp_old _ hlt2]; exact hv.2.2.2.2.2.2.1,
-        by rw [hSp.hEdge_old _ (by omega)]; exact hv.2.2.2.2.2.2.2.1,
+        by rw [hSp.hEdge_old _ (by wr_omega)]; exact hv.2.2.2.2.2.2.2.1,
         by rw [hSp.hEdge_old _ hlt2]; exact hv.2.2.2.2.2.2.2.2⟩
   -- `IsSplitGraph S.activeTree S'.activeTree tN C_nbrs tCN' tN' π`.
   have hSG : IsSplitGraph S.activeTree S'.activeTree tN (C_nbrs : Set S.ActiveNode) tCN' tN' π := by
@@ -158,7 +158,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
               rcases hh with rfl | rfl
               · exact hv.1
               · exact hv.2.2.1
-            rw [← hz, ite_eq_right (by omega)]
+            rw [← hz, ite_eq_right (by wr_omega)]
         refine ⟨hneπ, te, hteS, ?_⟩
         rcases hend with ⟨ha, hb⟩ | ⟨ha, hb⟩
         · exact Or.inl ⟨hmap_end _ (by simp) x' ha, hmap_end _ (by simp) y' hb⟩
@@ -178,7 +178,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
         rw [hno]
         by_cases hc : S.hNode.getD (2 * te) 0 = t ∧ S.hTorsoE.getD (2 * te) 0 ∈ C
         · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm
-        · have := (hV.te_valid te hteS).1; rw [ite_eq_right hc, ite_eq_right (by omega)]
+        · have := (hV.te_valid te hteS).1; rw [ite_eq_right hc, ite_eq_right (by wr_omega)]
       have hπv : (π v').1 = S.hNode.getD (2 * te + 1) 0 := by
         have hno := hSp.hNode_old te hteS (2 * te + 1) (by simp)
         rw [hπ_val]
@@ -186,7 +186,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
         rw [hno]
         by_cases hc : S.hNode.getD (2 * te + 1) 0 = t ∧ S.hTorsoE.getD (2 * te + 1) 0 ∈ C
         · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm
-        · have := (hV.te_valid te hteS).2.2.1; rw [ite_eq_right hc, ite_eq_right (by omega)]
+        · have := (hV.te_valid te hteS).2.2.1; rw [ite_eq_right hc, ite_eq_right (by wr_omega)]
       rcases hend with ⟨ha, hb⟩ | ⟨ha, hb⟩
       · exact ⟨u', v', Subtype.ext (hπu.trans ha), Subtype.ext (hπv.trans hb), huv',
           by rw [Subtype.ext (hπu.trans ha), Subtype.ext (hπv.trans hb)]; exact hne⟩
@@ -207,7 +207,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           · have hlt : S.hNode.getD h 0 < S.nodeNext := by
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hh
               rcases hh with rfl | rfl; exact hteV.1; exact hteV.2.2.1
-            omega
+            wr_omega
         have hside : ∃ h ∈ S.nodeHalfEdges t, S.hTorsoE.getD h 0 ∈ C ∧
             S.hNode.getD (S.hOpp.getD h 0) 0 = (π s').1 := by
           rcases hend with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -219,7 +219,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             rw [hSp.hNode_old te hteS (2 * te + 1) (by simp)] at h2
             split_ifs at h2 with hc
             · exact (hteV.2.2.2.2.1 (hnt.trans hc.1.symm)).elim
-            · rw [← h2, ite_eq_right (by have := hteV.2.2.1; omega)]
+            · rw [← h2, ite_eq_right (by have := hteV.2.2.1; wr_omega)]
           · have ⟨hnt, heC⟩ := hcheck (2 * te + 1) (by simp) h2
             have hh : 2 * te + 1 ∈ S.nodeHalfEdges t := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 _).mpr
               ⟨⟨by rw [hteV.2.2.2.2.2.2.2.2]; exact hteS, Or.inr (by rw [hteV.2.2.2.2.2.2.2.2])⟩, hnt⟩
@@ -228,7 +228,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             rw [hSp.hNode_old te hteS (2 * te) (by simp)] at h1
             split_ifs at h1 with hc
             · exact (hteV.2.2.2.2.1 (hc.1.trans hnt.symm)).elim
-            · rw [← h1, ite_eq_right (by have := hteV.1; omega)]
+            · rw [← h1, ite_eq_right (by have := hteV.1; wr_omega)]
         obtain ⟨h, hh, heC, hopp⟩ := hside
         have heT : S.hTorsoE.getD h 0 ∈ S.torsoEdgeSet t :=
           List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hh, rfl⟩)
@@ -259,7 +259,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             rw [hSp.hNode_old te hteS (2 * te + 1) (by simp)] at h2
             split_ifs at h2 with hc
             · exact (hteV.2.2.2.2.1 (hnt.trans hc.1.symm)).elim
-            · rw [← h2, ite_eq_right (by have := hteV.2.2.1; omega)]
+            · rw [← h2, ite_eq_right (by have := hteV.2.2.1; wr_omega)]
           · have ⟨hnt, hnotC⟩ := hcheck_not (2 * te + 1) (by simp) h2
             have hh : 2 * te + 1 ∈ S.nodeHalfEdges t := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 _).mpr
               ⟨⟨by rw [hteV.2.2.2.2.2.2.2.2]; exact hteS, Or.inr (by rw [hteV.2.2.2.2.2.2.2.2])⟩, hnt⟩
@@ -268,7 +268,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             rw [hSp.hNode_old te hteS (2 * te) (by simp)] at h1
             split_ifs at h1 with hc
             · exact (hteV.2.2.2.2.1 (hc.1.trans hnt.symm)).elim
-            · rw [← h1, ite_eq_right (by have := hteV.1; omega)]
+            · rw [← h1, ite_eq_right (by have := hteV.1; wr_omega)]
         obtain ⟨h, hh, hnotC, hopp⟩ := hside
         rw [Finset.mem_coe, Finset.mem_image] at hmem
         obtain ⟨e', he'C, heq⟩ := hmem
@@ -324,7 +324,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       · rintro ⟨hte', hor⟩
         rcases (hte'_iff _).mp hte' with heq | hteS
         · rw [heq] at hor; rcases hor with rfl | rfl; exact Or.inl rfl; exact Or.inr (Or.inl rfl)
-        · have hlt : h < 2 * S.teNext := by rcases hor with h0 | h0 <;> have := hteS.2.1 <;> omega
+        · have hlt : h < 2 * S.teNext := by rcases hor with h0 | h0 <;> have := hteS.2.1 <;> wr_omega
           have he := hSp.hEdge_old h hlt
           exact Or.inr (Or.inr ⟨he ▸ hteS, by rw [← he]; exact hor⟩)
       · rintro (rfl | rfl | ⟨hteS, hor⟩)
@@ -332,14 +332,14 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             Or.inl (by rw [hSp.hNew.2.2.2.2.1])⟩
         · exact ⟨by rw [hSp.hNew.2.2.2.2.2]; exact (hte'_iff _).mpr (Or.inl rfl),
             Or.inr (by rw [hSp.hNew.2.2.2.2.2])⟩
-        · have hlt : h < 2 * S.teNext := by rcases hor with h0 | h0 <;> have := hteS.2.1 <;> omega
+        · have hlt : h < 2 * S.teNext := by rcases hor with h0 | h0 <;> have := hteS.2.1 <;> wr_omega
           have he := hSp.hEdge_old h hlt
           exact ⟨by rw [he]; exact (hte'_iff _).mpr (Or.inr hteS), by rw [he]; exact hor⟩
     have hopp_S : ∀ h, S.isActiveH h →
         S.hOpp.getD h 0 ∈ [2 * S.hEdge.getD h 0, 2 * S.hEdge.getD h 0 + 1] ∧
         S.hNode.getD (S.hOpp.getD h 0) 0 < S.nodeNext ∧
         S.hNode.getD (S.hOpp.getD h 0) 0 ≠ S.hNode.getD h 0 := fun h hact => by
-      set te := S.hEdge.getD h 0
+      wr_set te := S.hEdge.getD h 0
       have hv := hV.te_valid te hact.1
       rcases hact.2 with h0 | h0
       · have he1 : S.hOpp.getD h 0 = 2 * te + 1 := by rw [h0]; exact hv.2.2.2.2.2.1
@@ -370,7 +370,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             · have hv := hV.te_valid _ hactS.1
               have hlt : S.hNode.getD h 0 < S.nodeNext := by
                 rcases hactS.2 with h0 | h0; rw [h0]; exact hv.1; rw [h0]; exact hv.2.2.1
-              omega
+              wr_omega
       -- Length equals `C.length + 1`.
       have hlen : (S'.nodeHalfEdges S.nodeNext).length = S'.nDeg.getD S.nodeNext 0 := by
         rw [hSp.nDeg_tC, ← List.toFinset_card_of_nodup hSp.dll_tC.1.nodup]
@@ -396,7 +396,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
           obtain ⟨h', hh', rfl⟩ := heT
           rw [(hV.arena_edge_of_half tN ht_deg h' hh').2.1] at heq
-          have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds h' hh').2; omega
+          have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds h' hh').2; wr_omega
         have hinj : Set.InjOn (fun e => S.eToH.getD e 0) (C.toFinset : Set ℕ) := fun e₁ he₁ e₂ he₂ heq => by
           dsimp only at heq
           have h1 := hSp.C_sub e₁ (List.mem_toFinset.mp he₁)
@@ -416,7 +416,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
         · rfl
         · exfalso
           have hact2 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₂).mp h2S
-          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> omega
+          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> wr_omega
           have ⟨hopp2_in, _, hne2⟩ := hopp_S h₂ hact2.1
           rw [hact2.2] at hne2
           rw [hSp.hNew.2.2.2.1, hSp.hNew.1, hSp.hOpp_old h₂ hlt2,
@@ -424,7 +424,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           exact hne2 heq.symm
         · exfalso
           have hact1 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₁).mp h1S
-          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> omega
+          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> wr_omega
           have ⟨hopp1_in, _, hne1⟩ := hopp_S h₁ hact1.1
           rw [hact1.2] at hne1
           rw [hSp.hNew.2.2.2.1, hSp.hNew.1, hSp.hOpp_old h₁ hlt1,
@@ -432,8 +432,8 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           exact hne1 heq
         · have hact1 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₁).mp h1S
           have hact2 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₂).mp h2S
-          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> omega
-          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> omega
+          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> wr_omega
+          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> wr_omega
           have ⟨hopp1_in, _, hne1⟩ := hopp_S h₁ hact1.1
           have ⟨hopp2_in, _, hne2⟩ := hopp_S h₂ hact2.1
           rw [hact1.2] at hne1; rw [hact2.2] at hne2
@@ -493,7 +493,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           have hnot_in : 2 * S.teNext ∉ (S.nodeHalfEdges t).toFinset \ (C.toFinset.image fun e => S.eToH.getD e 0) := by
             intro hm
             have hh := List.mem_toFinset.mp (Finset.mem_sdiff.mp hm).1
-            have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ hh).2; omega
+            have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ hh).2; wr_omega
           have hinj : Set.InjOn (fun e => S.eToH.getD e 0) (C.toFinset : Set ℕ) := fun e₁ he₁ e₂ he₂ heq => by
             dsimp only at heq
             have h1 := hSp.C_sub e₁ (List.mem_toFinset.mp he₁)
@@ -514,24 +514,24 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           · rfl
           · exfalso
             have hact2 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₂).mp h2S
-            have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> omega
+            have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> wr_omega
             have ⟨hopp2_in, hlt_o, hne_end⟩ := hopp_S h₂ hact2.1
             rw [hact2.2] at hne_end
             rw [hSp.hNew.2.2.1, hSp.hNew.2.1, hSp.hOpp_old h₂ hlt2,
               hSp.hNode_old _ hact2.1.1 _ hopp2_in, ite_eq_right (fun h => hne_end h.1)] at heq
-            omega
+            wr_omega
           · exfalso
             have hact1 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₁).mp h1S
-            have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> omega
+            have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> wr_omega
             have ⟨hopp1_in, hlt_o, hne_end⟩ := hopp_S h₁ hact1.1
             rw [hact1.2] at hne_end
             rw [hSp.hNew.2.2.1, hSp.hNew.2.1, hSp.hOpp_old h₁ hlt1,
               hSp.hNode_old _ hact1.1.1 _ hopp1_in, ite_eq_right (fun h => hne_end h.1)] at heq
-            omega
+            wr_omega
           · have hact1 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₁).mp h1S
             have hact2 := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₂).mp h2S
-            have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> omega
-            have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> omega
+            have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> wr_omega
+            have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> wr_omega
             have ⟨hopp1_in, _, hne1⟩ := hopp_S h₁ hact1.1
             have ⟨hopp2_in, _, hne2⟩ := hopp_S h₂ hact2.1
             rw [hact1.2] at hne1; rw [hact2.2] at hne2
@@ -565,8 +565,8 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           rw [hdllO.1] at h1 h2
           have hact1 := (hdllS.2.2.1 h₁).mp h1
           have hact2 := (hdllS.2.2.1 h₂).mp h2
-          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> omega
-          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> omega
+          have hlt1 : h₁ < 2 * S.teNext := by rcases hact1.1.2 with h0 | h0 <;> have := hact1.1.1.2.1 <;> wr_omega
+          have hlt2 : h₂ < 2 * S.teNext := by rcases hact2.1.2 with h0 | h0 <;> have := hact2.1.1.2.1 <;> wr_omega
           have ⟨hopp1_in, hlt_o1, _⟩ := hopp_S h₁ hact1.1
           have ⟨hopp2_in, hlt_o2, _⟩ := hopp_S h₂ hact2.1
           rw [hSp.hOpp_old h₁ hlt1, hSp.hOpp_old h₂ hlt2,
@@ -574,8 +574,8 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           have hsame : S.hNode.getD (S.hOpp.getD h₁ 0) 0 = S.hNode.getD (S.hOpp.getD h₂ 0) 0 := by
             split_ifs at heq with c1 c2 c2
             · exact c1.1.trans c2.1.symm
-            · omega
-            · omega
+            · wr_omega
+            · wr_omega
             · exact heq
           exact hdllS.2.2.2 h₁ h1 h₂ h2 hsame
   -- Helper: degree of every active node `x'` in `S'.activeTree` equals `S'.nDeg.getD x'.1 0`.
@@ -600,7 +600,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       constructor
       · rintro ⟨h, hh, rfl⟩
         have hact := (hdll.2.2.1 h).mp hh
-        set te := S'.hEdge.getD h 0
+        wr_set te := S'.hEdge.getD h 0
         have hv := hte_valid' te hact.1.1
         have hval : (toNbr h).1 = S'.hNode.getD (S'.hOpp.getD h 0) 0 := by dsimp only [toNbr]; rw [dite_eq_left hh]
         rcases hact.1.2 with heq | heq
@@ -650,7 +650,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       constructor
       · rintro ⟨h, hh, rfl⟩
         have hact := (hdll.2.2.1 h).mp hh
-        set te := S.hEdge.getD h 0
+        wr_set te := S.hEdge.getD h 0
         have hv := hV.te_valid te hact.1.1
         have hval : (toNbr h).1 = S.hNode.getD (S.hOpp.getD h 0) 0 := by dsimp only [toNbr]; rw [dite_eq_left hh]
         rcases hact.1.2 with heq | heq
@@ -680,9 +680,9 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       exact hdll.2.2.2 h₁ h1' h₂ h2' hv
     rw [← himg, Finset.card_image_of_injOn hinj]
   have hdeg_tN' : 3 ≤ S'.activeTree.degree tN' := by
-    rw [hdeg_eq']; dsimp only [tN']; rw [hSp.nDeg_t]; have := hSp.C_compl_ge2; omega
+    rw [hdeg_eq']; dsimp only [tN']; rw [hSp.nDeg_t]; have := hSp.C_compl_ge2; wr_omega
   have hdeg_tCN' : 3 ≤ S'.activeTree.degree tCN' := by
-    rw [hdeg_eq']; dsimp only [tCN']; rw [hSp.nDeg_tC]; have := hSp.C_ge2; omega
+    rw [hdeg_eq']; dsimp only [tCN']; rw [hSp.nDeg_tC]; have := hSp.C_ge2; wr_omega
   have hdeg_other : ∀ x' : S'.ActiveNode, x' ≠ tCN' → x' ≠ tN' →
       S'.activeTree.degree x' = S.activeTree.degree (π x') := fun x' h1 h2 => by
     have hxc : x'.1 ≠ S.nodeNext := fun h => h1 (Subtype.ext h)
@@ -697,12 +697,12 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
     · subst x'
       have hdg := hdeg_tCN'
       have hf : S'.nIsLeaf.getD tCN'.1 0 = 0 := hSp.nIsLeaf_tC
-      rw [hf]; exact ⟨by constructor <;> intro h <;> omega, Or.inl rfl⟩
+      rw [hf]; exact ⟨by constructor <;> intro h <;> wr_omega, Or.inl rfl⟩
     · by_cases h2 : x' = tN'
       · subst x'
         have hdg := hdeg_tN'
         have hf : S'.nIsLeaf.getD tN'.1 0 = 0 := (hSp.nIsLeaf_other t ht_ne_tC).trans hSp.t_int
-        rw [hf]; exact ⟨by constructor <;> intro h <;> omega, Or.inl rfl⟩
+        rw [hf]; exact ⟨by constructor <;> intro h <;> wr_omega, Or.inl rfl⟩
       · have hxc : x'.1 ≠ S.nodeNext := fun h => h1 (Subtype.ext h)
         rw [hSp.nIsLeaf_other x'.1 hxc, hdeg_other x' h1 h2]
         have hval : (π x').1 = x'.1 := by rw [hπ_val, ite_eq_right hxc]
@@ -725,9 +725,9 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       exact (hSp.aPool_old s (hsll.bounds s hs).2).2
     exact (slotWalk_eq_of_validSLL hcongr hSp.struct'.adhNext_le).symm
   -- Helper: `S'.Valid G`.
-  have hS'_root_lt : S'.root < S'.nodeNext := by rw [hSp.root_eq, hSp.nodeNext_eq]; have := hV.root_lt; omega
+  have hS'_root_lt : S'.root < S'.nodeNext := by rw [hSp.root_eq, hSp.nodeNext_eq]; have := hV.root_lt; wr_omega
   have hS'_root_act : S'.nActive.getD S'.root 0 = 1 := by
-    rw [hSp.root_eq, hSp.nActive_other S.root (by have := hV.root_lt; omega)]; exact hV.root_active
+    rw [hSp.root_eq, hSp.nActive_other S.root (by have := hV.root_lt; wr_omega)]; exact hV.root_active
   have hV' : S'.Valid G := by
     refine ⟨hSp.struct', hS'_root_lt, hS'_root_act, hS'_act_lt, ?_, hte_valid', hnode_dll',
       hisTree', hleaf_flag', hsupercubic', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -738,18 +738,18 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       · rw [hSp.nActive_other x hxc]; exact hV.active_bin x (hSp.capN_eq ▸ hx)
     · -- leaf_mem
       intro x' hx'
-      have h1 : x' ≠ tCN' := fun h => by subst h; omega
-      have h2 : x' ≠ tN' := fun h => by subst h; omega
+      have h1 : x' ≠ tCN' := fun h => by subst h; wr_omega
+      have h2 : x' ≠ tN' := fun h => by subst h; wr_omega
       have hxc : x'.1 ≠ S.nodeNext := fun h => h1 (Subtype.ext h)
       have hval : (π x').1 = x'.1 := by rw [hπ_val, ite_eq_right hxc]
       rw [hSp.nLeafEdge_other x'.1 hxc, ← hval]
       exact hV.leaf_mem (π x') (by rw [← hdeg_other x' h1 h2]; exact hx')
     · -- leaf_inj
       intro x' y' hx' hy' heq
-      have hx1 : x' ≠ tCN' := fun h => by subst h; omega
-      have hx2 : x' ≠ tN' := fun h => by subst h; omega
-      have hy1 : y' ≠ tCN' := fun h => by subst h; omega
-      have hy2 : y' ≠ tN' := fun h => by subst h; omega
+      have hx1 : x' ≠ tCN' := fun h => by subst h; wr_omega
+      have hx2 : x' ≠ tN' := fun h => by subst h; wr_omega
+      have hy1 : y' ≠ tCN' := fun h => by subst h; wr_omega
+      have hy2 : y' ≠ tN' := fun h => by subst h; wr_omega
       have hxc : x'.1 ≠ S.nodeNext := fun h => hx1 (Subtype.ext h)
       have hyc : y'.1 ≠ S.nodeNext := fun h => hy1 (Subtype.ext h)
       rw [hSp.nLeafEdge_other x'.1 hxc, hSp.nLeafEdge_other y'.1 hyc] at heq
@@ -764,8 +764,8 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
     · -- leaf_surj
       intro e he
       obtain ⟨y, hy, hye⟩ := hV.leaf_surj e he
-      have hy_ne_t : y ≠ tN := fun h => by subst h; omega
-      have hy_ne_c : y.1 ≠ S.nodeNext := by have := hV.active_lt y.1 y.2.1 y.2.2; omega
+      have hy_ne_t : y ≠ tN := fun h => by subst h; wr_omega
+      have hy_ne_c : y.1 ≠ S.nodeNext := by have := hV.active_lt y.1 y.2.1 y.2.2; wr_omega
       let x' : S'.ActiveNode := ⟨y.1, by rw [hSp.capN_eq]; exact y.2.1, by rw [hSp.nActive_other y.1 hy_ne_c]; exact y.2.2⟩
       have hπx : π x' = y := Subtype.ext (by rw [hπ_val]; exact ite_eq_right hy_ne_c)
       have hx1 : x' ≠ tCN' := fun h => hy_ne_c (congrArg Subtype.val h)
@@ -777,35 +777,35 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       by_cases hrt : S.root = t
       · rw [hrt, hSp.par_t]
         have hp0 : S.nParEdge.getD t 0 = 0 := hrt ▸ hV.par_root
-        rw [ite_eq_right (by omega)]; exact hp0
-      · rw [hSp.par_other S.root hrt (by have := hV.root_lt; omega)]; exact hV.par_root
+        rw [ite_eq_right (by wr_omega)]; exact hp0
+      · rw [hSp.par_other S.root hrt (by have := hV.root_lt; wr_omega)]; exact hV.par_root
     · -- par_nonroot
       intro x' hx'
       let rS : S.ActiveNode := ⟨S.root, lt_of_lt_of_le hV.root_lt hV.nodeNext_le, hV.root_active⟩
       let rS' : S'.ActiveNode := ⟨S'.root, lt_of_lt_of_le hS'_root_lt hSp.struct'.nodeNext_le, hS'_root_act⟩
       have hr_map : π rS' = rS := Subtype.ext (by
         rw [hπ_val]; change (if S'.root = S.nodeNext then t else S'.root) = S.root
-        rw [hSp.root_eq, ite_eq_right (by have := hV.root_lt; omega)])
+        rw [hSp.root_eq, ite_eq_right (by have := hV.root_lt; wr_omega)])
       by_cases hxc : x'.1 = S.nodeNext
       · -- `x' = tCN'`
         have hx_eq : x' = tCN' := Subtype.ext hxc
         rw [hxc, hSp.par_tC]
         split_ifs with hpm
         · -- `t`'s parent edge moved to `tC`, so `tC`'s parent edge is `parT := S.nParEdge[t]`!
-          have htr : t ≠ S.root := fun h => by have := hV.par_root; rw [← h] at this; have := hpm.1; omega
+          have htr : t ≠ S.root := fun h => by have := hV.par_root; rw [← h] at this; have := hpm.1; wr_omega
           obtain ⟨hteP, p, htp, hendP, hbrP⟩ := hV.par_nonroot tN htr
           obtain ⟨e₀, he₀C, he₀_te⟩ := hpm.2
-          set teP := S.nParEdge.getD t 0
+          wr_set teP := S.nParEdge.getD t 0
           have hteP' : S'.isActiveTE teP := (hte'_iff _).mpr (Or.inr hteP)
           have hh₀ : S.eToH.getD e₀ 0 ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD (S.eToH.getD e₀ 0) 0 = e₀ := by
             have heT := hSp.C_sub e₀ he₀C
             simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
             obtain ⟨h', hh', rfl⟩ := heT
             rw [(hV.arena_edge_of_half tN ht_deg h' hh').2.1]; exact ⟨hh', rfl⟩
-          set h₀ := S.eToH.getD e₀ 0
+          wr_set h₀ := S.eToH.getD e₀ 0
           have hact₀ := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h₀).mp hh₀.1
           have hp_ne_t : p ≠ tN := htp.ne.symm
-          have hp_ne_c : p.1 ≠ S.nodeNext := by have := hV.active_lt p.1 p.2.1 p.2.2; omega
+          have hp_ne_c : p.1 ≠ S.nodeNext := by have := hV.active_lt p.1 p.2.1 p.2.2; wr_omega
           let p' : S'.ActiveNode := ⟨p.1, by rw [hSp.capN_eq]; exact p.2.1, by rw [hSp.nActive_other p.1 hp_ne_c]; exact p.2.2⟩
           have hπp' : π p' = p := Subtype.ext (by rw [hπ_val]; exact ite_eq_right hp_ne_c)
           have hend' : (S'.hNode.getD (2 * teP) 0 = S.nodeNext ∧ S'.hNode.getD (2 * teP + 1) 0 = p'.1) ∨
@@ -875,7 +875,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             -- Since `rS ∈ treeBranch tN p` and `p ∉ C_nbrs`, `rS'` is NOT in `treeBranch tN' tCN'`, hence IS in `treeBranch tCN' tN'`!
             have hr_ne_tC : rS' ≠ tCN' := fun h => by
               have := congrArg Subtype.val h; dsimp only [rS', tCN'] at this; rw [hSp.root_eq] at this
-              have := hV.root_lt; omega
+              have := hV.root_lt; wr_omega
             have hr_ne_tN : rS' ≠ tN' := fun h => hrt (by
               have := congrArg Subtype.val h; dsimp only [rS', tN'] at this; rw [hSp.root_eq] at this; exact this)
             have hnot_side : rS' ∉ treeBranch S'.activeTree tN' tCN' := by
@@ -923,16 +923,16 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
                 · exact h
             have hr_ne_tC : rS' ≠ tCN' := fun h => by
               have := congrArg Subtype.val h; dsimp only [rS', tCN'] at this; rw [hSp.root_eq] at this
-              have := hV.root_lt; omega
+              have := hV.root_lt; wr_omega
             have hr_ne_tN : rS' ≠ tN' := fun h => htr (by
               have := congrArg Subtype.val h; dsimp only [rS', tN'] at this; rw [hSp.root_eq] at this; exact this.symm)
             rw [hx_eq, hSG.mem_treeBranch_new_edge hV.isTree rS' hr_ne_tC hr_ne_tN, hr_map]
             exact ⟨p, htp, hp_in_C, hbrP⟩
           · -- `parT` stayed on `t`!
-            set teP := S.nParEdge.getD t 0
+            wr_set teP := S.nParEdge.getD t 0
             have hteP' : S'.isActiveTE teP := (hte'_iff _).mpr (Or.inr hteP)
             have hp_ne_t : p ≠ tN := htp.ne.symm
-            have hp_ne_c : p.1 ≠ S.nodeNext := by have := hV.active_lt p.1 p.2.1 p.2.2; omega
+            have hp_ne_c : p.1 ≠ S.nodeNext := by have := hV.active_lt p.1 p.2.1 p.2.2; wr_omega
             let p' : S'.ActiveNode := ⟨p.1, by rw [hSp.capN_eq]; exact p.2.1, by rw [hSp.nActive_other p.1 hp_ne_c]; exact p.2.2⟩
             have hπp' : π p' = p := Subtype.ext (by rw [hπ_val]; exact ite_eq_right hp_ne_c)
             have hnot_moved : ∀ h ∈ [2 * teP, 2 * teP + 1],
@@ -963,7 +963,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           have hxr : (π x').1 ≠ S.root := by rw [hπx_val]; rw [hSp.root_eq] at hx'; exact hx'
           obtain ⟨hteP, p, hxp, hendP, hbrP⟩ := hV.par_nonroot (π x') hxr
           rw [hπx_val] at hteP hendP
-          set teP := S.nParEdge.getD x'.1 0
+          wr_set teP := S.nParEdge.getD x'.1 0
           have hteP' : S'.isActiveTE teP := (hte'_iff _).mpr (Or.inr hteP)
           have hvP' := hte_valid' teP hteP'
           have h0 := hSp.hNode_old teP hteP (2 * teP) (by simp)
@@ -978,7 +978,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
               rw [h1]
               by_cases hc : S.hNode.getD (2 * teP + 1) 0 = t ∧ S.hTorsoE.getD (2 * teP + 1) 0 ∈ C
               · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm.trans hp1
-              · rw [ite_eq_right hc, hp1, ite_eq_right (by have := hV.active_lt p.1 p.2.1 p.2.2; omega)])
+              · rw [ite_eq_right hc, hp1, ite_eq_right (by have := hV.active_lt p.1 p.2.1 p.2.2; wr_omega)])
             have hadj_xp' : S'.activeTree.Adj x' p' :=
               ⟨fun h => hvP'.2.2.2.2.1 (hx0'.trans (congrArg Subtype.val h)), teP, hteP', Or.inl ⟨hx0', rfl⟩⟩
             have hne_π : π x' ≠ π p' := by rw [hπp']; exact hxp.ne
@@ -994,7 +994,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
               rw [h0]
               by_cases hc : S.hNode.getD (2 * teP) 0 = t ∧ S.hTorsoE.getD (2 * teP) 0 ∈ C
               · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm.trans hp0
-              · rw [ite_eq_right hc, hp0, ite_eq_right (by have := hV.active_lt p.1 p.2.1 p.2.2; omega)])
+              · rw [ite_eq_right hc, hp0, ite_eq_right (by have := hV.active_lt p.1 p.2.1 p.2.2; wr_omega)])
             have hadj_xp' : S'.activeTree.Adj x' p' :=
               ⟨fun h => hvP'.2.2.2.2.1 ((congrArg Subtype.val h).symm.trans hx1'.symm), teP, hteP', Or.inr ⟨rfl, hx1'⟩⟩
             have hne_π : π x' ≠ π p' := by rw [hπp']; exact hxp.ne
@@ -1032,16 +1032,16 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             rw [← hSp.nIsLeaf_other x'.1 hxc]
             rcases (hleaf_flag' x').2 with h0 | h1
             · exact h0
-            · have := (hleaf_flag' x').1.mp h1; omega
+            · have := (hleaf_flag' x').1.mp h1; wr_omega
           have hlist := (hSp.dll_other x'.1 (hSp.capN_eq ▸ x'.2.1) hxS hxt).1
           have hhS : h ∈ S.nodeHalfEdges x'.1 := hlist ▸ hh
           have h1 := hSp.arena_other x'.1 (hSp.capN_eq ▸ x'.2.1) hxS hxl0 hxt h hhS
           let x : S.ActiveNode := ⟨x'.1, hSp.capN_eq ▸ x'.2.1, hxS⟩
           have hxdeg : 2 ≤ S.activeTree.degree x := by
-            by_contra hlt; have := (hV.leaf_flag x).1.mpr (by omega); dsimp only [x] at this; omega
+            by_contra hlt; have := (hV.leaf_flag x).1.mpr (by wr_omega); dsimp only [x] at this; wr_omega
           have hS_edge := hV.arena_edge_of_half x hxdeg h hhS
           have hactS := ((hV.node_dll x.1 x.2.1 x.2.2).2.2.1 h).mp hhS
-          have hlt_h : h < 2 * S.teNext := by rcases hactS.1.2 with h0 | h0 <;> have := hactS.1.1.2.1 <;> omega
+          have hlt_h : h < 2 * S.teNext := by rcases hactS.1.2 with h0 | h0 <;> have := hactS.1.1.2.1 <;> wr_omega
           refine ⟨h1.2.1, h1.2.2.1, ?_⟩
           rw [h1.2.2.2, hSp.hEdge_old h hlt_h, hadh_slots_old _ hactS.1.1]
           have hmap_v : (S.hg.toHGraph.inc (S.hTorsoE.getD h 0)).image (fun lv => S'.vGlob.getD lv 0) =
@@ -1056,7 +1056,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       obtain ⟨x, hxcap, hxact, hxl0, hmem, hto⟩ := hSp.arena_cover he hhe
       let x' : S'.ActiveNode := ⟨x, hxcap, hxact⟩
       have hxdeg : 2 ≤ S'.activeTree.degree x' := by
-        by_contra hlt; have := (hleaf_flag' x').1.mpr (by omega); dsimp only [x'] at this; omega
+        by_contra hlt; have := (hleaf_flag' x').1.mpr (by wr_omega); dsimp only [x'] at this; wr_omega
       exact ⟨x', hxdeg, hmem, hto⟩
     · -- arena_verts_lt
       exact hSp.arena_verts_lt
@@ -1085,7 +1085,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           · rw [hzt] at hh ⊢; exact (hSp.arena_t h hh).2.2.2 hwh
           · have hzl0 : S.nIsLeaf.getD z'.1 0 = 0 := by
               rw [← hSp.nIsLeaf_other z'.1 hzc]
-              rcases (hleaf_flag' z').2 with h0 | h1; exact h0; have := (hleaf_flag' z').1.mp h1; omega
+              rcases (hleaf_flag' z').2 with h0 | h1; exact h0; have := (hleaf_flag' z').1.mp h1; wr_omega
             have hhS : h ∈ S.nodeHalfEdges z'.1 := (hSp.dll_other z'.1 (hSp.capN_eq ▸ z'.2.1) hzS hzt).1 ▸ hh
             have h1 := hSp.arena_other z'.1 (hSp.capN_eq ▸ z'.2.1) hzS hzl0 hzt h hhS
             exact HGraph.mem_edgeVerts.mpr ⟨S.hTorsoE.getD h 0,
@@ -1104,11 +1104,11 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       · have hyc : y'.1 ≠ S.nodeNext := fun h => hne (Subtype.ext (hxc.trans h.symm))
         have h1 := hv_tC lv (hxc ▸ hlvx)
         have h2 := (hv_old y' hy' hyc).2 lv hlvy
-        omega
+        wr_omega
       · by_cases hyc : y'.1 = S.nodeNext
         · have h1 := hv_tC lv (hyc ▸ hlvy)
           have h2 := (hv_old x' hx' hxc).2 lv hlvx
-          omega
+          wr_omega
         · have hxS : S.nActive.getD x'.1 0 = 1 := by rw [← hSp.nActive_other x'.1 hxc]; exact x'.2.2
           have hyS : S.nActive.getD y'.1 0 = 1 := by rw [← hSp.nActive_other y'.1 hyc]; exact y'.2.2
           let x : S.ActiveNode := ⟨x'.1, hSp.capN_eq ▸ x'.2.1, hxS⟩
@@ -1150,7 +1150,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             · rw [hxt] at hh ⊢; exact (hSp.arena_t h hh).2.2.2 hlvh
             · have hxl0 : S.nIsLeaf.getD x'.1 0 = 0 := by
                 rw [← hSp.nIsLeaf_other x'.1 hxc]
-                rcases (hleaf_flag' x').2 with h0 | h1'; exact h0; have := (hleaf_flag' x').1.mp h1'; omega
+                rcases (hleaf_flag' x').2 with h0 | h1'; exact h0; have := (hleaf_flag' x').1.mp h1'; wr_omega
               have hhS : h ∈ S.nodeHalfEdges x'.1 := (hSp.dll_other x'.1 (hSp.capN_eq ▸ x'.2.1) hxS hxt).1 ▸ hh
               have h1' := hSp.arena_other x'.1 (hSp.capN_eq ▸ x'.2.1) hxS hxl0 hxt h hhS
               exact HGraph.mem_edgeVerts.mpr ⟨S.hTorsoE.getD h 0,
@@ -1208,7 +1208,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
               have h1 := (hV.arena_edge_of_half tN ht_deg h' hh').2.1
               exact Or.inr ⟨h1.symm ▸ hh', by rwa [h1]⟩
         have hnot_in : 2 * S.teNext + 1 ∉ C.toFinset.image (fun e => S.eToH.getD e 0) := fun hm => by
-          have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ (List.mem_toFinset.mp (hC_sub_t hm))).2; omega
+          have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ (List.mem_toFinset.mp (hC_sub_t hm))).2; wr_omega
         rw [hfin, Finset.sum_insert hnot_in, hSp.hNew.2.2.2.2.2, hSp.adh_new.2.2.1]
         have hcongr : ∑ h ∈ C.toFinset.image (fun e => S.eToH.getD e 0),
             S'.teAdhLen.getD (S'.hEdge.getD h 0) 0 =
@@ -1216,9 +1216,9 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           refine Finset.sum_congr rfl fun h hh => ?_
           have hhS := List.mem_toFinset.mp (hC_sub_t hh)
           have hact := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h).mp hhS
-          have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> omega
+          have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> wr_omega
           rw [hSp.hEdge_old h hlt_h, (hSp.adh_old _ hact.1.1.2.1).2]
-        rw [hcongr]; omega
+        rw [hcongr]; wr_omega
       · by_cases hxt : x'.1 = t
         · rw [hxt, hSp.nSize_t, hSp.nDeg_t, hC_sum_eq, hV.node_size_eq tN ht_deg,
             ← List.sum_toFinset _ hSp.dll_t.1.nodup,
@@ -1238,7 +1238,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
               · exact Or.inl rfl
               · exact Or.inr ⟨hh, fun hC => hnot ⟨S.hTorsoE.getD h 0, hC, (hV.arena_edge_of_half tN ht_deg h hh).2.1⟩⟩
           have hnot_in : 2 * S.teNext ∉ (S.nodeHalfEdges t).toFinset \ (C.toFinset.image fun e => S.eToH.getD e 0) := fun hm => by
-            have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ (List.mem_toFinset.mp (Finset.mem_sdiff.mp hm).1)).2; omega
+            have hb := ((hV.node_dll t hSp.t_lt hSp.t_act).1.bounds _ (List.mem_toFinset.mp (Finset.mem_sdiff.mp hm).1)).2; wr_omega
           rw [hfin, Finset.sum_insert hnot_in, hSp.hNew.2.2.2.2.1, hSp.adh_new.2.2.1]
           have hcongr : ∑ h ∈ (S.nodeHalfEdges t).toFinset \ (C.toFinset.image fun e => S.eToH.getD e 0),
               S'.teAdhLen.getD (S'.hEdge.getD h 0) 0 =
@@ -1247,14 +1247,14 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
             refine Finset.sum_congr rfl fun h hh => ?_
             have hhS := List.mem_toFinset.mp (Finset.mem_sdiff.mp hh).1
             have hact := ((hV.node_dll t hSp.t_lt hSp.t_act).2.2.1 h).mp hhS
-            have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> omega
+            have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> wr_omega
             rw [hSp.hEdge_old h hlt_h, (hSp.adh_old _ hact.1.1.2.1).2]
           rw [hcongr]
           have hsplit_sum := Finset.sum_sdiff hC_sub_t (f := fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0)
           have htN_val : tN.1 = t := rfl
           rw [htN_val]
           have := hSp.C_compl_ge2
-          omega
+          wr_omega
         · -- `x' ≠ t, S.nodeNext`
           have hxS : S.nActive.getD x'.1 0 = 1 := by rw [← hSp.nActive_other x'.1 hxc]; exact x'.2.2
           let x : S.ActiveNode := ⟨x'.1, hSp.capN_eq ▸ x'.2.1, hxS⟩
@@ -1267,14 +1267,14 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
           congr 1; congr 1
           refine List.map_congr_left fun h hh => ?_
           have hact := ((hV.node_dll x.1 x.2.1 x.2.2).2.2.1 h).mp hh
-          have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> omega
+          have hlt_h : h < 2 * S.teNext := by rcases hact.1.2 with h0 | h0 <;> have := hact.1.1.2.1 <;> wr_omega
           rw [hSp.hEdge_old h hlt_h, (hSp.adh_old _ hact.1.1.2.1).2]
   -- Prove `SuperbranchDecomp.IsSplitOf hV'.toSBD hV.toSBD tN C_nbrs tCN' tN' π` AND `S'.ValidAdh G`!
   have hleaf_eq : ∀ (x' : S'.ActiveNode) (hx' : S'.activeTree.degree x' ≤ 1)
       (hx : S.activeTree.degree (π x') ≤ 1),
       hV.toSBD.leafVal (π x') hx = hV'.toSBD.leafVal x' hx' := by
     intro x' hx' _
-    have hx1 : x' ≠ tCN' := fun h => by subst h; omega
+    have hx1 : x' ≠ tCN' := fun h => by subst h; wr_omega
     have hxc : x'.1 ≠ S.nodeNext := fun h => hx1 (Subtype.ext h)
     change S.nLeafEdge.getD (π x').1 0 = S'.nLeafEdge.getD x'.1 0
     rw [hπ_val, ite_eq_right hxc, hSp.nLeafEdge_other x'.1 hxc]
@@ -1292,10 +1292,10 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
     have hℓ_eq : π ℓ'.1 = ℓ.1 := by
       have h1 : ℓ'.1 ≠ tCN' := fun h => by
         have hlt : S'.activeTree.degree tCN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tCN'; omega
+        have := hdeg_tCN'; wr_omega
       have h2 : ℓ'.1 ≠ tN' := fun h => by
         have hlt : S'.activeTree.degree tN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tN'; omega
+        have := hdeg_tN'; wr_omega
       have hdeg_π : S.activeTree.degree (π ℓ'.1) ≤ 1 := by
         rw [← hdeg_other ℓ'.1 h1 h2]; exact hdeg_sbd' ℓ'.1 ▸ ℓ'.2
       have hv_eq : hV.toSBD.leafVal (π ℓ'.1) hdeg_π = hV.toSBD.leafVal ℓ.1 ℓ.2 := by
@@ -1320,10 +1320,10 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       let ℓ' := hV'.toSBD.lmap.symm ⟨e, heG⟩
       have h1 : ℓ'.1 ≠ tCN' := fun h => by
         have hlt : S'.activeTree.degree tCN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tCN'; omega
+        have := hdeg_tCN'; wr_omega
       have h2 : ℓ'.1 ≠ tN' := fun h => by
         have hlt : S'.activeTree.degree tN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tN'; omega
+        have := hdeg_tN'; wr_omega
       obtain ⟨s, hts, hsC, hπℓ⟩ := (hSG.mem_treeBranch_new_edge hV.isTree ℓ'.1 h1 h2).mp hbr
       have hℓ_eq : π ℓ'.1 = (hV.toSBD.lmap.symm ⟨e, heG⟩).1 := by
         have hdeg_π : S.activeTree.degree (π ℓ'.1) ≤ 1 := by
@@ -1344,10 +1344,10 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
       let ℓ' := hV'.toSBD.lmap.symm ⟨e, heG⟩
       have h1 : ℓ'.1 ≠ tCN' := fun h => by
         have hlt : S'.activeTree.degree tCN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tCN'; omega
+        have := hdeg_tCN'; wr_omega
       have h2 : ℓ'.1 ≠ tN' := fun h => by
         have hlt : S'.activeTree.degree tN' ≤ 1 := by rw [← hdeg_sbd', ← h]; exact ℓ'.2
-        have := hdeg_tN'; omega
+        have := hdeg_tN'; wr_omega
       have hℓ_eq : π ℓ'.1 = (hV.toSBD.lmap.symm ⟨e, heG⟩).1 := by
         have hdeg_π : S.activeTree.degree (π ℓ'.1) ≤ 1 := by
           rw [← hdeg_other ℓ'.1 h1 h2]; exact hdeg_sbd' ℓ'.1 ▸ ℓ'.2
@@ -1388,19 +1388,19 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
         rw [hSp.hNode_old te hteS (2 * te) (by simp)]
         by_cases hc : S.hNode.getD (2 * te) 0 = t ∧ S.hTorsoE.getD (2 * te) 0 ∈ C
         · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm
-        · rw [ite_eq_right hc, ite_eq_right (by have := hvS.1; omega)])
+        · rw [ite_eq_right hc, ite_eq_right (by have := hvS.1; wr_omega)])
       have hπv : π v' = ⟨S.hNode.getD (2 * te + 1) 0, lt_of_lt_of_le hvS.2.2.1 hV.nodeNext_le, hvS.2.2.2.1⟩ := Subtype.ext (by
         rw [hπ_val]; change (if S'.hNode.getD (2 * te + 1) 0 = S.nodeNext then t else S'.hNode.getD (2 * te + 1) 0) = _
         rw [hSp.hNode_old te hteS (2 * te + 1) (by simp)]
         by_cases hc : S.hNode.getD (2 * te + 1) 0 = t ∧ S.hTorsoE.getD (2 * te + 1) 0 ∈ C
         · rw [ite_eq_left hc, ite_eq_left rfl]; exact hc.1.symm
-        · rw [ite_eq_right hc, ite_eq_right (by have := hvS.2.2.1; omega)])
+        · rw [ite_eq_right hc, ite_eq_right (by have := hvS.2.2.1; wr_omega)])
       have hneπ : π u' ≠ π v' := fun h => hvS.2.2.2.2.1 (congrArg Subtype.val (hπu.symm.trans (h.trans hπv)))
       simpa only [hπu, hπv] using hadh_old_eq u' v' huv' hneπ
   have hICO : SuperbranchDecomp.IsContractedOf hV.toSBD hV'.toSBD tCN' tN' tN π := by
     refine ⟨hSG.contracted.adj_uv,
-      show 2 ≤ S'.activeTree.degree tCN' by have := hdeg_tCN'; omega,
-      show 2 ≤ S'.activeTree.degree tN' by have := hdeg_tN'; omega,
+      show 2 ≤ S'.activeTree.degree tCN' by have := hdeg_tCN'; wr_omega,
+      show 2 ≤ S'.activeTree.degree tN' by have := hdeg_tN'; wr_omega,
       ht_deg, hπ_tC, hπ_tN, hπ_surj, hπ_inj, ?_, hleaf_eq, hadh_old_eq⟩
     intro x' y'
     constructor
@@ -1443,7 +1443,7 @@ theorem isSplitState_valid {G : HGraph ℕ ℕ} {S S' : SBDState} {t : ℕ} {C m
         rw [← hds]
         change (S.activeTree.neighborFinset tN).card = S.activeTree.degree tN
         rw [SimpleGraph.degree]
-      rw [hsd, hec, hC_card]; have := hSp.C_compl_ge2; omega
+      rw [hsd, hec, hC_card]; have := hSp.C_compl_ge2; wr_omega
     · intro s' hadj' hne'
       have hne_π : π tN' ≠ π s' := fun heq => by
         rcases hπ_inj tN' s' heq with rfl | ⟨h, _⟩ | ⟨_, rfl⟩

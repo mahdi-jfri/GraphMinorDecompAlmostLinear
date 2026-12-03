@@ -151,7 +151,7 @@ theorem lsPrep_meets {w : ℕ} {p : Program} {f primalP bdIdxP : ℕ}
   have hvL : vLen ≤ (A.map fun e => (S.toHGraph.inc e).card).sum := hout.vLen_eq ▸ hvI
   have hfsv : Flow.flowSpace vLen = 14 * vLen + 5 := rfl
   have hk : rem' = (bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen) +
-      (rem' - (bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen)) := by omega
+      (rem' - (bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen)) := by wr_omega
   have hbdlt : ∀ v ∈ bdOut'.take bdLen, v < S.capV := fun v hv =>
     ls_lt_capV_of_mem_edgeVerts hV hAsub (ls_mem_edgeVerts_of_mem_bd
       (hout.bd_set ▸ List.mem_toFinset.mpr hv))
@@ -163,7 +163,7 @@ theorem lsPrep_meets {w : ℕ} {p : Program} {f primalP bdIdxP : ℕ}
     (rem' - (bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen)))
   sep_apply (ls_carve h2 bdLen vLen (Flow.flowSpace vLen))
   rw [show h2 + (bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen) =
-    h2 + bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen by omega]
+    h2 + bdLen + bdLen + vLen + vLen + vLen + vLen + Flow.flowSpace vLen by wr_omega]
   sep_step from (L, S, vMark, bdOut', bdLen, List.replicate bdLen 0)
   sep_run
 

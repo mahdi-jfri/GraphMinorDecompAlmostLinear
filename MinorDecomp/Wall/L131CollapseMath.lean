@@ -140,13 +140,13 @@ lemma surfRend_encode_map_getElem (R : SurfaceRendition) :
     let enc := R.encode
     let F := R.map.F
     enc.length = 1 + 4 * F + 1 + (R.cells.flatMap Cell.encode).length ∧
-    enc[0]'(by rw [surfaceRendition_encode_length]; omega) = F ∧
+    enc[0]'(by rw [surfaceRendition_encode_length]; wr_omega) = F ∧
     (∀ z : Fin F,
-      enc[1 + z.1]'(by rw [surfaceRendition_encode_length]; omega) = (R.map.t0 z).1 ∧
-      enc[1 + F + z.1]'(by rw [surfaceRendition_encode_length]; omega) = (R.map.t1 z).1 ∧
-      enc[1 + 2 * F + z.1]'(by rw [surfaceRendition_encode_length]; omega) = (R.map.t2 z).1 ∧
-      enc[1 + 3 * F + z.1]'(by rw [surfaceRendition_encode_length]; omega) = labCode (R.map.lab z)) ∧
-    enc[1 + 4 * F]'(by rw [surfaceRendition_encode_length]; omega) = R.cells.length := by
+      enc[1 + z.1]'(by rw [surfaceRendition_encode_length]; wr_omega) = (R.map.t0 z).1 ∧
+      enc[1 + F + z.1]'(by rw [surfaceRendition_encode_length]; wr_omega) = (R.map.t1 z).1 ∧
+      enc[1 + 2 * F + z.1]'(by rw [surfaceRendition_encode_length]; wr_omega) = (R.map.t2 z).1 ∧
+      enc[1 + 3 * F + z.1]'(by rw [surfaceRendition_encode_length]; wr_omega) = labCode (R.map.lab z)) ∧
+    enc[1 + 4 * F]'(by rw [surfaceRendition_encode_length]; wr_omega) = R.cells.length := by
   intro enc F
   have hlen := surfaceRendition_encode_length R
   have henc_def : enc =
@@ -155,29 +155,29 @@ lemma surfRend_encode_map_getElem (R : SurfaceRendition) :
       [R.cells.length] ++ R.cells.flatMap Cell.encode := by
     simp only [enc, SurfaceRendition.encode, NodeMap.encode, Map.encode, List.cons_append,
       List.nil_append, List.append_assoc, F]
-  refine ⟨by omega, ?_, fun z => ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨by wr_omega, ?_, fun z => ⟨?_, ?_, ?_, ?_⟩, ?_⟩
   · simp [enc, SurfaceRendition.encode, NodeMap.encode, Map.encode, F]
   · simp only [henc_def, List.append_assoc]
     rw [List.getElem_append_right (by simp), List.getElem_append_left (by simp; exact z.2)]
     simp [F]
   · simp only [henc_def, List.append_assoc]
-    rw [List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_left (by simp; omega)]
-    simp [show 1 + F + z.1 - 1 - R.map.F = z.1 by dsimp only [F]; omega]
+    rw [List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega)]
+    simp [show 1 + F + z.1 - 1 - R.map.F = z.1 by dsimp only [F]; wr_omega]
   · simp only [henc_def, List.append_assoc]
-    rw [List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_left (by simp; omega)]
-    simp [show 1 + 2 * F + z.1 - 1 - R.map.F - R.map.F = z.1 by dsimp only [F]; omega]
+    rw [List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega)]
+    simp [show 1 + 2 * F + z.1 - 1 - R.map.F - R.map.F = z.1 by dsimp only [F]; wr_omega]
   · simp only [henc_def, List.append_assoc]
-    rw [List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_right (by simp; omega),
-        List.getElem_append_left (by simp; omega)]
-    simp [show 1 + 3 * F + z.1 - 1 - R.map.F - R.map.F - R.map.F = z.1 by dsimp only [F]; omega]
+    rw [List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega)]
+    simp [show 1 + 3 * F + z.1 - 1 - R.map.F - R.map.F - R.map.F = z.1 by dsimp only [F]; wr_omega]
   · simp only [enc, SurfaceRendition.encode]
     rw [List.getElem_append_right (by rw [nodeMap_encode_length])]
     simp [nodeMap_encode_length, F]
@@ -189,9 +189,9 @@ private lemma drop_take_append_mid' (a b c : List ℕ) :
 
 private lemma getD_append_mid' (a b c : List ℕ) (k : ℕ) (hk : k < b.length) :
     (a ++ b ++ c).getD (a.length + k) 0 = b[k]'hk := by
-  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; omega),
-      List.getElem_append_right (by omega)]
-  simp [show a.length + k - a.length = k by omega, List.getElem_append_left hk]
+  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; wr_omega),
+      List.getElem_append_right (by wr_omega)]
+  simp [show a.length + k - a.length = k by wr_omega, List.getElem_append_left hk]
 
 lemma surfRend_encode_cell_slice (R : SurfaceRendition) (i : ℕ) (hi : i < R.cells.length) :
     let c := R.cells[i]'hi
@@ -213,7 +213,7 @@ lemma surfRend_encode_cell_slice (R : SurfaceRendition) (i : ℕ) (hi : i < R.ce
       ((R.cells.take i).flatMap Cell.encode).length + c.encode.length := by
     rw [htake_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
   have hpos3_eq : pos3 + 1 = surfCellEncOffset R (i + 1) := by
-    simp only [pos3, pos2, pos1, pos0, surfCellEncOffset, hfm_succ, cell_encode_length]; omega
+    simp only [pos3, pos2, pos1, pos0, surfCellEncOffset, hfm_succ, cell_encode_length]; wr_omega
   have hfm_split : R.cells.flatMap Cell.encode =
       (R.cells.take i).flatMap Cell.encode ++ c.encode ++ (R.cells.drop (i + 1)).flatMap Cell.encode := by
     have h1 : R.cells = R.cells.take i ++ c :: R.cells.drop (i + 1) := by
@@ -225,13 +225,13 @@ lemma surfRend_encode_cell_slice (R : SurfaceRendition) (i : ℕ) (hi : i < R.ce
   let pref := R.map.encode ++ [R.cells.length] ++ (R.cells.take i).flatMap Cell.encode
   let suff := (R.cells.drop (i + 1)).flatMap Cell.encode
   have hpref_len : pref.length = pos0 := by
-    simp [pref, nodeMap_encode_length, pos0, surfCellEncOffset]; omega
+    simp [pref, nodeMap_encode_length, pos0, surfCellEncOffset]; wr_omega
   have hsplit : R.encode = pref ++ c.encode ++ suff := by
     simp [pref, suff, SurfaceRendition.encode, hfm_split, List.append_assoc]
   have hpos3_le : pos3 + 1 ≤ R.encode.length := by
     rw [hsplit]
     simp only [List.length_append, hpref_len, cell_encode_length, pos3, pos2, pos1]
-    omega
+    wr_omega
   have hc_body : c.encode = (encList c.ports ++ encList c.verts ++ encList c.edges) ++ [c.face] := by
     simp [Cell.encode, List.append_assoc]
   have hc_eq : c.encode =
@@ -249,21 +249,21 @@ lemma surfRend_encode_cell_slice (R : SurfaceRendition) (i : ℕ) (hi : i < R.ce
     rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have h := getD_append_mid' (pref ++ [c.ports.length] ++ c.ports) [c.verts.length]
       (c.verts ++ [c.edges.length] ++ c.edges ++ [c.face] ++ suff) 0 (by simp)
-    have hl : (pref ++ [c.ports.length] ++ c.ports).length = pos1 := by simp [hpref_len, pos1]; omega
+    have hl : (pref ++ [c.ports.length] ++ c.ports).length = pos1 := by simp [hpref_len, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have h := getD_append_mid' (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts)
       [c.edges.length] (c.edges ++ [c.face] ++ suff) 0 (by simp)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts).length = pos2 := by
-      simp [hpref_len, pos2, pos1]; omega
+      simp [hpref_len, pos2, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have h := getD_append_mid'
       (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length] ++ c.edges)
       [c.face] suff 0 (by simp)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
-        [c.edges.length] ++ c.edges).length = pos3 := by simp [hpref_len, pos3, pos2, pos1]; omega
+        [c.edges.length] ++ c.edges).length = pos3 := by simp [hpref_len, pos3, pos2, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have hbody_len : (encList c.ports ++ encList c.verts ++ encList c.edges).length = pos3 - pos0 := by
-      simp only [List.length_append, encList, List.length_cons, pos3, pos2, pos1]; omega
+      simp only [List.length_append, encList, List.length_cons, pos3, pos2, pos1]; wr_omega
     have h := drop_take_append_mid' pref (encList c.ports ++ encList c.verts ++ encList c.edges)
       ([c.face] ++ suff)
     rw [hpref_len, hbody_len] at h
@@ -293,9 +293,9 @@ lemma flatMap_cell_encode_filter_le (cells : List Cell) (p : Cell → Bool) (f :
   | cons c cs ih =>
     simp only [List.filter_cons, List.flatMap_cons, List.length_append]
     cases p c
-    · simp only [Bool.false_eq_true, ↓reduceIte]; omega
+    · simp only [Bool.false_eq_true, ↓reduceIte]; wr_omega
     · simp only [↓reduceIte, List.map_cons, List.flatMap_cons, List.length_append,
-        cell_encode_length]; omega
+        cell_encode_length]; wr_omega
 
 lemma l131CollRend_encode_length_le {mG : ℕ} (R_sph : SurfaceRendition)
     (C : List (Fin R_sph.map.F)) (f_ext : Fin R_sph.map.F) (side : List ℕ)
@@ -313,7 +313,7 @@ lemma l131CollRend_encode_length_le {mG : ℕ} (R_sph : SurfaceRendition)
       (fun c => (oldToNewTable R_sph.map.toMap side).getD c.face 0)
   simp only [List.flatMap_cons, List.length_append, cell_encode_length, l131CollWorkCell,
     List.length_map]
-  omega
+  wr_omega
 
 end
 
@@ -348,7 +348,7 @@ private lemma not_onCycle_of_not_mem_filterMap_c {M : NodeMap} (hM : M.IsValid)
   rcases map_sameEdge_sameVertex_ends_c hM.1 hse.symm with hsv | hsv
   · have hl : M.lab (Γ[i]'hi) = some u := (nodeMap_lab_of_sameVertex_c hM hsv).symm.trans hzl
     exact hu (List.mem_filterMap.mpr ⟨Γ[i]'hi, List.getElem_mem hi, hl⟩)
-  · have hmod : (i + 1) % Γ.length < Γ.length := Nat.mod_lt _ (by omega)
+  · have hmod : (i + 1) % Γ.length < Γ.length := Nat.mod_lt _ (by wr_omega)
     have hsv' : M.SameVertex z (Γ[(i + 1) % Γ.length]'hmod) := hsv.trans (hΓ.2.2.2 ⟨i, hi⟩)
     have hl : M.lab (Γ[(i + 1) % Γ.length]'hmod) = some u :=
       (nodeMap_lab_of_sameVertex_c hM hsv').symm.trans hzl
@@ -549,17 +549,17 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
       exact hΓ'_cyc.2.2.1 ⟨i.1, hi⟩ ⟨j.1, hj⟩ (fun h => hij (Fin.ext (Fin.mk.inj h))) hse
     · intro i
       have hi : i.1 < C'.length := hΓc_len ▸ i.2
-      have hin : (i.1 + 1) % C'.length < C'.length := Nat.mod_lt _ (by omega)
+      have hin : (i.1 + 1) % C'.length < C'.length := Nat.mod_lt _ (by wr_omega)
       have ht0_eq : M_coll.t0 (e ⟨C'[i.1]'hi, Or.inl (hΓ'_side _ (List.getElem_mem hi))⟩) =
           e ⟨M.t0 (C'[i.1]'hi), by
             have h := hMc_t0 ⟨C'[i.1]'hi, Or.inl (hΓ'_side _ (List.getElem_mem hi))⟩
             rw [← h]; exact (e.symm _).2⟩ := by
         apply e.symm.injective; rw [e.symm_apply_apply]; exact Subtype.ext (hMc_t0 _)
-      have hnext : Γ_coll[(i.1 + 1) % Γ_coll.length]'(Nat.mod_lt _ (by omega)) =
+      have hnext : Γ_coll[(i.1 + 1) % Γ_coll.length]'(Nat.mod_lt _ (by wr_omega)) =
           Γ_coll[(i.1 + 1) % C'.length]'(hΓc_len ▸ hin) := by
         congr 1; exact congrArg ((i.1 + 1) % ·) hΓc_len
       change M_coll.SameVertex (M_coll.t0 (Γ_coll[i.1]'i.2))
-        (Γ_coll[(i.1 + 1) % Γ_coll.length]'(Nat.mod_lt _ (by omega)))
+        (Γ_coll[(i.1 + 1) % Γ_coll.length]'(Nat.mod_lt _ (by wr_omega)))
       rw [hnext, hΓc_get i.1 hi, ht0_eq, hΓc_get ((i.1 + 1) % C'.length) hin, hMc_sv]
       exact hΓ'_cyc.2.2.2 ⟨i.1, hi⟩
   have hΓc_lab_eq : ∀ i (hi : i < idx.Γ_work_sph.length),
@@ -764,7 +764,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
         cases hb0 : b.1 with
         | zero => exact hab (Fin.ext (ha0.trans hb0.symm))
         | succ kb =>
-          have hkb : kb < extIdxs.length := by omega
+          have hkb : kb < extIdxs.length := by wr_omega
           have hfa : (⟨R_coll.cells[a].face, ha⟩ : Fin M_coll.F) = f_e' := by
             apply Fin.ext
             have : R_coll.cells[a].face = c_work.face := by
@@ -778,7 +778,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
           rw [hfa, hfb] at hsf
           exact hextFace_ne_fe' _ ((hmem_extIdxs _).mp (List.getElem_mem hkb)) hsf
       | succ ka =>
-        have hka : ka < extIdxs.length := by omega
+        have hka : ka < extIdxs.length := by wr_omega
         have hfa : (⟨R_coll.cells[a].face, ha⟩ : Fin M_coll.F) = extFace (extIdxs[ka]'hka) := by
           apply Fin.ext
           have : R_coll.cells[a].face = (mkExtCell (extIdxs[ka]'hka)).face := by
@@ -794,7 +794,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
           rw [hfa, hfb] at hsf
           exact hextFace_ne_fe' _ ((hmem_extIdxs _).mp (List.getElem_mem hka)) hsf.symm
         | succ kb =>
-          have hkb : kb < extIdxs.length := by omega
+          have hkb : kb < extIdxs.length := by wr_omega
           have hfb : (⟨R_coll.cells[b].face, hb⟩ : Fin M_coll.F) = extFace (extIdxs[kb]'hkb) := by
             apply Fin.ext
             have : R_coll.cells[b].face = (mkExtCell (extIdxs[kb]'hkb)).face := by
@@ -820,8 +820,8 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
       obtain ⟨i, he_i, huniq⟩ := hR_sph.2.2.2.2.2.1 eG h1off h2off
       have hlen : R_coll.cells.length = extIdxs.length + 1 := by rw [hcells_eq]; simp
       rcases sameFaceSide_dichotomy_c hMv.1 hχ hΓ_cyc hf_sep (cellFace i) with hfe | hfex
-      · refine ⟨⟨0, by omega⟩, by
-            change eG.1 ∈ (R_coll.cells[0]'(by omega)).edges
+      · refine ⟨⟨0, by wr_omega⟩, by
+            change eG.1 ∈ (R_coll.cells[0]'(by wr_omega)).edges
             simp only [hcells_eq, List.getElem_cons_zero, c_work, l131CollWorkCell]
             exact List.mem_map.mpr ⟨eG, (hedges_iff eG).mpr
               ⟨idx.R_sph.cells[i], List.getElem_mem i.2, hcell_face_lt i, hfe, he_i⟩, rfl⟩, ?_⟩
@@ -829,7 +829,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
         cases ha0 : a'.1 with
         | zero => exact Fin.ext ha0
         | succ k' =>
-          have hk' : k' < extIdxs.length := by have := a'.2; omega
+          have hk' : k' < extIdxs.length := by have := a'.2; wr_omega
           have he_k' : eG.1 ∈ idx.R_sph.cells[extIdxs[k']'hk'].edges := by
             have : eG.1 ∈ (R_coll.cells[a'.1]'a'.2).edges := ha'
             simpa [hcells_eq, ha0, mkExtCell, l131CollExtCell] using this
@@ -838,8 +838,8 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
           exact (hf_sep (Relation.EqvGen.trans _ _ _ hfe h_ext.symm)).elim
       · have hi_mem : i ∈ extIdxs := (hmem_extIdxs i).mpr hfex
         obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hi_mem
-        refine ⟨⟨k + 1, by omega⟩, by
-            change eG.1 ∈ (R_coll.cells[k + 1]'(by omega)).edges
+        refine ⟨⟨k + 1, by wr_omega⟩, by
+            change eG.1 ∈ (R_coll.cells[k + 1]'(by wr_omega)).edges
             simpa [hcells_eq, hkeq, mkExtCell, l131CollExtCell] using he_i, ?_⟩
         intro a' ha'
         cases ha0 : a'.1 with
@@ -855,7 +855,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
           subst hji
           exact (hf_sep (Relation.EqvGen.trans _ _ _ hc'_fe hfex.symm)).elim
         | succ k' =>
-          have hk' : k' < extIdxs.length := by have := a'.2; omega
+          have hk' : k' < extIdxs.length := by have := a'.2; wr_omega
           have he_k' : eG.1 ∈ idx.R_sph.cells[extIdxs[k']'hk'].edges := by
             have : eG.1 ∈ (R_coll.cells[a'.1]'a'.2).edges := ha'
             simpa [hcells_eq, ha0, mkExtCell, l131CollExtCell] using this
@@ -896,19 +896,19 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
         cases hb0 : b.1 with
         | zero => exact (hab (Fin.ext (ha0.trans hb0.symm))).elim
         | succ kb =>
-          have hkb : kb < extIdxs.length := by omega
+          have hkb : kb < extIdxs.length := by wr_omega
           exact hshared_work_ext (extIdxs[kb]'hkb) ((hmem_extIdxs _).mp (List.getElem_mem hkb))
             (by have : v ∈ (R_coll.cells[a.1]'a.2).verts := hva; simpa [hcells_eq, ha0, c_work, l131CollWorkCell] using this)
             (by have : v ∈ (R_coll.cells[b.1]'b.2).verts := hvb; simpa [hcells_eq, hb0, mkExtCell, l131CollExtCell] using this)
       | succ ka =>
-        have hka : ka < extIdxs.length := by omega
+        have hka : ka < extIdxs.length := by wr_omega
         cases hb0 : b.1 with
         | zero =>
           exact hshared_work_ext (extIdxs[ka]'hka) ((hmem_extIdxs _).mp (List.getElem_mem hka))
             (by have : v ∈ (R_coll.cells[b.1]'b.2).verts := hvb; simpa [hcells_eq, hb0, c_work, l131CollWorkCell] using this)
             (by have : v ∈ (R_coll.cells[a.1]'a.2).verts := hva; simpa [hcells_eq, ha0, mkExtCell, l131CollExtCell] using this)
         | succ kb =>
-          have hkb : kb < extIdxs.length := by omega
+          have hkb : kb < extIdxs.length := by wr_omega
           have hne_i : extIdxs[ka]'hka ≠ extIdxs[kb]'hkb := fun h =>
             hab (Fin.ext (by rw [ha0, hb0]; exact congrArg (· + 1) ((List.Nodup.getElem_inj_iff hextIdxs_nd).mp h)))
           have hva' : v ∈ idx.R_sph.cells[extIdxs[ka]'hka].verts := by
@@ -950,7 +950,7 @@ theorem l131CollapseConcrete_correct (idx : L131CollapseIdx) (hPre : L131Collaps
     cases hi0 : i.1 with
     | zero => exact (hi (Fin.ext hi0)).elim
     | succ k =>
-      have hk : k < extIdxs.length := by have := i.2; omega
+      have hk : k < extIdxs.length := by have := i.2; wr_omega
       have hface_eq : R_coll.cells[i].face = (extFace (extIdxs[k]'hk)).1 := by
         have h1 : R_coll.cells[i].face = (mkExtCell (extIdxs[k]'hk)).face := by
           change (R_coll.cells[i.1]'i.2).face = _; simp [hcells_eq, hi0]

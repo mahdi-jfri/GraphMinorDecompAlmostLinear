@@ -82,7 +82,7 @@ private lemma lhRunSphMain_srcMeta_bounds (idx : Lemma107Idx) {st : LetterHandle
           (rc φ).rectCells.length).getD (10 * k + s) 0 < (rfR φ).M.F) := by
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   constructor
   · have hMout := lhCr_M_out hrun
     have hOC := lhCr_outerCells hrun
@@ -173,7 +173,7 @@ theorem lhRunSphMain_take_sum_le {α : Type*} (L : List α) (f : α → ℕ) (B 
       simp only [List.take_succ_cons, List.map_cons, List.sum_cons, Nat.succ_mul]
       have ha := hB a List.mem_cons_self
       have ht := ih (fun x hx => hB x (List.mem_cons_of_mem a hx)) i
-      omega
+      wr_omega
 
 /-- Shared capacity bounds on `(lhSpD idx st).sphCells` and `lhRunSphChordTab`. -/
 theorem lhRunSphMain_cellsCap_bounds (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
@@ -188,7 +188,7 @@ theorem lhRunSphMain_cellsCap_bounds (idx : Lemma107Idx) (hℓ : idx.ℓ = .hand
       (lhRfR idx st) (lhSpD idx st)).length = 10 * (lhSpD idx st).sphCells.length := by
   have f := lhRunSphereFacts_of idx hℓ hpre hst
   have pf := lhRunSphPasteFacts_of idx hℓ hpre hst
-  set xC := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 lhRunSphMain_dummyRef lhRunSphMain_dummyPo 0 0
+  wr_set xC := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 lhRunSphMain_dummyRef lhRunSphMain_dummyPo 0 0
   have hOeq : lhRunSphCellsRecs xC =
       lhRunSphPieceRecs (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st) (lhSpD idx st) :=
     lhRunSphMain_cellsRecs_eq idx st pCr pRc0 pRc1 lhRunSphMain_dummyRef lhRunSphMain_dummyPo 0 0 pf
@@ -256,7 +256,7 @@ theorem lhRunSphMain_skelValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
   obtain ⟨-, hN_cyl, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ :=
     lhRunMain_crop_bounds (fun _ => 0) idx hℓ hpre
   have hN_lt : idx.S.graph.n < 2 ^ w := by
-    have := hInFits.1; omega
+    have := hInFits.1; wr_omega
   have hSkelEq := lhRunSphMain_skelMap_eq idx st
   have hSpEq := lhRunSphTopSkelSpace_eq idx st po rem
   have hTotFit : 2 * lhRunPasteTotF
@@ -275,13 +275,13 @@ theorem lhRunSphMain_skelValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
       have hP8 : (letterHandlePastesDet (lhRcD idx st) (lhSpD idx st).W1 (lhSpD idx st).W2
           (lhSpD idx st).W3 (lhSpD idx st).W4 (lhSpD idx st).S1 (lhSpD idx st).S2).length = 8 := rfl
       rw [hP8]
-      omega
-    omega
+      wr_omega
+    wr_omega
   refine {
     hC16 := rfl
     hE24 := rfl
-    hCLt := fun c hc => by have := pf.hCorners_lt c hc; omega
-    hELt := fun u hu => by have := pf.hEdges_lt u hu; omega
+    hCLt := fun c hc => by have := pf.hCorners_lt c hc; wr_omega
+    hELt := fun u hu => by have := pf.hEdges_lt u hu; wr_omega
     hpC := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     hpO := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     hpFl := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -291,14 +291,14 @@ theorem lhRunSphMain_skelValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
     hOP8 := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     hPcsFst := rfl
     hSlotLens := by
-      have h0 := (pf.hPieces_otn_len 0 (by omega)).1
-      have h1 := (pf.hPieces_otn_len 1 (by omega)).1
-      have h2 := (pf.hPieces_otn_len 2 (by omega)).1
-      have h3 := (pf.hPieces_otn_len 3 (by omega)).1
-      have h4 := (pf.hPieces_otn_len 4 (by omega)).1
-      have h5 := (pf.hPieces_otn_len 5 (by omega)).1
-      have h6 := (pf.hPieces_otn_len 6 (by omega)).1
-      have h7 := (pf.hPieces_otn_len 7 (by omega)).1
+      have h0 := (pf.hPieces_otn_len 0 (by wr_omega)).1
+      have h1 := (pf.hPieces_otn_len 1 (by wr_omega)).1
+      have h2 := (pf.hPieces_otn_len 2 (by wr_omega)).1
+      have h3 := (pf.hPieces_otn_len 3 (by wr_omega)).1
+      have h4 := (pf.hPieces_otn_len 4 (by wr_omega)).1
+      have h5 := (pf.hPieces_otn_len 5 (by wr_omega)).1
+      have h6 := (pf.hPieces_otn_len 6 (by wr_omega)).1
+      have h7 := (pf.hPieces_otn_len 7 (by wr_omega)).1
       simp only [letterHandlePieceList, List.getD_eq_getElem?_getD,
         List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some] at h0 h1 h2 h3 h4 h5 h6 h7
       change [(lhSpD idx st).W1.otn.length, (lhSpD idx st).S1 1 |>.otn.length,
@@ -462,7 +462,7 @@ theorem lhRunSphMain_cellsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ
     hpSrcR0 := hpSrcR0
     hpSrcR1 := hpSrcR1
     hpSides := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    hpLifted := by omega
+    hpLifted := by wr_omega
     hSideFit := fun i hi => by
       have hfit := hpoFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i hi
       dsimp only [lhRunSphMain_cellsIn]
@@ -487,7 +487,7 @@ theorem lhRunSphMain_cellsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ
     hhpFit := by
       rw [lhRunSphTopCellsSpace_eq]; exact hhpFit
     hpOut := hpOut
-    hw10 := by omega
+    hw10 := by wr_omega
   }
 
 end

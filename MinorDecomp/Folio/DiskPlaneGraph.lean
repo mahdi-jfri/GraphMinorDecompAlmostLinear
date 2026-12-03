@@ -131,14 +131,14 @@ private theorem NodeMap.addLabeledLeaf_isNode_iff (M : NodeMap) (x : Fin M.F) (u
     · simp only [Map.oldFlag, w.2, ↓reduceDIte] at hz; exact Or.inl ⟨w, hz⟩
     · simp only [Map.newFlag0, lt_self_iff_false, ↓reduceDIte, true_or, ↓reduceIte] at hz
       exact Or.inl ⟨x, hz⟩
-    · simp only [Map.newFlag1, show ¬ (M.F + 1 < M.F) by omega, ↓reduceDIte,
-        show ¬ (M.F + 1 = M.F ∨ M.F + 1 = M.F + 2) by omega, ↓reduceIte] at hz
+    · simp only [Map.newFlag1, show ¬ (M.F + 1 < M.F) by wr_omega, ↓reduceDIte,
+        show ¬ (M.F + 1 = M.F ∨ M.F + 1 = M.F + 2) by wr_omega, ↓reduceIte] at hz
       exact Or.inr (Option.some.inj hz).symm
-    · simp only [Map.newFlag2, show ¬ (M.F + 2 < M.F) by omega, ↓reduceDIte,
+    · simp only [Map.newFlag2, show ¬ (M.F + 2 < M.F) by wr_omega, ↓reduceDIte,
         or_true, ↓reduceIte] at hz
       exact Or.inl ⟨x, hz⟩
-    · simp only [Map.newFlag3, show ¬ (M.F + 3 < M.F) by omega, ↓reduceDIte,
-        show ¬ (M.F + 3 = M.F ∨ M.F + 3 = M.F + 2) by omega, ↓reduceIte] at hz
+    · simp only [Map.newFlag3, show ¬ (M.F + 3 < M.F) by wr_omega, ↓reduceDIte,
+        show ¬ (M.F + 3 = M.F ∨ M.F + 3 = M.F + 2) by wr_omega, ↓reduceIte] at hz
       exact Or.inr (Option.some.inj hz).symm
   · rintro (⟨w, hw⟩ | rfl)
     · exact ⟨M.toMap.oldFlag w, by simp [Map.oldFlag, w.2, hw]⟩
@@ -185,7 +185,7 @@ private theorem NodeMap.addLabeledLeaf_appearsAround_head {M : NodeMap} (hM : M.
     induction j with
     | zero => rfl
     | succ j ih =>
-      rw [Function.iterate_succ_apply', ih (by omega)]
+      rw [Function.iterate_succ_apply', ih (by wr_omega)]
       change (M.toMap.addLeaf x).t1 (M.toMap.extT0 (M.toMap.oldFlag (M.faceStep^[j] x))) =
         M.toMap.oldFlag (M.faceStep^[j + 1] x)
       rw [Map.extT0_old]
@@ -196,11 +196,11 @@ private theorem NodeMap.addLabeledLeaf_appearsAround_head {M : NodeMap} (hM : M.
         have h1 : M.faceStep^[j + 1] x = x := by
           rw [Function.iterate_succ_apply']; change M.t1 (M.t0 _) = x; rw [h, hC.t1_t1]
         have hlt_per : j + 1 < Function.minimalPeriod M.faceStep x := by
-          change j + 1 < M.faceLength x; rw [hLx]; omega
+          change j + 1 < M.faceLength x; rw [hLx]; wr_omega
         have hpos_per : 0 < Function.minimalPeriod M.faceStep x := by
           change 0 < M.faceLength x; rw [hLx]; exact hLpos
         have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hlt_per hpos_per).mp h1
-        omega
+        wr_omega
       simp only [Map.addLeaf, Map.oldFlag, (M.t0 (M.faceStep^[j] x)).2, ↓reduceDIte, hne1, hne2, ↓reduceIte]
       rw [Function.iterate_succ_apply']; rfl
   have hsf_new2_x : M'.SameFace M.toMap.newFlag2 (M.toMap.oldFlag x) :=
@@ -214,42 +214,42 @@ private theorem NodeMap.addLabeledLeaf_appearsAround_head {M : NodeMap} (hM : M.
   let pos' : Fin (b :: u :: rest).length → ℕ := fun i =>
     if hi0 : i.1 = 0 then 0
     else if hi1 : i.1 = 1 then 1
-    else 2 + (pos ⟨i.1 - 1, by have := i.2; simp at this ⊢; omega⟩ - shift)
+    else 2 + (pos ⟨i.1 - 1, by have := i.2; simp at this ⊢; wr_omega⟩ - shift)
   have hpos_ge : ∀ (j : Fin (b :: rest).length), shift ≤ pos j := fun j => by
     by_cases hj : j.1 = 0
     · have : j = ⟨0, by simp⟩ := Fin.ext hj; rw [this]
-    · exact le_of_lt (hmono (Fin.mk_lt_mk.mpr (by omega)))
+    · exact le_of_lt (hmono (Fin.mk_lt_mk.mpr (by wr_omega)))
   have happ' : M'.AppearsAround M.toMap.newFlag2 (b :: u :: rest) := by
     refine ⟨M.toMap.newFlag2, M'.toMap.sameFace_refl _, pos', ?_, ?_, ?_⟩
     · intro i j hij
       dsimp only [pos']
       have hij' : i.1 < j.1 := hij
       split_ifs with h1 h2 h3 h4 h5 h6
-      all_goals try omega
-      · have hlt_p := hmono (show (⟨i.1 - 1, by have := i.2; simp at this ⊢; omega⟩ : Fin (b :: rest).length) <
-            ⟨j.1 - 1, by have := j.2; simp at this ⊢; omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-        have hge_i := hpos_ge ⟨i.1 - 1, by have := i.2; simp at this ⊢; omega⟩
-        omega
+      all_goals try wr_omega
+      · have hlt_p := hmono (show (⟨i.1 - 1, by have := i.2; simp at this ⊢; wr_omega⟩ : Fin (b :: rest).length) <
+            ⟨j.1 - 1, by have := j.2; simp at this ⊢; wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+        have hge_i := hpos_ge ⟨i.1 - 1, by have := i.2; simp at this ⊢; wr_omega⟩
+        wr_omega
     · intro i
       rw [hfl_new2]
       dsimp only [pos']
       split_ifs with h1 h2
-      · omega
-      · omega
-      · have hlt_i := hlt ⟨i.1 - 1, by have := i.2; simp at this ⊢; omega⟩
-        omega
+      · wr_omega
+      · wr_omega
+      · have hlt_i := hlt ⟨i.1 - 1, by have := i.2; simp at this ⊢; wr_omega⟩
+        wr_omega
     · intro i
       dsimp only [pos']
       split_ifs with h1 h2
       · simp [h1, M', addLabeledLeaf, Map.newFlag2, hlab_x]
-      · have hi_eq1 : i = ⟨1, by have := i.2; omega⟩ := Fin.ext h2
+      · have hi_eq1 : i = ⟨1, by have := i.2; wr_omega⟩ := Fin.ext h2
         rw [hi_eq1]
         simp only [Function.iterate_one, hstep0, M', Map.newFlag1,
-          show ¬ (M.F + 1 < M.F) by omega, ↓reduceDIte,
-          show ¬ (M.F + 1 = M.F ∨ M.F + 1 = M.F + 2) by omega, ↓reduceIte]
+          show ¬ (M.F + 1 < M.F) by wr_omega, ↓reduceDIte,
+          show ¬ (M.F + 1 = M.F ∨ M.F + 1 = M.F + 2) by wr_omega, ↓reduceIte]
         rfl
-      · let idx : Fin (b :: rest).length := ⟨i.1 - 1, by have := i.2; simp at this ⊢; omega⟩
-        have hdiff_lt : pos idx - shift ≤ L - 1 := by have := hlt idx; omega
+      · let idx : Fin (b :: rest).length := ⟨i.1 - 1, by have := i.2; simp at this ⊢; wr_omega⟩
+        have hdiff_lt : pos idx - shift ≤ L - 1 := by have := hlt idx; wr_omega
         have hiter2 : M'.faceStep^[2 + (pos idx - shift)] M.toMap.newFlag2 =
             M'.faceStep^[pos idx - shift] (M.toMap.oldFlag x) := by
           rw [Nat.add_comm 2, Function.iterate_add_apply]
@@ -260,7 +260,7 @@ private theorem NodeMap.addLabeledLeaf_appearsAround_head {M : NodeMap} (hM : M.
           dsimp only [x]; rw [← Function.iterate_add_apply, Nat.sub_add_cancel (hpos_ge idx)]
         rw [hiter_r, hlab idx]
         have hi_eq : (b :: u :: rest)[i.1]'i.2 = (b :: rest)[idx.1]'idx.2 := by
-          obtain ⟨k, hk⟩ : ∃ k, i.1 = k + 2 := ⟨i.1 - 2, by omega⟩
+          obtain ⟨k, hk⟩ : ∃ k, i.1 = k + 2 := ⟨i.1 - 2, by wr_omega⟩
           simp [idx, hk]
         exact congrArg some hi_eq.symm
   refine ⟨x, M.toMap.newFlag2, hsfx, hM'v, hM'χ, M.addLabeledLeaf_isNode_iff x u, hsf_new2_f, happ',
@@ -371,16 +371,16 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
     rcases B_list with _ | ⟨b₀, _ | _⟩
     · simp at hB1
     · obtain ⟨M1, e1, f1, h1v, h1χ, h1N, h1l, h1t0, h1t2, h1sv, h1se, h1sf_all, h1sf, h1app, h1u⟩ :=
-        sproutStep hMD (u := freshBase + 2) (fun h => by have := hfresh _ h; omega) happ
+        sproutStep hMD (u := freshBase + 2) (fun h => by have := hfresh _ h; wr_omega) happ
       obtain ⟨M2, e2, f2, h2v, h2χ, h2N, h2l, h2t0, h2t2, h2sv, h2se, h2sf_all, h2sf, h2app, h2u⟩ :=
         sproutStep h1v (u := freshBase + 1)
-          (fun h => by rcases (h1N _).mp h with h' | h'; have := hfresh _ h'; omega; omega) h1app
+          (fun h => by rcases (h1N _).mp h with h' | h'; have := hfresh _ h'; wr_omega; wr_omega) h1app
       obtain ⟨M3, e3, f3, h3v, h3χ, h3N, h3l, h3t0, h3t2, h3sv, h3se, h3sf_all, h3sf, h3app, h3u⟩ :=
         sproutStep h2v (u := freshBase)
           (fun h => by
             rcases (h2N _).mp h with h' | h'
-            · rcases (h1N _).mp h' with h'' | h''; have := hfresh _ h''; omega; omega
-            · omega) h2app
+            · rcases (h1N _).mp h' with h'' | h''; have := hfresh _ h''; wr_omega; wr_omega
+            · wr_omega) h2app
       let emb : Fin M_D.F ↪ Fin M3.F := e1.trans (e2.trans e3)
       let ω : List ℕ := [b₀, freshBase, freshBase + 1, freshBase + 2]
       let Fresh : Finset ℕ := {freshBase, freshBase + 1, freshBase + 2}
@@ -391,7 +391,7 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
       have hsf_f3 : M3.SameFace f3 (emb f_B) :=
         h3sf.trans ((h3sf_all _ _).mpr (h2sf.trans ((h2sf_all _ _).mpr h1sf)))
       refine ⟨M3, emb, f3, ω, Fresh, h3v, by rw [h3χ, h2χ, h1χ, hχ],
-        fun u hu => by simp only [Fresh, Finset.mem_insert, Finset.mem_singleton] at hu; omega,
+        fun u hu => by simp only [Fresh, Finset.mem_insert, Finset.mem_singleton] at hu; wr_omega,
         fun v => by
           rw [h3N, h2N, h1N]
           simp only [Fresh, Finset.mem_insert, Finset.mem_singleton]
@@ -402,7 +402,7 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         fun a b => by simp [emb, h3sv, h2sv, h1sv],
         fun a b => by simp [emb, h3se, h2se, h1se],
         by simp [ω],
-        by simp [ω]; omega,
+        by simp [ω]; wr_omega,
         by ext v; simp [ω, Fresh]; tauto,
         fun i => by
           rcases i with ⟨i, hi⟩
@@ -421,7 +421,7 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         fun h => hz ((h1sf_all f_B z).mp ((h2sf_all _ _).mp ((h3sf_all _ _).mp (hsf_f3.symm.trans h))))⟩
     · simp at hB1
   · -- At least 2 boundary vertices: sprout one fresh leaf `freshBase + idx` after each `b ∈ B_list`.
-    have hB2 : 2 ≤ B_list.length := by omega
+    have hB2 : 2 ≤ B_list.length := by wr_omega
     -- Induction on `todo`, maintaining `AppearsAround f_cur (todo ++ done)` where `done` alternates
     -- `[b_0, u_0, b_1, u_1, ...]`.
     have hind : ∀ (todo done : List ℕ) (nextFresh : ℕ),
@@ -481,7 +481,7 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
           M hM hMχ e0 f_cur hM_lt hl ht0 ht2 hsv hse hsf hsf_f ha hunt
         rw [List.nodup_cons] at hnd_t
         have hb_lt : b < freshBase := htodo_lt b List.mem_cons_self
-        have hnotNode : ¬ M.IsNode nextFresh := fun h => by have := hM_lt _ h; omega
+        have hnotNode : ¬ M.IsNode nextFresh := fun h => by have := hM_lt _ h; wr_omega
         obtain ⟨M1, e1, f1, h1v, h1χ, h1N, h1l, h1t0, h1t2, h1sv, h1se, h1sf_all, h1sf, h1app, h1u⟩ :=
           sproutStep hM (u := nextFresh) hnotNode (by simpa using ha)
         -- Rotate `(b :: nextFresh :: (rest ++ done))` left by 2 to get `rest ++ (done ++ [b, nextFresh])`!
@@ -494,47 +494,47 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         have hdone'_lt : ∀ x ∈ done', x < nextFresh + 1 := by
           intro x hx; simp only [done', List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with hx | rfl | rfl
-          · have := hdone_lt x hx; omega
-          · omega
-          · omega
+          · have := hdone_lt x hx; wr_omega
+          · wr_omega
+          · wr_omega
         have hdone'_nd : done'.Nodup := by
           rw [List.nodup_append]
           refine ⟨hnd_d, ?_, ?_⟩
-          · simp; omega
+          · simp; wr_omega
           · intro x hx y hy
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
             rcases hy with rfl | rfl
             · exact fun h => hdisj_td y List.mem_cons_self (h ▸ hx)
-            · intro h; have := hdone_lt x hx; omega
+            · intro h; have := hdone_lt x hx; wr_omega
         have hdisj' : ∀ x ∈ rest, x ∉ done' := by
           intro x hxr hxd
           simp only [done', List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hxd
           rcases hxd with hxd | rfl | rfl
           · exact hdisj_td x (List.mem_cons_of_mem _ hxr) hxd
           · exact hnd_t.1 hxr
-          · have := htodo_lt x (List.mem_cons_of_mem _ hxr); omega
+          · have := htodo_lt x (List.mem_cons_of_mem _ hxr); wr_omega
         have hodd_done' : ∀ (k : ℕ) (hk : k < done'.length), k % 2 = 1 → freshBase ≤ done'[k]'hk := by
           intro k hk hodd
           obtain ⟨m, hm⟩ := heven_done
           by_cases hkd : k < done.length
           · rw [List.getElem_append_left hkd]; exact hodd_done k hkd hodd
-          · rw [List.getElem_append_right (by omega)]
-            have hk_sub : k - done.length < 2 := by simp [done'] at hk; omega
-            have hk_eq : k - done.length = 1 := by omega
+          · rw [List.getElem_append_right (by wr_omega)]
+            have hk_sub : k - done.length < 2 := by simp [done'] at hk; wr_omega
+            have hk_eq : k - done.length = 1 := by wr_omega
             simp [hk_eq, hbase_le]
         have heven_done' : Even done'.length := by
           obtain ⟨m, hm⟩ := heven_done
-          exact ⟨m + 1, by simp [done']; omega⟩
+          exact ⟨m + 1, by simp [done']; wr_omega⟩
         have hM1_lt : ∀ v, M1.IsNode v → v < nextFresh + 1 := by
           intro v hv
           rcases (h1N v).mp hv with h | rfl
-          · have := hM_lt v h; omega
-          · omega
+          · have := hM_lt v h; wr_omega
+          · wr_omega
         have hsf_f1 : M1.SameFace f1 (e1 (e0 f_B)) := h1sf.trans ((h1sf_all _ _).mpr hsf_f)
         obtain ⟨M_sp, emb, f_B', ω, FreshRest, hspv, hspχ, hFR_ge, hspN, hspl, hspt0, hspt2, hspsv,
           hspse, hspsf, hωlen, hωnd, hωset, hωodd, hωapp, hspsf_f, hspu⟩ :=
           ih done' (nextFresh + 1) (fun x hx => htodo_lt x (List.mem_cons_of_mem _ hx))
-            hdone'_lt (by omega) hnd_t.2 hdone'_nd hdisj' hodd_done' heven_done'
+            hdone'_lt (by wr_omega) hnd_t.2 hdone'_nd hdisj' hodd_done' heven_done'
             M1 h1v (by rw [h1χ, hMχ]) (e0.trans e1) f1 hM1_lt
             (fun z => by simp [h1l, hl])
             (fun z => by simp [h1t0, ht0])
@@ -553,12 +553,12 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
           fun u hu => by
             rcases Finset.mem_insert.mp hu with rfl | hu'
             · exact le_refl _
-            · exact le_trans (by omega) (hFR_ge u hu'),
+            · exact le_trans (by wr_omega) (hFR_ge u hu'),
           fun v => by
             rw [hspN, h1N, Finset.mem_insert]
             tauto,
           hspl, hspt0, hspt2, hspsv, hspse, hspsf,
-          by simp only [done', List.length_append, List.length_cons, List.length_nil] at hωlen ⊢; omega,
+          by simp only [done', List.length_append, List.length_cons, List.length_nil] at hωlen ⊢; wr_omega,
           hωnd,
           by
             rw [hωset]
@@ -590,10 +590,10 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
       intro x hx hge
       have hx_set : x ∈ B_list.toFinset ∪ Fresh := hω_set_eq ▸ List.mem_toFinset.mpr hx
       rcases Finset.mem_union.mp hx_set with hxB | hxF
-      · exfalso; have := hB_lt x (List.mem_toFinset.mp hxB); omega
+      · exfalso; have := hB_lt x (List.mem_toFinset.mp hxB); wr_omega
       · exact hxF
     refine ⟨M_sp, emb, f_B', ω, Fresh, hspv, hspχ, hFr_ge, hspN, hspl, hspt0, hspt2, hspsv, hspse,
-      by omega, hωnd, hω_set_eq, fun i => ?_, hωapp, hsf_f, fun z hz => ?_⟩
+      by wr_omega, hωnd, hω_set_eq, fun i => ?_, hωapp, hsf_f, fun z hz => ?_⟩
     · by_cases hi_odd : i.1 % 2 = 1
       · left
         rcases hωodd i.1 i.2 hi_odd with h1 | h2
@@ -601,9 +601,9 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         · exact hmem_Fresh_of_ge _ (List.getElem_mem i.2) h2
       · right
         have hmod_odd : ((i.1 + 1) % ω.length) % 2 = 1 := by
-          have hlt_len : i.1 + 1 < ω.length := by omega
-          rw [Nat.mod_eq_of_lt hlt_len]; omega
-        rcases hωodd ((i.1 + 1) % ω.length) (Nat.mod_lt _ (by omega)) hmod_odd with h1 | h2
+          have hlt_len : i.1 + 1 < ω.length := by wr_omega
+          rw [Nat.mod_eq_of_lt hlt_len]; wr_omega
+        rcases hωodd ((i.1 + 1) % ω.length) (Nat.mod_lt _ (by wr_omega)) hmod_odd with h1 | h2
         · exact h1
         · exact hmem_Fresh_of_ge _ (List.getElem_mem _) h2
     · obtain ⟨h1, h2, h3⟩ := hspu z hz
@@ -711,7 +711,7 @@ private theorem exists_spanningTree_on_finset (S : SimpleGraph ℕ) (V : Finset 
       (Finset.erase_subset _ _).trans hE_sub, hE'_conn⟩
   have hle := hE_min E' hE'_mem
   have hlt : E'.card < E.card := Finset.card_erase_lt_of_mem huv
-  omega
+  wr_omega
 
 /-- Every nonempty acyclic subset `E' ⊆ E_tree` (where every edge of `E_tree` is a bridge and has
 endpoints in `insert b₀ V`) has a vertex `v ∈ V` incident to a unique edge `e ∈ E'`. -/
@@ -758,19 +758,19 @@ private theorem exists_leaf_of_forest {V : Finset ℕ} {b₀ : ℕ} (_hb₀ : b�
       have hcard : (SimpleGraph.Walk.cons huv rest).support.toFinset.card =
           (SimpleGraph.Walk.cons huv rest).support.length := List.toFinset_card_of_nodup hnd
       have hle := Finset.card_le_card hsub_supp
-      omega
+      wr_omega
   -- Pick maximum `k` with `hasPathOfLen k`.
   let lens : Finset ℕ := (Finset.range ((insert b₀ V).card + 1)).filter hasPathOfLen
   have hlens_ne : lens.Nonempty :=
-    ⟨1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := hbound 1 hex1; omega), hex1⟩⟩
+    ⟨1, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := hbound 1 hex1; wr_omega), hex1⟩⟩
   let k_max := lens.max' hlens_ne
   have hk_max_mem : k_max ∈ lens := Finset.max'_mem lens hlens_ne
   have hk_max_ge1 : 1 ≤ k_max := Finset.le_max' lens 1 (Finset.mem_filter.mpr
-    ⟨Finset.mem_range.mpr (by have := hbound 1 hex1; omega), hex1⟩)
+    ⟨Finset.mem_range.mpr (by have := hbound 1 hex1; wr_omega), hex1⟩)
   have hno_longer : ∀ k, k_max < k → ¬ hasPathOfLen k := fun k hgt hk => by
-    have hmem : k ∈ lens := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := hbound k hk; omega), hk⟩
+    have hmem : k ∈ lens := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by have := hbound k hk; wr_omega), hk⟩
     have := Finset.le_max' lens k hmem
-    omega
+    wr_omega
   obtain ⟨a, b, p, hp, hplen⟩ := (Finset.mem_filter.mp hk_max_mem).2
   -- Helper: the start vertex `u` of ANY maximum-length simple path `q : Walk u v` (`q.length = k_max ≥ 1`)
   -- has degree 1 in `E'`!
@@ -779,7 +779,7 @@ private theorem exists_leaf_of_forest {V : Finset ℕ} {b₀ : ℕ} (_hb₀ : b�
       ∃ w ∈ insert b₀ V, s(u, w) ∈ E' ∧ ∀ z, s(u, z) ∈ E' → z = w := by
     intro u v q hq hqlen
     cases q with
-    | nil => simp at hqlen; omega
+    | nil => simp at hqlen; wr_omega
     | @cons _ u2 _ h12 rest =>
       refine ⟨u2, (hvalid u u2 (hsub h12.2)).2.2, h12.2, fun z huz => ?_⟩
       have hne_uz : u ≠ z := (hvalid u z (hsub huz)).1
@@ -823,25 +823,25 @@ private theorem exists_leaf_of_forest {V : Finset ℕ} {b₀ : ℕ} (_hb₀ : b�
         let q' : (edgeSetGraph E').Walk z v :=
           SimpleGraph.Walk.cons hzu_adj (SimpleGraph.Walk.cons h12 rest)
         have hq'_path : q'.IsPath := SimpleGraph.Walk.IsPath.cons hq hz_mem
-        exact hno_longer (k_max + 1) (by omega) ⟨z, v, q', hq'_path, by
+        exact hno_longer (k_max + 1) (by wr_omega) ⟨z, v, q', hq'_path, by
           show (SimpleGraph.Walk.cons hzu_adj (SimpleGraph.Walk.cons h12 rest)).length = k_max + 1
           rw [SimpleGraph.Walk.length_cons, hqlen]⟩
   have hab_ne : a ≠ b := by
     intro heq; subst heq
     cases p with
-    | nil => simp at hplen; omega
+    | nil => simp at hplen; wr_omega
     | cons _ rest =>
       have hnd := hp.support_nodup
       rw [SimpleGraph.Walk.support_cons, List.nodup_cons] at hnd
       exact hnd.1 (SimpleGraph.Walk.end_mem_support rest)
   have ha_in : a ∈ insert b₀ V := by
     cases p with
-    | nil => simp at hplen; omega
+    | nil => simp at hplen; wr_omega
     | cons h12 _ => exact (hvalid _ _ (hsub h12.2)).2.1
   have hb_in : b ∈ insert b₀ V := by
     have hpr_len : p.reverse.length = k_max := by simp [hplen]
     cases hpr : p.reverse with
-    | nil => rw [hpr] at hpr_len; simp at hpr_len; omega
+    | nil => rw [hpr] at hpr_len; simp at hpr_len; wr_omega
     | cons h12 _ => exact (hvalid _ _ (hsub h12.2)).2.1
   by_cases ha : a = b₀
   · have hbV : b ∈ V := by
@@ -987,7 +987,7 @@ private theorem SimpleEdgeMap.lift_walk_avoidEdge {E : Finset (Sym2 ℕ)} (SM : 
 /-- Helper: in a `SimpleEdgeMap E`, `Nat.card (Quot SM.M.eStep) = E.card`. -/
 private theorem SimpleEdgeMap.card_eStep_ge_two {E : Finset (Sym2 ℕ)} (SM : SimpleEdgeMap E)
     (hE2 : 2 ≤ E.card) : 2 ≤ Nat.card (Quot SM.M.toMap.eStep) := by
-  obtain ⟨e1, he1, e2, he2, hne⟩ := Finset.one_lt_card.mp (by omega : 1 < E.card)
+  obtain ⟨e1, he1, e2, he2, hne⟩ := Finset.one_lt_card.mp (by wr_omega : 1 < E.card)
   induction e1 using Sym2.ind with | _ a1 b1 =>
   induction e2 using Sym2.ind with | _ a2 b2 =>
   obtain ⟨z1, h1a, h1b⟩ := SM.hedge_real a1 b1 he1
@@ -1006,7 +1006,7 @@ private theorem SimpleEdgeMap.card_eStep_ge_two {E : Finset (Sym2 ℕ)} (SM : Si
       rw [SM.hvalid.1.t0_t0, (SM.hvalid.2.1 z1).2, h1a] at h2b
       exact hne (by rw [Option.some.inj h2a, Option.some.inj h2b, Sym2.eq_swap])
   by_contra hlt
-  have hsub : Subsingleton (Quot SM.M.toMap.eStep) := Finite.card_le_one_iff_subsingleton.mp (by omega)
+  have hsub : Subsingleton (Quot SM.M.toMap.eStep) := Finite.card_le_one_iff_subsingleton.mp (by wr_omega)
   exact hne_q (Subsingleton.elim _ _)
 
 /-- Helper: deleting an edge `x` whose endpoints are NOT both in `D` leaves every `D`-face `f_T`
@@ -1159,20 +1159,20 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
       exact ⟨u, v, ⟨⟨hu, hv⟩, huv⟩, rfl⟩
   -- `|D| ≥ 576` so `E_D` has at least 2 edges and every `d ∈ D` has an `S[D]`-neighbor.
   have hD_ge3 : 3 ≤ D.card := by
-    have hsub3 : ({PG.Part ⟨0, by omega⟩ ⟨0, by omega⟩, PG.Part ⟨0, by omega⟩ ⟨1, by omega⟩,
-        PG.Part ⟨0, by omega⟩ ⟨2, by omega⟩} : Finset (Finset ℕ)).biUnion id ⊆ D := by
+    have hsub3 : ({PG.Part ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩, PG.Part ⟨0, by wr_omega⟩ ⟨1, by wr_omega⟩,
+        PG.Part ⟨0, by wr_omega⟩ ⟨2, by wr_omega⟩} : Finset (Finset ℕ)).biUnion id ⊆ D := by
       intro x hx
       simp only [Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton, id_eq] at hx
       rcases hx with ⟨_, rfl | rfl | rfl, hx⟩ <;> exact PG.hP_sub _ _ hx
-    obtain ⟨v0, hv0⟩ := PG.hP_ne ⟨0, by omega⟩ ⟨0, by omega⟩
-    obtain ⟨v1, hv1⟩ := PG.hP_ne ⟨0, by omega⟩ ⟨1, by omega⟩
-    obtain ⟨v2, hv2⟩ := PG.hP_ne ⟨0, by omega⟩ ⟨2, by omega⟩
+    obtain ⟨v0, hv0⟩ := PG.hP_ne ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩
+    obtain ⟨v1, hv1⟩ := PG.hP_ne ⟨0, by wr_omega⟩ ⟨1, by wr_omega⟩
+    obtain ⟨v2, hv2⟩ := PG.hP_ne ⟨0, by wr_omega⟩ ⟨2, by wr_omega⟩
     have h01 : v0 ≠ v1 := fun h => Finset.disjoint_left.mp
-      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; omega)) hv0 (h ▸ hv1)
+      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; wr_omega)) hv0 (h ▸ hv1)
     have h02 : v0 ≠ v2 := fun h => Finset.disjoint_left.mp
-      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; omega)) hv0 (h ▸ hv2)
+      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; wr_omega)) hv0 (h ▸ hv2)
     have h12 : v1 ≠ v2 := fun h => Finset.disjoint_left.mp
-      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; omega)) hv1 (h ▸ hv2)
+      (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; wr_omega)) hv1 (h ▸ hv2)
     have hsub : ({v0, v1, v2} : Finset ℕ) ⊆ D := by
       intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
       rcases hx with rfl | rfl | rfl <;> exact PG.hP_sub _ _ ‹_›
@@ -1181,26 +1181,26 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
       _ ≤ D.card := Finset.card_le_card hsub
   have hD_has_nbr : ∀ d ∈ D, ∃ d' ∈ D, S.Adj d d' := by
     intro d hd
-    have hother : (D.erase d).Nonempty := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hd]; omega)
+    have hother : (D.erase d).Nonempty := Finset.card_pos.mp (by rw [Finset.card_erase_of_mem hd]; wr_omega)
     obtain ⟨y, hy⟩ := hother
     obtain ⟨w⟩ := PG.hD_conn.preconnected ⟨d, hd⟩ ⟨y, Finset.mem_of_mem_erase hy⟩
     cases w with
     | nil => exact absurd rfl (Finset.ne_of_mem_erase hy).symm
     | @cons _ d' _ hdd' _ => exact ⟨d'.1, d'.2, hdd'⟩
   have hED_card_ge2 : 2 ≤ E_D.card := by
-    obtain ⟨u0, hu0, v0, hv0, h01⟩ := PG.hP_adj (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨0, by omega⟩, ⟨1, by omega⟩)
-      (by dsimp only [CellGridAdj]; omega)
-    obtain ⟨u1, hu1, v1, hv1, h12⟩ := PG.hP_adj (⟨0, by omega⟩, ⟨1, by omega⟩) (⟨0, by omega⟩, ⟨2, by omega⟩)
-      (by dsimp only [CellGridAdj]; omega)
+    obtain ⟨u0, hu0, v0, hv0, h01⟩ := PG.hP_adj (⟨0, by wr_omega⟩, ⟨0, by wr_omega⟩) (⟨0, by wr_omega⟩, ⟨1, by wr_omega⟩)
+      (by dsimp only [CellGridAdj]; wr_omega)
+    obtain ⟨u1, hu1, v1, hv1, h12⟩ := PG.hP_adj (⟨0, by wr_omega⟩, ⟨1, by wr_omega⟩) (⟨0, by wr_omega⟩, ⟨2, by wr_omega⟩)
+      (by dsimp only [CellGridAdj]; wr_omega)
     have he1 : s(u0, v0) ∈ E_D := (hED_iff u0 v0).mpr ⟨PG.hP_sub _ _ hu0, PG.hP_sub _ _ hv0, h01⟩
     have he2 : s(u1, v1) ∈ E_D := (hED_iff u1 v1).mpr ⟨PG.hP_sub _ _ hu1, PG.hP_sub _ _ hv1, h12⟩
     have hne : s(u0, v0) ≠ s(u1, v1) := by
       intro h; rw [Sym2.eq_iff] at h
       rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Finset.disjoint_left.mp
-          (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; omega)) hu0 (h1 ▸ hu1)
+          (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; wr_omega)) hu0 (h1 ▸ hu1)
       · exact Finset.disjoint_left.mp
-          (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; omega)) hu0 (h1 ▸ hv1)
+          (PG.hP_disj _ _ _ _ (fun he => by have := congrArg (fun p => p.2.1) he; dsimp only at this; wr_omega)) hu0 (h1 ▸ hv1)
     calc 2 = ({s(u0, v0), s(u1, v1)} : Finset (Sym2 ℕ)).card := (Finset.card_pair hne).symm
       _ ≤ E_D.card := Finset.card_le_card (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> assumption)
   -- Step 1: Build spanning tree `E_T` of `S[Z \ D]`, pick anchor `b₀ ∈ B`, and one spoke `(b, w_b)` per `b ∈ B`.
@@ -1562,10 +1562,10 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
       exact ⟨SM1, fun _ h => by simp at h, hTri_SM1⟩
     | succ k ih =>
       intro Del hDel hcard
-      obtain ⟨b', hb'⟩ := Finset.card_pos.mp (by omega : 0 < Del.card)
+      obtain ⟨b', hb'⟩ := Finset.card_pos.mp (by wr_omega : 0 < Del.card)
       let Del0 := Del.erase b'
       have hDel0_sub : Del0 ⊆ B.erase b₀ := (Finset.erase_subset _ _).trans hDel
-      have hDel0_card : Del0.card = k := by rw [Finset.card_erase_of_mem hb']; omega
+      have hDel0_card : Del0.card = k := by rw [Finset.card_erase_of_mem hb']; wr_omega
       obtain ⟨SM0, hInv0, hTri0⟩ := ih Del0 hDel0_sub hDel0_card
       have hb'_B0 : b' ∈ B.erase b₀ := hDel hb'
       have hb'_B : b' ∈ B := Finset.mem_of_mem_erase hb'_B0
@@ -1971,7 +1971,7 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
         exact ⟨f_T, hnf, hfl, happ⟩
     | succ k ih =>
       intro E_rem hsub hcard SM f_cur hf_inED hB_on hTri
-      have hne : E_rem.Nonempty := Finset.card_pos.mp (by omega)
+      have hne : E_rem.Nonempty := Finset.card_pos.mp (by wr_omega)
       obtain ⟨v, hvZD, w, hw_in, hvw_rem, hv_uniq⟩ :=
         exists_leaf_of_forest hb₀_notZD hsub hne
           (fun a b hab => let h := hE_tree_valid a b hab; ⟨h.1, h.2.1, h.2.2.1⟩) hE_tree_bridge
@@ -2060,7 +2060,7 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
           happ' [a, b, c] happ0⟩
       let SM_next : SimpleEdgeMap (E_D ∪ E_rem.erase s(v, w)) := SM_raw.cast hErase_eq
       exact ih (E_rem.erase s(v, w)) ((Finset.erase_subset _ _).trans hsub)
-        (by rw [Finset.card_erase_of_mem hvw_rem]; omega) SM_next f_cur' hf'_inED hB_on' hTri'
+        (by rw [Finset.card_erase_of_mem hvw_rem]; wr_omega) SM_next f_cur' hf'_inED hB_on' hTri'
   -- Notice `f_B2` is NOT in any `S[D]`-triangle face `f_T` (since `f_B2` is `SameFace` with `s₀` whose `t0` is `w₀ ∉ D`!)
   have hTri2_off_fB2 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
       ∃ f_T : Fin SM2.M.F, ¬ SM2.M.SameFace f_B2 f_T ∧
@@ -2128,7 +2128,7 @@ private theorem extract_B_list {M : NodeMap} (hM : M.IsValid) {f_B : Fin M.F} {B
     have hb_eq : b1 = b2 := by
       have h1 : (M.lab (M.faceStep^[k1] f_B)).getD 0 = b1 := by rw [hl1]; rfl
       have h2 : (M.lab (M.faceStep^[k2] f_B)).getD 0 = b2 := by rw [hl2]; rfl
-      omega
+      wr_omega
     subst hb_eq
     obtain ⟨⟨b1', hb1'⟩, _, hk1_eq⟩ := Finset.mem_image.mp ((hsort_mem k1).mp hk1)
     obtain ⟨⟨b2', hb2'⟩, _, hk2_eq⟩ := Finset.mem_image.mp ((hsort_mem k2).mp hk2)
@@ -2259,37 +2259,37 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
     have hge : ∀ i : Fin ω.length, i.1 ≤ pos_out i := by
       intro ⟨i, hi⟩
       induction i with
-      | zero => dsimp only; omega
+      | zero => dsimp only; wr_omega
       | succ i ih =>
-        have h1 := ih (by omega)
-        have h2 := hmono_out (show (⟨i, by omega⟩ : Fin ω.length) < ⟨i + 1, hi⟩ from Fin.mk_lt_mk.mpr (by omega))
-        dsimp only at h1 ⊢; omega
+        have h1 := ih (by wr_omega)
+        have h2 := hmono_out (show (⟨i, by wr_omega⟩ : Fin ω.length) < ⟨i + 1, hi⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+        dsimp only at h1 ⊢; wr_omega
     have hle : ∀ d (i : Fin ω.length), i.1 + d = ω.length → pos_out i + d ≤ ω.length := by
       intro d
       induction d with
-      | zero => intro i hi; omega
+      | zero => intro i hi; wr_omega
       | succ d ih =>
         intro i hi
         by_cases hlast : i.1 + 1 = ω.length
-        · have := hlt_out i; rw [hfl_rout] at this; omega
-        · have hnext := ih ⟨i.1 + 1, by omega⟩ (by change i.1 + 1 + d = ω.length; omega)
-          have h2 := hmono_out (show i < ⟨i.1 + 1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-          omega
+        · have := hlt_out i; rw [hfl_rout] at this; wr_omega
+        · have hnext := ih ⟨i.1 + 1, by wr_omega⟩ (by change i.1 + 1 + d = ω.length; wr_omega)
+          have h2 := hmono_out (show i < ⟨i.1 + 1, by wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+          wr_omega
     intro i
     have h1 := hge i
-    have h2 := hle (ω.length - i.1) i (by omega)
-    omega
+    have h2 := hle (ω.length - i.1) i (by wr_omega)
+    wr_omega
   have hrout_lab : ∀ i : Fin ω.length, M_rim.lab (M_rim.faceStep^[i.1] r_out) = some ω[i] := fun i => by
     have := hlab_out i; rwa [hpos_out_eq i] at this
   have hrout_t0_lab : ∀ i : Fin ω.length,
       M_rim.lab (M_rim.t0 (M_rim.faceStep^[i.1] r_out)) =
-        some (ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega))) := by
+        some (ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega))) := by
     intro i
     have h1 : M_rim.lab (M_rim.t0 (M_rim.faceStep^[i.1] r_out)) =
         M_rim.lab (M_rim.faceStep (M_rim.faceStep^[i.1] r_out)) := (hrimv.2.1 _).1.symm
     rw [h1, ← Function.iterate_succ_apply' M_rim.faceStep i.1 r_out,
       ← M_rim.toMap.faceStep_iterate_mod_faceLength r_out (i.1 + 1), hfl_rout]
-    exact hrout_lab ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩
+    exact hrout_lab ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩
   -- Every rim flag `faceStep^[i] r_out` is `SameEdge` with `faceStep^[j] f_out'` for some `j`, hence disjoint from `emb_rim`!
   have hrout_edisj : ∀ (i : Fin ω.length) (z : Fin M_sp.F),
       ¬ M_rim.SameEdge (M_rim.faceStep^[i.1] r_out) (emb_rim z) := by
@@ -2315,12 +2315,12 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
       real := fun z => decide (isRimEdge z ∨ isDEdge z) }
   have hDisj_D_Fr : Disjoint D Fresh := by
     rw [Finset.disjoint_left]; intro x hxD hxF
-    have h1 := hfresh x hxD; have h2 := hFr_ge x hxF; omega
+    have h1 := hfresh x hxD; have h2 := hFr_ge x hxF; wr_omega
   have hωset_eq : ω.toFinset = B ∪ Fresh := by rw [hωset, hBl_set]
   have hrim_ends : ∀ (z : Fin M_rim.F) (i : Fin ω.length),
       M_rim.SameEdge z (M_rim.faceStep^[i.1] r_out) →
       let u := ω[i.1]'i.2
-      let v := ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega))
+      let v := ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega))
       (M_rim.lab z = some u ∧ M_rim.lab (M_rim.t0 z) = some v) ∨
       (M_rim.lab z = some v ∧ M_rim.lab (M_rim.t0 z) = some u) := by
     intro z i hse
@@ -2367,15 +2367,15 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
         · exact Or.inr ⟨w, (M_rim.toMap.sameEdge_t2 z).symm.trans hw⟩
     · simp only [bmap, decide_eq_true_eq] at hz
       rcases hz with ⟨i, hi⟩ | ⟨w, hw⟩
-      · have hne : ω[i.1]'i.2 ≠ ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)) := by
+      · have hne : ω[i.1]'i.2 ≠ ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)) := by
           intro heq
-          have hfin : i = ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩ := hω_inj heq
+          have hfin : i = ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩ := hω_inj heq
           have hval := congrArg Fin.val hfin
           dsimp only at hval
           by_cases hlast : i.1 + 1 < ω.length
-          · rw [Nat.mod_eq_of_lt hlast] at hval; omega
-          · have : i.1 + 1 = ω.length := by omega
-            rw [this, Nat.mod_self] at hval; omega
+          · rw [Nat.mod_eq_of_lt hlast] at hval; wr_omega
+          · have : i.1 + 1 = ω.length := by wr_omega
+            rw [this, Nat.mod_self] at hval; wr_omega
         rcases hrim_ends z i hi with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · rw [h1, h2]; exact ⟨by simp, by simp, fun h => hne (Option.some.inj h)⟩
         · rw [h1, h2]; exact ⟨by simp, by simp, fun h => hne (Option.some.inj h).symm⟩
@@ -2385,12 +2385,12 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
       rcases hz1 with ⟨i1, hi1⟩ | ⟨w1, hw1⟩ <;> rcases hz2 with ⟨i2, hi2⟩ | ⟨w2, hw2⟩
       · -- Both on the rim: `4 ≤ ω.length` and `ω.Nodup` force `i1 = i2`!
         have hpair1 : s(M_rim.lab z1, M_rim.lab (M_rim.t0 z1)) =
-            s(some (ω[i1.1]'i1.2), some (ω[(i1.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)))) := by
+            s(some (ω[i1.1]'i1.2), some (ω[(i1.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)))) := by
           rcases hrim_ends z1 i1 hi1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · rw [h1, h2]
           · rw [h1, h2, Sym2.eq_swap]
         have hpair2 : s(M_rim.lab z2, M_rim.lab (M_rim.t0 z2)) =
-            s(some (ω[i2.1]'i2.2), some (ω[(i2.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)))) := by
+            s(some (ω[i2.1]'i2.2), some (ω[(i2.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)))) := by
           rcases hrim_ends z2 i2 hi2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · rw [h1, h2]
           · rw [h1, h2, Sym2.eq_swap]
@@ -2398,24 +2398,24 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
         have hi_eq : i1 = i2 := by
           rcases hpair with ⟨ha, hb⟩ | ⟨ha, hb⟩
           · exact hω_inj (Option.some.inj ha)
-          · have h1 := congrArg Fin.val (@hω_inj i1 ⟨(i2.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩ (Option.some.inj ha))
-            have h2 := congrArg Fin.val (@hω_inj ⟨(i1.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩ i2 (Option.some.inj hb))
+          · have h1 := congrArg Fin.val (@hω_inj i1 ⟨(i2.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩ (Option.some.inj ha))
+            have h2 := congrArg Fin.val (@hω_inj ⟨(i1.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩ i2 (Option.some.inj hb))
             dsimp only at h1 h2
             have hmod : (i2.1 + 2) % ω.length = i2.1 % ω.length := by
-              rw [show i2.1 + 2 = (i2.1 + 1) + 1 by omega, Nat.add_mod, ← h1,
-                Nat.mod_eq_of_lt (by omega : 1 < ω.length), h2, Nat.mod_eq_of_lt i2.2]
+              rw [show i2.1 + 2 = (i2.1 + 1) + 1 by wr_omega, Nat.add_mod, ← h1,
+                Nat.mod_eq_of_lt (by wr_omega : 1 < ω.length), h2, Nat.mod_eq_of_lt i2.2]
             rw [Nat.mod_eq_of_lt i2.2] at hmod
             by_cases hlt2 : i2.1 + 2 < ω.length
-            · rw [Nat.mod_eq_of_lt hlt2] at hmod; omega
-            · have hsub : i2.1 + 2 = (i2.1 + 2 - ω.length) + ω.length := by omega
-              rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hmod; omega
+            · rw [Nat.mod_eq_of_lt hlt2] at hmod; wr_omega
+            · have hsub : i2.1 + 2 = (i2.1 + 2 - ω.length) + ω.length := by wr_omega
+              rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at hmod; wr_omega
         subst hi_eq
         exact hi1.trans hi2.symm
       · -- One on rim, one in `D`: impossible because every rim edge touches `Fresh` (disjoint from `D`)!
         exfalso
         obtain ⟨u, v, hu, hv, huD, hvD, _⟩ := hD_ends z2 w2 hw2
         have hpair1 : s(M_rim.lab z1, M_rim.lab (M_rim.t0 z1)) =
-            s(some (ω[i1.1]'i1.2), some (ω[(i1.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)))) := by
+            s(some (ω[i1.1]'i1.2), some (ω[(i1.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)))) := by
           rcases hrim_ends z1 i1 hi1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · rw [h1, h2]
           · rw [h1, h2, Sym2.eq_swap]
@@ -2430,7 +2430,7 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
         exfalso
         obtain ⟨u, v, hu, hv, huD, hvD, _⟩ := hD_ends z1 w1 hw1
         have hpair2 : s(M_rim.lab z2, M_rim.lab (M_rim.t0 z2)) =
-            s(some (ω[i2.1]'i2.2), some (ω[(i2.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)))) := by
+            s(some (ω[i2.1]'i2.2), some (ω[(i2.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)))) := by
           rcases hrim_ends z2 i2 hi2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · rw [h1, h2]
           · rw [h1, h2, Sym2.eq_swap]
@@ -2490,7 +2490,7 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
   have hC_get : ∀ i : Fin C_outer.length,
       C_outer[i] = M_rim.faceStep^[i.1] r_out := fun i => by simp [C_outer]
   have hC_bounds : Γ.BoundsOuterFace C_outer := by
-    refine ⟨⟨⟨by rw [hC_len]; omega, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
+    refine ⟨⟨⟨by rw [hC_len]; wr_omega, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
     · intro i j hij hsv
       rw [hC_get i, hC_get j] at hsv
       have hlab := hrimv.lab_eq_of_sameVertex hsv
@@ -2510,18 +2510,18 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
         hrout_lab ⟨j.1, hC_len ▸ j.2⟩, hrout_t0_lab ⟨j.1, hC_len ▸ j.2⟩, Sym2.eq_iff] at hpair
       rcases hpair with ⟨ha, _⟩ | ⟨ha, hb⟩
       · exact hij (Fin.ext (by simpa using congrArg Fin.val (hω_inj (Option.some.inj ha))))
-      · have h1 := congrArg Fin.val (@hω_inj ⟨i.1, hC_len ▸ i.2⟩ ⟨(j.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩ (Option.some.inj ha))
-        have h2 := congrArg Fin.val (@hω_inj ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩ ⟨j.1, hC_len ▸ j.2⟩ (Option.some.inj hb))
+      · have h1 := congrArg Fin.val (@hω_inj ⟨i.1, hC_len ▸ i.2⟩ ⟨(j.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩ (Option.some.inj ha))
+        have h2 := congrArg Fin.val (@hω_inj ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩ ⟨j.1, hC_len ▸ j.2⟩ (Option.some.inj hb))
         dsimp only at h1 h2
         have hj_lt : j.1 < ω.length := hC_len ▸ j.2
         have hmod : (j.1 + 2) % ω.length = j.1 % ω.length := by
-          rw [show j.1 + 2 = (j.1 + 1) + 1 by omega, Nat.add_mod, ← h1,
-            Nat.mod_eq_of_lt (by omega : 1 < ω.length), h2, Nat.mod_eq_of_lt hj_lt]
+          rw [show j.1 + 2 = (j.1 + 1) + 1 by wr_omega, Nat.add_mod, ← h1,
+            Nat.mod_eq_of_lt (by wr_omega : 1 < ω.length), h2, Nat.mod_eq_of_lt hj_lt]
         rw [Nat.mod_eq_of_lt hj_lt] at hmod
         by_cases hlt2 : j.1 + 2 < ω.length
-        · rw [Nat.mod_eq_of_lt hlt2] at hmod; omega
-        · have hsub : j.1 + 2 = (j.1 + 2 - ω.length) + ω.length := by omega
-          rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hmod; omega
+        · rw [Nat.mod_eq_of_lt hlt2] at hmod; wr_omega
+        · have hsub : j.1 + 2 = (j.1 + 2 - ω.length) + ω.length := by wr_omega
+          rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at hmod; wr_omega
     · intro i
       let inext : Fin C_outer.length := ⟨(i.1 + 1) % C_outer.length, Nat.mod_lt _ (Fin.pos i)⟩
       change M_rim.SameVertex (M_rim.t0 C_outer[i]) C_outer[inext]
@@ -2571,7 +2571,7 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
       · rw [h1] at hx
         exact ⟨M_rim.faceStep^[i.1] r_out, hc, (hrout_lab i).trans hx⟩
       · rw [h1] at hx
-        let j : Fin ω.length := ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩
+        let j : Fin ω.length := ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩
         exact ⟨M_rim.faceStep^[j.1] r_out, List.mem_map.mpr ⟨j, List.mem_finRange _, rfl⟩,
           (hrout_lab j).trans hx⟩
     · rintro ⟨c, hc, hlab⟩
@@ -2609,11 +2609,11 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
     rcases hz_real with ⟨i, hi⟩ | ⟨w, hw⟩
     · rcases hrim_ends z i hi with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · have hu_eq : u = ω[i.1]'i.2 := Option.some.inj (hzu.symm.trans h1)
-        have hv_eq : v = ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)) := Option.some.inj (hzv.symm.trans h2)
+        have hv_eq : v = ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)) := Option.some.inj (hzv.symm.trans h2)
         rw [← hωset_eq, hu_eq, hv_eq]
         exact ⟨List.mem_toFinset.mpr (List.getElem_mem _), List.mem_toFinset.mpr (List.getElem_mem _)⟩
       · have hv_eq : v = ω[i.1]'i.2 := Option.some.inj (hzv.symm.trans h2)
-        have hu_eq : u = ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega)) := Option.some.inj (hzu.symm.trans h1)
+        have hu_eq : u = ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega)) := Option.some.inj (hzu.symm.trans h1)
         rw [← hωset_eq, hu_eq, hv_eq]
         exact ⟨List.mem_toFinset.mpr (List.getElem_mem _), List.mem_toFinset.mpr (List.getElem_mem _)⟩
     · exfalso
@@ -2626,11 +2626,11 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
       · exact Finset.disjoint_left.mp hDisj_D_Fr hvD h
   have hC_conn_fresh : ∀ u ∈ Fresh, ∃ b ∈ B, ∃ w : Γ.adj.Walk u b, ∀ x ∈ w.support, x ∈ B ∪ Fresh := by
     have hstep_rim : ∀ i : Fin ω.length,
-        Γ.adj.Adj (ω[i.1]'i.2) (ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by omega))) := fun i =>
+        Γ.adj.Adj (ω[i.1]'i.2) (ω[(i.1 + 1) % ω.length]'(Nat.mod_lt _ (by wr_omega))) := fun i =>
       ⟨M_rim.faceStep^[i.1] r_out, by simp only [Γ, bmap, decide_eq_true_eq]; exact Or.inl ⟨i, M_rim.toMap.sameEdge_refl _⟩,
         hrout_lab i, hrout_t0_lab i⟩
     have hwalk_idx : ∀ (d : ℕ) (i : Fin ω.length),
-        ∃ w : Γ.adj.Walk (ω[i.1]'i.2) (ω[(i.1 + d) % ω.length]'(Nat.mod_lt _ (by omega))),
+        ∃ w : Γ.adj.Walk (ω[i.1]'i.2) (ω[(i.1 + d) % ω.length]'(Nat.mod_lt _ (by wr_omega))),
           ∀ x ∈ w.support, x ∈ B ∪ Fresh := by
       intro d
       induction d with
@@ -2642,10 +2642,10 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
         rw [hx, ← hωset_eq]; exact List.mem_toFinset.mpr (List.getElem_mem i.2)
       | succ d ih =>
         intro i
-        let i1 : Fin ω.length := ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by omega)⟩
+        let i1 : Fin ω.length := ⟨(i.1 + 1) % ω.length, Nat.mod_lt _ (by wr_omega)⟩
         obtain ⟨w1, hw1⟩ := ih i1
         have hmod : (i1.1 + d) % ω.length = (i.1 + (d + 1)) % ω.length := by
-          dsimp only [i1]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
+          dsimp only [i1]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
         refine ⟨(SimpleGraph.Walk.cons (hstep_rim i) w1).copy rfl (by congr 1), fun x hx => ?_⟩
         rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_cons, List.mem_cons] at hx
         rcases hx with rfl | hx
@@ -2661,7 +2661,7 @@ public theorem build_disk_planeGraph {G_clean : Graph} {q : ℕ}
     obtain ⟨w, hw⟩ := hwalk_idx d ⟨iu, hiu⟩
     have hmod : (iu + d) % ω.length = ib := by
       dsimp only [d]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
-        show iu + (ib + ω.length - iu) = ib + ω.length by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hib]
+        show iu + (ib + ω.length - iu) = ib + ω.length by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt hib]
     exact ⟨ω[ib]'hib, hb, w.copy rfl (by congr 1), fun x hx => hw x (by simpa [SimpleGraph.Walk.support_copy] using hx)⟩
   have hΓ_tri : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
       Γ.HasFiniteTriangleFace a b c := by

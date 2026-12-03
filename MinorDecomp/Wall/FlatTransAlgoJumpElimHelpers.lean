@@ -77,8 +77,8 @@ theorem flatLiftMaskProc_meets {w : ℕ} {p : Program} {f fillP : ℕ}
     ⟨[op, mp, origV.length, dst, n, 0, v_t, i], i ≤ origV.length, 40 * (origV.length - i) + 10,
       [Assn.list op origV, Assn.list mp mask, Assn.list dst (flatLiftMaskPrefix n origV mask i)]⟩) with v_t
   · have hplen := flatLiftMaskPrefix_length n origV mask i
-    have hm_get : mask[i]'(by omega) = mask.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have ho_get : origV[i]'(by omega) = origV.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hm_get : mask[i]'(by wr_omega) = mask.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have ho_get : origV[i]'(by wr_omega) = origV.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     have hlt := hbound i hhi
     sep_step -- if mem[mask + i]
     · sep_step -- v := mem[origV + i]
@@ -131,8 +131,8 @@ theorem flatDiffMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list ap a, Assn.list bp b, Assn.list op (flatWriteMaskPrefix bit oldOut i)]⟩
   · have hplen : (flatWriteMaskPrefix bit oldOut i).length = a.length :=
       (flatWriteMaskPrefix_length ..).trans holen
-    have ha_get : a[i]'(by omega) = a.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have hb_get : b[i]'(by omega) = b.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have ha_get : a[i]'(by wr_omega) = a.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hb_get : b[i]'(by wr_omega) = b.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[a + i]
     · sep_step -- if mem[b + i] == 0
       · have hbit : bit i = 1 := by simp only [bit, ha_get, hb_get] at hcond hcond_1 ⊢; exact ite_eq_left ⟨hcond, hcond_1⟩
@@ -181,15 +181,15 @@ theorem flatUnionMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list ap a, Assn.list bp b, Assn.list op (flatWriteMaskPrefix bit oldOut i)]⟩
   · have hplen : (flatWriteMaskPrefix bit oldOut i).length = a.length :=
       (flatWriteMaskPrefix_length ..).trans holen
-    have ha_get : a[i]'(by omega) = a.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have hb_get : b[i]'(by omega) = b.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have ha_get : a[i]'(by wr_omega) = a.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hb_get : b[i]'(by wr_omega) = b.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[a + i]
     · have hbit : bit i = 1 := by simp only [bit, ha_get] at hcond ⊢; exact ite_eq_left (Or.inl hcond)
       simp only [flatWriteMaskPrefix, hbit]; sep_run
     · sep_step -- if mem[b + i]
       · have hbit : bit i = 1 := by simp only [bit, hb_get] at hcond_1 ⊢; exact ite_eq_left (Or.inr hcond_1)
         simp only [flatWriteMaskPrefix, hbit]; sep_run
-      · have hbit : bit i = 0 := by simp only [bit, ha_get, hb_get] at hcond hcond_1 ⊢; exact ite_eq_right (by omega)
+      · have hbit : bit i = 0 := by simp only [bit, ha_get, hb_get] at hcond hcond_1 ⊢; exact ite_eq_right (by wr_omega)
         simp only [flatWriteMaskPrefix, hbit]; sep_run
   · have heq : flatWriteMaskPrefix bit oldOut a.length = flatUnionMask a.length a b :=
       flatWriteMaskPrefix_eq_ofFn bit oldOut a.length holen
@@ -235,8 +235,8 @@ theorem flatSurvColMapProc_meets {w : ℕ} {p : Program} {f : ℕ}
       clear hplen hhi
       induction i with
       | zero => simp [flatSurvCount]
-      | succ k ih => simp only [flatSurvCount]; split_ifs <;> omega
-    have hb_get : blk[i]'(by omega) = blk.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+      | succ k ih => simp only [flatSurvCount]; split_ifs <;> wr_omega
+    have hb_get : blk[i]'(by wr_omega) = blk.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[blk + i] == 0
     · have hz : blk.getD i 0 = 0 := hb_get ▸ hcond
       have hbit : bit i = flatSurvCount blk i + 1 := ite_eq_left hz
@@ -292,12 +292,12 @@ theorem flatRemapLabelsProc_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨lab_t, c_t⟩
   · have hplen : (flatWriteMaskPrefix bit oldOut v).length = labels.length :=
       (flatWriteMaskPrefix_length ..).trans holen
-    have hl_get : labels[v]'(by omega) = labels.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hl_get : labels[v]'(by wr_omega) = labels.getD v 0 := (List.getD_eq_getElem _ _ _).symm
     have hle := hbound v hhi
     sep_step -- lab := mem[labels + v]
     rw [hl_get]
     sep_step -- if lab
-    · have hcm_lt : labels.getD v 0 - 1 < colMap.length := by omega
+    · have hcm_lt : labels.getD v 0 - 1 < colMap.length := by wr_omega
       have hcm_get : colMap[labels.getD v 0 - 1]'hcm_lt = colMap.getD (labels.getD v 0 - 1) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       sep_step -- c := mem[colMap + (lab - 1)]
@@ -355,12 +355,12 @@ theorem flatUnblockedVertMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
     with lab_t
   · have hplen : (flatWriteMaskPrefix bit oldOut u).length = origLab.length :=
       (flatWriteMaskPrefix_length ..).trans holen
-    have hl_get : origLab[u]'(by omega) = origLab.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+    have hl_get : origLab[u]'(by wr_omega) = origLab.getD u 0 := (List.getD_eq_getElem _ _ _).symm
     have hle := hbound u hhi
     sep_step -- lab := mem[origLab + u]
     rw [hl_get]
     sep_step -- if lab
-    · have hb_lt : origLab.getD u 0 - 1 < blk1.length := by omega
+    · have hb_lt : origLab.getD u 0 - 1 < blk1.length := by wr_omega
       have hb_get : blk1[origLab.getD u 0 - 1]'hb_lt = blk1.getD (origLab.getD u 0 - 1) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       sep_step -- if mem[blk1 + (lab - 1)] == 0
@@ -447,8 +447,8 @@ theorem flatMergeBlocked12_meets {w : ℕ} {p : Program} {f : ℕ}
        Assn.list op (flatWriteMaskPrefix bit oldOut i)]⟩) with cm_t
   · have hplen : (flatWriteMaskPrefix bit oldOut i).length = blk1.length :=
       (flatWriteMaskPrefix_length ..).trans holen
-    have hb1_get : blk1[i]'(by omega) = blk1.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have hcm_get : colMap[i]'(by omega) = colMap.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hb1_get : blk1[i]'(by wr_omega) = blk1.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hcm_get : colMap[i]'(by wr_omega) = colMap.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     have hle := hbound i hhi
     sep_step -- if mem[blk1 + i]
     · have hbit : bit i = 1 := by simp only [bit]; rw [hb1_get] at hcond; exact ite_eq_left (Or.inl hcond)
@@ -456,7 +456,7 @@ theorem flatMergeBlocked12_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_step -- cm := mem[colMap + i]
       rw [hcm_get]
       sep_step -- if cm
-      · have hb2_lt : colMap.getD i 0 - 1 < blk2.length := by omega
+      · have hb2_lt : colMap.getD i 0 - 1 < blk2.length := by wr_omega
         have hb2_get : blk2[colMap.getD i 0 - 1]'hb2_lt = blk2.getD (colMap.getD i 0 - 1) 0 :=
           (List.getD_eq_getElem _ _ _).symm
         sep_step -- if mem[blk2 + (cm - 1)]
@@ -503,22 +503,22 @@ theorem flatHitCompsPrefix_getD_ne_zero_iff (numComp : ℕ) (lab3 blk1 L_comp : 
     simp only [flatHitCompsPrefix]
     have hlen := flatHitCompsPrefix_length numComp lab3 blk1 L_comp k
     have hbk : ∀ u < k, lab3.getD u 0 ≠ 0 → blk1.getD (lab3.getD u 0 - 1) 0 ≠ 0 → L_comp.getD u 0 < numComp :=
-      fun u hu => hbound u (by omega)
+      fun u hu => hbound u (by wr_omega)
     split_ifs with hm
     · by_cases heq : L_comp.getD k 0 = c
       · rw [heq, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hc), List.getElem_set_self]
         exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, hm.1, hm.2, heq⟩, fun _ => one_ne_zero⟩
       · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hc),
-          List.getElem_set_ne heq, ← List.getD_eq_getElem _ 0 (by omega), ih hbk]
+          List.getElem_set_ne heq, ← List.getD_eq_getElem _ 0 (by wr_omega), ih hbk]
         constructor
-        · rintro ⟨u, hu, h1, h2, h3⟩; exact ⟨u, by omega, h1, h2, h3⟩
+        · rintro ⟨u, hu, h1, h2, h3⟩; exact ⟨u, by wr_omega, h1, h2, h3⟩
         · rintro ⟨u, hu, h1, h2, h3⟩
           rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt | rfl
           · exact ⟨u, hlt, h1, h2, h3⟩
           · exact (heq h3).elim
     · rw [ih hbk]
       constructor
-      · rintro ⟨u, hu, h1, h2, h3⟩; exact ⟨u, by omega, h1, h2, h3⟩
+      · rintro ⟨u, hu, h1, h2, h3⟩; exact ⟨u, by wr_omega, h1, h2, h3⟩
       · rintro ⟨u, hu, h1, h2, h3⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt | rfl
         · exact ⟨u, hlt, h1, h2, h3⟩
@@ -570,13 +570,13 @@ theorem flatMarkHitComps_meets {w : ℕ} {p : Program} {f fillP : ℕ}
       [Assn.list lp lab3, Assn.list bp blk1, Assn.list cp L_comp,
        Assn.list hp_1 (flatHitCompsPrefix numComp lab3 blk1 L_comp u)]⟩) with ⟨lab_t, c_t⟩
   · have hplen := flatHitCompsPrefix_length numComp lab3 blk1 L_comp u
-    have hl_get : lab3[u]'(by omega) = lab3.getD u 0 := (List.getD_eq_getElem _ _ _).symm
-    have hL_get : L_comp[u]'(by omega) = L_comp.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+    have hl_get : lab3[u]'(by wr_omega) = lab3.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+    have hL_get : L_comp[u]'(by wr_omega) = L_comp.getD u 0 := (List.getD_eq_getElem _ _ _).symm
     have hle := hlabB u hhi
     sep_step -- lab := mem[lab3 + u]
     rw [hl_get]
     sep_step -- if lab
-    · have hb_lt : lab3.getD u 0 - 1 < blk1.length := by omega
+    · have hb_lt : lab3.getD u 0 - 1 < blk1.length := by wr_omega
       have hb_get : blk1[lab3.getD u 0 - 1]'hb_lt = blk1.getD (lab3.getD u 0 - 1) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       sep_step -- if mem[blk1 + (lab - 1)]
@@ -624,22 +624,22 @@ theorem flatMarkNbrListPrefix_getD_ne_zero_iff (xs lab3 init : List ℕ) (r : �
     simp only [flatMarkNbrListPrefix]
     have hlen := flatMarkNbrListPrefix_length xs lab3 init r
     have hbr : ∀ j < r, 0 < lab3.getD (xs.getD j 0) 0 ∧ lab3.getD (xs.getD j 0) 0 ≤ init.length :=
-      fun j hj => hbound j (by omega)
+      fun j hj => hbound j (by wr_omega)
     have hpos := (hbound r (Nat.lt_succ_self r)).1
     by_cases heq : lab3.getD (xs.getD r 0) 0 - 1 = i
     · rw [heq, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hi), List.getElem_set_self]
-      exact ⟨fun _ => Or.inr ⟨r, Nat.lt_succ_self r, by omega⟩, fun _ => one_ne_zero⟩
+      exact ⟨fun _ => Or.inr ⟨r, Nat.lt_succ_self r, by wr_omega⟩, fun _ => one_ne_zero⟩
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hi),
-        List.getElem_set_ne heq, ← List.getD_eq_getElem _ 0 (by omega), ih hbr]
+        List.getElem_set_ne heq, ← List.getD_eq_getElem _ 0 (by wr_omega), ih hbr]
       constructor
       · rintro (h0 | ⟨j, hj, hlab⟩)
         · exact Or.inl h0
-        · exact Or.inr ⟨j, by omega, hlab⟩
+        · exact Or.inr ⟨j, by wr_omega, hlab⟩
       · rintro (h0 | ⟨j, hj, hlab⟩)
         · exact Or.inl h0
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
           · exact Or.inr ⟨j, hlt, hlab⟩
-          · exact (heq (by omega)).elim
+          · exact (heq (by wr_omega)).elim
 
 /-- Pure update of `out` after scanning hit components `0 .. c - 1`. -/
 def flatMarkCompNbrColsPrefix (compHit : List ℕ) (N_comp : ℕ → List ℕ) (lab3 init : List ℕ) :
@@ -673,7 +673,7 @@ theorem flatMarkCompNbrColsPrefix_getD_ne_zero_iff (compHit : List ℕ) (N_comp 
   | succ c ih =>
     simp only [flatMarkCompNbrColsPrefix]
     have hbc : ∀ k < c, ∀ x ∈ N_comp k, 0 < lab3.getD x 0 ∧ lab3.getD x 0 ≤ init.length :=
-      fun k hk => hbound k (by omega)
+      fun k hk => hbound k (by wr_omega)
     have hplen := flatMarkCompNbrColsPrefix_length compHit N_comp lab3 init c
     split_ifs with hhit
     · rw [flatMarkNbrListPrefix_getD_ne_zero_iff (N_comp c) lab3 _ (N_comp c).length
@@ -684,7 +684,7 @@ theorem flatMarkCompNbrColsPrefix_getD_ne_zero_iff (compHit : List ℕ) (N_comp 
       constructor
       · rintro ((h0 | ⟨k, hk, h1, h2⟩) | ⟨j, hj, hlab⟩)
         · exact Or.inl h0
-        · exact Or.inr ⟨k, by omega, h1, h2⟩
+        · exact Or.inr ⟨k, by wr_omega, h1, h2⟩
         · rw [List.getD_eq_getElem _ _ hj] at hlab
           exact Or.inr ⟨c, Nat.lt_succ_self c, hhit, (N_comp c)[j]'hj, List.getElem_mem hj, hlab⟩
       · rintro (h0 | ⟨k, hk, h1, x, hx, hlab⟩)
@@ -697,7 +697,7 @@ theorem flatMarkCompNbrColsPrefix_getD_ne_zero_iff (compHit : List ℕ) (N_comp 
       constructor
       · rintro (h0 | ⟨k, hk, h1, h2⟩)
         · exact Or.inl h0
-        · exact Or.inr ⟨k, by omega, h1, h2⟩
+        · exact Or.inr ⟨k, by wr_omega, h1, h2⟩
       · rintro (h0 | ⟨k, hk, h1, h2⟩)
         · exact Or.inl h0
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
@@ -743,14 +743,14 @@ theorem flatMarkNbrRange_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list nl (targets numComp N_comp), Assn.list lp lab3,
        Assn.list op (flatMarkNbrListPrefix (N_comp c) lab3 init (j - start N_comp c))]⟩)
     with ⟨x_t, lab_t⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N_comp c + r := ⟨j - start N_comp c, by omega⟩
-    have hr : r < (N_comp c).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N_comp c + r := ⟨j - start N_comp c, by wr_omega⟩
+    have hr : r < (N_comp c).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start N_comp c + r + 1 - start N_comp c = r + 1 by omega]
+    rw [show start N_comp c + r + 1 - start N_comp c = r + 1 by wr_omega]
     have hlt_t := length_targets numComp N_comp
     have hsu := start_succ N_comp c
-    have hsn := start_mono N_comp (show c + 1 ≤ numComp by omega)
-    have hT : (targets numComp N_comp)[start N_comp c + r]'(by omega) = (N_comp c).getD r 0 := by
+    have hsn := start_mono N_comp (show c + 1 ≤ numComp by wr_omega)
+    have hT : (targets numComp N_comp)[start N_comp c + r]'(by wr_omega) = (N_comp c).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hc hr]
     have hx_mem : (N_comp c).getD r 0 ∈ N_comp c := by
       rw [List.getD_eq_getElem _ _ hr]; exact List.getElem_mem hr
@@ -812,16 +812,16 @@ theorem flatMarkCompNbrCols_meets {w : ℕ} {p : Program} {f rangeP : ℕ}
        Assn.list nl (targets compHit.length N_comp), Assn.list lp lab3,
        Assn.list op (flatMarkCompNbrColsPrefix compHit N_comp lab3 init c)]⟩)
     with ⟨lo_t, hi_t, un_t⟩
-  · have hch_get : compHit[c]'(by omega) = compHit.getD c 0 := (List.getD_eq_getElem _ _ _).symm
+  · have hch_get : compHit[c]'(by wr_omega) = compHit.getD c 0 := (List.getD_eq_getElem _ _ _).symm
     have hsu := start_succ N_comp c
-    have hsn := start_mono N_comp (show c + 1 ≤ compHit.length by omega)
+    have hsn := start_mono N_comp (show c + 1 ≤ compHit.length by wr_omega)
     have hplen := flatMarkCompNbrColsPrefix_length compHit N_comp lab3 init c
     sep_step -- if mem[compHit + c]
     · have hhit_nz : compHit.getD c 0 ≠ 0 := hch_get ▸ hcond
-      have hO0 : (offsets compHit.length N_comp)[c]'(by omega) = start N_comp c := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by omega)]
-      have hO1 : (offsets compHit.length N_comp)[c + 1]'(by omega) = start N_comp c + (N_comp c).length := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by omega), start_succ]
+      have hO0 : (offsets compHit.length N_comp)[c]'(by wr_omega) = start N_comp c := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by wr_omega)]
+      have hO1 : (offsets compHit.length N_comp)[c + 1]'(by wr_omega) = start N_comp c + (N_comp c).length := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by wr_omega), start_succ]
       sep_step -- lo := mem[noff + c]
       sep_step -- hi := mem[noff + c + 1]
       rw [hO0] at hlo_2; rw [hO1] at hhi_1; subst hlo_2 hhi_1
@@ -932,18 +932,18 @@ private lemma tx_split3 (tx : ℕ) (P : Transaction) (h3 : 3 ≤ P.paths.length)
         simp only [Transaction.encode, List.getD_cons_zero, List.getD_cons_succ,
           List.drop_succ_cons, List.drop_zero, List.flatMap_cons, Assn.list_cons, Assn.list_append,
           List.length_cons, List.length_append, Nat.add_assoc]
-        exact ⟨by ac_rfl, by omega⟩
+        exact ⟨by ac_rfl, by wr_omega⟩
 
 private lemma contacts_getElem_eq (bounds : ℕ → ℕ × ℕ × ℕ × ℕ) {n i : ℕ} (hi : i < n) :
     (flatContactWords bounds n).length = 4 * n ∧
-    (flatContactWords bounds n)[4 * i]'(by rw [flatContactWords_length]; omega) = (bounds i).1 ∧
-    (flatContactWords bounds n)[4 * i + 1]'(by rw [flatContactWords_length]; omega) = (bounds i).2.1 := by
+    (flatContactWords bounds n)[4 * i]'(by rw [flatContactWords_length]; wr_omega) = (bounds i).1 ∧
+    (flatContactWords bounds n)[4 * i + 1]'(by rw [flatContactWords_length]; wr_omega) = (bounds i).2.1 := by
   have hget : ∀ (m : ℕ) (hm : i < m),
-      (flatContactWords bounds m)[4 * i]'(by rw [flatContactWords_length]; omega) = (bounds i).1 ∧
-      (flatContactWords bounds m)[4 * i + 1]'(by rw [flatContactWords_length]; omega) = (bounds i).2.1 := by
+      (flatContactWords bounds m)[4 * i]'(by rw [flatContactWords_length]; wr_omega) = (bounds i).1 ∧
+      (flatContactWords bounds m)[4 * i + 1]'(by rw [flatContactWords_length]; wr_omega) = (bounds i).2.1 := by
     intro m
     induction m with
-    | zero => intro hm; omega
+    | zero => intro hm; wr_omega
     | succ m ih =>
       intro hm
       have hstep : flatContactWords bounds (m + 1) =
@@ -953,18 +953,18 @@ private lemma contacts_getElem_eq (bounds : ℕ → ℕ × ℕ × ℕ × ℕ) {n
       rcases Nat.lt_succ_iff_lt_or_eq.mp hm with hlt | rfl
       · constructor
         · simp only [hstep]
-          rw [List.getElem_append_left (by rw [hlen]; omega)]
+          rw [List.getElem_append_left (by rw [hlen]; wr_omega)]
           exact (ih hlt).1
         · simp only [hstep]
-          rw [List.getElem_append_left (by rw [hlen]; omega)]
+          rw [List.getElem_append_left (by rw [hlen]; wr_omega)]
           exact (ih hlt).2
       · constructor
         · simp only [hstep]
           rw [List.getElem_append_right (by rw [hlen])]
           simp only [hlen, Nat.sub_self, List.getElem_cons_zero]
         · simp only [hstep]
-          rw [List.getElem_append_right (by rw [hlen]; omega)]
-          simp only [hlen, show 4 * i + 1 - 4 * i = 1 by omega, List.getElem_cons_succ,
+          rw [List.getElem_append_right (by rw [hlen]; wr_omega)]
+          simp only [hlen, show 4 * i + 1 - 4 * i = 1 by wr_omega, List.getElem_cons_succ,
             List.getElem_cons_zero]
   exact ⟨flatContactWords_length bounds n, (hget n hi).1, (hget n hi).2⟩
 
@@ -983,26 +983,26 @@ theorem flatReadAlignWitnesses_meets {w : ℕ} {p : Program} {f headerP fillP la
       14 * x.2.1.length + 50 * x.1.encode.length + 450) := by
   sep_enter ⟨P, oldMark, bounds⟩ with hw h3 hbounds htx hhdr hct hx0 hwout
   obtain ⟨htx_split, htx_len⟩ := tx_split3 tx P h3
-  set Q0 := P.paths.getD 0 ⟨[], []⟩
-  set Q1 := P.paths.getD 1 ⟨[], []⟩
-  set Q2 := P.paths.getD 2 ⟨[], []⟩
-  obtain ⟨hb0a, hb0b, hb0v⟩ := hbounds 0 (by omega)
-  obtain ⟨hb1a, hb1b, hb1v⟩ := hbounds 1 (by omega)
-  obtain ⟨hb2a, hb2b, hb2v⟩ := hbounds 2 (by omega)
-  obtain ⟨hct_len, hct00', hct01'⟩ := contacts_getElem_eq bounds (show 0 < P.paths.length by omega)
-  obtain ⟨_, hct10', _⟩ := contacts_getElem_eq bounds (show 1 < P.paths.length by omega)
-  obtain ⟨_, hct20', _⟩ := contacts_getElem_eq bounds (show 2 < P.paths.length by omega)
-  have hct00 : (flatContactWords bounds P.paths.length)[0]'(by omega) = (bounds 0).1 := hct00'
-  have hct01 : (flatContactWords bounds P.paths.length)[1]'(by omega) = (bounds 0).2.1 := hct01'
-  have hct10 : (flatContactWords bounds P.paths.length)[4]'(by omega) = (bounds 1).1 := hct10'
-  have hct20 : (flatContactWords bounds P.paths.length)[8]'(by omega) = (bounds 2).1 := hct20'
+  wr_set Q0 := P.paths.getD 0 ⟨[], []⟩
+  wr_set Q1 := P.paths.getD 1 ⟨[], []⟩
+  wr_set Q2 := P.paths.getD 2 ⟨[], []⟩
+  obtain ⟨hb0a, hb0b, hb0v⟩ := hbounds 0 (by wr_omega)
+  obtain ⟨hb1a, hb1b, hb1v⟩ := hbounds 1 (by wr_omega)
+  obtain ⟨hb2a, hb2b, hb2v⟩ := hbounds 2 (by wr_omega)
+  obtain ⟨hct_len, hct00', hct01'⟩ := contacts_getElem_eq bounds (show 0 < P.paths.length by wr_omega)
+  obtain ⟨_, hct10', _⟩ := contacts_getElem_eq bounds (show 1 < P.paths.length by wr_omega)
+  obtain ⟨_, hct20', _⟩ := contacts_getElem_eq bounds (show 2 < P.paths.length by wr_omega)
+  have hct00 : (flatContactWords bounds P.paths.length)[0]'(by wr_omega) = (bounds 0).1 := hct00'
+  have hct01 : (flatContactWords bounds P.paths.length)[1]'(by wr_omega) = (bounds 0).2.1 := hct01'
+  have hct10 : (flatContactWords bounds P.paths.length)[4]'(by wr_omega) = (bounds 1).1 := hct10'
+  have hct20 : (flatContactWords bounds P.paths.length)[8]'(by wr_omega) = (bounds 2).1 := hct20'
   have h0le : (bounds 0).2.1 ≤ Q0.verts.length := hb0b
-  have h0lt : (bounds 0).1 < Q0.verts.length := by omega
+  have h0lt : (bounds 0).1 < Q0.verts.length := by wr_omega
   have h1le : (bounds 1).2.1 ≤ Q1.verts.length := hb1b
-  have h1lt : (bounds 1).1 < Q1.verts.length := by omega
+  have h1lt : (bounds 1).1 < Q1.verts.length := by wr_omega
   have h2le : (bounds 2).2.1 ≤ Q2.verts.length := hb2b
-  have h2lt : (bounds 2).1 < Q2.verts.length := by omega
-  have hQ0_len : Q0.verts.length ≤ Q0.encode.length := by simp [Path.encode, encList]; omega
+  have h2lt : (bounds 2).1 < Q2.verts.length := by wr_omega
+  have hQ0_len : Q0.verts.length ≤ Q0.encode.length := by simp [Path.encode, encList]; wr_omega
   sep_apply htx_split
   sep_apply (block_three_eq wout)
   sep_step -- pos := tx + 1
@@ -1020,7 +1020,7 @@ theorem flatReadAlignWitnesses_meets {w : ℕ} {p : Program} {f headerP fillP la
   have hidx0 : ∀ t < (bounds 0).2.1 - (bounds 0).1,
       Q0.verts.getD ((bounds 0).1 + t) 0 < (List.replicate oldMark.length 0).length := by
     intro t ht; rw [List.length_replicate]
-    have hj : (bounds 0).1 + t < Q0.verts.length := by dsimp only [Q0] at *; omega
+    have hj : (bounds 0).1 + t < Q0.verts.length := by dsimp only [Q0] at *; wr_omega
     rw [List.getD_eq_getElem _ _ hj]; exact hb0v _ (List.getElem_mem hj)
   sep_step from (Q0.verts, List.replicate oldMark.length 0, (bounds 0).1, (bounds 0).2.1 - (bounds 0).1, 1)
   sep_apply (flatPathDescriptor_le_block hdr (tx + 1) Q0)
@@ -1046,17 +1046,17 @@ theorem flatReadAlignWitnesses_meets {w : ℕ} {p : Program} {f headerP fillP la
   sep_apply (flatPathDescriptor_le_block hdr (tx + 1 + Q0.encode.length + Q1.encode.length) Q2)
   sep_apply (path_encode_split (tx + 1 + Q0.encode.length + Q1.encode.length) Q2).symm
   sep_apply htx_split.symm
-  have hv0_eq : Q0.verts[(bounds 0).1]'(by dsimp only [Q0] at *; omega) = Q0.verts.getD (bounds 0).1 0 :=
+  have hv0_eq : Q0.verts[(bounds 0).1]'(by dsimp only [Q0] at *; wr_omega) = Q0.verts.getD (bounds 0).1 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  have hv1_eq : Q1.verts[(bounds 1).1]'(by dsimp only [Q1] at *; omega) = Q1.verts.getD (bounds 1).1 0 :=
+  have hv1_eq : Q1.verts[(bounds 1).1]'(by dsimp only [Q1] at *; wr_omega) = Q1.verts.getD (bounds 1).1 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  have hv2_eq : Q2.verts[(bounds 2).1]'(by dsimp only [Q2] at *; omega) = Q2.verts.getD (bounds 2).1 0 :=
+  have hv2_eq : Q2.verts[(bounds 2).1]'(by dsimp only [Q2] at *; wr_omega) = Q2.verts.getD (bounds 2).1 0 :=
     (List.getD_eq_getElem _ _ _).symm
   have hv0' : v0 = Q0.verts.getD (bounds 0).1 0 := hv0.trans hv0_eq
   have hv1' : v1 = Q1.verts.getD (bounds 1).1 0 := by
-    rw [hv1, ← hv1_eq]; congr 1; omega
+    rw [hv1, ← hv1_eq]; congr 1; wr_omega
   have hv2' : v2 = Q2.verts.getD (bounds 2).1 0 := by
-    rw [hv2, ← hv2_eq]; congr 1; omega
+    rw [hv2, ← hv2_eq]; congr 1; wr_omega
   rw [hv0', hv1', hv2']
   have hwout_join : (wout ↦ Q0.verts.getD (bounds 0).1 0) *
       (wout + 1 ↦ Q1.verts.getD (bounds 1).1 0) *

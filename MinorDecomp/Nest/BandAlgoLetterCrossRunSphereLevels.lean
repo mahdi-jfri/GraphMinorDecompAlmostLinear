@@ -47,24 +47,24 @@ private lemma peel_lvl_buf (pLvlBuf L S nG mG : ℕ) :
   rw [h1,
     free_peel pLvlBuf 8,
     free_peel (pLvlBuf + 8) 3,
-    show pLvlBuf + 8 + 3 = pLvlBuf + 11 by omega,
+    show pLvlBuf + 8 + 3 = pLvlBuf + 11 by wr_omega,
     free_peel (pLvlBuf + 11) 2,
-    show pLvlBuf + 11 + 2 = pLvlBuf + 13 by omega,
+    show pLvlBuf + 11 + 2 = pLvlBuf + 13 by wr_omega,
     free_peel (pLvlBuf + 13) nG,
     free_peel (pLvlBuf + 13 + nG) (278 * S + 159 + nG),
-    show pLvlBuf + 13 + nG + (278 * S + 159 + nG) = pLvlBuf + 278 * S + 172 + 2 * nG by omega,
+    show pLvlBuf + 13 + nG + (278 * S + 159 + nG) = pLvlBuf + 278 * S + 172 + 2 * nG by wr_omega,
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG) (8 * L * S),
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S) (L + 1),
     show pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + (L + 1) =
-      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 by omega,
+      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 by wr_omega,
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1) (8 * L * S),
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S) (L + 1),
     show pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + (L + 1) =
-      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 by omega,
+      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 by wr_omega,
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1) (8 * L * S),
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S) (L + 1),
     show pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + (L + 1) =
-      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + L + 1 by omega,
+      pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + L + 1 by wr_omega,
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + L + 1) (L * nG),
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + L + 1 + L * nG) (L * mG),
     free_peel (pLvlBuf + 278 * S + 172 + 2 * nG + 8 * L * S + L + 1 + 8 * L * S + L + 1 + 8 * L * S + L + 1 + L * nG + L * mG) (L * mG),
@@ -73,7 +73,7 @@ private lemma peel_lvl_buf (pLvlBuf L S nG mG : ℕ) :
 
 private lemma offs_pref_len (xss : List (List ℕ)) {i L : ℕ} (hi : i ≤ L) (hL : xss.length = L) :
     (lcOffsPref (xss.take i) ++ List.replicate (L + 1 - i) 0).length = L + 1 := by
-  rw [List.length_append, lcOffsPref_length, List.length_take, List.length_replicate, hL]; omega
+  rw [List.length_append, lcOffsPref_length, List.length_take, List.length_replicate, hL]; wr_omega
 
 private lemma offs_pref_set_step (xss : List (List ℕ)) {i L : ℕ} (hi : i < L)
     (hL : xss.length = L) :
@@ -81,16 +81,16 @@ private lemma offs_pref_set_step (xss : List (List ℕ)) {i L : ℕ} (hi : i < L
         (xss.take i).flatten.length =
       lcOffsPref (xss.take (i + 1)) ++ List.replicate (L + 1 - (i + 1)) 0 := by
   have h1 : (lcOffsPref (xss.take i)).length = i := by
-    rw [lcOffsPref_length, List.length_take, hL]; omega
-  rw [glue_set_after (lcOffsPref (xss.take i)) (xss.take i).flatten.length (by omega) h1.symm,
-    ← lcOffsPref_append (xss.take i) (xss[i]'(by omega)),
-    ← List.take_succ_eq_append_getElem (by omega),
-    show L + 1 - i - 1 = L + 1 - (i + 1) by omega]
+    rw [lcOffsPref_length, List.length_take, hL]; wr_omega
+  rw [glue_set_after (lcOffsPref (xss.take i)) (xss.take i).flatten.length (by wr_omega) h1.symm,
+    ← lcOffsPref_append (xss.take i) (xss[i]'(by wr_omega)),
+    ← List.take_succ_eq_append_getElem (by wr_omega),
+    show L + 1 - i - 1 = L + 1 - (i + 1) by wr_omega]
 
 private lemma offs_pref_set_final (xss : List (List ℕ)) :
     (lcOffsPref xss ++ List.replicate 1 0).set xss.length xss.flatten.length =
       csrListOffs xss := by
-  rw [glue_set_after (lcOffsPref xss) xss.flatten.length (by omega) (lcOffsPref_length xss).symm,
+  rw [glue_set_after (lcOffsPref xss) xss.flatten.length (by wr_omega) (lcOffsPref_length xss).symm,
     ← csrListOffs_eq_lcOffsPref]
   simp
 
@@ -104,11 +104,11 @@ private lemma take_flatten_le (xss : List (List ℕ)) (B : ℕ) (i : ℕ) (hi : 
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [take_flatten_step xss (by omega), List.length_append]
-    have h1 := ih (by omega)
-    have h2 := hB i (by omega)
+    rw [take_flatten_step xss (by wr_omega), List.length_append]
+    have h1 := ih (by wr_omega)
+    have h2 := hB i (by wr_omega)
     have h3 : (i + 1) * B = i * B + B := Nat.succ_mul i B
-    omega
+    wr_omega
 
 private lemma take_flatten_eq_mul (xss : List (List ℕ)) (B : ℕ) (i : ℕ) (hi : i ≤ xss.length)
     (hB : ∀ j (hj : j < xss.length), (xss[j]'hj).length = B) :
@@ -116,19 +116,19 @@ private lemma take_flatten_eq_mul (xss : List (List ℕ)) (B : ℕ) (i : ℕ) (h
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [take_flatten_step xss (by omega), List.length_append, ih (by omega), hB i (by omega),
+    rw [take_flatten_step xss (by wr_omega), List.length_append, ih (by wr_omega), hB i (by wr_omega),
       Nat.succ_mul]
 
 private lemma take_flatten_eq_of_len_eq (xs ys : List (List ℕ)) (i : ℕ)
     (hx : i ≤ xs.length) (hy : i ≤ ys.length)
-    (heq : ∀ j (hj : j < i), (xs[j]'(by omega)).length = (ys[j]'(by omega)).length) :
+    (heq : ∀ j (hj : j < i), (xs[j]'(by wr_omega)).length = (ys[j]'(by wr_omega)).length) :
     (xs.take i).flatten.length = (ys.take i).flatten.length := by
   induction i with
   | zero => simp
   | succ k ih =>
-    rw [take_flatten_step xs (by omega), take_flatten_step ys (by omega),
+    rw [take_flatten_step xs (by wr_omega), take_flatten_step ys (by wr_omega),
       List.length_append, List.length_append,
-      ih (by omega) (by omega) (fun j hj => heq j (by omega)), heq k (by omega)]
+      ih (by wr_omega) (by wr_omega) (fun j hj => heq j (by wr_omega)), heq k (by wr_omega)]
 
 private lemma list_merge_step (p : ℕ) (pref cur : List ℕ) :
     Assn.list p pref * Assn.list (p + pref.length) cur = Assn.list p (pref ++ cur) := by
@@ -138,9 +138,9 @@ private lemma free_split_slice (q i L m : ℕ) (hi : i < L) :
     Assn.free (q + i * m) ((L - i) * m) =
       Assn.free (q + i * m) m * Assn.free (q + (i + 1) * m) ((L - (i + 1)) * m) := by
   rw [show (L - i) * m = m + (L - (i + 1)) * m by
-    have h1 : L - i = (L - (i + 1)) + 1 := by omega
-    rw [h1, Nat.succ_mul]; omega, free_peel,
-    show q + i * m + m = q + (i + 1) * m by rw [Nat.succ_mul]; omega]
+    have h1 : L - i = (L - (i + 1)) + 1 := by wr_omega
+    rw [h1, Nat.succ_mul]; wr_omega, free_peel,
+    show q + i * m + m = q + (i + 1) * m by rw [Nat.succ_mul]; wr_omega]
 
 private lemma levels_ro_cut_split (u : LcRunSphereLevelsInput)
     (pCyl pCropDesc pRectDesc pPrepBuf pPasteBuf pCellsBuf : ℕ) :
@@ -248,10 +248,10 @@ private lemma reuse_peel_segs (pReuseScr S nG : ℕ) :
       Assn.free pReuseScr (lcRunLvlSegsSpace S) *
       Assn.free (pReuseScr + 18 * S + 15) (260 * S + 144 + nG) := by
   have h1 : lcRunLvlReuseSpace S nG = lcRunLvlSegsSpace S + (260 * S + 144 + nG) := by
-    unfold lcRunLvlReuseSpace lcRunLvlSegsSpace; omega
+    unfold lcRunLvlReuseSpace lcRunLvlSegsSpace; wr_omega
   rw [h1, free_peel pReuseScr (lcRunLvlSegsSpace S)]
   unfold lcRunLvlSegsSpace
-  rw [show pReuseScr + (18 * S + 15) = pReuseScr + 18 * S + 15 by omega]
+  rw [show pReuseScr + (18 * S + 15) = pReuseScr + 18 * S + 15 by wr_omega]
 
 private lemma list_set3_eq (a b c : ℕ) :
     ((((List.replicate 3 0).set 0 a).set 1 b).set 2 c) = [a, b, c] := rfl
@@ -398,9 +398,9 @@ private lemma levels_prologue_bounds {w : ℕ} (pLvlBuf L S nG mG : ℕ)
   have h2m : 2 * L * mG = L * mG + L * mG := by ring
   rw [h24, h2m] at hpLvl
   rw [h8]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## 2. Opaque Memory-Group Definitions for Fast Loop Verification -/
 
@@ -555,11 +555,11 @@ private lemma levelsAccMem_init (u : LcRunSphereLevelsInput)
 
 private lemma levelsTopMem_init (u : LcRunSphereLevelsInput) (qCVT qCET : ℕ) (hL : 0 < u.L) :
     Assn.free qCVT u.nG * Assn.free qCET u.mG = levelsTopMem u qCVT qCET 0 := by
-  unfold levelsTopMem; rw [ite_eq_right (by omega)]
+  unfold levelsTopMem; rw [ite_eq_right (by wr_omega)]
 
 private lemma levelsTopMem_unfold_lt (u : LcRunSphereLevelsInput) (qCVT qCET i : ℕ) (hi : i < u.L) :
     levelsTopMem u qCVT qCET i = Assn.free qCVT u.nG * Assn.free qCET u.mG := by
-  unfold levelsTopMem; rw [ite_eq_right (by omega)]
+  unfold levelsTopMem; rw [ite_eq_right (by wr_omega)]
 
 private lemma levelsTopMem_step (u : LcRunSphereLevelsInput) (qCVT qCET i : ℕ) :
     (if i + 1 = u.L then Assn.list qCVT (u.coreVAt i) * Assn.list qCET (u.coreEAt i)
@@ -567,7 +567,7 @@ private lemma levelsTopMem_step (u : LcRunSphereLevelsInput) (qCVT qCET i : ℕ)
       levelsTopMem u qCVT qCET (i + 1) := by
   unfold levelsTopMem
   split_ifs with hlast
-  · rw [show i = u.L - 1 by omega]
+  · rw [show i = u.L - 1 by wr_omega]
   · rfl
 
 private lemma levelsAccMem_split_offs (u : LcRunSphereLevelsInput)
@@ -644,28 +644,28 @@ private lemma levelsAccFrozen_merge_next (u : LcRunSphereLevelsInput)
   have hCoreEL : u.allCoreE.length = u.L := by simp [LcRunSphereLevelsInput.allCoreE]
   have hDV_step : ((u.allD.map Cycle.verts).take (i + 1)).flatten =
       ((u.allD.map Cycle.verts).take i).flatten ++ (u.cycleAt i).verts := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allD]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allD]
   have hDE_step : ((u.allD.map Cycle.edges).take (i + 1)).flatten =
       ((u.allD.map Cycle.edges).take i).flatten ++ (u.cycleAt i).edges := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allD]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allD]
   have hGam_step : (u.allGam.take (i + 1)).flatten = (u.allGam.take i).flatten ++ u.gamAt i := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allGam]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allGam]
   have hInV_step : (u.allInV.take (i + 1)).flatten = (u.allInV.take i).flatten ++ u.inVAt i := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allInV]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allInV]
   have hInE_step : (u.allInE.take (i + 1)).flatten = (u.allInE.take i).flatten ++ u.inEAt i := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allInE]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allInE]
   have hCoreE_step : (u.allCoreE.take (i + 1)).flatten = (u.allCoreE.take i).flatten ++ u.coreEAt i := by
-    rw [take_flatten_step _ (by omega)]; simp [LcRunSphereLevelsInput.allCoreE]
+    rw [take_flatten_step _ (by wr_omega)]; simp [LcRunSphereLevelsInput.allCoreE]
   have hInV_pref : (u.allInV.take i).flatten.length = i * u.nG :=
-    take_flatten_eq_mul u.allInV u.nG i (by omega) fun j hj => by
+    take_flatten_eq_mul u.allInV u.nG i (by wr_omega) fun j hj => by
       simp only [LcRunSphereLevelsInput.allInV, List.getElem_map, List.getElem_range]
       exact inVAt_len u j
   have hInE_pref : (u.allInE.take i).flatten.length = i * u.mG :=
-    take_flatten_eq_mul u.allInE u.mG i (by omega) fun j hj => by
+    take_flatten_eq_mul u.allInE u.mG i (by wr_omega) fun j hj => by
       simp only [LcRunSphereLevelsInput.allInE, List.getElem_map, List.getElem_range]
       exact inEAt_len u j
   have hCoreE_pref : (u.allCoreE.take i).flatten.length = i * u.mG :=
-    take_flatten_eq_mul u.allCoreE u.mG i (by omega) fun j hj => by
+    take_flatten_eq_mul u.allCoreE u.mG i (by wr_omega) fun j hj => by
       simp only [LcRunSphereLevelsInput.allCoreE, List.getElem_map, List.getElem_range]
       exact coreEAt_len u j
   unfold levelsAccFrozen levelsAccMem; dsimp only
@@ -675,18 +675,18 @@ private lemma levelsAccFrozen_merge_next (u : LcRunSphereLevelsInput)
     List.length_append, List.length_append, List.length_append,
     hInV_pref, hInE_pref, hCoreE_pref]
   have h1 : qDVF + ((u.allD.map Cycle.verts).take i).flatten.length + (u.cycleAt i).verts.length =
-      qDVF + (((u.allD.map Cycle.verts).take i).flatten.length + (u.cycleAt i).verts.length) := by omega
+      qDVF + (((u.allD.map Cycle.verts).take i).flatten.length + (u.cycleAt i).verts.length) := by wr_omega
   have h2 : 8 * u.L * u.S - ((u.allD.map Cycle.verts).take i).flatten.length - (u.cycleAt i).verts.length =
-      8 * u.L * u.S - (((u.allD.map Cycle.verts).take i).flatten.length + (u.cycleAt i).verts.length) := by omega
+      8 * u.L * u.S - (((u.allD.map Cycle.verts).take i).flatten.length + (u.cycleAt i).verts.length) := by wr_omega
   have h3 : qDEF + ((u.allD.map Cycle.edges).take i).flatten.length + (u.cycleAt i).edges.length =
-      qDEF + (((u.allD.map Cycle.edges).take i).flatten.length + (u.cycleAt i).edges.length) := by omega
+      qDEF + (((u.allD.map Cycle.edges).take i).flatten.length + (u.cycleAt i).edges.length) := by wr_omega
   have h4 : 8 * u.L * u.S - ((u.allD.map Cycle.verts).take i).flatten.length - (u.cycleAt i).edges.length =
       8 * u.L * u.S - (((u.allD.map Cycle.edges).take i).flatten.length + (u.cycleAt i).edges.length) := by
-    rw [hDvDeEq]; omega
+    rw [hDvDeEq]; wr_omega
   have h5 : qGF + (u.allGam.take i).flatten.length + (u.gamAt i).length =
-      qGF + ((u.allGam.take i).flatten.length + (u.gamAt i).length) := by omega
+      qGF + ((u.allGam.take i).flatten.length + (u.gamAt i).length) := by wr_omega
   have h6 : 8 * u.L * u.S - (u.allGam.take i).flatten.length - (u.gamAt i).length =
-      8 * u.L * u.S - ((u.allGam.take i).flatten.length + (u.gamAt i).length) := by omega
+      8 * u.L * u.S - ((u.allGam.take i).flatten.length + (u.gamAt i).length) := by wr_omega
   rw [h1, h2, h3, h4, h5, h6]
   ac_rfl
 
@@ -714,20 +714,20 @@ private lemma levelsAccFinal_merge_out (u : LcRunSphereLevelsInput) (pLvlBuf : �
   have hInEL : u.allInE.length = u.L := by simp [LcRunSphereLevelsInput.allInE]
   have hCoreEL : u.allCoreE.length = u.L := by simp [LcRunSphereLevelsInput.allCoreE]
   have hDvs_full : (u.allD.map Cycle.verts).take u.L = u.allD.map Cycle.verts :=
-    List.take_of_length_le (by omega)
+    List.take_of_length_le (by wr_omega)
   have hDes_full : (u.allD.map Cycle.edges).take u.L = u.allD.map Cycle.edges :=
-    List.take_of_length_le (by omega)
-  have hGam_full : u.allGam.take u.L = u.allGam := List.take_of_length_le (by omega)
-  have hInV_full : u.allInV.take u.L = u.allInV := List.take_of_length_le (by omega)
-  have hInE_full : u.allInE.take u.L = u.allInE := List.take_of_length_le (by omega)
-  have hCoreE_full : u.allCoreE.take u.L = u.allCoreE := List.take_of_length_le (by omega)
+    List.take_of_length_le (by wr_omega)
+  have hGam_full : u.allGam.take u.L = u.allGam := List.take_of_length_le (by wr_omega)
+  have hInV_full : u.allInV.take u.L = u.allInV := List.take_of_length_le (by wr_omega)
+  have hInE_full : u.allInE.take u.L = u.allInE := List.take_of_length_le (by wr_omega)
+  have hCoreE_full : u.allCoreE.take u.L = u.allCoreE := List.take_of_length_le (by wr_omega)
   unfold levelsAccNoOffs levelsTopMem lcRunSphereLevelsOut; dsimp only
   rw [list_set3_eq, hDvs_full, hDes_full, hGam_full, hInV_full, hInE_full, hCoreE_full,
-    show u.L + 1 - u.L = 1 by omega, ite_eq_left rfl]
+    show u.L + 1 - u.L = 1 by wr_omega, ite_eq_left rfl]
   rw [show u.L = (u.allD.map Cycle.verts).length from hDvsL.symm, offs_pref_set_final]
-  rw [show (u.allD.map Cycle.verts).length = (u.allD.map Cycle.edges).length by omega,
+  rw [show (u.allD.map Cycle.verts).length = (u.allD.map Cycle.edges).length by wr_omega,
     offs_pref_set_final]
-  rw [show (u.allD.map Cycle.edges).length = u.allGam.length by omega, offs_pref_set_final]
+  rw [show (u.allD.map Cycle.edges).length = u.allGam.length by wr_omega, offs_pref_set_final]
   rw [show u.allGam.length = u.L from hGamL]
   have hEq :
       Assn.list (lcRunLevelsBuildPtrs pLvlBuf u.L u.S u.nG u.mG).pTotals
@@ -801,7 +801,7 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
   dsimp only [lcRunSphereLevelsCost]
   rcases hPre with ⟨hn10, hnGS, hmGS, hSphV, hfOpen, hSphF, hKcS, hVsS, hEsS,
     hFAL, hFABd, hChL, hpPa, hpCe, hpLvl, hAll⟩
-  have hLpos : 0 < u.L := by unfold LcRunSphereLevelsInput.L; omega
+  have hLpos : 0 < u.L := by unfold LcRunSphereLevelsInput.L; wr_omega
   have hLeq : u.L = 3 * u.n + 2 := rfl
   have hw1566 : 1566 < 2 ^ w := by
     have hpPa' := hpPa; dsimp only [lcRunSpherePasteSpace] at hpPa'
@@ -810,9 +810,9 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
   -- Useful length facts on the full lists
   have hDLen : u.allD.length = u.L := by unfold LcRunSphereLevelsInput.allD; simp
   have hGamLen : u.allGam.length = u.L := by unfold LcRunSphereLevelsInput.allGam; simp
-  have hD_get : ∀ i (hi : i < u.L), u.allD[i]'(by omega) = u.cycleAt i := by
+  have hD_get : ∀ i (hi : i < u.L), u.allD[i]'(by wr_omega) = u.cycleAt i := by
     intro i hi; unfold LcRunSphereLevelsInput.allD; simp
-  have hGam_get : ∀ i (hi : i < u.L), u.allGam[i]'(by omega) = u.gamAt i := by
+  have hGam_get : ∀ i (hi : i < u.L), u.allGam[i]'(by wr_omega) = u.gamAt i := by
     intro i hi; unfold LcRunSphereLevelsInput.allGam; simp
   have hD_edg_eq_v : ∀ i (hi : i < u.L), (u.cycleAt i).edges.length = (u.cycleAt i).verts.length := by
     intro i hi
@@ -865,7 +865,7 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
     rw [h8LS]; exact ⟨haDVO, haDEF, haDEO, haGF, haGO, haIV, haIE, haCE, haCVT, haCET⟩
   clear haDVO haDEF haDEO haGF haGO haIV haIE haCE haCVT haCET
   -- Step through prologue register setup (`L`, `pCutOut`..`pCoreETop`, `dvPos`, `dePos`, `gamPos`)
-  sep_step; have hL_eq : L = u.L := by omega
+  sep_step; have hL_eq : L = u.L := by wr_omega
   subst hL_eq
   sep_step; sep_step; sep_step; sep_step
   sep_step; have hpRe' : qRe = pReuseScr := haRe.trans hpReuseScr.symm; rcases hpRe' with rfl; clear haRe hpReuseScr
@@ -916,33 +916,33 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
       levelsAccMem u qDVF qDVO qDEF qDEO qGF qGO qIV qIE qCE i,
       levelsTopMem u qCVT qCET i]⟩)
   · -- Loop body: level `i < u.L`
-    have hi : i < u.L := by omega
+    have hi : i < u.L := by wr_omega
     have hDvsL : dvs.length = u.L := by simp [dvs, hDLen]
     have hDesL : des.length = u.L := by simp [des, hDLen]
-    have hDvs_get : dvs[i]'(by omega) = (u.cycleAt i).verts := by
+    have hDvs_get : dvs[i]'(by wr_omega) = (u.cycleAt i).verts := by
       simp [dvs, hD_get i hi]
-    have hDes_get : des[i]'(by omega) = (u.cycleAt i).edges := by
+    have hDes_get : des[i]'(by wr_omega) = (u.cycleAt i).edges := by
       simp [des, hD_get i hi]
     have hDvs_le : (dvs.take i).flatten.length ≤ i * (8 * u.S) := by
-      refine take_flatten_le dvs (8 * u.S) i (by omega) fun j hj => ?_
-      have hjL : j < u.L := by omega
+      refine take_flatten_le dvs (8 * u.S) i (by wr_omega) fun j hj => ?_
+      have hjL : j < u.L := by wr_omega
       have h1 : dvs[j]'hj = (u.cycleAt j).verts := by simp [dvs, hD_get j hjL]
       rw [h1]; exact (hAll j hjL).2.2.2.2.2.2.2.2.2.2.2.2.1
     have hDes_le : (des.take i).flatten.length ≤ i * (8 * u.S) := by
-      refine take_flatten_le des (8 * u.S) i (by omega) fun j hj => ?_
-      have hjL : j < u.L := by omega
+      refine take_flatten_le des (8 * u.S) i (by wr_omega) fun j hj => ?_
+      have hjL : j < u.L := by wr_omega
       have h1 : des[j]'hj = (u.cycleAt j).edges := by simp [des, hD_get j hjL]
       rw [h1, hD_edg_eq_v j hjL]; exact (hAll j hjL).2.2.2.2.2.2.2.2.2.2.2.2.1
     have hGam_le : (u.allGam.take i).flatten.length ≤ i * (8 * u.S) := by
-      refine take_flatten_le u.allGam (8 * u.S) i (by omega) fun j hj => ?_
-      have hjL : j < u.L := by omega
+      refine take_flatten_le u.allGam (8 * u.S) i (by wr_omega) fun j hj => ?_
+      have hjL : j < u.L := by wr_omega
       rw [hGam_get j hjL]
       exact (hGam_le_D j hjL).trans (hAll j hjL).2.2.2.2.2.2.2.2.2.2.2.2.1
     have hRem8S : i * (8 * u.S) + 8 * u.S ≤ 8 * u.L * u.S := by
       have h1 : (i + 1) * (8 * u.S) ≤ u.L * (8 * u.S) := Nat.mul_le_mul_right _ hi
       have h2 : (i + 1) * (8 * u.S) = i * (8 * u.S) + 8 * u.S := Nat.succ_mul _ _
       have h3 : u.L * (8 * u.S) = 8 * u.L * u.S := by ring
-      omega
+      wr_omega
     have hInV_end : i * u.nG + u.nG ≤ u.L * u.nG := by
       have h1 : (i + 1) * u.nG ≤ u.L * u.nG := Nat.mul_le_mul_right _ hi
       rw [Nat.succ_mul] at h1; exact h1
@@ -959,16 +959,16 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
     have hGamAt_le : (u.gamAt i).length ≤ (u.cycleAt i).verts.length := hGam_le_D i hi
     have hD_e_v : (u.cycleAt i).edges.length = (u.cycleAt i).verts.length := hD_edg_eq_v i hi
     have hDvDeEq : (des.take i).flatten.length = (dvs.take i).flatten.length :=
-      take_flatten_eq_of_len_eq des dvs i (by omega) (by omega) fun j hj => by
-        have hjL : j < u.L := by omega
+      take_flatten_eq_of_len_eq des dvs i (by wr_omega) (by wr_omega) fun j hj => by
+        have hjL : j < u.L := by wr_omega
         simp [des, dvs, hD_get j hjL, hD_edg_eq_v j hjL]
     -- 1. Write `pDVOffs[i]`, `pDEOffs[i]`, `pGamOffs[i]`
     have hDVO_len : (lcOffsPref ((u.allD.map Cycle.verts).take i) ++ List.replicate (u.L + 1 - i) 0).length = u.L + 1 :=
-      offs_pref_len (u.allD.map Cycle.verts) (by omega) hDvsL
+      offs_pref_len (u.allD.map Cycle.verts) (by wr_omega) hDvsL
     have hDEO_len : (lcOffsPref ((u.allD.map Cycle.edges).take i) ++ List.replicate (u.L + 1 - i) 0).length = u.L + 1 :=
-      offs_pref_len (u.allD.map Cycle.edges) (by omega) hDesL
+      offs_pref_len (u.allD.map Cycle.edges) (by wr_omega) hDesL
     have hGO_len : (lcOffsPref (u.allGam.take i) ++ List.replicate (u.L + 1 - i) 0).length = u.L + 1 :=
-      offs_pref_len u.allGam (by omega) hGamLen
+      offs_pref_len u.allGam (by wr_omega) hGamLen
     have hSpOffs := levelsAccMem_split_offs u qDVF qDVO qDEF qDEO qGF qGO qIV qIE qCE i
     dsimp only at hSpOffs
     sep_apply hSpOffs
@@ -1080,9 +1080,9 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
     sep_apply hMrg
     sep_apply levelsTopMem_step u qCVT qCET i
     -- 6. Read `dLen, gLen`, advance `dvPos, dePos, gamPos`
-    have hDV_add_lt : (dvs.take i).flatten.length + (u.cycleAt i).verts.length < 2 ^ w := by omega
-    have hDE_add_lt : (des.take i).flatten.length + (u.cycleAt i).verts.length < 2 ^ w := by omega
-    have hGam_add_lt : (u.allGam.take i).flatten.length + (u.gamAt i).length < 2 ^ w := by omega
+    have hDV_add_lt : (dvs.take i).flatten.length + (u.cycleAt i).verts.length < 2 ^ w := by wr_omega
+    have hDE_add_lt : (des.take i).flatten.length + (u.cycleAt i).verts.length < 2 ^ w := by wr_omega
+    have hGam_add_lt : (u.allGam.take i).flatten.length + (u.gamAt i).length < 2 ^ w := by wr_omega
     clear hs0 hr2K hgi hjA hjB hlsL hSelL hCiS hrXaS hrYaS hrXbS hrYbS
       hCrL hCr26 hRcL hRc2 hpCyl hpCr hpRc hpSel h8n
       hrXaV hrYaV hrXbV hrYbV haxA hayA haxB hayB hSegPre hSegOk hVFL hEFL hDVn hDEm hGamLt
@@ -1099,17 +1099,17 @@ public theorem lcRunSphereLevels_meets {w : ℕ} {p : Program}
     sep_apply hOLNext
     have hDV_step : (dvs.take (i + 1)).flatten.length =
         (dvs.take i).flatten.length + (u.cycleAt i).verts.length := by
-      rw [take_flatten_step dvs (by omega), List.length_append, hDvs_get]
+      rw [take_flatten_step dvs (by wr_omega), List.length_append, hDvs_get]
     have hDE_step : (des.take (i + 1)).flatten.length =
         (des.take i).flatten.length + (u.cycleAt i).verts.length := by
-      rw [take_flatten_step des (by omega), List.length_append, hDes_get, hD_e_v]
+      rw [take_flatten_step des (by wr_omega), List.length_append, hDes_get, hD_e_v]
     have hGam_step : (u.allGam.take (i + 1)).flatten.length =
         (u.allGam.take i).flatten.length + (u.gamAt i).length := by
-      rw [take_flatten_step u.allGam (by omega), List.length_append, hGam_get i hi]
+      rw [take_flatten_step u.allGam (by wr_omega), List.length_append, hGam_get i hi]
     dsimp only [lcRunSphereLvlCutCost, lcRunSphereLvlSegsCost, lcRunSphereLvlTraceCost]
     have hL_step : (u.L - i) * (70000 * u.S + 37900) =
         (u.L - (i + 1)) * (70000 * u.S + 37900) + (70000 * u.S + 37900) := by
-      rw [show u.L - i = (u.L - (i + 1)) + 1 by omega, Nat.succ_mul]
+      rw [show u.L - i = (u.L - (i + 1)) + 1 by wr_omega, Nat.succ_mul]
     sep_step; sep_step; sep_step
   -- Post-loop: `i = u.L`, write final CSR sentinels & totals `[dvPos, dePos, gamPos]`, return 0
   have hDvsL_fin : (u.allD.map Cycle.verts).length = u.L := by simp [hDLen]

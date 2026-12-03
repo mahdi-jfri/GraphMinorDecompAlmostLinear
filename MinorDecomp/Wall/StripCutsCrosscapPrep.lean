@@ -88,9 +88,9 @@ private lemma ccPrep_tx_len_le_encode (P : Transaction) :
     | nil => simp
     | cons Q qs ih =>
       have hQ : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
-      simp only [List.length_cons, List.flatMap_cons, List.length_append]; omega
+      simp only [List.length_cons, List.flatMap_cons, List.length_append]; wr_omega
   simp only [Transaction.encode, List.length_cons]
-  have := haux P.paths; omega
+  have := haux P.paths; wr_omega
 
 private lemma ccPrep_collapse {hp n w rLen : ℕ}
     {mX contacts x0Mark rDst pathLab : List ℕ}
@@ -125,10 +125,10 @@ private lemma ccPrep_collapse {hp n w rLen : ℕ}
         (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le le_rfl h1) h2) le_rfl) h3) le_rfl) h4) h5
     _ = Assn.block hp (flatPrepSpace n w rLen) := by
-      rw [ccPrep_block_merge (by omega), ccPrep_block_merge (by omega), ccPrep_block_merge (by omega),
-        ccPrep_block_merge (by omega), ccPrep_block_merge (by omega), ccPrep_block_merge (by omega),
-        ccPrep_block_merge (by omega)]
-      exact congrArg (Assn.block hp) (by simp only [flatPrepSpace]; omega)
+      rw [ccPrep_block_merge (by wr_omega), ccPrep_block_merge (by wr_omega), ccPrep_block_merge (by wr_omega),
+        ccPrep_block_merge (by wr_omega), ccPrep_block_merge (by wr_omega), ccPrep_block_merge (by wr_omega),
+        ccPrep_block_merge (by wr_omega)]
+      exact congrArg (Assn.block hp) (by simp only [flatPrepSpace]; wr_omega)
 
 /-- The **existing** `flatPrepareInnerLabels` Word-RAM procedure also meets
 `ccStripPrepareInnerLabelsSpec` for crosscap transactions without modification. -/
@@ -148,12 +148,12 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       flatPrepCost x.S.graph.n x.X.length (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length) := by
   sep_enter ⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩ with
     hS hC hw3 htxfit hxfit hr0fit hlabfit hhpfit hw1
-  set r0 : Fin s := ⟨0, hs⟩
-  set rLen := (C r0).verts.length
-  set n := S.graph.n
+  wr_set r0 : Fin s := ⟨0, hs⟩
+  wr_set rLen := (C r0).verts.length
+  wr_set n := S.graph.n
   let pw := P.paths.length
-  set Qtx : Transaction := ⟨List.ofFn D.pO⟩
-  set target := (D.ringCyc r0).verts.rotate (D.rot r0)
+  wr_set Qtx : Transaction := ⟨List.ofFn D.pO⟩
+  wr_set target := (D.ringCyc r0).verts.rotate (D.rot r0)
   have hQtx_len : Qtx.paths.length = pw := by simp [Qtx, pw]
   have hQtx_enc : Qtx.encode.length = P.encode.length := by
     have hmarksX_len : (markSlicePrefix X (List.replicate n 0) 0 X.length).length = n := by
@@ -163,7 +163,7 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     have h1 := congrArg List.length heq
     rw [← h1]
     simp only [Transaction.encode, List.length_cons, flatOrientedPaths_encode_length]
-  have hPenc_pos : 0 < P.encode.length := by have := ccPrep_tx_len_le_encode P; omega
+  have hPenc_pos : 0 < P.encode.length := by have := ccPrep_tx_len_le_encode P; wr_omega
   have htx0 : P.encode[0]'hPenc_pos = pw := rfl
   have hX_lt : ∀ v ∈ X, v < n := fun v hv => hS.2.2 v (isSegmentList_subset hC.2.2.1 v hv)
   have hr0_lt : ∀ v ∈ (C r0).verts, v < n := fun v hv => (hN.grounded r0).1.2.2.2.2.1 v hv
@@ -172,7 +172,7 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     exact ⟨hQp.1.1, hQp.1.2.2.2.1 _ (ccPrep_path_first_mem' hQp.1.1)⟩
   have hsp_eq : flatPrepSpace n pw rLen =
       4 + (n + (4 * pw + (3 + (n + (rLen + (rLen + n)))))) := by
-    simp only [flatPrepSpace]; omega
+    simp only [flatPrepSpace]; wr_omega
   have hhpfit' : hp_1 + (4 + (n + (4 * pw + (3 + (n + (rLen + (rLen + n))))))) < 2 ^ w :=
     hsp_eq ▸ hhpfit
   sep_apply (congrArg (Assn.free hp_1) hsp_eq)
@@ -188,15 +188,15 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
   sep_apply ccPrep_free_le_block (hp_1 + 4 + n + 4 * pw) 3
   sep_step
   rw [htx0] at hw_1; subst hw_1
-  have hpw4 : pw + pw + pw + pw < 2 ^ w := by dsimp only [pw, flatPrepSpace] at *; omega
+  have hpw4 : pw + pw + pw + pw < 2 ^ w := by dsimp only [pw, flatPrepSpace] at *; wr_omega
   sep_step
-  have hw4_eq : w4 = 4 * pw := by omega
+  have hw4_eq : w4 = 4 * pw := by wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   have hmX_free : Assn.free (hp_1 + 4) n = Assn.list (hp_1 + 4) (List.replicate n 0) := rfl
   sep_apply hmX_free
   sep_step from (List.replicate n 0, X)
   simp only [List.length_replicate]
-  set marksX := markSlicePrefix X (List.replicate n 0) 0 X.length
+  wr_set marksX := markSlicePrefix X (List.replicate n 0) 0 X.length
   have hmarksX_len : marksX.length = n := by simp [marksX, length_markSlicePrefix]
   have hP_verts' : ∀ Q ∈ P.paths, Q.verts ≠ [] ∧ Q.first < marksX.length := fun Q hQ => by
     rw [hmarksX_len]; exact hP_verts Q hQ
@@ -216,16 +216,16 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     dsimp only
     simp only [Qtx, List.getElem_ofFn, CrosscapOrthTransData.ccStripContactBounds, hiw, ↓reduceDIte]
     have hord := D.hxy_ord ⟨i, hiw⟩ r0
-    refine ⟨by omega, by omega, by omega, by omega,
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega,
       fun v hv => hmarksX_len ▸ (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv, ?_⟩
     intro j hj
-    rw [List.getD_eq_getElem _ _ hj, D.hxy_mem_C ⟨i, hiw⟩ r0 j hj]; omega
+    rw [List.getD_eq_getElem _ _ hj, D.hxy_mem_C ⟨i, hiw⟩ r0 j hj]; wr_omega
   have hr0_lt' : ∀ v ∈ (C r0).verts, v < marksX.length := fun v hv => hmarksX_len.symm ▸ hr0_lt v hv
   sep_step from (Qtx, (C r0).verts, marksX, D.ccStripContactBounds r0)
-  set marksR0 := markSlicePrefix (C r0).verts (List.replicate marksX.length 0) 0 (C r0).verts.length
+  wr_set marksR0 := markSlicePrefix (C r0).verts (List.replicate marksX.length 0) 0 (C r0).verts.length
   have hmarksR0_len : marksR0.length = n := by simp [marksR0, length_markSlicePrefix, hmarksX_len]
   have hx0_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3) n = Assn.list x0Mark (List.replicate n 0) := by
-    rw [show x0Mark = hp_1 + 4 + n + 4 * pw + 3 by omega]; rfl
+    rw [show x0Mark = hp_1 + 4 + n + 4 * pw + 3 by wr_omega]; rfl
   sep_apply hx0_free
   have hwit_bounds : ∀ i < 3,
       let Q := Qtx.paths.getD i ⟨[], []⟩
@@ -233,35 +233,35 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       (D.ccStripContactBounds r0 i).2.1 ≤ Q.verts.length ∧
       ∀ v ∈ Q.verts, v < (List.replicate n 0).length := by
     intro i hi3
-    have hiw : i < P.paths.length := by omega
+    have hiw : i < P.paths.length := by wr_omega
     have hget : Qtx.paths.getD i ⟨[], []⟩ = D.pO ⟨i, hiw⟩ := by
       rw [List.getD_eq_getElem _ _ (by simp [Qtx, hiw])]; simp [Qtx]
     dsimp only; rw [hget]
     simp only [CrosscapOrthTransData.ccStripContactBounds, hiw, ↓reduceDIte, List.length_replicate]
     have ho := D.hxy_ord ⟨i, hiw⟩ r0
-    exact ⟨by omega, by omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
+    exact ⟨by wr_omega, by wr_omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
   sep_step from (Qtx, List.replicate n 0, D.ccStripContactBounds r0)
-  have hQ0 : Qtx.paths.getD 0 ⟨[], []⟩ = D.pO ⟨0, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
-  have hQ1 : Qtx.paths.getD 1 ⟨[], []⟩ = D.pO ⟨1, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
-  have hQ2 : Qtx.paths.getD 2 ⟨[], []⟩ = D.pO ⟨2, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
+  have hQ0 : Qtx.paths.getD 0 ⟨[], []⟩ = D.pO ⟨0, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
+  have hQ1 : Qtx.paths.getD 1 ⟨[], []⟩ = D.pO ⟨1, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
+  have hQ2 : Qtx.paths.getD 2 ⟨[], []⟩ = D.pO ⟨2, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
   have hb0 : D.ccStripContactBounds r0 0 =
-      (D.xLo ⟨0, by omega⟩ r0, D.xHi ⟨0, by omega⟩ r0 + 1, D.yLo ⟨0, by omega⟩ r0, D.yHi ⟨0, by omega⟩ r0 + 1) := by
-    simp [CrosscapOrthTransData.ccStripContactBounds, show 0 < P.paths.length by omega]
+      (D.xLo ⟨0, by wr_omega⟩ r0, D.xHi ⟨0, by wr_omega⟩ r0 + 1, D.yLo ⟨0, by wr_omega⟩ r0, D.yHi ⟨0, by wr_omega⟩ r0 + 1) := by
+    simp [CrosscapOrthTransData.ccStripContactBounds, show 0 < P.paths.length by wr_omega]
   have hb1 : D.ccStripContactBounds r0 1 =
-      (D.xLo ⟨1, by omega⟩ r0, D.xHi ⟨1, by omega⟩ r0 + 1, D.yLo ⟨1, by omega⟩ r0, D.yHi ⟨1, by omega⟩ r0 + 1) := by
-    simp [CrosscapOrthTransData.ccStripContactBounds, show 1 < P.paths.length by omega]
+      (D.xLo ⟨1, by wr_omega⟩ r0, D.xHi ⟨1, by wr_omega⟩ r0 + 1, D.yLo ⟨1, by wr_omega⟩ r0, D.yHi ⟨1, by wr_omega⟩ r0 + 1) := by
+    simp [CrosscapOrthTransData.ccStripContactBounds, show 1 < P.paths.length by wr_omega]
   have hb2 : D.ccStripContactBounds r0 2 =
-      (D.xLo ⟨2, by omega⟩ r0, D.xHi ⟨2, by omega⟩ r0 + 1, D.yLo ⟨2, by omega⟩ r0, D.yHi ⟨2, by omega⟩ r0 + 1) := by
-    simp [CrosscapOrthTransData.ccStripContactBounds, show 2 < P.paths.length by omega]
+      (D.xLo ⟨2, by wr_omega⟩ r0, D.xHi ⟨2, by wr_omega⟩ r0 + 1, D.yLo ⟨2, by wr_omega⟩ r0, D.yHi ⟨2, by wr_omega⟩ r0 + 1) := by
+    simp [CrosscapOrthTransData.ccStripContactBounds, show 2 < P.paths.length by wr_omega]
   simp only [hQ0, hQ1, hQ2, hb0, hb1, hb2, List.length_replicate]
-  set v0w := (D.pO ⟨0, by omega⟩).verts.getD (D.xLo ⟨0, by omega⟩ r0) 0
-  set v1w := (D.pO ⟨1, by omega⟩).verts.getD (D.xLo ⟨1, by omega⟩ r0) 0
-  set v2w := (D.pO ⟨2, by omega⟩).verts.getD (D.xLo ⟨2, by omega⟩ r0) 0
-  set x0M := flatLabelSlicePrefix (D.pO ⟨0, by omega⟩).verts (List.replicate n 0)
-    (D.xLo ⟨0, by omega⟩ r0) 1 (D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0)
+  wr_set v0w := (D.pO ⟨0, by wr_omega⟩).verts.getD (D.xLo ⟨0, by wr_omega⟩ r0) 0
+  wr_set v1w := (D.pO ⟨1, by wr_omega⟩).verts.getD (D.xLo ⟨1, by wr_omega⟩ r0) 0
+  wr_set v2w := (D.pO ⟨2, by wr_omega⟩).verts.getD (D.xLo ⟨2, by wr_omega⟩ r0) 0
+  wr_set x0M := flatLabelSlicePrefix (D.pO ⟨0, by wr_omega⟩).verts (List.replicate n 0)
+    (D.xLo ⟨0, by wr_omega⟩ r0) 1 (D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0)
   have hwout_list : Assn.list (contacts + w4) [v0w, v1w, v2w] =
       (contacts + w4 ↦ v0w) * (contacts + w4 + 1 ↦ v1w) * (contacts + w4 + 2 ↦ v2w) := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc]
@@ -272,13 +272,13 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       Assn.block (contacts + w4) 3 := by
     calc _ ≤ Assn.block (contacts + w4) 1 * Assn.block (contacts + w4 + 1) 1 * Assn.block (contacts + w4 + 2) 1 :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (ccPrep_pt_le_block _ _) (ccPrep_pt_le_block _ _)) (ccPrep_pt_le_block _ _)
-      _ = Assn.block (contacts + w4) 3 := by rw [ccPrep_block_merge rfl, ccPrep_block_merge (by omega)]
+      _ = Assn.block (contacts + w4) 3 := by rw [ccPrep_block_merge rfl, ccPrep_block_merge (by wr_omega)]
   sep_apply hwout_blk
   have hrTmp_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n) rLen =
       Assn.list (x0Mark + n) (List.replicate rLen 0) := by
-    rw [show x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n by omega]; rfl
+    rw [show x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n by wr_omega]; rfl
   have hrDst_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n + rLen) rLen = Assn.list rDst (List.replicate rLen 0) := by
-    rw [show rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen by omega]; rfl
+    rw [show rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen by wr_omega]; rfl
   sep_apply hrTmp_free
   sep_apply hrDst_free
   obtain ⟨htL3, hrot⟩ := ccPrep_ring0_rot_or_rev_aligned D hw3
@@ -286,7 +286,7 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
   sep_step from ((C r0).verts, target, v0w, v1w, v2w, x0M, List.replicate rLen 0, List.replicate rLen 0)
   have hpL_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen) n =
       Assn.list (rDst + rLen) (List.replicate n 0) := by
-    rw [show rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen by omega]; rfl
+    rw [show rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen by wr_omega]; rfl
   have hlab_free : Assn.free labOut n = Assn.list labOut (List.replicate n 0) := rfl
   sep_apply hpL_free
   sep_apply hlab_free
@@ -303,7 +303,7 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     have hiw : i < P.paths.length := by simpa only [Qtx, List.length_ofFn] using hi
     simp only [Qtx, List.getElem_ofFn, CrosscapOrthTransData.ccStripContactBounds, hiw, ↓reduceDIte, List.length_replicate]
     have ho := D.hxy_ord ⟨i, hiw⟩ r0
-    exact ⟨by omega, by omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
+    exact ⟨by wr_omega, by wr_omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
   sep_step from (Qtx, target, List.replicate n 0, List.replicate n 0, D.ccStripContactBounds r0)
   have hinner_eq : flatLabelTransactionPrefix Qtx (List.replicate (List.replicate n 0).length 0)
       (D.ccStripContactBounds r0) Qtx.paths.length = D.ccStripInnerPathLabels := by
@@ -334,19 +334,19 @@ theorem ccStripPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       Assn.list (rDst + rLen) (flatLabelTransactionPrefix Qtx (List.replicate (List.replicate n 0).length 0)
         (D.ccStripContactBounds r0) Qtx.paths.length) ≤
       Assn.block hp_1 (flatPrepSpace n pw rLen) := by
-    have he4 : contacts + w4 = hp_1 + 4 + n + 4 * pw := by omega
-    have he3 : contacts = hp_1 + 4 + n := by omega
-    have he6 : x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n := by omega
-    have he5 : x0Mark = hp_1 + 4 + n + 4 * pw + 3 := by omega
-    have he8 : rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen := by omega
-    have he7 : rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen := by omega
+    have he4 : contacts + w4 = hp_1 + 4 + n + 4 * pw := by wr_omega
+    have he3 : contacts = hp_1 + 4 + n := by wr_omega
+    have he6 : x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n := by wr_omega
+    have he5 : x0Mark = hp_1 + 4 + n + 4 * pw + 3 := by wr_omega
+    have he8 : rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen := by wr_omega
+    have he7 : rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen := by wr_omega
     rw [he4, he3, he6, he5, he8, he7]
     exact hcol_ws
   sep_apply hws'
   sep_run
   dsimp only [flatPrepCost, rLen, n, pw]
   rw [hmarksX_len, hQtx_enc, htarget_len, List.length_replicate]
-  omega
+  wr_omega
 
 end
 

@@ -134,22 +134,22 @@ theorem scMain_meets {w : ℕ} {p : Program} {f bfsP loopP : ℕ}
   have hqlen : q.length = S.capN := by assumption
   have hnc : n ≤ S.capN := by assumption
   have htop : S.IsTopOrder (q.take n) := by assumption
-  have hnE := htop.n_eq (by omega)
+  have hnE := htop.n_eq (by wr_omega)
   have hcard := hV.card_active_le
   have hsum := dwSum_le_dwTotal hVA (hH.adh hV) htop
   have hP := hH.pre htop
-  have hC : DwCtx w k S (q.take n) M := hcap.ctx (by omega)
-  have htl : (q.take n).length = n := by rw [List.length_take]; omega
-  have hAr1 := hAr.of_q (q' := q.take n) (by rw [htl, hq0]; omega)
+  have hC : DwCtx w k S (q.take n) M := hcap.ctx (by wr_omega)
+  have htl : (q.take n).length = n := by rw [List.length_take]; wr_omega
+  have hAr1 := hAr.of_q (q' := q.take n) (by rw [htl, hq0]; wr_omega)
   sep_apply (bfsAssn_unfold L S)
   sep_apply (sbdEdgeAssn_unfold L S).symm
   sep_apply (sbdNodeAssn_unfold L S).symm
   sep_apply (sbdAssn_unfold L S).symm
-  sep_apply (list_split qP (xs := q) (h := n) (by omega))
+  sep_apply (list_split qP (xs := q) (h := n) (by wr_omega))
   sep_step from (⟨G, L, k, S, q.take n, M, b, R, B, A0, F, T, stk, o, nodeOut, vOut, bdOut,
     gBdOut, tc, mapOut⟩ : DwLoopIn)
   have hRes2 : DwRes L w S M S' :=
-    (‹DwRes L w S (dwSum S k (List.take n q)) S'›).mono (by omega)
+    (‹DwRes L w S (dwSum S k (List.take n q)) S'›).mono (by wr_omega)
   sep_apply (list_join qP (xs := q.take n) (ys := q.drop n) htl)
   sep_run
 

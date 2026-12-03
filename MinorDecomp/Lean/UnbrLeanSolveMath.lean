@@ -54,7 +54,7 @@ lemma mem_sorted_treeEdges (D : TreeDecomp) (n : ℕ) {e : ℕ × ℕ} :
   · rintro ⟨a, -, b, ⟨hb, hab, hd⟩, rfl⟩
     exact ⟨hab, hb, hd⟩
   · rintro ⟨hab, hb, hd⟩
-    exact ⟨e.1, by omega, e.2, ⟨hb, hab, hd⟩, rfl⟩
+    exact ⟨e.1, by wr_omega, e.2, ⟨hb, hab, hd⟩, rfl⟩
 
 lemma tdist_eq_one_iff (D : TreeDecomp) (a b : Fin D.k) :
     D.tdist a b = 1 ↔ D.tree.Adj a b := by
@@ -72,7 +72,7 @@ lemma sorted_adj_iff (D : TreeDecomp) (n : ℕ) (a b : Fin (D.sorted n).k) :
   · rintro ⟨-, e, ⟨he1, he2, hd⟩, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
     · rw [← h1, ← h2]; exact hd
     · have hsym : D.tdist e.2 e.1 = 1 := by
-        rw [D.tdist_fin ⟨e.2, he2⟩ ⟨e.1, by omega⟩, SimpleGraph.dist_comm, ← D.tdist_fin]
+        rw [D.tdist_fin ⟨e.2, he2⟩ ⟨e.1, by wr_omega⟩, SimpleGraph.dist_comm, ← D.tdist_fin]
         exact hd
       rw [← h1, ← h2]; exact hsym
   · intro hd
@@ -80,7 +80,7 @@ lemma sorted_adj_iff (D : TreeDecomp) (n : ℕ) (a b : Fin (D.sorted n).k) :
       intro h
       have : D.tdist a.1 b.1 = 0 := by
         rw [h, D.tdist_fin ⟨b.1, hb⟩ ⟨b.1, hb⟩]; exact SimpleGraph.dist_self
-      omega
+      wr_omega
     refine ⟨fun h => hne (congrArg Fin.val h), ?_⟩
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · exact ⟨(a.1, b.1), ⟨hlt, hb, hd⟩, Or.inl ⟨rfl, rfl⟩⟩
@@ -95,7 +95,7 @@ theorem sorted_isLean {G : Graph} {h : ℕ} (hD : D.IsLean G h) : (D.sorted G.n)
   refine isLean_of_equiv hD (fun e he => ?_) ?_ (finCongr hk) (fun i => ?_) (fun i j => ?_)
   · rw [mem_sorted_treeEdges] at he
     rw [sorted_k]
-    exact ⟨by omega, he.2.1, by omega⟩
+    exact ⟨by wr_omega, he.2.1, by wr_omega⟩
   · -- the pairs are increasing, so equal unordered pairs are equal pairs
     have hinj : ∀ e₁ ∈ (D.sorted G.n).treeEdges, ∀ e₂ ∈ (D.sorted G.n).treeEdges,
         s(e₁.1, e₁.2) = s(e₂.1, e₂.2) → e₁ = e₂ := by
@@ -103,7 +103,7 @@ theorem sorted_isLean {G : Graph} {h : ℕ} (hD : D.IsLean G h) : (D.sorted G.n)
       rw [mem_sorted_treeEdges] at h₁ h₂
       rcases Sym2.eq_iff.mp h with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Prod.ext h1 h2
-      · omega
+      · wr_omega
     refine List.Nodup.map_on hinj ?_
     simp only [sorted]
     refine List.nodup_flatMap.mpr ⟨fun a _ => ?_, ?_⟩

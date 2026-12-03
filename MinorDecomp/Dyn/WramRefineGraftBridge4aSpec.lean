@@ -97,7 +97,7 @@ private lemma refGraft_phase4a_hnode_kept {m ms capIn capX : ℕ}
   let D := AT.toRootedTD
   let KeptT := { x : Fin m // ∃ b ∈ blockages G VG D Tpref X, AT.tree.Ancestor b x }
   have hgetD_0_eq : ∀ (L : List ℕ) (i : ℕ), L.length = localCap → i < localCap → L.getD i 0 = L.getD i localCap :=
-    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hny : nid' y = nid x.1 := hnid'_inr y x hy
   have hbag_y : D'_td.bag y = AT.bag x.1 := by dsimp only [D'_td, rootedTDTransport]; rw [hy]; exact out3b.hbag_kept x
   have hL_eq : g2.leftList.getD (nid' y) cap = g0.leftList.getD (nid x.1) cap := by rw [hny]; exact hret_x.2.2.1.trans hg1_x.2.1
@@ -109,8 +109,8 @@ private lemma refGraft_phase4a_hnode_kept {m ms capIn capX : ℕ}
       have hbx := x.2.choose_spec
       have heq := refGraft_blockages_eq_of_common_desc hpref hne hbx.1 hcB
         (AT.tree.ancestor_trans hbx.2 (AT.tree.ancestor_of_parent hchp)) (AT.tree.ancestor_refl ch)
-      subst heq; have := AT.tree.depth_le_of_ancestor hbx.2; have := AT.tree.depth_eq_succ_of_parent hchp; omega
-    set chz : KeptT := ⟨ch, x.2.choose, x.2.choose_spec.1,
+      subst heq; have := AT.tree.depth_le_of_ancestor hbx.2; have := AT.tree.depth_eq_succ_of_parent hchp; wr_omega
+    wr_set chz : KeptT := ⟨ch, x.2.choose, x.2.choose_spec.1,
       AT.tree.ancestor_trans x.2.choose_spec.2 (AT.tree.ancestor_of_parent hchp)⟩
     obtain ⟨q, hqp, hparq⟩ := out3b.hpar_kept_nonblk chz hch_not_blk
     have hqx : q = x := Subtype.ext (Option.some.inj (hqp.symm.trans hchp))
@@ -130,9 +130,9 @@ private lemma refGraft_phase4a_hnode_kept {m ms capIn capX : ℕ}
     · have hmem : nid x.1 ∈ blkL.take nBlk := (hblkL_mem (nid x.1)).mpr ⟨x.1, hxb, rfl⟩
       rw [List.mem_iff_getElem] at hmem; obtain ⟨bIdx, hbIdx, hbEq⟩ := hmem
       rw [List.length_take] at hbIdx
-      have hbIdx_lt : bIdx < nBlk := by omega
+      have hbIdx_lt : bIdx < nBlk := by wr_omega
       have hbEq' : blkL.getD bIdx 0 = nid x.1 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; rwa [List.getElem_take] at hbEq
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; rwa [List.getElem_take] at hbEq
       obtain ⟨p, hp_loc, hp_td⟩ := out3b.hpar_blk bIdx hbIdx_lt x.1 hbEq' hxb
       have hx_eq : x = ⟨x.1, x.1, hxb, AT.tree.ancestor_refl x.1⟩ := rfl
       have hpy : D'_td.tree.parent y = some (eLoc.symm (Sum.inl p)) := by
@@ -142,7 +142,7 @@ private lemma refGraft_phase4a_hnode_kept {m ms capIn capX : ℕ}
       rw [hblkT_get bIdx hbIdx_lt, hbEq'] at hp2_b
       dsimp only
       rw [hp2_b, happNewPar_def, List.getD_eq_getElem _ _ (by simp [hbIdx_lt]), List.getElem_map, List.getElem_range,
-        hgetD_0_eq _ (S_base + bIdx) out3b.hpar_len (by omega), hp_loc, hnid'_inl _ p (eLoc.apply_symm_apply _)]
+        hgetD_0_eq _ (S_base + bIdx) out3b.hpar_len (by wr_omega), hp_loc, hnid'_inl _ p (eLoc.apply_symm_apply _)]
     · obtain ⟨q, hqp, hparq⟩ := out3b.hpar_kept_nonblk x hxb
       have hpy : D'_td.tree.parent y = some (eLoc.symm (Sum.inr q)) := by
         change (out3b.D_loc.tree.parent (eLoc y)).map eLoc.symm = _; rw [hy, hparq]; rfl
@@ -172,8 +172,8 @@ private lemma refGraft_phase4a_hnode_kept {m ms capIn capX : ℕ}
         rw [List.mem_iff_getElem] at hmem; obtain ⟨bIdx, hbIdx, hbEq⟩ := hmem
         rw [List.length_take] at hbIdx
         have hbEq' : blkL.getD bIdx 0 = nid z.1 := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; rwa [List.getElem_take] at hbEq
-        obtain ⟨p, _, hp_td⟩ := out3b.hpar_blk bIdx (by omega) z.1 hbEq' hzb
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; rwa [List.getElem_take] at hbEq
+        obtain ⟨p, _, hp_td⟩ := out3b.hpar_blk bIdx (by wr_omega) z.1 hbEq' hzb
         have hz_eq : z = ⟨z.1, z.1, hzb, AT.tree.ancestor_refl z.1⟩ := rfl
         rw [hz_eq, hp_td] at hcp_loc; cases hcp_loc
       · obtain ⟨q, hqp, hparq⟩ := out3b.hpar_kept_nonblk z hzb
@@ -259,15 +259,15 @@ private lemma refGraft_phase4a_free_spec {m m' cap nFree kNew nTot nBlk : ℕ}
       have hmem : nid x ∈ expOrd.take nTot := (hexp_mem _).mpr ⟨x, hxE, rfl⟩
       obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hmem; rw [List.length_take] at hi
       have hget' : expOrd.getD i 0 = nid x := by
-        rw [List.getD_eq_getElem _ _ (by omega), ← hget, List.getElem_take]
-      have hr := hret_in i (by omega); rw [hget'] at hr; exact hr
+        rw [List.getD_eq_getElem _ _ (by wr_omega), ← hget, List.getElem_take]
+      have hr := hret_in i (by wr_omega); rw [hget'] at hr; exact hr
     · rw [hfree_split, List.mem_append] at hfree
       rcases hfree with hs1 | hs2
       · have hmem : s ∈ free0.take nFree := by rw [hfree_split]; exact List.mem_append_left _ hs1
         have hnot_exp : ∀ i < nTot, expOrd.getD i 0 ≠ s := fun i hi heq => by
           have hm : expOrd.getD i 0 ∈ expOrd.take nTot := by
-            rw [List.getD_eq_getElem _ _ (by omega)]
-            have : expOrd[i]'(by omega) = (expOrd.take nTot)[i]'(by rw [List.length_take]; omega) := by
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]
+            have : expOrd[i]'(by wr_omega) = (expOrd.take nTot)[i]'(by rw [List.length_take]; wr_omega) := by
               rw [List.getElem_take]
             rw [this]; exact List.getElem_mem _
           obtain ⟨x, _, hx⟩ := (hexp_mem _).mp hm
@@ -357,7 +357,7 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
     hact_bagL, hact_edgesL, -, -, -, hact_freeL, hact_nid_inj, hact_nid_lt, -, hact_node, -,
     hact_free_nd, hact_free_sub, hact_free_part, hact_ret⟩ := hactive
   have hm_eq : m = mLive := by rw [Fintype.card_fin] at hact_mLive; exact hact_mLive.symm
-  have hnFree_le_cap : nFree ≤ cap := by omega
+  have hnFree_le_cap : nFree ≤ cap := by wr_omega
   have hfree0_len : free0.length = cap := hact_freeL
   let KeptT := { x : Fin m // ∃ b ∈ blockages G VG D Tpref X, AT.tree.Ancestor b x }
   have hkept_iff : ∀ x : Fin m, (∃ b ∈ blockages G VG D Tpref X, AT.tree.Ancestor b x) ↔
@@ -383,12 +383,12 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
         ext s; rw [List.mem_toFinset, Finset.mem_image, p1.hexp_mem]
       rw [← List.toFinset_card_of_nodup p1.hexp_nd, htoF,
         Finset.card_image_of_injective _ hact_nid_inj, p1.hnTot]
-    rw [List.length_take] at hcard; omega
+    rw [List.length_take] at hcard; wr_omega
   have hexp_lt_cap : ∀ i < nTot, p1.expOrd.getD i 0 < cap := by
     intro i hi
     have hmem : p1.expOrd.getD i 0 ∈ p1.expOrd.take nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have : p1.expOrd[i]'(by omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have : p1.expOrd[i]'(by wr_omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨x, _, hx⟩ := (p1.hexp_mem _).mp hmem
@@ -396,8 +396,8 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
   have hblk_of_idx : ∀ bIdx < nBlk, ∃ b ∈ blockages G VG D Tpref X, blkL.getD bIdx 0 = nid b := by
     intro bIdx hbIdx
     have hmem : blkL.getD bIdx 0 ∈ blkL.take nBlk := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have : blkL[bIdx]'(by omega) = (blkL.take nBlk)[bIdx]'(by rw [List.length_take]; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have : blkL[bIdx]'(by wr_omega) = (blkL.take nBlk)[bIdx]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨b, hb, hbn⟩ := (hblkL_mem _).mp hmem
@@ -405,10 +405,10 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
   have hblk_lt_cap : ∀ i < nBlk, blkL.getD i 0 < cap := fun i hi => by
     obtain ⟨b, _, hb⟩ := hblk_of_idx i hi; exact hb ▸ hact_nid_lt b
   have halloc_len : allocIds.length = kNew := by
-    dsimp only [allocIds]; rw [List.length_take, List.length_drop, hfree0_len]; omega
+    dsimp only [allocIds]; rw [List.length_take, List.length_drop, hfree0_len]; wr_omega
   have hfree_split : free0.take nFree = free0.take (nFree - kNew) ++ allocIds := by
     dsimp only [allocIds]
-    have h1 : nFree = (nFree - kNew) + kNew := by omega
+    have h1 : nFree = (nFree - kNew) + kNew := by wr_omega
     conv_lhs => rw [h1, List.take_add]
   have halloc_nd : allocIds.Nodup := (List.nodup_append.mp (hfree_split ▸ hact_free_nd)).2.1
   have hfree_disj_alloc : ∀ s ∈ free0.take (nFree - kNew), s ∉ allocIds := fun s hs1 hs2 =>
@@ -429,13 +429,13 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
       rw [List.getD_eq_getElem _ _ (by rw [halloc_len]; exact hi)]; exact List.getElem_mem _
     exact (hact_free_sub _ (halloc_sub_free _ hmem)).2 x heq.symm
   have hgetD_0_eq : ∀ (L : List ℕ) (i : ℕ), L.length = localCap → i < localCap → L.getD i 0 = L.getD i localCap :=
-    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hremap_valid : ∀ i < kNew,
       (let x := out3b.locPar.getD i 0; x = localCap ∨ x < kNew ∨ (S_base ≤ x ∧ x - S_base < blkL.length)) ∧
       (let x := out3b.locLeft.getD i 0; x = localCap ∨ x < kNew ∨ (S_base ≤ x ∧ x - S_base < blkL.length)) ∧
       (let x := out3b.locRight.getD i 0; x = localCap ∨ x < kNew ∨ (S_base ≤ x ∧ x - S_base < blkL.length)) := by
     intro i hi
-    have hi_loc : i < localCap := by have := out3b.hkNew_le; omega
+    have hi_loc : i < localCap := by have := out3b.hkNew_le; wr_omega
     have hch := out3b.hch_new ⟨i, hi⟩
     refine ⟨?_, ?_, ?_⟩
     · rw [hgetD_0_eq _ i out3b.hpar_len hi_loc]
@@ -448,21 +448,21 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
       · exact Or.inl h1
       · rcases hch.2.2.2.1 _ h1 (Or.inl rfl) with ⟨v, hv, _⟩ | ⟨bIdx, hbIdx, _, _, hEq, _, _⟩
         · exact Or.inr (Or.inl (hv ▸ v.2))
-        · exact Or.inr (Or.inr (by dsimp only at hEq; rw [hEq]; exact ⟨by omega, by omega⟩))
+        · exact Or.inr (Or.inr (by dsimp only at hEq; rw [hEq]; exact ⟨by wr_omega, by wr_omega⟩))
     · rw [hgetD_0_eq _ i out3b.hright_len hi_loc]
       rcases Nat.eq_or_lt_of_le hch.2.1 with h1 | h1
       · exact Or.inl h1
       · rcases hch.2.2.2.1 _ h1 (Or.inr rfl) with ⟨v, hv, _⟩ | ⟨bIdx, hbIdx, _, _, hEq, _, _⟩
         · exact Or.inr (Or.inl (hv ▸ v.2))
-        · exact Or.inr (Or.inr (by dsimp only at hEq; rw [hEq]; exact ⟨by omega, by omega⟩))
+        · exact Or.inr (Or.inr (by dsimp only at hEq; rw [hEq]; exact ⟨by wr_omega, by wr_omega⟩))
   have happ_valid : ∀ bIdx < nBlk, out3b.locPar.getD (S_base + bIdx) 0 < kNew := by
     intro bIdx hbIdx
     obtain ⟨b, hbB, hbEq⟩ := hblk_of_idx bIdx hbIdx
     obtain ⟨p, hp, _⟩ := out3b.hpar_blk bIdx hbIdx b hbEq hbB
-    rw [hgetD_0_eq _ (S_base + bIdx) out3b.hpar_len (by omega), hp]; exact p.2
+    rw [hgetD_0_eq _ (S_base + bIdx) out3b.hpar_len (by wr_omega), hp]; exact p.2
   have hnBag_len : nBag.length = kNew * B := by
     dsimp only [nBag]; rw [List.length_take, out3b.hbag_len]
-    exact Nat.min_eq_left (Nat.mul_le_mul_right B (le_trans out3b.hkNew_le (by omega)))
+    exact Nat.min_eq_left (Nat.mul_le_mul_right B (le_trans out3b.hkNew_le (by wr_omega)))
   have hnEdg_len : nEdges0.length = kNew * (B * B) := List.length_replicate
   have hg1_lens :=
     installNodesModel_lengths (nPar := nPar) (nLeft := nLeft) (nRight := nRight) (nBL := nBL)
@@ -546,8 +546,8 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
   have hnot_exp_of_new : ∀ u : Fin kNew, ∀ i < nTot, p1.expOrd.getD i 0 ≠ allocIds.getD u.1 0 := by
     intro u i hi heq
     have hmem : p1.expOrd.getD i 0 ∈ p1.expOrd.take nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have : p1.expOrd[i]'(by omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have : p1.expOrd[i]'(by wr_omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨x, _, hx⟩ := (p1.hexp_mem _).mp hmem
@@ -555,8 +555,8 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
   have hnot_exp_of_kept : ∀ x : KeptT, ∀ i < nTot, p1.expOrd.getD i 0 ≠ nid x.1 := by
     intro x i hi heq
     have hmem : p1.expOrd.getD i 0 ∈ p1.expOrd.take nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have : p1.expOrd[i]'(by omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have : p1.expOrd[i]'(by wr_omega) = (p1.expOrd.take nTot)[i]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨x', hx'E, hx'⟩ := (p1.hexp_mem _).mp hmem
@@ -579,20 +579,20 @@ public lemma refGraft_phase4a_spec {m ms capIn capX : ℕ}
     have hp := hpar2_out _ hs (hnot_blk_of_new u)
     have hi := hg1_in u.1 u.2
     have hnBL_get : nBL.getD u.1 0 = out3b.locBL.getD u.1 0 := by
-      have hu_loc : u.1 < out3b.locBL.length := by rw [out3b.hbl_len]; have := out3b.hkNew_le; omega
+      have hu_loc : u.1 < out3b.locBL.length := by rw [out3b.hbl_len]; have := out3b.hkNew_le; wr_omega
       dsimp only [nBL]
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; omega), List.getElem_take,
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; wr_omega), List.getElem_take,
         ← List.getD_eq_getElem _ _ hu_loc]
     have hnBag_row : flatRow nBag B u.1 = flatRow out3b.locBag B u.1 := by
       dsimp only [nBag, flatRow]; rw [List.drop_take, List.take_take]
       have h1 : (u.1 + 1) * B ≤ kNew * B := Nat.mul_le_mul_right _ u.2
-      rw [Nat.add_mul, Nat.one_mul] at h1; rw [Nat.min_eq_left (by omega)]
+      rw [Nat.add_mul, Nat.one_mul] at h1; rw [Nat.min_eq_left (by wr_omega)]
     have hnEdg_row : flatRow nEdges0 (B * B) u.1 = List.replicate (B * B) 0 := by
       dsimp only [nEdges0, flatRow]; rw [List.drop_replicate, List.take_replicate]
       have hmin' : min (B * B) (kNew * (B * B) - u.1 * (B * B)) = B * B := by
         apply Nat.min_eq_left
         have h1 : (u.1 + 1) * (B * B) ≤ kNew * (B * B) := Nat.mul_le_mul_right _ u.2
-        rw [Nat.add_mul, Nat.one_mul] at h1; omega
+        rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
       rw [hmin']
     exact ⟨hr.2.1.trans (hp.trans hi.1), hr.2.2.1.trans hi.2.1, hr.2.2.2.trans hi.2.2.1,
       hr.1.trans (hi.2.2.2.1.trans hnBL_get), hi.2.2.2.2.1.trans hnBag_row, hi.2.2.2.2.2.trans hnEdg_row⟩

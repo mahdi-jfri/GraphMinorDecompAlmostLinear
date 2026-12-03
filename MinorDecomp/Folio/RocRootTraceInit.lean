@@ -50,7 +50,7 @@ private lemma rt_free39_chunks (p : ℕ) :
   have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
     rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
   have hf2 : Assn.free (p + 37) 2 = Assn.list (p + 37) [0, 0] := rfl
-  rw [show (39 : ℕ) = 18 + (13 + (4 + (1 + (1 + 2)))) by omega,
+  rw [show (39 : ℕ) = 18 + (13 + (4 + (1 + (1 + 2)))) by wr_omega,
     Assn.free_add' p 18 _, Assn.free_add' (p + 18) 13 _,
     Assn.free_add' (p + 18 + 13) 4 _, Assn.free_add' (p + 18 + 13 + 4) 1 _,
     Assn.free_add' (p + 18 + 13 + 4 + 1) 1 2, hf1, hf1]
@@ -165,7 +165,7 @@ private theorem rocInitTraceCtx_collapse
   let mCap := bCap * bCap
   let incLen := n + 1 + (m + m) + (m + m)
   have hhp1_le_hp2 : inp.hp1 ≤ inp.hp2 := by
-    rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
+    rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
   have hcore_re :
       Assn.list renv.descPtrsA inp.st.descPtrs *
       Assn.adj inp.out.chOff inp.out.chVal k (childrenFun inp.out.par inp.out.r.1 k) *
@@ -261,19 +261,19 @@ private theorem rocInitTraceCtx_collapse
         have hba : ∀ {a b n k : ℕ}, a + n = b →
             Assn.block a n * Assn.block b k = Assn.block a (n + k) := by
           intro a b n k h; subst h; exact (Assn.block_add a n k).symm
-        have hhpC_le : inp.hpCore ≤ endHp := by omega
-        rw [hba (by omega), hba (by omega), hba (by omega), hba (by omega), hba (by omega),
-          hba (by omega), hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d]; omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d, k]; omega)]
-        congr 1; dsimp only [outPtr, rocTraceOutPtr, endHp, incLen, bCap, mCap, n, m, a, d, k]; omega
+        have hhpC_le : inp.hpCore ≤ endHp := by wr_omega
+        rw [hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega),
+          hba (by wr_omega), hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d]; wr_omega),
+          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d, k]; wr_omega)]
+        congr 1; dsimp only [outPtr, rocTraceOutPtr, endHp, incLen, bCap, mCap, n, m, a, d, k]; wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
@@ -308,11 +308,11 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
   have hkept_le : keptCnt ≤ rocRowCountBound a d := by
     dsimp only [keptCnt]; rw [hVr]; exact rt_root_kept_count_le inp.hG inp.hXnd inp.out inp.hinv inp.hfl0
   have hent_mono : entryMax ≤ rocMaxWitEntryLen inp.G.size a d := by
-    unfold entryMax rocMaxWitEntryLen Graph.size; omega
+    unfold entryMax rocMaxWitEntryLen Graph.size; wr_omega
   have hmul_le : keptCnt * (entryMax + oneLift) ≤
       rocRowCountBound a d * (oneLift + 300 * rocMaxWitEntryLen inp.G.size a d +
         800 * inp.G.size + 800 * (a + d) + 2000) :=
-    Nat.mul_le_mul hkept_le (by omega)
+    Nat.mul_le_mul hkept_le (by wr_omega)
   have hmul_dist : keptCnt * (entryMax + oneLift) = keptCnt * entryMax + keptCnt * oneLift :=
     Nat.mul_add keptCnt entryMax oneLift
   have htotal_space :
@@ -323,11 +323,11 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
     dsimp only [a, d] at h4m
     unfold traceBud rocRootTraceBud
     dsimp only [oneLift, bCap, mCap, k, a, d] at hmul_le hmul_dist hk_le ⊢
-    omega
+    wr_omega
   have hliftStart_bnd : liftStart + keptCnt * oneLift + inp.r ≤ endHp + traceBud + inp.r := by
-    dsimp only [liftStart, outPtr, rocTraceOutPtr, bCap, mCap, k] at htotal_space ⊢; omega
+    dsimp only [liftStart, outPtr, rocTraceOutPtr, bCap, mCap, k] at htotal_space ⊢; wr_omega
   have hhp1_le_hp2 : inp.hp1 ≤ inp.hp2 := by
-    rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
+    rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
   have hlastTbl := rocModelRoot_lastTbl_eq inp.out inp.hinv inp.hfl0
   obtain ⟨coreRest, hcoreFac⟩ := rocPostCoreAssn_model_eq inp.hG inp.hXnd inp.out inp.hinv inp.hfl0
   obtain ⟨cfgRest, hcfgFac⟩ := rt_rocCfgAssn_factor eBound (inp.hpCore + 2) 1 inp.h a d
@@ -348,10 +348,10 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         bdRest * coreRest) := by
     rw [hcoreFac, hcfgFac, hbdFac, ← hVr, rocTopOp_eq]
     unfold rocPrepHdr0 rocPrepHdr1 rocPrepHdr2
-    rw [show inp.hpCore + 2 + 2 = inp.hpCore + 4 by omega,
-        show inp.hpCore + 2 + 3 = inp.hpCore + 5 by omega,
-        show inp.hpCore + 2 + 4 = inp.hpCore + 6 by omega,
-        show inp.hpCore + 2 + 7 = inp.hpCore + 9 by omega]
+    rw [show inp.hpCore + 2 + 2 = inp.hpCore + 4 by wr_omega,
+        show inp.hpCore + 2 + 3 = inp.hpCore + 5 by wr_omega,
+        show inp.hpCore + 2 + 4 = inp.hpCore + 6 by wr_omega,
+        show inp.hpCore + 2 + 7 = inp.hpCore + 9 by wr_omega]
     dsimp only [a, d, d', eMax, n, m, k]; ac_rfl
   let incLen := n + 1 + (m + m) + (m + m)
   let scrLen := 4 * n + 3 * bCap + mCap + 2 * k
@@ -380,7 +380,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         Assn.free endHp (usedLen + inp.r) *
         Assn.free (endHp + (usedLen + inp.r)) (traceBud - usedLen) := by
       rw [show traceBud + inp.r = (usedLen + inp.r) + (traceBud - usedLen) by
-        dsimp only [usedLen, incLen, scrLen]; omega, Assn.free_add']
+        dsimp only [usedLen, incLen, scrLen]; wr_omega, Assn.free_add']
     rw [hsp1]
     refine Assn.mul_le_mul_of_le ?_ (Assn.noDebt_free _ _)
     apply le_of_eq
@@ -408,14 +408,14 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
       simp only [mul_assoc]
     rw [show usedLen + inp.r = 39 + (incLen + (n + (n + (n + (n + (bCap + (bCap + (bCap +
         (mCap + (k + (k + (1 + (1 + (keptCnt * entryMax + (keptCnt * oneLift + inp.r))))))))))))))) by
-      dsimp only [usedLen, incLen, scrLen]; omega]
+      dsimp only [usedLen, incLen, scrLen]; wr_omega]
     rw [Assn.free_add' endHp 39 _, hsp_tail (endHp + 39) incLen n n n n bCap bCap bCap mCap k k 1 1
         (keptCnt * entryMax) (keptCnt * oneLift + inp.r)]
     rw [rt_free39_chunks endHp, hf1, hf1, rocTopOp_eq]
     have h1 : endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k + k = outPtr := by
-      dsimp only [outPtr, rocTraceOutPtr, incLen, bCap, mCap, k]; omega
+      dsimp only [outPtr, rocTraceOutPtr, incLen, bCap, mCap, k]; wr_omega
     have h2 : outPtr + 2 + keptCnt * entryMax = liftStart := rfl
-    rw [h1, show outPtr + 1 + 1 = outPtr + 2 by omega, h2]
+    rw [h1, show outPtr + 1 + 1 = outPtr + 2 by wr_omega, h2]
     dsimp only [tailRest]
     simp only [mul_assoc]
     congr 1; congr 1; congr 1; congr 1; congr 1
@@ -446,7 +446,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
   sep_step -- descPtrsA
   sep_step -- rTblPtr
   have hrTbl_eq : rTblPtr = (inp.st.recs inp.out.r.1).tblPtr := by
-    have hsub : descPtrsA + k + 1 - (inp.hp2 + n + k + k) = 1 := by omega
+    have hsub : descPtrsA + k + 1 - (inp.hp2 + n + k + k) = 1 := by wr_omega
     rw [hrTblPtr]; simp [hsub, hlastTbl.1]
   subst descPtrsA hrTbl_eq
   let hdrFrame : Assn :=
@@ -477,13 +477,13 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         bdRest * coreRest) = rocTopOp hdrFrame := (rocTopOp_eq _).symm
   sep_apply hhdrFr_eq
   have hg2 : inp.gPtr + 1 + 1 < 2 ^ w := by
-    have hge := graph_encode_length inp.G; omega
+    have hge := graph_encode_length inp.G; wr_omega
   have hinc_endW : endHp + 39 + inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m) < 2 ^ w := by
-    dsimp only [endHp, n, m, a, d, traceBud] at htotal_space hbudW ⊢; omega
+    dsimp only [endHp, n, m, a, d, traceBud] at htotal_space hbudW ⊢; wr_omega
   have hdW : d + 1 < 2 ^ w := by
-    dsimp only [d, traceBud, rocRootTraceBud] at hbudW ⊢; omega
+    dsimp only [d, traceBud, rocRootTraceBud] at hbudW ⊢; wr_omega
   have hw1 : 1 < 2 ^ w := by
-    dsimp only [traceBud, rocRootTraceBud] at hbudW ⊢; omega
+    dsimp only [traceBud, rocRootTraceBud] at hbudW ⊢; wr_omega
   have hG : inp.G.IsValid := inp.hG
   clear hcore_un hfree_trim hhdrFr_eq hinc hmul_le hmul_dist
   sep_step from inp.G -- incEnd := incP(gPtr, endHp + 39)
@@ -498,7 +498,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
       exact (hroot_fol.1 e.1 hmem).1.2.1
     have htbl_end_lt : (inp.st.recs inp.out.r.1).tblPtr + (encodeFolioTable Vr.tbl).length < 2 ^ w := by
       have h1 := rt_root_tbl_end_le_curHp inp.hG inp.hXnd inp.out inp.hinv inp.hfl0
-      rw [← hVr] at h1; dsimp only [endHp] at *; omega
+      rw [← hVr] at h1; dsimp only [endHp] at *; wr_omega
     let renv := rocMakeRootEnv C_lift inp hk_le hb_le
     let tailInp : RocInitTailInput :=
       ⟨Vr.tbl, endHp, a, d, d', eMax, inp.gPtr, inp.hp2 + n + k, inp.out.chOff, inp.out.chVal,
@@ -508,11 +508,11 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         have hGsz : inp.G.size = n + m := rfl
         unfold entryMax rocMaxWitEntryLen
         dsimp only [rocRootTraceBud] at hbudW
-        dsimp only [n, m, a, d] at hGsz hbudW ⊢; omega
+        dsimp only [n, m, a, d] at hGsz hbudW ⊢; wr_omega
       dsimp only [RocInitTailPre, tailInp, renv, rocMakeRootEnv]
-      refine ⟨hlab_vr, htbl_end_lt, by dsimp only [endHp, n, m] at hinc_endW ⊢; omega,
+      refine ⟨hlab_vr, htbl_end_lt, by dsimp only [endHp, n, m] at hinc_endW ⊢; wr_omega,
         by dsimp only [outPtr, rocTraceOutPtr, liftStart, bCap, mCap, k, n, m, a, d, keptCnt,
-          entryMax, endHp, traceBud] at hliftStart_bnd hbudW ⊢; omega, hentW, hdW, hw1⟩
+          entryMax, endHp, traceBud] at hliftStart_bnd hbudW ⊢; wr_omega, hentW, hdW, hw1⟩
     sep_step from tailInp -- outPtr := tailP(...)
     · have houtPtr_reg : outPtr_1 = outPtr := by
         have h : outPtr_1 = tailInp.incEnd + tailInp.n + tailInp.n + tailInp.n + tailInp.n +
@@ -520,7 +520,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
             (tailInp.a + tailInp.d) * (tailInp.a + tailInp.d) + tailInp.k + tailInp.k := by
           assumption
         dsimp only [tailInp, renv, rocMakeRootEnv, outPtr, rocTraceOutPtr, bCap, mCap, k, n, m, a, d] at h ⊢
-        omega
+        wr_omega
       subst houtPtr_reg
       let sc : RocRootScratch :=
         ⟨List.replicate n 0, List.replicate n 0, List.replicate n 0, List.replicate n 0,
@@ -542,26 +542,26 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
       have hWB : RocRootWordBounds w renv := by
         have htr_lt : endHp + traceBud + inp.r < 2 ^ w := hbudW
         have houtPtr_lt : outPtr < 2 ^ w := by
-          dsimp only [liftStart] at hliftStart_bnd; omega
+          dsimp only [liftStart] at hliftStart_bnd; wr_omega
         have hhp2_lt : inp.hp2 < 2 ^ w := by
-          dsimp only [endHp] at htr_lt; omega
+          dsimp only [endHp] at htr_lt; wr_omega
         have hch_off : inp.out.chOff + inp.out.D.k + 1 ≤ inp.hp2 := by
-          rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
+          rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
         have hch_val : inp.out.chVal + start (childrenFun inp.out.par inp.out.r.1 inp.out.D.k) inp.out.D.k ≤ inp.hp2 := by
           rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
           have hsum := sum_childrenFun_length_le inp.out
           have hstart_eq : start (childrenFun inp.out.par inp.out.r.1 inp.out.D.k) inp.out.D.k =
               ((List.range inp.out.D.k).map fun u => (childrenFun inp.out.par inp.out.r.1 inp.out.D.k u).length).sum := rfl
           have hk_pos : 0 < inp.out.D.k := Fin.pos inp.out.r
-          omega
+          wr_omega
         have hdp_lt : RocAllBagDescWordBounds w inp.out inp.st := by
           refine ⟨?_, ?_, ?_, ?_⟩
-          · rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
-          · omega
-          · dsimp only [endHp] at htr_lt; omega
+          · rcases inp.out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
+          · wr_omega
+          · dsimp only [endHp] at htr_lt; wr_omega
           · intro u hu
             have h1 := rt_descPtr_add13_le_curHp inp.out inp.hinv inp.hfl0 hu
-            dsimp only [endHp] at *; omega
+            dsimp only [endHp] at *; wr_omega
         have htblW : (inp.st.recs inp.out.r.1).tblPtr + (inp.st.recs inp.out.r.1).tbl.length < 2 ^ w := by
           rw [← show encodeFolioTable Vr.tbl = (inp.st.recs inp.out.r.1).tbl by
             rw [hVr]; exact rocModelBagView_tbl_encode inp.hG inp.hXnd inp.out inp.hinv
@@ -572,27 +572,27 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         have htrace_ge : 4 * (n + m) + 4 * bCap + 10 ≤ traceBud := by
           have hGsz : inp.G.size = n + m := rfl
           unfold traceBud rocRootTraceBud
-          dsimp only [bCap, a, d] at ⊢; omega
-        refine ⟨hgW, by dsimp only [renv, rocMakeRootEnv, endHp] at htr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv]; omega,
-          by dsimp only [renv, rocMakeRootEnv]; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp, traceBud] at htr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, endHp] at htrace_ge htr_lt ⊢; omega,
-          by dsimp only [renv, rocMakeRootEnv, bCap, a, d, endHp] at htrace_ge htr_lt ⊢; omega,
+          dsimp only [bCap, a, d] at ⊢; wr_omega
+        refine ⟨hgW, by dsimp only [renv, rocMakeRootEnv, endHp] at htr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv]; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv]; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, endHp, traceBud] at htr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, n, m, endHp] at htrace_ge htr_lt ⊢; wr_omega,
+          by dsimp only [renv, rocMakeRootEnv, bCap, a, d, endHp] at htrace_ge htr_lt ⊢; wr_omega,
           htblW, hdp_lt, hw1⟩
       have hcollapse : ∀ (sc1 : RocRootScratch) (rtL : List ℕ),
           RocRootScratchValid n a d k sc1 → rtL.length = 4 →
@@ -616,7 +616,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
           Assn.free liftStart (keptCnt * oneLift + inp.r) := by
         rw [rocTopOp_eq]
         have hbrE : endHp + 39 + incLen = renv.brIdA := by
-          dsimp only [renv, rocMakeRootEnv, incLen, endHp, n, m]; omega
+          dsimp only [renv, rocMakeRootEnv, incLen, endHp, n, m]; wr_omega
         dsimp only [tailRest]
         rw [hbrE]
         change Assn.list renv.bfsMeta sc.om *
@@ -781,6 +781,6 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
       rw [mul_comm ($ _)]
       exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl))
         (Assn.credits_le_gc (by
-          unfold rocInitTraceCtxCost Wram.incBuildCost rocInitTraceCtxTailCost; omega))
+          unfold rocInitTraceCtxCost Wram.incBuildCost rocInitTraceCtxTailCost; wr_omega))
 
 end MinorDecomp

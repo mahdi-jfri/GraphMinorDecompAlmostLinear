@@ -47,9 +47,9 @@ def splitLinFactorOf (σ Q : List ℕ → ℕ) (target : List ℕ) : ℕ :=
 theorem lemma71LinFactor_mono_a {a₁ a₂ b w σ : ℕ} (h : a₁ ≤ a₂) :
     lemma71LinFactor a₁ b w σ ≤ lemma71LinFactor a₂ b w σ := by
   unfold lemma71LinFactor
-  have h1 : (a₁ + 3 * b) * w ≤ (a₂ + 3 * b) * w := Nat.mul_le_mul_right w (by omega)
-  have h2 : (a₁ + 1) * w ≤ (a₂ + 1) * w := Nat.mul_le_mul_right w (by omega)
-  omega
+  have h1 : (a₁ + 3 * b) * w ≤ (a₂ + 3 * b) * w := Nat.mul_le_mul_right w (by wr_omega)
+  have h2 : (a₁ + 1) * w ≤ (a₂ + 1) * w := Nat.mul_le_mul_right w (by wr_omega)
+  wr_omega
 
 theorem computable_splitLinFactorOf {σ Q : List ℕ → ℕ} (hσ : Computable σ) (hQ : Computable Q) :
     Computable (splitLinFactorOf σ Q) := by
@@ -90,8 +90,8 @@ lemma sh_getD_set {l : List ℕ} {i j v : ℕ} (hi : i < l.length) :
     by_cases hji : j = i
     · subst hji; simp
     · have hne : i ≠ j := Ne.symm hji; simp [hji, hne]
-  · have hne : j ≠ i := by omega
-    rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · have hne : j ≠ i := by wr_omega
+    rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
     simp [hne]
 
 lemma sh_block_split (a k m : ℕ) :
@@ -124,11 +124,11 @@ lemma sh_incAssn_le_block (a : ℕ) {G : Graph} (hG : G.IsValid) :
   have h1 := Assn.list_le_block (a := a) (length_offsets G.n (incNbrList G))
   have h2 : Assn.list (a + G.n + 1) (targets G.n (incNbrList G)) ≤
       Assn.block (a + (G.n + 1)) (G.m + G.m) := by
-    rw [show a + (G.n + 1) = a + G.n + 1 by omega]
+    rw [show a + (G.n + 1) = a + G.n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hG])
   have h3 : Assn.list (a + G.n + 1 + (G.m + G.m)) (targets G.n (incEidList G)) ≤
       Assn.block (a + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by omega]
+    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   have h12 := le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (sh_block_add_eq rfl))
   exact le_trans (Assn.mul_le_mul_of_le h12 h3) (le_of_eq (sh_block_add_eq rfl))
@@ -192,12 +192,12 @@ theorem splitComputeHR_meets {w : ℕ} {p : Program} {f forcingP : ℕ}
     Meets w p f ((splitComputeHRSpec w).withCost fun (_s, q) _ =>
       1000 * (splitA q * splitA q) + 220) := by
   sep_enter ⟨s, q⟩ with hs hq hRFit houtFit
-  set G := splitG q
-  set A0 := splitA q
-  set ASq := A0 * A0
-  set Bpl := planarForcingBound ASq
-  set HVal := splitH s q
-  set RVal := splitR s q
+  wr_set G := splitG q
+  wr_set A0 := splitA q
+  wr_set ASq := A0 * A0
+  wr_set Bpl := planarForcingBound ASq
+  wr_set HVal := splitH s q
+  wr_set RVal := splitR s q
   have hch := split_param_chain hs hq
   change 0 < ASq ∧ 15 * ASq < 2 ^ (15 * ASq) ∧ 2 ^ (15 * ASq) ≤ Bpl ∧
     G < A0 ∧ A0 < ASq ∧ 15 * ASq < Bpl ∧ Bpl < HVal ∧ HVal < RVal ∧ RVal < splitBeta s q ∧
@@ -205,17 +205,17 @@ theorem splitComputeHR_meets {w : ℕ} {p : Program} {f forcingP : ℕ}
   have h6144_lt : 6144 < 2 ^ w := by
     have : 6144 ≤ A0 := by
       unfold A0 splitA
-      have : 1 ≤ G ^ 4 := Nat.one_le_pow 4 G (by omega)
-      nlinarith
-    omega
+      have : 1 ≤ G ^ 4 := Nat.one_le_pow 4 G (by wr_omega)
+      wr_nlinarith
+    wr_omega
   have h30bpl_le : 30 * Bpl + 3 ≤ HVal := le_max_right _ _
-  have hg4_le_A0 : G ^ 4 ≤ A0 := by unfold A0 splitA; change G ^ 4 ≤ 6144 * G ^ 4; omega
+  have hg4_le_A0 : G ^ 4 ≤ A0 := by unfold A0 splitA; change G ^ 4 ≤ 6144 * G ^ 4; wr_omega
   have hg2_fit : G * G < 2 ^ w := by
     have h1 : G * G ≤ G ^ 4 := by
       have h4 : G ^ 4 = (G * G) * (G * G) := by ring
-      have hpos : 1 ≤ G * G := by nlinarith
-      nlinarith
-    omega
+      have hpos : 1 ≤ G * G := by wr_nlinarith
+      wr_nlinarith
+    wr_omega
   have hg4_eq : (G * G) * (G * G) = G ^ 4 := by ring
   sep_apply sh_block_split outHR 1 1
   sep_apply sh_list_of_block outHR 1
@@ -224,25 +224,25 @@ theorem splitComputeHR_meets {w : ℕ} {p : Program} {f forcingP : ℕ}
   sep_apply sh_list_of_block (outHR + 1) 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z1, rfl⟩
   sep_apply Assn.list_singleton (outHR + 1) z1
-  have hg_eq : q + q = G := by unfold G splitG; omega
+  have hg_eq : q + q = G := by unfold G splitG; wr_omega
   sep_step; rw [hg_eq]
   sep_step
-  have hg4_fit : (G * G) * (G * G) < 2 ^ w := by rw [hg4_eq]; omega
+  have hg4_fit : (G * G) * (G * G) < 2 ^ w := by rw [hg4_eq]; wr_omega
   sep_step; rw [hg4_eq] at hg4; subst hg4
   have ha0_eq : 6144 * G ^ 4 = A0 := rfl
   sep_step; rw [ha0_eq] at ha0; subst ha0
   sep_step
   sep_step from ASq
-  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; omega
-  have hr1_fit : s + s + s + 4 < 2 ^ w := by omega
+  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; wr_omega
+  have hr1_fit : s + s + s + 4 < 2 ^ w := by wr_omega
   sep_step; rw [hr1_eq] at hr1; subst hr1
   sep_step; subst hr2
   sep_step
   sep_step
   have hh_eq : 30 * Bpl + 3 = HVal := by
-    unfold HVal splitH; dsimp only [Bpl, ASq, A0, G] at hcond ⊢; omega
+    unfold HVal splitH; dsimp only [Bpl, ASq, A0, G] at hcond ⊢; wr_omega
   rw [hh_eq] at hhVal; subst hhVal
-  have hr_eq : HVal + HVal + HVal = RVal := by unfold RVal splitR; omega
+  have hr_eq : HVal + HVal + HVal = RVal := by unfold RVal splitR; wr_omega
   sep_step; rw [hr_eq] at hrVal; subst hrVal
   sep_run
 
@@ -265,7 +265,7 @@ theorem splitResult_zero {H J : Graph} {X weights : List ℕ} {R β : ℕ}
     SplitResult H J X weights R β [] [] none := by
   have hX0 : X.toFinset = ∅ := by
     rw [hJ0, Finset.range_zero, Finset.subset_empty] at hXsub; exact hXsub
-  refine ⟨List.nodup_nil, by simp, fun v hv => by omega, by simp, fun _ h => by simp at h,
+  refine ⟨List.nodup_nil, by simp, fun v hv => by wr_omega, by simp, fun _ h => by simp at h,
     fun u v => ?_, by simp [hX0]⟩
   constructor
   · intro hadj
@@ -292,7 +292,7 @@ theorem splitZeroCase_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitZeroCase) :
     Meets w p f ((splitZeroCaseSpec w).withCost fun _ _ => 60) := by
   sep_enter ⟨H, J, X, weights, R, β, bud, r⟩ with hJ0 hXsub h5 hfit
-  have hsp : bud + r = 5 + (r + (bud - 5)) := by omega
+  have hsp : bud + r = 5 + (r + (bud - 5)) := by wr_omega
   rw [hsp]
   sep_apply Assn.free_add h 5 (r + (bud - 5))
   have h5l : Assn.list h (List.replicate 5 0) =
@@ -309,9 +309,9 @@ theorem splitZeroCase_meets {w : ℕ} {p : Program} {f : ℕ}
   have hres := splitResult_zero (H := H) (weights := weights) (R := R) (β := β) hJ0 hXsub
   rw [show (3 : ℕ) = (splitWords [] [] none).length by rw [hout]; rfl]
   sep_run
-  rw [show (splitWords [] [] none).length = 3 by rw [hout]; rfl, show h + 5 - (h + 2 + 3) = 0 by omega,
+  rw [show (splitWords [] [] none).length = 3 by rw [hout]; rfl, show h + 5 - (h + 2 + 3) = 0 by wr_omega,
     Assn.block_zero, Assn.block_zero, one_mul, one_mul]
-  exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) (sh_free_le_gc _ _))
+  exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) (sh_free_le_gc _ _))
     (by rw [Assn.gc_mul_gc])
 
 /-! ## 5. `splitSmallBag`: small centroid bag branch (`|B| ≤ R`) -/
@@ -457,18 +457,18 @@ private lemma splitSmallBag_emit {w : ℕ} {p : Program} {copyP : ℕ}
           Assn.list outPtr' out * Assn.block (outPtr' + out.length) (outCap - out.length) *
           Assn.block h' sp * Assn.tank (h' + sp) s.r) := by
   intro n0 m0 degB0 mCap0 spTB outCap sp
-  have hw1 : 1 < 2 ^ w := by omega
-  set out := splitWords s.B F_graph.edges none
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set out := splitWords s.B F_graph.edges none
   have hout_len : out.length = 3 + s.B.length + F_graph.m + F_graph.m := by
     unfold out splitWords encList encPairs
-    simp [Graph.m, List.length_flatMap]; omega
+    simp [Graph.m, List.length_flatMap]; wr_omega
   have hout_le_cap : out.length ≤ outCap := by
-    unfold outCap splitSmallBagOutCap; dsimp only [n0, m0] at *; omega
+    unfold outCap splitSmallBagOutCap; dsimp only [n0, m0] at *; wr_omega
   have hout_fit_out : outPtr + out.length < 2 ^ w := by
-    dsimp only [outCap, n0, m0] at houtFit hout_le_cap; omega
+    dsimp only [outCap, n0, m0] at houtFit hout_le_cap; wr_omega
   have hout_sp : Assn.block outPtr outCap =
       Assn.block outPtr (1 + (s.B.length + ((1 + F_graph.m + F_graph.m) + (1 + (outCap - out.length))))) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hout_sp
   sep_apply sh_block_split outPtr 1 (s.B.length + ((1 + F_graph.m + F_graph.m) + (1 + (outCap - out.length))))
   sep_apply sh_block_split (outPtr + 1) s.B.length ((1 + F_graph.m + F_graph.m) + (1 + (outCap - out.length)))
@@ -485,10 +485,10 @@ private lemma splitSmallBag_emit {w : ℕ} {p : Program} {copyP : ℕ}
   have hep_eq : (h + n0 + 1 ↦ F_graph.m) * Assn.list (h + n0 + 2) (edgeCells F_graph.edges) =
       Assn.list (h + n0 + 1) (encPairs F_graph.edges) := by
     have h1 : encPairs F_graph.edges = F_graph.m :: edgeCells F_graph.edges := rfl
-    rw [h1, Assn.list_cons, show h + n0 + 1 + 1 = h + n0 + 2 by omega]
+    rw [h1, Assn.list_cons, show h + n0 + 1 + 1 = h + n0 + 2 by wr_omega]
   sep_apply hep_eq
   have hep_len : (encPairs F_graph.edges).length = 1 + F_graph.m + F_graph.m := by
-    rw [encPairs_length]; unfold Graph.m; omega
+    rw [encPairs_length]; unfold Graph.m; wr_omega
   sep_apply sh_list_of_block (outPtr + 1 + s.B.length) (1 + F_graph.m + F_graph.m)
   have hdstE : l_1.length = 1 + F_graph.m + F_graph.m := by assumption
   rw [← hep_len]
@@ -507,12 +507,12 @@ private lemma splitSmallBag_emit {w : ℕ} {p : Program} {copyP : ℕ}
       Assn.list outPtr out := by
     have h1 : (outPtr ↦ s.B.length) * Assn.list (outPtr + 1) s.B = Assn.list outPtr (encList s.B) := by
       simp [encList, Assn.list_cons]
-    have h2 : (encList s.B).length = 1 + s.B.length := by simp [encList]; omega
+    have h2 : (encList s.B).length = 1 + s.B.length := by simp [encList]; wr_omega
     unfold out splitWords
     simp only [Assn.list_append, List.length_append, h2, hep_len, Assn.list_cons, Assn.list_nil, mul_one]
-    rw [← h1, show outPtr + (1 + s.B.length) = outPtr + 1 + s.B.length by omega,
+    rw [← h1, show outPtr + (1 + s.B.length) = outPtr + 1 + s.B.length by wr_omega,
       show outPtr + (1 + s.B.length + (1 + F_graph.m + F_graph.m)) =
-        outPtr + 1 + s.B.length + (1 + F_graph.m + F_graph.m) by omega]
+        outPtr + 1 + s.B.length + (1 + F_graph.m + F_graph.m) by wr_omega]
   sep_apply hout_join
   sep_apply Assn.list_le_block (a := h) hmarkP_len
   sep_apply Assn.list_le_block (a := h + n0) (graph_encode_length F_graph)
@@ -523,16 +523,16 @@ private lemma splitSmallBag_emit {w : ℕ} {p : Program} {copyP : ℕ}
       Assn.block (h + (n0 + (2 + 2 * mCap0))) spTB = Assn.block h sp := by
     have hFl : F_graph.encode.length = 2 + 2 * F_graph.m := graph_encode_length F_graph
     have hFm' : F_graph.m ≤ mCap0 := by dsimp only [mCap0, degB0, m0]; exact hFm_le
-    rw [sh_block_add_eq (by omega), sh_block_add_eq (by rw [hFl]; omega),
-      sh_block_add_eq (by rw [hFl]; omega)]
-    congr 1; unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB] at hFm' ⊢; rw [hFl]; omega
+    rw [sh_block_add_eq (by wr_omega), sh_block_add_eq (by rw [hFl]; wr_omega),
+      sh_block_add_eq (by rw [hFl]; wr_omega)]
+    congr 1; unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB] at hFm' ⊢; rw [hFl]; wr_omega
   sep_apply hmerge_sp
-  have htail_a : outPtr + 1 + s.B.length + (1 + F_graph.m + F_graph.m) + 1 = outPtr + out.length := by omega
+  have htail_a : outPtr + 1 + s.B.length + (1 + F_graph.m + F_graph.m) + 1 = outPtr + out.length := by wr_omega
   have htk_a : h + (n0 + (2 + 2 * mCap0)) + spTB = h + sp := by
-    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; omega
+    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; wr_omega
   rw [htail_a, htk_a]
   have hret_fit : 3 + s.B.length + F_graph.m + F_graph.m < 2 ^ w := by
-    dsimp only [outCap, n0, m0] at houtFit hout_le_cap; omega
+    dsimp only [outCap, n0, m0] at houtFit hout_le_cap; wr_omega
   sep_step -- ret
   exact hout_len.symm
 
@@ -610,13 +610,13 @@ private lemma splitSmallBag_torso {w : ℕ} {p : Program} {buildTorsoP copyP Ktb
         ≤ (s.B.toFinset ∪ s.X.toFinset).card := Finset.card_le_card hsub
       _ ≤ s.B.toFinset.card + s.X.toFinset.card := Finset.card_union_le _ _
       _ ≤ s.B.length + s.X.length := Nat.add_le_add (List.toFinset_card_le _) (List.toFinset_card_le _)
-      _ ≤ degB0 := by dsimp [degB0]; omega
+      _ ≤ degB0 := by dsimp [degB0]; wr_omega
   have hsp_eq : sp + s.r = (n0 + (2 + 2 * mCap0)) + (spTB + s.r) := by
-    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; omega
+    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; wr_omega
   have htb_outF : h + n0 + (2 + 2 * torsoCandCap s.J.m degB0 s.X.length) < 2 ^ w := by
-    dsimp only [n0, m0, mCap0, sp] at hspFit hsp_eq ⊢; omega
+    dsimp only [n0, m0, mCap0, sp] at hspFit hsp_eq ⊢; wr_omega
   have htb_workF : h + (n0 + (2 + 2 * mCap0)) + torsoBuildSpace s.J.n s.J.m degB0 s.X.length + s.r < 2 ^ w := by
-    dsimp only [n0, m0, spTB, sp] at hspFit hsp_eq ⊢; omega
+    dsimp only [n0, m0, spTB, sp] at hspFit hsp_eq ⊢; wr_omega
   sep_step from (⟨s.J, s.B.toFinset ∪ s.X.toFinset, markP, s.X, degB0, s.r⟩ : TorsoBuildInput)
     with hFm_le hFsimp hFn hFnd hFll hFadj
   have hsmall_card : (s.D_lean.bag s.t₀).card ≤ R0 := by
@@ -630,25 +630,25 @@ private lemma splitSmallBag_torso {w : ℕ} {p : Program} {buildTorsoP copyP Ktb
   have hFm_b : F_graph.m ≤ 2 * ((degB0 + 1) * (s.J.size + 1)) + s.X.length * s.X.length := by
     have hmc : torsoCandCap s.J.m degB0 s.X.length = m0 + degB0 * (m0 + m0) + s.X.length * s.X.length := rfl
     have h1 : degB0 * (m0 + m0) = 2 * (degB0 * m0) := by ring
-    have h2 : degB0 * m0 ≤ degB0 * (s.J.size + 1) := Nat.mul_le_mul_left degB0 (by omega)
+    have h2 : degB0 * m0 ≤ degB0 * (s.J.size + 1) := Nat.mul_le_mul_left degB0 (by wr_omega)
     have h3 : (degB0 + 1) * (s.J.size + 1) = degB0 * (s.J.size + 1) + (s.J.size + 1) := by ring
-    omega
+    wr_omega
   have hle1 : n0 ≤ (degB0 + 1) * (s.J.size + 1) :=
-    (by omega : n0 ≤ s.J.size + 1).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
-  have hpos : 1 ≤ (degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length := by nlinarith only []
+    (by wr_omega : n0 ≤ s.J.size + 1).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
+  have hpos : 1 ≤ (degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length := by wr_nlinarith only []
   have hnat : Ktb * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) +
       (17 * s.B.length + 10) + (17 * (1 + F_graph.m + F_graph.m) + 10) + 80 ≤
       (Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) := by
     have hdist : (Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) =
         Ktb * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) +
         220 * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) := by ring
-    rw [hdist]; omega
+    rw [hdist]; wr_omega
   have hZ : ((Ktb * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) +
       (17 * s.B.length + 10) + (17 * (1 + F_graph.m + F_graph.m) + 10) + 80 : ℕ) : ℤ) ≤
       (((Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) : ℕ) : ℤ) :=
     Int.ofNat_le.mpr hnat
   dsimp only [degB0] at hZ ⊢
-  clear * - hbud hZ; push_cast at hbud hZ ⊢; linarith
+  clear * - hbud hZ; push_cast at hbud hZ ⊢; wr_linarith
 
 theorem splitSmallBag_meets {w : ℕ} {p : Program}
     {f fillP markP buildTorsoP copyP Ktb : ℕ}
@@ -663,19 +663,19 @@ theorem splitSmallBag_meets {w : ℕ} {p : Program}
   sep_enter s with hJ hXsub hwtL hXlen hTD hown hcent hBnd hBeq hBle
     hjFit houtFit hspFit hw4 h7Rfit
   have h7_lt : 7 < 2 ^ w := by
-    have : 1 ≤ splitR s.σ s.Q := by unfold splitR splitH; omega
-    omega
+    have : 1 ≤ splitR s.σ s.Q := by unfold splitR splitH; wr_omega
+    wr_omega
   dsimp only [Spec.withCost, splitSmallBagSpec]
   generalize hR0 : splitR s.σ s.Q = R0 at *
   generalize hβ0 : splitBeta s.σ s.Q = β0 at *
-  have hw1 : 1 < 2 ^ w := by omega
-  set n0 := s.J.n
-  set m0 := s.J.m
-  set degB0 := 7 * R0
-  set mCap0 := torsoCandCap m0 degB0 s.X.length
-  set spTB := torsoBuildSpace n0 m0 degB0 s.X.length
-  set outCap := splitSmallBagOutCap n0 m0 R0 s.X.length
-  set sp := splitSmallBagSpace n0 m0 R0 s.X.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n0 := s.J.n
+  wr_set m0 := s.J.m
+  wr_set degB0 := 7 * R0
+  wr_set mCap0 := torsoCandCap m0 degB0 s.X.length
+  wr_set spTB := torsoBuildSpace n0 m0 degB0 s.X.length
+  wr_set outCap := splitSmallBagOutCap n0 m0 R0 s.X.length
+  wr_set sp := splitSmallBagSpace n0 m0 R0 s.X.length
   have hBsub : s.B.toFinset ⊆ Finset.range n0 := fun v hv =>
     Finset.mem_range.mpr (hTD.2.2.2.2.1 s.t₀ v (hBeq ▸ hv))
   have hB_lt : ∀ v ∈ s.B, v < n0 := fun v hv => Finset.mem_range.mp (hBsub (List.mem_toFinset.mpr hv))
@@ -684,7 +684,7 @@ theorem splitSmallBag_meets {w : ℕ} {p : Program}
     rw [← List.toFinset_card_of_nodup hBnd]
     exact (Finset.card_le_card hBsub).trans (by simp)
   have hsp_eq : sp + s.r = (n0 + (2 + 2 * mCap0)) + (spTB + s.r) := by
-    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; omega
+    unfold sp splitSmallBagSpace; dsimp only [mCap0, degB0, spTB]; wr_omega
   rw [hsp_eq]
   sep_apply Assn.tank_take h (n0 + (2 + 2 * mCap0)) (spTB + s.r)
   sep_apply Assn.list_le_block (a := h) (List.length_replicate (n := n0 + (2 + 2 * mCap0)) (a := 0))
@@ -696,20 +696,20 @@ theorem splitSmallBag_meets {w : ℕ} {p : Program}
   sep_step -- degB := 7 * R
   have hmCap_def : m0 + degB0 * (m0 + m0) + s.X.length * s.X.length = mCap0 := rfl
   have hmCap_fit : m0 + degB0 * (m0 + m0) + s.X.length * s.X.length < 2 ^ w := by
-    rw [hmCap_def]; unfold outCap splitSmallBagOutCap at houtFit; dsimp only [mCap0, degB0] at *; omega
+    rw [hmCap_def]; unfold outCap splitSmallBagOutCap at houtFit; dsimp only [mCap0, degB0] at *; wr_omega
   have hmCap_fit1 : s.J.m + 7 * R0 * (s.J.m + s.J.m) < 2 ^ w := by
-    dsimp only [m0, degB0] at hmCap_fit; omega
-  have hmCap_fit2 : 7 * R0 * (s.J.m + s.J.m) < 2 ^ w := by omega
+    dsimp only [m0, degB0] at hmCap_fit; wr_omega
+  have hmCap_fit2 : 7 * R0 * (s.J.m + s.J.m) < 2 ^ w := by wr_omega
   sep_step -- mCap
-  have hmCap_eq : mCap = mCap0 := by dsimp only [m0, degB0, mCap0] at *; omega
+  have hmCap_eq : mCap = mCap0 := by dsimp only [m0, degB0, mCap0] at *; wr_omega
   subst hmCap_eq
   sep_step -- mPtr := h
   sep_step -- fOutPtr := h + n
   try subst hfOutPtr
   sep_step -- tbWork
-  have htb_eq : tbWork = h + n0 + 2 + mCap0 + mCap0 := by omega
+  have htb_eq : tbWork = h + n0 + 2 + mCap0 + mCap0 := by wr_omega
   subst htb_eq
-  have htb_a : h + n0 + 2 + mCap0 + mCap0 = h + (n0 + (2 + 2 * mCap0)) := by omega
+  have htb_a : h + n0 + 2 + mCap0 + mCap0 = h + (n0 + (2 + 2 * mCap0)) := by wr_omega
   rw [htb_a]
   sep_apply sh_list_of_block h n0
   have hbuf0L : l.length = n0 := by assumption
@@ -720,13 +720,13 @@ theorem splitSmallBag_meets {w : ℕ} {p : Program}
   have hlen1 : (markListRun (List.replicate n0 0) s.B).length = n0 := by
     rw [length_markListRun, List.length_replicate]
   sep_step from (s.X, markListRun (List.replicate n0 0) s.B) -- markP X
-  set markP := markListRun (markListRun (List.replicate n0 0) s.B) s.X
+  wr_set markP := markListRun (markListRun (List.replicate n0 0) s.B) s.X
   have hmarkP_len : markP.length = n0 := by
     dsimp [markP]; rw [length_markListRun, hlen1]
   have hmarkP_iff : ∀ u < n0, markP.getD u 0 ≠ 0 ↔ u ∈ s.B.toFinset ∪ s.X.toFinset := by
     intro u hu
     dsimp only [markP]
-    rw [sh_markListRun_getD_ne_zero (fun v hv => by rw [hlen1]; exact hX_lt v hv) (by omega),
+    rw [sh_markListRun_getD_ne_zero (fun v hv => by rw [hlen1]; exact hX_lt v hv) (by wr_omega),
       sh_markListRun_getD_ne_zero (fun v hv => by simp; exact hB_lt v hv) (by simp [hu])]
     have h0 : (List.replicate n0 0).getD u 0 = 0 := by simp [List.getD_eq_getElem?_getD, hu]
     rw [h0]; simp
@@ -734,25 +734,25 @@ theorem splitSmallBag_meets {w : ℕ} {p : Program}
     hBsub hBlen_le_n hmarkP_len hmarkP_iff hjFit houtFit hspFit hw4 ?_
   have hsz : s.J.size = n0 + m0 := rfl
   have hle1 : n0 ≤ (degB0 + 1) * (s.J.size + 1) :=
-    (by omega : n0 ≤ s.J.size + 1).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
+    (by wr_omega : n0 ≤ s.J.size + 1).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
   have hX_le : s.X.length ≤ s.X.length * s.X.length := by
     cases s.X.length with
-    | zero => omega
-    | succ k => nlinarith only []
-  have hpos : 1 ≤ (degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length := by nlinarith only []
+    | zero => wr_omega
+    | succ k => wr_nlinarith only []
+  have hpos : 1 ≤ (degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length := by wr_nlinarith only []
   have hnat : (14 * n0 + 10) + (35 * s.B.length + 25) + (35 * s.X.length + 25) +
       (Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) + 100 ≤
       (Ktb + 450) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) := by
     have hdist : (Ktb + 450) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) =
         (Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) +
         230 * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) := by ring
-    rw [hdist]; omega
+    rw [hdist]; wr_omega
   have hZ : (((14 * n0 + 10) + (35 * s.B.length + 25) + (35 * s.X.length + 25) +
       (Ktb + 220) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) + 100 : ℕ) : ℤ) ≤
       (((Ktb + 450) * ((degB0 + 1) * (s.J.size + 1) + s.X.length * s.X.length) : ℕ) : ℤ) :=
     Int.ofNat_le.mpr hnat
   dsimp only [degB0, n0] at hZ ⊢
-  clear * - hZ; push_cast at hZ ⊢; linarith
+  clear * - hZ; push_cast at hZ ⊢; wr_linarith
 
 /-! ## 6. `splitSkipConcreteRow`: skip `R_row.encode` inside `R_row.encode ++ W_row.encode` -/
 
@@ -799,7 +799,7 @@ theorem splitSkipConcreteRow_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitSkipConcreteRow) :
     Meets w p f ((splitSkipConcreteRowSpec w).withCost fun R _ => 40 * R.encode.length + 50) := by
   sep_enter R with hfit hw4
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hGlen : R.graph.encode.length = 2 + 2 * R.graph.m := graph_encode_length R.graph
   have hR_split : Assn.list rmOutPtr R.encode =
       Assn.list rmOutPtr R.graph.encode *
@@ -808,17 +808,17 @@ theorem splitSkipConcreteRow_meets {w : ℕ} {p : Program} {f : ℕ}
     unfold ConcreteRow.encode encLists
     rw [Assn.list_append, hGlen, Assn.list_cons, mul_assoc]
   have hRlen : R.encode.length = 2 + 2 * R.graph.m + 1 + (R.labels.flatMap encList).length := by
-    unfold ConcreteRow.encode encLists; rw [List.length_append, hGlen, List.length_cons]; omega
+    unfold ConcreteRow.encode encLists; rw [List.length_append, hGlen, List.length_cons]; wr_omega
   have hk_le : R.labels.length ≤ (R.labels.flatMap encList).length := by
     induction R.labels with
     | nil => simp
-    | cons b t ih => simp [encList]; omega
+    | cons b t ih => simp [encList]; wr_omega
   sep_apply hR_split
   sep_apply sh_graph_encode_split rmOutPtr R.graph
   sep_step with hm_s; subst hm_s
   sep_apply (sh_graph_encode_split rmOutPtr R.graph).symm
   sep_step with hc0; subst hc0
-  have hc0_a : rmOutPtr + 2 + R.graph.m + R.graph.m = rmOutPtr + (2 + 2 * R.graph.m) := by omega
+  have hc0_a : rmOutPtr + 2 + R.graph.m + R.graph.m = rmOutPtr + (2 + 2 * R.graph.m) := by wr_omega
   rw [hc0_a]
   sep_step with hk_s; subst hk_s
   sep_step -- cur := cur + 1
@@ -837,14 +837,14 @@ theorem splitSkipConcreteRow_meets {w : ℕ} {p : Program} {f : ℕ}
         ((R.labels.take i).flatMap encList).length + 1 + (R.labels[i]'hhi).length := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some,
         List.flatMap_append, List.flatMap_singleton, List.length_append]
-      simp [encList]; omega
+      simp [encList]; wr_omega
     have hfit_step : rmOutPtr + (2 + 2 * R.graph.m) + 1 +
         ((R.labels.take i).flatMap encList).length + 1 + (R.labels[i]'hhi).length < 2 ^ w := by
       have hsub : ((R.labels.take (i + 1)).flatMap encList).length ≤ (R.labels.flatMap encList).length := by
         have hcat := List.take_append_drop (i + 1) R.labels
         conv_rhs => rw [← hcat, List.flatMap_append, List.length_append]
-        omega
-      omega
+        wr_omega
+      wr_omega
     sep_step -- cur := cur + 1 + len
     sep_run
   · sep_apply hR_split.symm
@@ -876,7 +876,7 @@ theorem splitClog2_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitClog2) :
     Meets w p f ((splitClog2Spec w).withCost fun n _ => 25 * (Nat.clog 2 n + 1) + 20) := by
   sep_enter n with hfit
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- c := 0
   sep_step -- pw := 1
   sep_while (fun c : ℕ =>
@@ -888,19 +888,19 @@ theorem splitClog2_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hlt : 2 ^ c < n := hcond
     have hlt_clog : c < Nat.clog 2 n := by
       by_contra hge
-      have hle : Nat.clog 2 n ≤ c := by omega
-      have := (Nat.clog_le_iff_le_pow (by omega : 1 < 2)).mp hle
-      omega
-    have h2pw_lt : 2 ^ c + 2 ^ c < 2 ^ w := by omega
+      have hle : Nat.clog 2 n ≤ c := by wr_omega
+      have := (Nat.clog_le_iff_le_pow (by wr_omega : 1 < 2)).mp hle
+      wr_omega
+    have h2pw_lt : 2 ^ c + 2 ^ c < 2 ^ w := by wr_omega
     have hc_lt : c < 2 ^ c := Nat.lt_two_pow_self
-    have hpow : 2 ^ c + 2 ^ c = 2 ^ (c + 1) := by rw [Nat.pow_succ]; omega
+    have hpow : 2 ^ c + 2 ^ c = 2 ^ (c + 1) := by rw [Nat.pow_succ]; wr_omega
     sep_step -- pw := pw + pw
     rw [hpow] at hpw; subst hpw
     sep_step -- c := c + 1
     exact Or.inr hlt
-  · have hge : n ≤ 2 ^ c := by omega
-    have hclog_le : Nat.clog 2 n ≤ c := (Nat.clog_le_iff_le_pow (by omega : 1 < 2)).mpr hge
-    have hc_eq : c = Nat.clog 2 n := by omega
+  · have hge : n ≤ 2 ^ c := by wr_omega
+    have hclog_le : Nat.clog 2 n ≤ c := (Nat.clog_le_iff_le_pow (by wr_omega : 1 < 2)).mpr hge
+    have hc_eq : c = Nat.clog 2 n := by wr_omega
     rw [hc_eq]
     sep_run
 

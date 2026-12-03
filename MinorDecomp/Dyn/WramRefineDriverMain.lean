@@ -37,7 +37,7 @@ theorem refRefine_meets {ws : ℕ} {prog : Program} {f coreP depthP frontP midP 
       refBackCost Kg K₁ K₂ d)) (hK : refCoreK Kf Km Kg K₁ K₂ ≤ K) :
     Meets ws prog f ((refRefineSpec ws C C' K).withCost fun d _ => K * d.credits) :=
   refRefine_meets_core hf (refRefineCore_meets hcore hdepth hfront hmid hback hK)
-    (le_trans (by unfold refCoreK; omega) hK)
+    (le_trans (by unfold refCoreK; wr_omega) hK)
 
 /-- **The cost form of `refRefine_meets`**: for stages with the given constants, there is a
 constant `K`, the same for every word size, program and pair `C`, `C'`, such that `refRefine`

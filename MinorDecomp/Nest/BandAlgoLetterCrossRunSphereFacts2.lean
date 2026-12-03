@@ -36,7 +36,7 @@ theorem lcRun_pasteN_F_le {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x₂ : Fin 
       surfCount (M₁.outFace x₁) M₁.F + surfCount (M₂.outFace x₂) M₂.F := rfl
   have hc1 := surfCount_le (M₁.outFace x₁) M₁.F
   have hc2 := surfCount_le (M₂.outFace x₂) M₂.F
-  omega
+  wr_omega
 
 theorem lcRun_mkBandSkelDet_F (baseMap : Map) (vCls corners : List ℕ) (edgeLabs : List (List ℕ))
     (h : 4 * edgeLabs.length ≤ baseMap.F) :
@@ -56,13 +56,13 @@ theorem lcRun_mkBandSkelDet_F (baseMap : Map) (vCls corners : List ℕ) (edgeLab
 theorem lcRun_slice_length_le (L : List ℕ) (lo hi : ℕ) : (lcSlice L lo hi).length ≤ L.length := by
   unfold lcSlice
   simp only [List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 theorem lcRun_slice_mem {L : List ℕ} {lo hi v : ℕ} (hv : v ∈ lcSlice L lo hi) : v ∈ L :=
   List.mem_of_mem_drop (List.mem_of_mem_take hv)
 
 theorem lcRun_tail_dropLast_length_le (L : List ℕ) : L.tail.dropLast.length ≤ L.length := by
-  simp only [List.length_dropLast, List.length_tail]; omega
+  simp only [List.length_dropLast, List.length_tail]; wr_omega
 
 theorem lcRun_tail_dropLast_mem {L : List ℕ} {v : ℕ} (hv : v ∈ L.tail.dropLast) : v ∈ L :=
   List.mem_of_mem_tail (List.mem_of_mem_dropLast hv)
@@ -87,11 +87,11 @@ theorem lcRun_refineChordTab_slots_and_lookup {M0 M' : NodeMap} {cs : List Cell}
       u ≠ v ∧ v ≠ w ∧ w ≠ u ∧
       (∀ a ∈ cs[k].ports, a = u ∨ a = v ∨ a = w) ∧ base + 11 < M'.F := by
     intro k hc3
-    set c := cs[k]
-    set base := lcRefineCellBase M0.F cs cs.length k.1
-    set u := M'.labN (base + 2) - 1
-    set v := M'.labN (base + 6) - 1
-    set w := M'.labN (base + 10) - 1
+    wr_set c := cs[k]
+    wr_set base := lcRefineCellBase M0.F cs cs.length k.1
+    wr_set u := M'.labN (base + 2) - 1
+    wr_set v := M'.labN (base + 6) - 1
+    wr_set w := M'.labN (base + 10) - 1
     obtain ⟨hnd, _, _, _⟩ := hcs c (List.getElem_mem k.2)
     have hch_eval : ∀ a ∈ c.ports, ∀ b ∈ c.ports, a ≠ b →
         ((refs k).chord a b).1 =
@@ -184,7 +184,7 @@ theorem lcRun_refineChordTab_slots_and_lookup {M0 M' : NodeMap} {cs : List Cell}
       rw [hfin] at hlab
       have hln : M'.labN (base + 10) = q + 1 := by
         unfold NodeMap.labN; rw [dite_eq_left h10lt, hlab]; rfl
-      dsimp only [w]; omega
+      dsimp only [w]; wr_omega
     subst hq_eq_w
     have huw_val : ((refs k).chord u w).1 = base + 11 := by
       have := hch_eval u hu w hq hqu.symm
@@ -193,12 +193,12 @@ theorem lcRun_refineChordTab_slots_and_lookup {M0 M' : NodeMap} {cs : List Cell}
     exact ⟨huv, hqv.symm, hqu, hall, h11lt⟩
   constructor
   · intro k hk s hs4 hs10
-    have hslot := lcRefineChordTabDet_slot M0.F M' cs cs.length hk (by omega : s < 10)
+    have hslot := lcRefineChordTabDet_slot M0.F M' cs cs.length hk (by wr_omega : s < 10)
     rw [hslot]
     have hne : k ≠ cs.length := ne_of_lt hk
     rw [List.getD_eq_getElem _ _ hk]
-    set c := cs[k]
-    set base := lcRefineCellBase M0.F cs cs.length k
+    wr_set c := cs[k]
+    wr_set base := lcRefineCellBase M0.F cs cs.length k
     obtain ⟨hnd, hle, hf0, _⟩ := hcs c (List.getElem_mem hk)
     by_cases hc2 : c.ports.length = 2
     · rcases List.length_eq_two.mp hc2 with ⟨p0, p1, hp⟩
@@ -245,7 +245,7 @@ theorem lcRun_refineChordTab_slots_and_lookup {M0 M' : NodeMap} {cs : List Cell}
               base + 2, base + 3, base + 6, base + 7, base + 10, base + 11] := by
           unfold lcRefineChordRow; simp [hne, hc3]
         rw [hrow]
-        interval_cases s <;> (dsimp only [List.getD]; simp; omega)
+        interval_cases s <;> (dsimp only [List.getD]; simp; wr_omega)
       · have hrow : lcRefineChordRow M' c (decide (k = cs.length)) base =
             [0, 0, 0, 0, c.face, c.face, c.face, c.face, c.face, c.face] := by
           unfold lcRefineChordRow; simp [hne, hc2, hc3]
@@ -292,7 +292,7 @@ theorem lcRun_tracePathDet_chord_congr {G : Graph} {M : NodeMap} {cs : List Cell
   unfold tracePathDet
   rw [hnodeIdxs, ← lcEdgeCellFn_eq_tabDet]
   refine Prod.ext ?_ rfl
-  set nodeIdxs := (List.range Q.verts.length).filter fun i => lcIsNodeFn M G.n (Q.verts.getD i 0)
+  wr_set nodeIdxs := (List.range Q.verts.length).filter fun i => lcIsNodeFn M G.n (Q.verts.getD i 0)
   apply List.map_congr_left
   intro k hk
   have hk_lt : k < nodeIdxs.length - 1 := List.mem_range.mp hk
@@ -308,15 +308,15 @@ theorem lcRun_tracePathDet_chord_congr {G : Graph} {M : NodeMap} {cs : List Cell
       refine ⟨hlt, ?_⟩
       rw [List.getD_eq_getElem _ _ hlt]
       exact (lcIsNodeFn_spec M G.n (hQ.2.2.2.1 _ (List.getElem_mem hlt))).mpr hn
-  have hka : nodeIdxs.getD k 0 = nodeIdxs[k]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  have hkb : nodeIdxs.getD (k + 1) 0 = nodeIdxs[k + 1]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hka : nodeIdxs.getD k 0 = nodeIdxs[k]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+  have hkb : nodeIdxs.getD (k + 1) 0 = nodeIdxs[k + 1]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
   rw [hka, hkb]
-  set a := nodeIdxs[k]'(by omega)
-  set b := nodeIdxs[k + 1]'(by omega)
-  have hab : a < b := List.pairwise_iff_getElem.mp hpw k (k + 1) (by omega) (by omega) (by omega)
-  have ⟨ha_lt, ha_node⟩ := (hmem_idx a).mp (List.getElem_mem (by omega))
-  have ⟨hb_lt, hb_node⟩ := (hmem_idx b).mp (List.getElem_mem (by omega))
-  have hea_lt : a < Q.edges.length := by have := hQ.2.2.1; omega
+  wr_set a := nodeIdxs[k]'(by wr_omega)
+  wr_set b := nodeIdxs[k + 1]'(by wr_omega)
+  have hab : a < b := List.pairwise_iff_getElem.mp hpw k (k + 1) (by wr_omega) (by wr_omega) (by wr_omega)
+  have ⟨ha_lt, ha_node⟩ := (hmem_idx a).mp (List.getElem_mem (by wr_omega))
+  have ⟨hb_lt, hb_node⟩ := (hmem_idx b).mp (List.getElem_mem (by wr_omega))
+  have hea_lt : a < Q.edges.length := by have := hQ.2.2.1; wr_omega
   have hcov : ∀ e ∈ Q.edges, ∃ i : Fin cs.length, e ∈ cs[i].edges ∧
       ∀ j : Fin cs.length, e ∈ cs[j].edges → j = i := by
     intro e he
@@ -334,57 +334,57 @@ theorem lcRun_tracePathDet_chord_congr {G : Graph} {M : NodeMap} {cs : List Cell
     intro t ht hta htb
     induction t with
     | zero =>
-      have ha0 : a = 0 := by omega
+      have ha0 : a = 0 := by wr_omega
       simpa [ha0] using hci_mem
     | succ t ih =>
       by_cases hta' : a = t + 1
       · simpa [hta'] using hci_mem
-      · have hprev := ih (by omega) (by omega) (by omega)
+      · have hprev := ih (by wr_omega) (by wr_omega) (by wr_omega)
         obtain ⟨cj, hcj_mem, _⟩ := hcov (Q.edges[t + 1]'ht) (List.getElem_mem ht)
         by_cases hij : cj = ci
         · rwa [hij] at hcj_mem
         · exfalso
-          obtain ⟨_, _, hJ1⟩ := hQ.2.2.2.2 ⟨t, by omega⟩
+          obtain ⟨_, _, hJ1⟩ := hQ.2.2.2.2 ⟨t, by wr_omega⟩
           obtain ⟨_, _, hJ2⟩ := hQ.2.2.2.2 ⟨t + 1, ht⟩
           obtain ⟨he1, hu1, hv1⟩ := hcells_edges cs[ci] (List.getElem_mem ci.2) _ hprev
           obtain ⟨he2, hu2, hv2⟩ := hcells_edges cs[cj] (List.getElem_mem cj.2) _ hcj_mem
-          rw [List.getD_eq_getElem _ _ (by omega : t < Q.verts.length),
-              List.getD_eq_getElem _ _ (by omega : t + 1 < Q.verts.length)] at hJ1
-          rw [List.getD_eq_getElem _ _ (by omega : t + 1 < Q.verts.length),
-              List.getD_eq_getElem _ _ (by omega : t + 1 + 1 < Q.verts.length)] at hJ2
-          have hv_ci : Q.verts[t + 1]'(by omega) ∈ cs[ci].verts := by
+          rw [List.getD_eq_getElem _ _ (by wr_omega : t < Q.verts.length),
+              List.getD_eq_getElem _ _ (by wr_omega : t + 1 < Q.verts.length)] at hJ1
+          rw [List.getD_eq_getElem _ _ (by wr_omega : t + 1 < Q.verts.length),
+              List.getD_eq_getElem _ _ (by wr_omega : t + 1 + 1 < Q.verts.length)] at hJ2
+          have hv_ci : Q.verts[t + 1]'(by wr_omega) ∈ cs[ci].verts := by
             rcases hJ1 with ⟨_, h2⟩ | ⟨h1, _⟩ <;> [rw [← h2]; rw [← h1]] <;> assumption
-          have hv_cj : Q.verts[t + 1]'(by omega) ∈ cs[cj].verts := by
+          have hv_cj : Q.verts[t + 1]'(by wr_omega) ∈ cs[cj].verts := by
             rcases hJ2 with ⟨h1, _⟩ | ⟨_, h2⟩ <;> [rw [← h1]; rw [← h2]] <;> assumption
-          have hnd_v : M.IsNode (Q.verts[t + 1]'(by omega)) :=
+          have hnd_v : M.IsNode (Q.verts[t + 1]'(by wr_omega)) :=
             hcells_sh ci cj (Ne.symm hij) _ hv_ci hv_cj
-          have hmem : t + 1 ∈ nodeIdxs := (hmem_idx (t + 1)).mpr ⟨by omega, hnd_v⟩
+          have hmem : t + 1 ∈ nodeIdxs := (hmem_idx (t + 1)).mpr ⟨by wr_omega, hnd_v⟩
           obtain ⟨r, hr, hr_eq⟩ := List.mem_iff_getElem.mp hmem
           have hlt1 : k < r := by
             by_contra hge
             have hle : r ≤ k := Nat.le_of_not_lt hge
             rcases eq_or_lt_of_le hle with rfl | hlt
-            · omega
-            · have := List.pairwise_iff_getElem.mp hpw r k hr (by omega) hlt; omega
+            · wr_omega
+            · have := List.pairwise_iff_getElem.mp hpw r k hr (by wr_omega) hlt; wr_omega
           have hlt2 : r < k + 1 := by
             by_contra hge
             have hle : k + 1 ≤ r := Nat.le_of_not_lt hge
             rcases eq_or_lt_of_le hle with rfl | hlt
-            · omega
-            · have := List.pairwise_iff_getElem.mp hpw (k + 1) r (by omega) hr hlt; omega
-          omega
+            · wr_omega
+            · have := List.pairwise_iff_getElem.mp hpw (k + 1) r (by wr_omega) hr hlt; wr_omega
+          wr_omega
   have ha_vert : Q.verts[a]'ha_lt ∈ cs[ci].verts := by
     obtain ⟨_, _, hJa⟩ := hQ.2.2.2.2 ⟨a, hea_lt⟩
     obtain ⟨_, hu, hv⟩ := hcells_edges cs[ci] (List.getElem_mem ci.2) _ hci_mem
-    rw [List.getD_eq_getElem _ _ ha_lt, List.getD_eq_getElem _ _ (by omega : a + 1 < Q.verts.length)] at hJa
+    rw [List.getD_eq_getElem _ _ ha_lt, List.getD_eq_getElem _ _ (by wr_omega : a + 1 < Q.verts.length)] at hJa
     rcases hJa with ⟨h1, _⟩ | ⟨_, h2⟩ <;> [rw [← h1]; rw [← h2]] <;> assumption
   have hb_vert : Q.verts[b]'hb_lt ∈ cs[ci].verts := by
-    have hbm_lt : b - 1 < Q.edges.length := by have := hQ.2.2.1; omega
-    have hbm_mem := hall_ci (b - 1) hbm_lt (by omega) (by omega)
+    have hbm_lt : b - 1 < Q.edges.length := by have := hQ.2.2.1; wr_omega
+    have hbm_mem := hall_ci (b - 1) hbm_lt (by wr_omega) (by wr_omega)
     obtain ⟨_, _, hJb⟩ := hQ.2.2.2.2 ⟨b - 1, hbm_lt⟩
     obtain ⟨_, hu, hv⟩ := hcells_edges cs[ci] (List.getElem_mem ci.2) _ hbm_mem
-    have hsub : b - 1 + 1 = b := by omega
-    rw [List.getD_eq_getElem _ _ (by omega : b - 1 < Q.verts.length),
+    have hsub : b - 1 + 1 = b := by wr_omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega : b - 1 < Q.verts.length),
         show Q.verts.getD (b - 1 + 1) 0 = Q.verts[b]'hb_lt by rw [hsub, List.getD_eq_getElem _ _ hb_lt]] at hJb
     rcases hJb with ⟨_, h2⟩ | ⟨h1, _⟩ <;> [rw [← h2]; rw [← h1]] <;> assumption
   have ha_port : Q.verts[a]'ha_lt ∈ cs[ci].ports :=
@@ -392,7 +392,7 @@ theorem lcRun_tracePathDet_chord_congr {G : Graph} {M : NodeMap} {cs : List Cell
   have hb_port : Q.verts[b]'hb_lt ∈ cs[ci].ports :=
     hcells_np cs[ci] (List.getElem_mem ci.2) _ hb_vert hb_node
   have hab_ne : Q.verts[a]'ha_lt ≠ Q.verts[b]'hb_lt := fun heq => by
-    have := (List.Nodup.getElem_inj_iff hQ.2.1).mp heq; omega
+    have := (List.Nodup.getElem_inj_iff hQ.2.1).mp heq; wr_omega
   dsimp only
   rw [hec_eq, List.getD_eq_getElem _ _ ha_lt, List.getD_eq_getElem _ _ hb_lt]
   exact hch ci _ ha_port _ hb_port hab_ne
@@ -426,9 +426,9 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
     fun v hv => lcIsNodeFn_spec B.M G.n hv
   unfold traceCycleDet
   rw [hidxs, ← lcEdgeCellFn_eq_tabDet]
-  set D := B.D i
-  set idxs := traceCycleNodeIdxs D (lcIsNodeFn B.M G.n)
-  set K := idxs.length
+  wr_set D := B.D i
+  wr_set idxs := traceCycleNodeIdxs D (lcIsNodeFn B.M G.n)
+  wr_set K := idxs.length
   have hmem_idx : ∀ x, x ∈ idxs ↔ ∃ h : x < D.verts.length, B.M.IsNode D.verts[x] := by
     intro x
     simp only [idxs, traceCycleNodeIdxs, List.mem_filter, List.mem_range]
@@ -444,10 +444,10 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
   have hK_ge2 : 2 ≤ K := by
     have h4 := B.Γ_len i
     have hΓ := B.Γ_cyc i
-    have h0 : 0 < (B.Γ i).length := by omega
-    have h1 : 1 < (B.Γ i).length := by omega
-    set c0 := (B.Γ i)[0]'h0
-    set c1 := (B.Γ i)[1]'h1
+    have h0 : 0 < (B.Γ i).length := by wr_omega
+    have h1 : 1 < (B.Γ i).length := by wr_omega
+    wr_set c0 := (B.Γ i)[0]'h0
+    wr_set c1 := (B.Γ i)[1]'h1
     obtain ⟨⟨v0, hv0D, hv0lab⟩, _⟩ := B.Γ_lab i c0 (List.getElem_mem h0)
     obtain ⟨⟨v1, hv1D, hv1lab⟩, _⟩ := B.Γ_lab i c1 (List.getElem_mem h1)
     have hne_v : v0 ≠ v1 := by
@@ -461,17 +461,17 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
     obtain ⟨p0, hp0, he0⟩ := List.mem_iff_getElem.mp hmem0
     obtain ⟨p1, hp1, he1⟩ := List.mem_iff_getElem.mp hmem1
     have hne_p : p0 ≠ p1 := fun h => hne_i (by subst h; rw [← he0, ← he1])
-    omega
+    wr_omega
   apply List.map_congr_left
   intro t ht
   have ht_lt : t < K := List.mem_range.mp ht
-  have hnt_lt : (t + 1) % K < K := Nat.mod_lt _ (by omega)
+  have hnt_lt : (t + 1) % K < K := Nat.mod_lt _ (by wr_omega)
   have hia : idxs.getD t 0 = idxs[t]'ht_lt := List.getD_eq_getElem _ _ ht_lt
   have hjb : idxs.getD ((t + 1) % K) 0 = idxs[(t + 1) % K]'hnt_lt :=
     List.getD_eq_getElem _ _ hnt_lt
   rw [hia, hjb]
-  set a := idxs[t]'ht_lt
-  set b := idxs[(t + 1) % K]'hnt_lt
+  wr_set a := idxs[t]'ht_lt
+  wr_set b := idxs[(t + 1) % K]'hnt_lt
   have ⟨ha_lt, ha_node⟩ := (hmem_idx a).mp (List.getElem_mem ht_lt)
   have ⟨hb_lt, hb_node⟩ := (hmem_idx b).mp (List.getElem_mem hnt_lt)
   have hDL : D.edges.length = D.verts.length := hD.2.1
@@ -485,16 +485,16 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
     have h1 := (List.Nodup.getElem_inj_iff (List.nodup_range.filter _)).mp h
     have : t ≠ (t + 1) % K := by
       by_cases hlast : t + 1 < K
-      · rw [Nat.mod_eq_of_lt hlast]; omega
-      · have : t + 1 = K := by omega
-        rw [this, Nat.mod_self]; omega
+      · rw [Nat.mod_eq_of_lt hlast]; wr_omega
+      · have : t + 1 = K := by wr_omega
+        rw [this, Nat.mod_self]; wr_omega
     exact this h1
   -- Walk cyclic steps `a, (a+1)%L, ...` until `b`: none of the intermediate vertices is a node.
-  set L := D.verts.length
+  wr_set L := D.verts.length
   have hL_pos : 0 < L := hD.1
   let dist : ℕ := if a < b then b - a else L - a + b
-  have hdist_pos : 0 < dist := by dsimp only [dist]; split_ifs <;> omega
-  have hdist_lt : dist < L := by dsimp only [dist]; split_ifs <;> omega
+  have hdist_pos : 0 < dist := by dsimp only [dist]; split_ifs <;> wr_omega
+  have hdist_lt : dist < L := by dsimp only [dist]; split_ifs <;> wr_omega
   have hmid_not_node : ∀ d, 0 < d → d < dist → ¬ B.M.IsNode (D.verts[(a + d) % L]'(Nat.mod_lt _ hL_pos)) := by
     intro d hd0 hdd hnd
     have hmem : (a + d) % L ∈ idxs := (hmem_idx _).mpr ⟨Nat.mod_lt _ hL_pos, hnd⟩
@@ -502,54 +502,54 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
     by_cases hlast : t + 1 < K
     · have hb_eq : b = idxs[t + 1]'hlast := by simp [b, Nat.mod_eq_of_lt hlast]
       have hab_lt : a < b := by
-        rw [hb_eq]; exact List.pairwise_iff_getElem.mp hpw t (t + 1) ht_lt hlast (by omega)
+        rw [hb_eq]; exact List.pairwise_iff_getElem.mp hpw t (t + 1) ht_lt hlast (by wr_omega)
       have hdist_eq : dist = b - a := ite_eq_left hab_lt
-      have hmod : (a + d) % L = a + d := Nat.mod_eq_of_lt (by omega)
+      have hmod : (a + d) % L = a + d := Nat.mod_eq_of_lt (by wr_omega)
       rw [hmod] at hr_eq
       have hlt1 : t < r := by
         by_contra hge
         rcases eq_or_lt_of_le (Nat.le_of_not_lt hge) with rfl | hlt
-        · omega
-        · have := List.pairwise_iff_getElem.mp hpw r t hr ht_lt hlt; omega
+        · wr_omega
+        · have := List.pairwise_iff_getElem.mp hpw r t hr ht_lt hlt; wr_omega
       have hlt2 : r < t + 1 := by
         by_contra hge
         rcases eq_or_lt_of_le (Nat.le_of_not_lt hge) with rfl | hlt
-        · omega
-        · have := List.pairwise_iff_getElem.mp hpw (t + 1) r hlast hr hlt; omega
-      omega
-    · have htK : t + 1 = K := by omega
-      have hb_eq : b = idxs[0]'(by omega) := by simp [b, htK]
+        · wr_omega
+        · have := List.pairwise_iff_getElem.mp hpw (t + 1) r hlast hr hlt; wr_omega
+      wr_omega
+    · have htK : t + 1 = K := by wr_omega
+      have hb_eq : b = idxs[0]'(by wr_omega) := by simp [b, htK]
       have hba_lt : b < a := by
-        rw [hb_eq]; exact List.pairwise_iff_getElem.mp hpw 0 t (by omega) ht_lt (by omega)
-      have hdist_eq : dist = L - a + b := ite_eq_right (by omega)
+        rw [hb_eq]; exact List.pairwise_iff_getElem.mp hpw 0 t (by wr_omega) ht_lt (by wr_omega)
+      have hdist_eq : dist = L - a + b := ite_eq_right (by wr_omega)
       by_cases hwrap : a + d < L
       · rw [Nat.mod_eq_of_lt hwrap] at hr_eq
         have hlt1 : t < r := by
           by_contra hge
           rcases eq_or_lt_of_le (Nat.le_of_not_lt hge) with rfl | hlt
-          · omega
-          · have := List.pairwise_iff_getElem.mp hpw r t hr ht_lt hlt; omega
-        omega
+          · wr_omega
+          · have := List.pairwise_iff_getElem.mp hpw r t hr ht_lt hlt; wr_omega
+        wr_omega
       · have hmod : (a + d) % L = a + d - L := by
-          calc (a + d) % L = (L + (a + d - L)) % L := by congr 1; omega
+          calc (a + d) % L = (L + (a + d - L)) % L := by congr 1; wr_omega
           _ = (a + d - L) % L := Nat.add_mod_left _ _
-          _ = a + d - L := Nat.mod_eq_of_lt (by omega)
+          _ = a + d - L := Nat.mod_eq_of_lt (by wr_omega)
         rw [hmod] at hr_eq
         have hlt0 : r < 0 := by
           by_contra hge
           rcases eq_or_lt_of_le (Nat.le_of_not_lt hge) with h0 | hgt
-          · subst h0; rw [hb_eq] at hdist_eq; omega
-          · have h0r := List.pairwise_iff_getElem.mp hpw 0 r (by omega) hr hgt
-            rw [← hb_eq] at h0r; omega
-        omega
+          · subst h0; rw [hb_eq] at hdist_eq; wr_omega
+          · have h0r := List.pairwise_iff_getElem.mp hpw 0 r (by wr_omega) hr hgt
+            rw [← hb_eq] at h0r; wr_omega
+        wr_omega
   have hall_ci : ∀ d < dist, D.edges[(a + d) % L]'(by rw [hDL]; exact Nat.mod_lt _ hL_pos) ∈ B.cells[ci].edges := by
     intro d hd
     induction d with
     | zero => simpa [Nat.mod_eq_of_lt ha_lt] using hci_mem
     | succ d ih =>
-      have hprev := ih (by omega)
-      set pos := (a + d) % L
-      set pos1 := (a + (d + 1)) % L
+      have hprev := ih (by wr_omega)
+      wr_set pos := (a + d) % L
+      wr_set pos1 := (a + (d + 1)) % L
       have hpos1_eq : pos1 = (pos + 1) % L := by
         simp only [pos, pos1, ← Nat.add_assoc, Nat.mod_add_mod]
       obtain ⟨cj, hcj_mem⟩ := B.D_cov i (D.edges[pos1]'(hDL ▸ Nat.mod_lt _ hL_pos))
@@ -570,15 +570,15 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
           rcases hJ1 with ⟨_, h2⟩ | ⟨h1, _⟩ <;> [rw [← h2]; rw [← h1]] <;> assumption
         have hv_cj : D.verts[pos1]'(Nat.mod_lt _ hL_pos) ∈ B.cells[cj].verts := by
           rcases hJ2 with ⟨h1, _⟩ | ⟨_, h2⟩ <;> [rw [← h1]; rw [← h2]] <;> assumption
-        exact hmid_not_node (d + 1) (by omega) hd (B.cell_sh ci cj (Ne.symm hij) _ hv_ci hv_cj)
+        exact hmid_not_node (d + 1) (by wr_omega) hd (B.cell_sh ci cj (Ne.symm hij) _ hv_ci hv_cj)
   have ha_vert : D.verts[a]'ha_lt ∈ B.cells[ci].verts := by
     obtain ⟨_, hJa⟩ := hD.2.2.2.2.2 ⟨a, hea_lt⟩
     obtain ⟨_, hu, hv⟩ := B.cell_edges B.cells[ci] (List.getElem_mem ci.2) _ hci_mem
     rw [List.getD_eq_getElem _ _ ha_lt, List.getD_eq_getElem _ _ (Nat.mod_lt _ hL_pos)] at hJa
     rcases hJa with ⟨h1, _⟩ | ⟨_, h2⟩ <;> [rw [← h1]; rw [← h2]] <;> assumption
   have hb_vert : D.verts[b]'hb_lt ∈ B.cells[ci].verts := by
-    have hlast_mem := hall_ci (dist - 1) (by omega)
-    set pos := (a + (dist - 1)) % L
+    have hlast_mem := hall_ci (dist - 1) (by wr_omega)
+    wr_set pos := (a + (dist - 1)) % L
     have hnext : (pos + 1) % L = b := by
       have h1 : (pos + 1) % L = (a + dist) % L := by
         simp only [pos, Nat.mod_add_mod, Nat.add_assoc, Nat.sub_add_cancel hdist_pos]
@@ -586,7 +586,7 @@ theorem lcRun_traceCycleDet_chord_congr {G : Graph} {n : ℕ} (B : BandSphere G 
       dsimp only [dist]
       split_ifs with hlt
       · rw [Nat.add_sub_cancel' (le_of_lt hlt), Nat.mod_eq_of_lt hb_lt]
-      · have : a + (L - a + b) = L + b := by omega
+      · have : a + (L - a + b) = L + b := by wr_omega
         rw [this, Nat.add_mod_left, Nat.mod_eq_of_lt hb_lt]
     obtain ⟨_, hJb⟩ := hD.2.2.2.2.2 ⟨pos, hDL ▸ Nat.mod_lt _ hL_pos⟩
     obtain ⟨_, hu, hv⟩ := B.cell_edges B.cells[ci] (List.getElem_mem ci.2) _ hlast_mem
@@ -664,7 +664,7 @@ theorem lcRun_pieceRecPref_chTab_lookup
         fun a b => mp.getD (ch k a b) 0) := rfl
   intro j hj a ha b hb hab
   have hjL : j < L_kept.length := by simpa [hR_eq] using hj
-  set k := L_kept[j]'hjL
+  wr_set k := L_kept[j]'hjL
   have hk_lt : k < cells.length := List.mem_range.mp (List.mem_of_mem_filter (List.getElem_mem hjL))
   have hKj : K.getD j (emptyCell, 0, 0, fun _ _ => 0) =
       (cells.getD k emptyCell, mp.getD (fAs.getD k 0) 0, mp.getD (fBs.getD k 0) 0,
@@ -687,13 +687,13 @@ theorem lcRun_pieceRecPref_chTab_lookup
         cases idx with
         | zero =>
           simp only [List.flatten_cons, Nat.mul_zero, Nat.zero_add, List.getElem_cons_zero]
-          rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-            ← List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+            ← List.getD_eq_getElem _ _ (by wr_omega)]
         | succ idx' =>
           have hidx' : idx' < xs.length := by simpa using hidx
           simp only [List.flatten_cons, List.getElem_cons_succ, List.getD_eq_getElem?_getD]
-          rw [show 10 * (idx' + 1) + s = x.length + (10 * idx' + s) by omega,
-            List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+          rw [show 10 * (idx' + 1) + s = x.length + (10 * idx' + s) by wr_omega,
+            List.getElem?_append_right (by wr_omega), Nat.add_sub_cancel_left]
           simpa [List.getD_eq_getElem?_getD] using ih (fun y hy => h10 y (List.mem_cons_of_mem x hy)) idx' hidx'
     have := hget (R.map (·.2.2.2)) (by intro x hx; obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx; exact hR_ch10 r hr) j (by simp; exact hj)
     rw [hRj] at this

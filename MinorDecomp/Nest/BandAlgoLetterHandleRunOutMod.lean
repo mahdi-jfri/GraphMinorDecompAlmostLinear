@@ -169,6 +169,6 @@ public theorem lhRunOutMod_meets (w : â„•) (p : Program) (idx idxBase : String â
     exfalso
     unfold lhRunOutSpace at hhpW
     dsimp only at hhpW
-    omega
+    wr_omega
 
 end MinorDecomp

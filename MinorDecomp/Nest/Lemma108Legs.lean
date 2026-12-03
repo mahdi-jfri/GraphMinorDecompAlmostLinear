@@ -102,8 +102,8 @@ theorem l108LegsS_mono (DW : List ℕ) (c0 : ℕ) {k l : ℕ} (h : k ≤ l) :
   | zero => rw [Nat.le_zero.mp h]
   | succ l ih =>
     rcases Nat.lt_or_ge k (l + 1) with hk | hk
-    · rw [l108LegsS_succ]; have := ih (by omega); omega
-    · rw [show k = l + 1 by omega]
+    · rw [l108LegsS_succ]; have := ih (by wr_omega); wr_omega
+    · rw [show k = l + 1 by wr_omega]
 
 /-- `l108Legs` meets `l108LegsSpec` in time `l108LegsCost`, when `segP` is `l108MarkSeg`. -/
 theorem l108Legs_meets {w : ℕ} {p : Program} {f segP : ℕ} (hp : p.procs[f]? = some (l108Legs segP))
@@ -126,7 +126,7 @@ theorem l108Legs_meets {w : ℕ} {p : Program} {f segP : ℕ} (hp : p.procs[f]? 
     with ⟨a0, cc0, vs0, es0, z0⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hok k hhi
     have hcs := l108LegsS_succ DW c0 k
-    have hmo := l108LegsS_mono DW c0 (show k + 1 ≤ nk by omega)
+    have hmo := l108LegsS_mono DW c0 (show k + 1 ≤ nk by wr_omega)
     have hV : l108Put (l108Put MV ((List.range k).flatMap (l108LegV IW DW g0 c0 cy bv)) 1)
         (l108LegV IW DW g0 c0 cy bv k) 1 =
         l108Put MV ((List.range (k + 1)).flatMap (l108LegV IW DW g0 c0 cy bv)) 1 := by

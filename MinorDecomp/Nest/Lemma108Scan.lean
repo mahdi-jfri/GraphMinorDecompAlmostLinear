@@ -46,10 +46,10 @@ def l108Win (W : List ℕ) (off L : ℕ) : List ℕ := (W.drop off).take L
 
 theorem l108Win_length {W : List ℕ} {off L : ℕ} (h : off + L ≤ W.length) :
     (l108Win W off L).length = L := by
-  simp [l108Win]; omega
+  simp [l108Win]; wr_omega
 
 theorem l108Win_getD {W : List ℕ} {off L j : ℕ} (hj : j < L) (h : off + L ≤ W.length) :
-    (l108Win W off L).getD j 0 = W[off + j]'(by omega) := by
+    (l108Win W off L).getD j 0 = W[off + j]'(by wr_omega) := by
   rw [List.getD_eq_getElem _ _ (by rw [l108Win_length h]; exact hj)]
   simp [l108Win]
 
@@ -88,15 +88,15 @@ def l108ScanSpec (w : ℕ) : Spec (List ℕ × ℕ × ℕ × List ℕ × List �
 
 theorem l108Dir_getD_zero {P : List ℕ} {dir j : ℕ} (h : ¬ 0 < dir) :
     (l108Dir P dir).getD j 0 = P.getD j 0 := by
-  have h0 : dir = 0 := by omega
+  have h0 : dir = 0 := by wr_omega
   simp only [l108Dir, h0, ↓reduceIte]
 
 theorem l108Dir_getD_pos {P : List ℕ} {dir j : ℕ} (h : 0 < dir) (hj : j < P.length) :
     (l108Dir P dir).getD j 0 = P.getD (P.length - 1 - j) 0 := by
-  have h0 : dir ≠ 0 := by omega
+  have h0 : dir ≠ 0 := by wr_omega
   simp only [l108Dir, h0, ↓reduceIte]
   rw [List.getD_eq_getElem _ _ (by simpa using hj),
-    List.getD_eq_getElem _ _ (by omega), List.getElem_reverse]
+    List.getD_eq_getElem _ _ (by wr_omega), List.getElem_reverse]
 
 theorem l108_scan_miss {Pd RX SW : List ℕ} {t j : ℕ}
     (hinv : ∀ i < j, ¬ l108Hit RX SW t (Pd.getD i 0)) (hj : ¬ l108Hit RX SW t (Pd.getD j 0)) :
@@ -121,12 +121,12 @@ theorem l108Scan_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     j ≤ L ∧ ∀ i < j, ¬ l108Hit RX SW t ((l108Dir (l108Win W off L) dir).getD i 0),
     50 * (L - j) + 5, [Assn.list pv W, Assn.list rx RX, Assn.list sw SW]⟩)
     with ⟨q0, v0, a0, b0⟩
-  · have hj1 : L - 1 - j < L := by omega
-    have hm0 : W[off + j]'(by omega) ∈ l108Win W off L := by
-      rw [← l108Win_getD hhi hoff, List.getD_eq_getElem _ _ (by omega)]
+  · have hj1 : L - 1 - j < L := by wr_omega
+    have hm0 : W[off + j]'(by wr_omega) ∈ l108Win W off L := by
+      rw [← l108Win_getD hhi hoff, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
-    have hm1 : W[off + (L - 1 - j)]'(by omega) ∈ l108Win W off L := by
-      rw [← l108Win_getD hj1 hoff, List.getD_eq_getElem _ _ (by omega)]
+    have hm1 : W[off + (L - 1 - j)]'(by wr_omega) ∈ l108Win W off L := by
+      rw [← l108Win_getD hj1 hoff, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     have hr0 := (hP _ hm0).1
     have hs0 := (hP _ hm0).2
@@ -136,7 +136,7 @@ theorem l108Scan_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     sep_step
     · sep_step
       subst hq
-      have e : (l108Dir (l108Win W off L) dir).getD j 0 = W[off + (L - 1 - j)]'(by omega) := by
+      have e : (l108Dir (l108Win W off L) dir).getD j 0 = W[off + (L - 1 - j)]'(by wr_omega) := by
         rw [l108Dir_getD_pos hcond (by rw [hPl]; exact hhi), hPl, l108Win_getD hj1 hoff]
       have hx := List.getD_eq_getElem RX 0 hr1
       have hy := List.getD_eq_getElem SW 0 hs1
@@ -144,18 +144,18 @@ theorem l108Scan_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       all_goals subst hv
       all_goals first
         | exact l108_scan_hit (by rw [l108Dir_length, hPl]; exact hhi) hinv_1
-            (by unfold l108Hit; rw [e, hx, hy]; omega) (by rw [e])
-        | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx, hy]; omega)
-    · have e : (l108Dir (l108Win W off L) dir).getD j 0 = W[off + j]'(by omega) := by
-        rw [l108Dir_getD_zero (by omega), l108Win_getD hhi hoff]
+            (by unfold l108Hit; rw [e, hx, hy]; wr_omega) (by rw [e])
+        | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx, hy]; wr_omega)
+    · have e : (l108Dir (l108Win W off L) dir).getD j 0 = W[off + j]'(by wr_omega) := by
+        rw [l108Dir_getD_zero (by wr_omega), l108Win_getD hhi hoff]
       have hx := List.getD_eq_getElem RX 0 hr0
       have hy := List.getD_eq_getElem SW 0 hs0
       sep_run
       all_goals subst hv
       all_goals first
         | exact l108_scan_hit (by rw [l108Dir_length, hPl]; exact hhi) hinv_1
-            (by unfold l108Hit; rw [e, hx, hy]; omega) (by rw [e])
-        | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx, hy]; omega)
+            (by unfold l108Hit; rw [e, hx, hy]; wr_omega) (by rw [e])
+        | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx, hy]; wr_omega)
   · sep_run
     exact Or.inl ⟨rfl, by rw [l108Dir_length, hPl]; exact hinv_1⟩
 

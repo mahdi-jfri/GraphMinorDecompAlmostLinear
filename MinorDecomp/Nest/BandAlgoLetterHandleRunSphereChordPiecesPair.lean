@@ -157,7 +157,7 @@ public theorem lhRunChordPair_meets {w : ℕ} {p : Program} {fn oneP : ℕ}
   sep_apply (show Assn.free pD12 12 = Assn.free pD12 6 * Assn.free (pD12 + 6) 6 from
     Assn.free_add' pD12 6 6)
   have hhpA : hp + lhRunChordOneSpace y.a < 2 ^ w := by
-    simp only [lhRunChordPairSpace] at hhp; omega
+    simp only [lhRunChordPairSpace] at hhp; wr_omega
   sep_step from y.a
   subst hhp1
   sep_apply (show lhRunRefOneTabs y.a.G y.a.M0 y.a.cells y.a.pt =
@@ -166,7 +166,7 @@ public theorem lhRunChordPair_meets {w : ℕ} {p : Program} {fn oneP : ℕ}
   have hptb : y.b.pt.Fits y.b.G y.b.M0 y.b.cells w := hpt
   have hpOmb : pOm + y.b.Ω.length < 2 ^ w := hpOm
   have hhpB : hp + lhRunChordOneSpace y.a + lhRunChordOneSpace y.b < 2 ^ w := by
-    simp only [lhRunChordPairSpace] at hhp; omega
+    simp only [lhRunChordPairSpace] at hhp; wr_omega
   sep_step from y.b
   sep_apply (show lhRunRefOneTabs y.b.G y.b.M0 y.b.cells y.b.pt =
       lhRunRefOneTabs y.a.G y.a.M0 y.a.cells y.a.pt from rfl)
@@ -183,10 +183,10 @@ public theorem lhRunChordPair_meets {w : ℕ} {p : Program} {fn oneP : ℕ}
     lhRunChordJunk (junk * junk_1) from rfl)
   have hBlk := lhRunChordPair_block y hp _ _ junk junk_1 h_1 h_5
   refine SE.ret (v := hp + lhRunChordPairSpace y) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs, lhRunChordPairSpace]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs, lhRunChordPairSpace]; wr_omega)) rfl rfl ?_
   sep_exists (lhRunChordJunk (junk * junk_1)), pOm, pP6, hp, pD12,
     pXsA, pPcA, pSdA, pOtA, pXsB, pPcB, pSdB, pOtB
   push_cast [lhRunChordPairCost]
-  omega
+  wr_omega
 
 end MinorDecomp

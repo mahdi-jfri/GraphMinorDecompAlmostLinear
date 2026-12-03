@@ -151,8 +151,8 @@ theorem cover_E :
   · -- `e` lies in `innerSubgraph(Γ_g)`, hence is pushed from an edge `j₀` of `S_g`.
     obtain ⟨j₀, hj₀, rfl⟩ := (su.ext.rc.emb.he_img e).mp heI
     have hends := su.ext.rc.emb.he_ends j₀ hj₀
-    set u₀ := (su.ext.rc.S_g.graph.edge ⟨j₀, hj₀⟩).1
-    set w₀ := (su.ext.rc.S_g.graph.edge ⟨j₀, hj₀⟩).2
+    wr_set u₀ := (su.ext.rc.S_g.graph.edge ⟨j₀, hj₀⟩).1
+    wr_set w₀ := (su.ext.rc.S_g.graph.edge ⟨j₀, hj₀⟩).2
     have hu₀_lt : u₀ < su.ext.rc.S_g.graph.n := (su.ext.rc.hS_g.1 _ (List.getElem_mem hj₀)).1
     have hw₀_lt : w₀ < su.ext.rc.S_g.graph.n := (su.ext.rc.hS_g.1 _ (List.getElem_mem hj₀)).2
     have h1eq : (S.graph.edge ⟨su.ext.rc.emb.eEmb j₀, h⟩).1 = su.ext.rc.emb.vEmb u₀ := by
@@ -277,10 +277,10 @@ theorem sites_not_Vout : ∀ v ∈ S.sites, v ∉ su.Vout := by
       (T.fullTrace hR (hN.grounded su.gR) (hN.avoids_center su.gR))).verts :=
     inner_posTrace_verts su (Vout_mem_inner su hvV)
   let g1 : Fin s := ⟨su.gR.1 + 1, by
-    have := bandStep_g_room hn hc_room; dsimp [LetterCrossSetup.gR]; omega⟩
-  have hg_le : su.gR ≤ g1 := Fin.le_def.mpr (by dsimp [g1]; omega)
+    have := bandStep_g_room hn hc_room; dsimp [LetterCrossSetup.gR]; wr_omega⟩
+  have hg_le : su.gR ≤ g1 := Fin.le_def.mpr (by dsimp [g1]; wr_omega)
   have hg_ne : su.gR ≠ g1 := fun h => by
-    have := congrArg Fin.val h; dsimp [g1] at this; omega
+    have := congrArg Fin.val h; dsimp [g1] at this; wr_omega
   have hvI_g1 : v ∈ (T.innerSubgraph arcChoice
       (T.fullTrace hR (hN.grounded g1) (hN.avoids_center g1))).verts :=
     (hN.fullTrace_inner_mono arcChoice hg_le).1 hvI_g
@@ -307,12 +307,12 @@ theorem sites_not_Vout : ∀ v ∈ S.sites, v ∉ su.Vout := by
 /-- The outstanding graph `(su.Vout, su.Eout)` lies in the inner subgraph of `C (g + 2)`. -/
 theorem enclose_out :
     (∀ v ∈ su.Vout, v ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
     (∀ e ∈ su.Eout, e ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).edges) := by
+        have := bandStep_g_room hn hc_room; wr_omega⟩).edges) := by
   let g2 : Fin s := ⟨c + Wall.lemma106L p + 1 + 2, by
-    have := bandStep_g_room hn hc_room; omega⟩
-  have hg_le : su.gR ≤ g2 := Fin.le_def.mpr (by dsimp [LetterCrossSetup.gR, g2]; omega)
+    have := bandStep_g_room hn hc_room; wr_omega⟩
+  have hg_le : su.gR ≤ g2 := Fin.le_def.mpr (by dsimp [LetterCrossSetup.gR, g2]; wr_omega)
   have hmono := hN.fullTrace_inner_mono arcChoice hg_le
   constructor
   · intro v hv
@@ -331,11 +331,11 @@ theorem enclose_out :
 
 /-- The middle paths `3n + 4, …, 4n + 3` miss `su.Vout`. -/
 theorem mid_rails_not_Vout :
-    ∀ t : Fin n, ∀ v ∈ (P_paths (su.ext.sel ⟨3 * n + 4 + t.1, by omega⟩)).verts,
+    ∀ t : Fin n, ∀ v ∈ (P_paths (su.ext.sel ⟨3 * n + 4 + t.1, by wr_omega⟩)).verts,
       v ∉ su.Vout := by
   intro t v hv hvV
-  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by omega⟩
-  have hk_in : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3 := by dsimp [k]; have := t.2; omega
+  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by wr_omega⟩
+  have hk_in : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3 := by dsimp [k]; have := t.2; wr_omega
   have hsrc : su.InA v ∨ su.InR v := by
     rcases su.prep.hmid_verts_or t v hv with hO | hR'
     · exact Or.inl ((Ma_hasVert_iff su v).mpr hO)
@@ -379,11 +379,11 @@ theorem mid_rails_not_Vout :
       · exact (hvΩ (hΩ _ (by simp [LetterCrossSetup.Yb]))).elim
       · exact Or.inl h
     rcases hside with hR' | hL'
-    · have hne : su.ext.sel k ≠ su.ext.sel ⟨8 * n - 2, by omega⟩ := fun h => by
-        have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only [k] at h1; omega
+    · have hne : su.ext.sel k ≠ su.ext.sel ⟨8 * n - 2, by wr_omega⟩ := fun h => by
+        have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only [k] at h1; wr_omega
       exact Set.disjoint_left.mp (su.hP_disj _ _ hne) hv ((side_mem_full su).1 hR')
-    · have hne : su.ext.sel k ≠ su.ext.sel ⟨1, by omega⟩ := fun h => by
-        have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only [k] at h1; omega
+    · have hne : su.ext.sel k ≠ su.ext.sel ⟨1, by wr_omega⟩ := fun h => by
+        have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only [k] at h1; wr_omega
       exact Set.disjoint_left.mp (su.hP_disj _ _ hne) hv ((side_mem_full su).2 hL')
 
 end

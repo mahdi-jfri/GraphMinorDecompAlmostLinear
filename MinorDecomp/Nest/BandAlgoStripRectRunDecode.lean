@@ -123,7 +123,7 @@ abbrev decRG (x : BandStripRectInput) : Transaction :=
 theorem unit_ge :
     x.Sg.graph.n + x.Sg.graph.m + x.sp.XQ.length + x.YQd.length +
       x.sp.Q_orig.encode.length + x.G.n + x.G.m + x.n + 16 ≤ x.unit := by
-  unfold unit; omega
+  unfold unit; wr_omega
 
 end BandStripRectInput
 
@@ -139,7 +139,7 @@ public theorem bandStripRectDecode_meets {w : ℕ} {p : Program} {fn decode mapS
   dsimp only [bandStripRectDecodeCost, BandStripRectInput.decIn] at *
   -- The sizes of the input, and the facts of the strip.
   have hU := unit_ge (x := x)
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have hn := h.hn
   have hMZ := h.hMZ_len
   have hMV := h.hMV_len
@@ -180,8 +180,8 @@ public theorem bandStripRectDecode_meets {w : ℕ} {p : Program} {fn decode mapS
       (List.replicate (8 * x.n) 0) x.keptV x.keptE).encode.length =
         x.sp.Q_orig.encode.length := by
     unfold decRG; rw [horP, crop_eq h]; exact rails_S_encode_length h
-  have hRv := rail_verts_le h (8 * x.n - 2) (by omega)
-  have hLv := rail_verts_le h 1 (by omega)
+  have hRv := rail_verts_le h (8 * x.n - 2) (by wr_omega)
+  have hLv := rail_verts_le h 1 (by wr_omega)
   have hRv' : (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).verts.length +
       (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).edges.length + 2 ≤
         x.sp.Q_orig.encode.length := by
@@ -193,16 +193,16 @@ public theorem bandStripRectDecode_meets {w : ℕ} {p : Program} {fn decode mapS
   have hiB : x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first + 1 +
       (x.sp.XQ.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).first -
         x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first - 1) ≤ x.sp.XQ.length := by
-    unfold decRG; rw [horP]; omega
+    unfold decRG; rw [horP]; wr_omega
   have hjB : x.YQd.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).last + 1 +
       (x.YQd.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).last -
         x.YQd.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).last - 1) ≤ x.YQd.length := by
-    unfold decRG; rw [horP]; omega
+    unfold decRG; rw [horP]; wr_omega
   have hiX : x.sp.XQ.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).first -
-      x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first - 1 ≤ x.sp.XQ.length := by omega
+      x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first - 1 ≤ x.sp.XQ.length := by wr_omega
   have hjY : x.YQd.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).last -
       x.YQd.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).last - 1 ≤ x.YQd.length := by
-    omega
+    wr_omega
   obtain ⟨hm1V, hm1E, hmRV, hmRE⟩ := hmk
   have hr1V : ∀ v ∈ (x.decRG.paths.getD 1 ⟨[], []⟩).verts, x.sp.M_V.getD v 0 ≠ 0 := by
     unfold decRG; rw [horP]; exact hm1V
@@ -221,63 +221,63 @@ public theorem bandStripRectDecode_meets {w : ℕ} {p : Program} {fn decode mapS
       P.edges.length + 1 = P.verts.length ∧ 1 < P.verts.length ∧
         (∀ v ∈ P.verts, v < x.Sg.graph.n) ∧ (∀ e ∈ P.edges, e < x.Sg.graph.m) := by
     intro j hj
-    have hj' : j < x.sp.Q_orig.paths.length := by omega
+    have hj' : j < x.sp.Q_orig.paths.length := by wr_omega
     dsimp only
     rw [List.getD_eq_getElem _ _ hj']
     exact h.hQ _ (List.getElem_mem hj')
   have hXkv : ∀ u ∈ x.sp.XQ, u < x.keptV.length := fun u hu => by
-    have := (hbk u (List.mem_append_left _ hu)).1; omega
+    have := (hbk u (List.mem_append_left _ hu)).1; wr_omega
   have hYkv : ∀ u ∈ x.YQd, u < x.keptV.length := fun u hu => by
-    have := (hbk u (List.mem_append_right _ hu)).1; omega
+    have := (hbk u (List.mem_append_right _ hu)).1; wr_omega
   have hPc := h.hP_crop
   have hPcL : x.P_crop.paths.length + 1 < 2 ^ w := by
     have h1 := paths_length_le_encode x.P_crop.paths
     have : x.P_crop.paths.length + 1 ≤ x.P_crop.encode.length := by
-      simp only [Transaction.encode, List.length_cons]; omega
-    omega
+      simp only [Transaction.encode, List.length_cons]; wr_omega
+    wr_omega
   -- The free words of each table.
-  sep_apply (bandRect_free_take b S (ascCompactList x.Sg.graph.n x.M_Z).length (by omega))
-  sep_apply (bandRect_free_take (b + S) S x.G.n (by omega))
-  sep_apply (bandRect_free_take (b + 2 * S) S (8 * x.n) (by omega))
+  sep_apply (bandRect_free_take b S (ascCompactList x.Sg.graph.n x.M_Z).length (by wr_omega))
+  sep_apply (bandRect_free_take (b + S) S x.G.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 2 * S) S (8 * x.n) (by wr_omega))
   sep_apply (bandRect_free_take (b + 3 * S) S (lcCropTxDet x.decRG.paths 0 (8 * x.n)
     (List.replicate (8 * x.n) 0) (List.replicate (8 * x.n) 0) x.keptV x.keptE).encode.length
-    (by omega))
+    (by wr_omega))
   sep_apply (bandRect_free_take (b + 4 * S) S
     (x.sp.XQ.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).first -
-      x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first - 1) (by omega))
+      x.sp.XQ.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).first - 1) (by wr_omega))
   sep_apply (bandRect_free_take (b + 5 * S) S
     (x.YQd.idxOf (x.decRG.paths.getD 1 ⟨[], []⟩).last -
-      x.YQd.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).last - 1) (by omega))
-  sep_apply (bandRect_free_take (b + 6 * S) (2 * S) (8 * x.n + 8 * x.n) (by omega))
-  sep_apply (bandRect_free_take (b + 8 * S) S x.Sg.graph.n (by omega))
-  sep_apply (bandRect_free_take (b + 9 * S) S x.Sg.graph.n (by omega))
-  sep_apply (bandRect_free_take (b + 10 * S) S x.Sg.graph.n (by omega))
-  sep_apply (bandRect_free_take (b + 11 * S) S x.Sg.graph.n (by omega))
-  sep_apply (bandRect_free_take (b + 12 * S) S x.Sg.graph.m (by omega))
-  sep_apply (bandRect_free_take (b + 13 * S) S x.Sg.graph.m (by omega))
+      x.YQd.idxOf (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).last - 1) (by wr_omega))
+  sep_apply (bandRect_free_take (b + 6 * S) (2 * S) (8 * x.n + 8 * x.n) (by wr_omega))
+  sep_apply (bandRect_free_take (b + 8 * S) S x.Sg.graph.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 9 * S) S x.Sg.graph.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 10 * S) S x.Sg.graph.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 11 * S) S x.Sg.graph.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 12 * S) S x.Sg.graph.m (by wr_omega))
+  sep_apply (bandRect_free_take (b + 13 * S) S x.Sg.graph.m (by wr_omega))
   sep_apply (bandRect_free_take (b + 14 * S) S
-    (subOrigV x.Sg.graph.n (markPred x.sp.M_V)).length (by omega))
+    (subOrigV x.Sg.graph.n (markPred x.sp.M_V)).length (by wr_omega))
   sep_apply (bandRect_free_take (b + 15 * S) S
-    (ascCompactList x.Sg.graph.m x.sp.M_E).length (by omega))
-  sep_apply (bandRect_free_take (b + 16 * S) S x.Sg.graph.n (by omega))
-  sep_apply (bandRect_free_take (b + 17 * S) S x.decRG.encode.length (by omega))
-  sep_apply (bandRect_free_take (b + 18 * S) S x.Sg.graph.n (by omega))
+    (ascCompactList x.Sg.graph.m x.sp.M_E).length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 16 * S) S x.Sg.graph.n (by wr_omega))
+  sep_apply (bandRect_free_take (b + 17 * S) S x.decRG.encode.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 18 * S) S x.Sg.graph.n (by wr_omega))
   sep_apply (bandRect_free_take (b + 19 * S) S
-    (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).verts.length (by omega))
+    (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).verts.length (by wr_omega))
   sep_apply (bandRect_free_take (b + 20 * S) S
-    (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).edges.length (by omega))
+    (x.decRG.paths.getD (8 * x.n - 2) ⟨[], []⟩).edges.length (by wr_omega))
   sep_apply (bandRect_free_take (b + 21 * S) S
-    (x.decRG.paths.getD 1 ⟨[], []⟩).verts.length (by omega))
+    (x.decRG.paths.getD 1 ⟨[], []⟩).verts.length (by wr_omega))
   sep_apply (bandRect_free_take (b + 22 * S) S
-    (x.decRG.paths.getD 1 ⟨[], []⟩).edges.length (by omega))
-  sep_apply (bandRect_free_take (b + 23 * S) S 8 (by omega))
+    (x.decRG.paths.getD 1 ⟨[], []⟩).edges.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 23 * S) S 8 (by wr_omega))
   simp only [decRG] at *
   sep_step from (⟨x.Sg.graph.n, x.Sg.graph.m, x.G.n, x.M_Z, x.sp.M_V, x.sp.M_E, x.keptV, x.keptE,
     x.sp.Q_orig.paths, 8 * x.n, x.sp.XQ, x.YQd, x.P_crop.paths⟩ : DecodeStripInput)
   -- The society vertices of the strip society.
-  sep_apply (bandRect_free_take (b + 24 * S) S x.sp.XQ.length (by omega))
+  sep_apply (bandRect_free_take (b + 24 * S) S x.sp.XQ.length (by wr_omega))
   sep_apply (bandRect_free_take (b + 24 * S + x.sp.XQ.length) (S - x.sp.XQ.length) x.YQd.length
-    (by omega))
+    (by wr_omega))
   have hvL := h_2
   have hvEq := h_3
   have hvX : ∀ v ∈ (x.sp.XQ.drop 0).take x.sp.XQ.length, v < vInv.length := by

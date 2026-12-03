@@ -48,7 +48,7 @@ private lemma hgDelEdge_counts {S : HGState} (hV : S.Valid) {e : ℕ} (he : e �
   · have h1 := hVd.numEdges_eq; have h2 := hV.numEdges_eq
     rw [hEd, Finset.card_erase_of_mem he] at h1
     have hpos : 0 < S.toHGraph.edges.card := Finset.card_pos.mpr ⟨e, he⟩
-    omega
+    wr_omega
   · have h1 := hVd.totalInc_eq; have h2 := hV.totalInc_eq
     rw [hEd] at h1
     have hsum : ∑ e' ∈ S.toHGraph.edges.erase e, ((S.delEdge e).toHGraph.inc e').card =
@@ -56,7 +56,7 @@ private lemma hgDelEdge_counts {S : HGState} (hV : S.Valid) {e : ℕ} (he : e �
       Finset.sum_congr rfl fun e' he' => by rw [hId e' (Finset.ne_of_mem_erase he')]
     rw [hsum] at h1
     have hadd := Finset.add_sum_erase S.toHGraph.edges (fun e' => (S.toHGraph.inc e').card) he
-    omega
+    wr_omega
   · intro v hv
     have hv_d : v < (S.delEdge e).capV := by rw [hf.1]; exact hv
     rw [hVd.vDeg_eq_card_incEdges hv_d, hV.vDeg_eq_card_incEdges hv]
@@ -82,18 +82,18 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
   sep_enter I with hS hVt hlf hintEx heU_e hhU_pos hhU_lt hhU_not hvNew_lt hdllV hincV
     heCap hiCap hnumW htotW hvDegW hkW hAdS hAdSt
   have hlopp := leaf_opp_internal hVt hintEx hlf
-  set eU := I.St.nLeafEdge.getD I.lf 0
-  set hL := I.St.nEdgeHead.getD I.lf 0
-  set hV := I.St.hOpp.getD hL 0
-  set heV := I.St.hTorsoE.getD hV 0
-  set hU := I.S.eToH.getD eU 0
+  wr_set eU := I.St.nLeafEdge.getD I.lf 0
+  wr_set hL := I.St.nEdgeHead.getD I.lf 0
+  wr_set hV := I.St.hOpp.getD hL 0
+  wr_set heV := I.St.hTorsoE.getD hV 0
+  wr_set hU := I.S.eToH.getD eU 0
   have heU_lt_S : eU < I.S.hg.edgeNext := (hS.hg_valid.mem_edges_iff.mp heU_e).1
   have heU_cap_S : eU < I.S.hg.capE := lt_of_lt_of_le heU_lt_S hS.hg_valid.edgeNext_le
   have hheV_e : heV ∈ I.St.hg.toHGraph.edges := hlopp.2.2.2.2.2.2.2.2.2.2.2.1
   have hlf_cap : I.lf < I.St.capN := lt_of_lt_of_le hlf.1 hVt.nodeNext_le
-  have hhL_cap : hL < 2 * I.St.capTE := by have := hVt.teNext_le; omega
-  have hhV_cap : hV < 2 * I.St.capTE := by have := hVt.teNext_le; omega
-  have hhU_cap : hU < 2 * I.S.capTE := by have := hS.teNext_le; omega
+  have hhL_cap : hL < 2 * I.St.capTE := by have := hVt.teNext_le; wr_omega
+  have hhV_cap : hV < 2 * I.St.capTE := by have := hVt.teNext_le; wr_omega
+  have hhU_cap : hU < 2 * I.S.capTE := by have := hS.teNext_le; wr_omega
   have hD23_S := hAdS.descP; have hD23_St := hAdSt.descP; have hHgD_St := hAdSt.hgDescP
   -- Phase A: Load 7 ptrs from `sbdDescP`
   sep_apply (sbdAssn_unfold I.L I.S)
@@ -184,8 +184,8 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
   have hA_hT : I.L.hTorsoEP + I.S.hTorsoE.length < 2 ^ w := by rw [hS.len_hTorsoE]; exact hAdS.hTorsoEP
   have hhU_hT : hU < I.S.hTorsoE.length := by rw [hS.len_hTorsoE]; exact hhU_cap
   have heNew_e2H : I.S.hg.edgeNext < I.S.eToH.length := by rw [hS.len_eToH]; exact heCap
-  have heNew_W : I.S.hg.edgeNext < 2 ^ w := by have := hAdS.eToHP; omega
-  have hhU_W : hU < 2 ^ w := by have := hAdS.hNodeP; omega
+  have heNew_W : I.S.hg.edgeNext < 2 ^ w := by have := hAdS.eToHP; wr_omega
+  have hhU_W : hU < 2 ^ w := by have := hAdS.hNodeP; wr_omega
   sep_step -- mem[hTorsoP + hU] := heNew
   sep_step -- mem[eToHP + heNew] := hU
   have heU_e1 : eU ∈ Sdst'.toHGraph.edges := by rw [hhg1_ed]; exact Finset.mem_insert_of_mem heU_e
@@ -200,12 +200,12 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
   have hAdHg1_eiN : I.L.hgL.eiNextP + Sdst'.capI < 2 ^ w := by rw [hhg1_cI]; exact hAdHgS_eiN
   sep_step from (I.L.hgL, Sdst', eU)
   clear hAdHg1_vD hAdHg1_vH hAdHg1_eA hAdHg1_eS hAdHg1_eH hAdHg1_iV hAdHg1_viP hAdHg1_viN hAdHg1_eiN
-  set Sdst2 := Sdst'.delEdge eU
+  wr_set Sdst2 := Sdst'.delEdge eU
   have hdelC := hgDelEdge_counts hhg1_V heU_e1
   have hdelV := Sdst'.delEdge_valid hhg1_V heU_e1
-  have hinc_eU_eq : Sdst'.toHGraph.inc eU = I.S.hg.toHGraph.inc eU := hhg1_o eU (by omega)
+  have hinc_eU_eq : Sdst'.toHGraph.inc eU = I.S.hg.toHGraph.inc eU := hhg1_o eU (by wr_omega)
   -- Repack `sbdArenaAssn` right now before Phase E!
-  set S_mid : SBDState :=
+  wr_set S_mid : SBDState :=
     { I.S with
       hTorsoE := I.S.hTorsoE.set hU I.S.hg.edgeNext
       hg := Sdst2
@@ -219,11 +219,11 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
   have hA_hX : I.L.hNextP + I.S.hNext.length < 2 ^ w := by rw [hS.len_hNext]; exact hAdS.hNextP
   have hv_eh : I.vNew < I.S.nEdgeHead.length := by rw [hS.len_nEdgeHead]; exact hvNew_lt
   have hhU_hN : hU < I.S.hNode.length := by rw [hS.len_hNode]; exact hhU_cap
-  have h2t_hP : 2 * I.S.teNext ≤ I.S.hPrev.length := by rw [hS.len_hPrev]; have := hS.teNext_le; omega
-  have h2t_hX : 2 * I.S.teNext ≤ I.S.hNext.length := by rw [hS.len_hNext]; have := hS.teNext_le; omega
+  have h2t_hP : 2 * I.S.teNext ≤ I.S.hPrev.length := by rw [hS.len_hPrev]; have := hS.teNext_le; wr_omega
+  have h2t_hX : 2 * I.S.teNext ≤ I.S.hNext.length := by rw [hS.len_hNext]; have := hS.teNext_le; wr_omega
   sep_step from (I.S.nEdgeHead, I.S.hNode, I.S.hPrev, I.S.hNext, 2 * I.S.teNext, I.vNew, hU, I.slotsV)
   clear hA_nEH hA_hN hA_hP hA_hX hv_eh hhU_hN h2t_hP h2t_hX
-  set S' : SBDState :=
+  wr_set S' : SBDState :=
     { S_mid with
       nEdgeHead := nEdgeHead'
       hNode := hNode'
@@ -259,16 +259,16 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
       ⟨by dsimp only [S', S_mid, Sdst2]; rw [hdelC.2.2.2.1, hhg1_eN],
        by dsimp only [S', S_mid, Sdst2]; rw [hdelC.2.2.2.2.1, hhg1_iN],
-       by dsimp only [S', S_mid, Sdst2]; have := hdelC.2.2.2.2.2.1; omega,
+       by dsimp only [S', S_mid, Sdst2]; have := hdelC.2.2.2.2.2.1; wr_omega,
        by dsimp only [S', S_mid, Sdst2]; have h1 := hdelC.2.2.2.2.2.2.1; rw [hinc_eU_eq] at h1
-          have h2 := hhg1_tot; dsimp only [heV, hV, hL, eU] at h1 h2 ⊢; omega,
+          have h2 := hhg1_tot; dsimp only [heV, hV, hL, eU] at h1 h2 ⊢; wr_omega,
        fun lv hlv => by
          dsimp only [S', S_mid, Sdst2]
          have h2 := hdelC.2.2.2.2.2.2.2 lv (hhg1_cV.symm ▸ hlv)
          have h1 := hhg1_vD lv hlv
-         split_ifs at h1 <;> omega⟩,
+         split_ifs at h1 <;> wr_omega⟩,
       ⟨by dsimp only [S', S_mid]; rw [hdelV.2.1, hhg1_ed],
-       by dsimp only [S', S_mid]; rw [hdelV.2.2 I.S.hg.edgeNext (by omega), hhg1_incN],
+       by dsimp only [S', S_mid]; rw [hdelV.2.2 I.S.hg.edgeNext (by wr_omega), hhg1_incN],
        fun e' h1 h2 => by dsimp only [S', S_mid]; rw [hdelV.2.2 e' h2, hhg1_o e' h1],
        rfl, rfl⟩,
       ⟨hnEH_len, hhP_len, hhX_len, hhN_eq, by assumption, by assumption, by assumption⟩, rfl⟩
@@ -292,7 +292,7 @@ theorem sbdRewireOneLeaf_meets {w : ℕ} {p : Program} {f copyEdgeP delEdgeP lin
       hAdS.aVertP, hAdS.aNextP, by rw [hPost.caps.2.2.2.1]; exact hAdS.vGlobP,
       by rw [hPost.caps.2.2.2.2.1]; exact hAdS.eToHP, hAdS.gMarkP⟩
   sep_step -- return heNew
-  · rw [hinc_eU_eq]; omega
+  · rw [hinc_eU_eq]; wr_omega
 
 /-! ## Helper 6b: `sbdRewireLeaves` (`O(St.nodeNext + sumLeafInc + 1)`) -/
 

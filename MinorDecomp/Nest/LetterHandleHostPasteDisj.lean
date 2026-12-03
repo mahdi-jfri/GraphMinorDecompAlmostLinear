@@ -45,17 +45,17 @@ private theorem chord_ν_rot_nonwrap {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     · subst hk0; rw [ch.hfirst]; exact ⟨le_of_lt hlt, le_rfl⟩
     by_cases hkl : k = ch.Φ.length
     · subst hkl; rw [ch.hlast]; exact ⟨le_rfl, le_of_lt hlt⟩
-    · exact absurd hvΩ (ch.hinner k (by omega) (by have := ch.hlen; omega))
+    · exact absurd hvΩ (ch.hinner k (by wr_omega) (by have := ch.hlen; wr_omega))
   · rw [arcLabs_rotate ch.hΩnd r ch.i₂ ch.steps ch.hi₂] at h
     obtain ⟨d, hd, hdeq⟩ := List.mem_map.mp h
     rw [List.mem_range] at hd
-    have hpos : 0 < (Ω.rotate r).length := by omega
+    have hpos : 0 < (Ω.rotate r).length := by wr_omega
     rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)] at hdeq
     have hidx : (Ω.rotate r).idxOf v =
         ((Ω.rotate r).idxOf ch.endLab + d) % (Ω.rotate r).length := by
       rw [← hdeq]; exact hrot_nd.idxOf_getElem _ _
-    rw [Nat.mod_eq_of_lt (by omega)] at hidx
-    omega
+    rw [Nat.mod_eq_of_lt (by wr_omega)] at hidx
+    wr_omega
 
 /-- For a chord `ch` of `Ω` whose arc in `Ω' := Ω.rotate r` wraps (`idx start < idx end`),
 every `v ∈ ch.ν ∩ Ω` satisfies `idx end ≤ idx v ∨ idx v ≤ idx start` inside `Ω'`. -/
@@ -80,22 +80,22 @@ private theorem chord_ν_rot_wrap {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     · subst hk0; rw [ch.hfirst]; exact Or.inr le_rfl
     by_cases hkl : k = ch.Φ.length
     · subst hkl; rw [ch.hlast]; exact Or.inl le_rfl
-    · exact absurd hvΩ (ch.hinner k (by omega) (by have := ch.hlen; omega))
+    · exact absurd hvΩ (ch.hinner k (by wr_omega) (by have := ch.hlen; wr_omega))
   · rw [arcLabs_rotate ch.hΩnd r ch.i₂ ch.steps ch.hi₂] at h
     obtain ⟨d, hd, hdeq⟩ := List.mem_map.mp h
     rw [List.mem_range] at hd
-    have hpos : 0 < (Ω.rotate r).length := by omega
+    have hpos : 0 < (Ω.rotate r).length := by wr_omega
     rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)] at hdeq
     have hidx : (Ω.rotate r).idxOf v =
         ((Ω.rotate r).idxOf ch.endLab + d) % (Ω.rotate r).length := by
       rw [← hdeq]; exact hrot_nd.idxOf_getElem _ _
     by_cases hwrap : (Ω.rotate r).idxOf ch.endLab + d < (Ω.rotate r).length
-    · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; omega
+    · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; wr_omega
     · right
       have hsub : ((Ω.rotate r).idxOf ch.endLab + d) % (Ω.rotate r).length =
           (Ω.rotate r).idxOf ch.endLab + d - (Ω.rotate r).length := by
-        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-      rw [hidx, hsub]; omega
+        rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
+      rw [hidx, hsub]; wr_omega
 
 private theorem mem_seg_or_end {bank : List ℕ} (hnd : bank.Nodup) {p q v : ℕ}
     (hp : p ∈ bank) (hq : q ∈ bank) (hv : v ∈ bank)
@@ -116,7 +116,7 @@ private theorem mem_seg_or_end {bank : List ℕ} (hnd : bank.Nodup) {p q v : ℕ
   refine ⟨hv, ?_⟩
   rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · exact Or.inl ⟨le_trans ha hb, ha, lt_of_le_of_ne hb hne_q⟩
-  · exact Or.inr ⟨by omega, lt_of_le_of_ne ha (Ne.symm hne_q), hb⟩
+  · exact Or.inr ⟨by wr_omega, lt_of_le_of_ne ha (Ne.symm hne_q), hb⟩
 
 /-! ## Pastes 1, 2, 3 node-disjointness -/
 
@@ -274,16 +274,16 @@ private theorem paste4_disj_farA {v : ℕ} (hA : (farA I).farMap.IsNode v) (hsph
   have hSA2e := hnds.2.2.2.2.2.2.2 _ (I.SA2.hlast ▸ List.getElem_mem _)
   have hSA1_lt : (I.ΩA.rotate 0).idxOf I.SA1.startLab < (I.ΩA.rotate 0).idxOf I.SA1.endLab := by
     simp only [List.rotate_zero]; rw [idxOf_ΩA_inXA I I.SA1_ends.1, idxOf_ΩA_inYA I I.SA1_ends.2]
-    have := List.idxOf_lt_length_of_mem I.SA1_ends.1; omega
+    have := List.idxOf_lt_length_of_mem I.SA1_ends.1; wr_omega
   have hSA2_lt : (I.ΩA.rotate 0).idxOf I.SA2.endLab < (I.ΩA.rotate 0).idxOf I.SA2.startLab := by
     simp only [List.rotate_zero]; rw [idxOf_ΩA_inXA I I.SA2_ends.2, idxOf_ΩA_inYA I I.SA2_ends.1]
-    have := List.idxOf_lt_length_of_mem I.SA2_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.SA2_ends.2; wr_omega
   have hSB1_lt : (I.ΩB.rotate 0).idxOf I.SB1.startLab < (I.ΩB.rotate 0).idxOf I.SB1.endLab := by
     simp only [List.rotate_zero]; rw [idxOf_ΩB_inXB I I.SB1_ends.1, idxOf_ΩB_inYB I I.SB1_ends.2]
-    have := List.idxOf_lt_length_of_mem I.SB1_ends.1; omega
+    have := List.idxOf_lt_length_of_mem I.SB1_ends.1; wr_omega
   have hSB2_lt : (I.ΩB.rotate 0).idxOf I.SB2.endLab < (I.ΩB.rotate 0).idxOf I.SB2.startLab := by
     simp only [List.rotate_zero]; rw [idxOf_ΩB_inXB I I.SB2_ends.2, idxOf_ΩB_inYB I I.SB2_ends.1]
-    have := List.idxOf_lt_length_of_mem I.SB2_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.SB2_ends.2; wr_omega
   rcases sph_isNode_imp I hsph with hW1 | hSB1 | hW4 | hSA1 | hW3 | hSB2 | hW2 | hSA2
   · exact hnds.1 v ((farA I).mem_ch1_nds_of_far_and_piece hA hW1)
   · have hsh : v ∈ XbB I ++ YbB I := by
@@ -297,12 +297,12 @@ private theorem paste4_disj_farA {v : ℕ} (hA : (farA I).farMap.IsNode v) (hsph
     · rw [idxOf_ΩB_inXB I hx, idxOf_ΩB_inXB I I.SB1_ends.1, idxOf_ΩB_inYB I I.SB1_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem hx
       exact seg_ft_between I (XbB_nd I) (inXB_nd I) I.W1_ends.1 I.SB1_ends.1 hW1s hSB1s
-        (fun _ hu => ft_seg_W1_SB1 I hu) hx (Or.inl ⟨hx1, by omega⟩)
+        (fun _ hu => ft_seg_W1_SB1 I hu) hx (Or.inl ⟨hx1, by wr_omega⟩)
     · exact absurd hsh (inYA_disj_banksB I hy)
     · rw [idxOf_ΩB_inYB I hy, idxOf_ΩB_inXB I I.SB1_ends.1, idxOf_ΩB_inYB I I.SB1_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem I.SB1_ends.1
       exact seg_ft_between I (YbB_nd I) (inYB_nd I) I.SB1_ends.2 I.W4_ends.2 hSB1e hW4e
-        (fun _ hu => ft_seg_SB1_W4 I hu) hy (Or.inl ⟨by omega, hy2⟩)
+        (fun _ hu => ft_seg_SB1_W4 I hu) hy (Or.inl ⟨by wr_omega, hy2⟩)
   · exact hnds.2.2.1 v ((farA I).mem_ch4_nds_of_far_and_piece hA hW4)
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl ((farA I).farMap_isNode_imp hA)) (Or.inl (node_of_piece I.SA1 hSA1))
@@ -314,12 +314,12 @@ private theorem paste4_disj_farA {v : ℕ} (hA : (farA I).farMap.IsNode v) (hsph
     · rw [idxOf_ΩA_inXA I hx, idxOf_ΩA_inXA I I.SA1_ends.1, idxOf_ΩA_inYA I I.SA1_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem hx
       exact seg_ft_between I (XbA_nd I) (inXA_nd I) I.W4_ends.1 I.SA1_ends.1 hW4s hSA1s
-        (fun _ hu => ft_seg_W4_SA1 I hu) hx (Or.inl ⟨hx1, by omega⟩)
+        (fun _ hu => ft_seg_W4_SA1 I hu) hx (Or.inl ⟨hx1, by wr_omega⟩)
     · exact absurd hsh (inXB_disj_banksA I hx)
     · rw [idxOf_ΩA_inYA I hy, idxOf_ΩA_inXA I I.SA1_ends.1, idxOf_ΩA_inYA I I.SA1_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem I.SA1_ends.1
       exact seg_ft_between I (YbA_nd I) (inYA_nd I) I.SA1_ends.2 I.W3_ends.2 hSA1e hW3e
-        (fun _ hu => ft_seg_SA1_W3 I hu) hy (Or.inl ⟨by omega, hy2⟩)
+        (fun _ hu => ft_seg_SA1_W3 I hu) hy (Or.inl ⟨by wr_omega, hy2⟩)
     · exact absurd hsh (inYB_disj_banksA I hy)
   · exact hnds.2.2.2.2.1 v ((farA I).mem_ch3_nds_of_far_and_piece hA hW3)
   · have hsh : v ∈ XbB I ++ YbB I := by
@@ -332,11 +332,11 @@ private theorem paste4_disj_farA {v : ℕ} (hA : (farA I).farMap.IsNode v) (hsph
     · exact absurd hsh (inXA_disj_banksB I hx)
     · rw [idxOf_ΩB_inXB I hx, idxOf_ΩB_inXB I I.SB2_ends.2, idxOf_ΩB_inYB I I.SB2_ends.1] at hbd
       exact seg_ft_between I (XbB_nd I) (inXB_nd I) I.SB2_ends.2 I.W2_ends.2 hSB2e hW2e
-        (fun _ hu => ft_seg_SB2_W2 I hu) hx (Or.inl ⟨by omega, hx2⟩)
+        (fun _ hu => ft_seg_SB2_W2 I hu) hx (Or.inl ⟨by wr_omega, hx2⟩)
     · exact absurd hsh (inYA_disj_banksB I hy)
     · rw [idxOf_ΩB_inYB I hy, idxOf_ΩB_inXB I I.SB2_ends.2, idxOf_ΩB_inYB I I.SB2_ends.1] at hbd
       exact seg_ft_between I (YbB_nd I) (inYB_nd I) I.W3_ends.1 I.SB2_ends.1 hW3s hSB2s
-        (fun _ hu => ft_seg_W3_SB2 I hu) hy (Or.inl ⟨hy1, by omega⟩)
+        (fun _ hu => ft_seg_W3_SB2 I hu) hy (Or.inl ⟨hy1, by wr_omega⟩)
   · exact hnds.2.2.2.2.2.2.1 v ((farA I).mem_ch2_nds_of_far_and_piece hA hW2)
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl ((farA I).farMap_isNode_imp hA)) (Or.inl (node_of_piece I.SA2 hSA2))
@@ -347,11 +347,11 @@ private theorem paste4_disj_farA {v : ℕ} (hA : (farA I).farMap.IsNode v) (hsph
     rcases mem_farA_ν_in_Ωa I hvA hΩa with ⟨hx, _, hx2⟩ | ⟨hx, _, _⟩ | ⟨hy, hy1, _⟩ | ⟨hy, _, _⟩
     · rw [idxOf_ΩA_inXA I hx, idxOf_ΩA_inXA I I.SA2_ends.2, idxOf_ΩA_inYA I I.SA2_ends.1] at hbd
       exact seg_ft_between I (XbA_nd I) (inXA_nd I) I.SA2_ends.2 I.W1_ends.2 hSA2e hW1e
-        (fun _ hu => ft_seg_SA2_W1 I hu) hx (Or.inl ⟨by omega, hx2⟩)
+        (fun _ hu => ft_seg_SA2_W1 I hu) hx (Or.inl ⟨by wr_omega, hx2⟩)
     · exact absurd hsh (inXB_disj_banksA I hx)
     · rw [idxOf_ΩA_inYA I hy, idxOf_ΩA_inXA I I.SA2_ends.2, idxOf_ΩA_inYA I I.SA2_ends.1] at hbd
       exact seg_ft_between I (YbA_nd I) (inYA_nd I) I.W2_ends.1 I.SA2_ends.1 hW2s hSA2s
-        (fun _ hu => ft_seg_W2_SA2 I hu) hy (Or.inl ⟨hy1, by omega⟩)
+        (fun _ hu => ft_seg_W2_SA2 I hu) hy (Or.inl ⟨hy1, by wr_omega⟩)
     · exact absurd hsh (inYB_disj_banksA I hy)
 
 private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (hsph : sph.M.IsNode v) :
@@ -367,16 +367,16 @@ private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (h
   have hSA2e := hnds.2.2.2.2.2.2.2 _ (I.SA2.hlast ▸ List.getElem_mem _)
   have hW1_lt : (I.Ωa.rotate I.shift).idxOf I.W1.endLab < (I.Ωa.rotate I.shift).idxOf I.W1.startLab := by
     rw [idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W1_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W1_ends.2; wr_omega
   have hW2_lt : (I.Ωa.rotate I.shift).idxOf I.W2.endLab < (I.Ωa.rotate I.shift).idxOf I.W2.startLab := by
     rw [idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W2_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W2_ends.2; wr_omega
   have hW3_lt : (I.Ωa.rotate I.shift).idxOf I.W3.endLab < (I.Ωa.rotate I.shift).idxOf I.W3.startLab := by
     rw [idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W3_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W3_ends.2; wr_omega
   have hW4_lt : (I.Ωa.rotate I.shift).idxOf I.W4.startLab < (I.Ωa.rotate I.shift).idxOf I.W4.endLab := by
     rw [idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2]
-    have := List.idxOf_lt_length_of_mem I.W4_ends.1; omega
+    have := List.idxOf_lt_length_of_mem I.W4_ends.1; wr_omega
   rcases sph_isNode_imp I hsph with hW1 | hSB1 | hW4 | hSA1 | hW3 | hSB2 | hW2 | hSA2
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl (node_of_piece I.W1 hW1)) (Or.inl ((farRA I).farMap_isNode_imp hRA))
@@ -387,9 +387,9 @@ private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (h
     rcases mem_farRA_ν_in_ΩA I hvRA hΩA with ⟨hx, _, hx2⟩ | ⟨hy, _, _⟩
     · rw [idxOf_Ωa_rot_inXA I hx, idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1] at hbd
       exact seg_ft_between I (XbA_nd I) (inXA_nd I) I.SA2_ends.2 I.W1_ends.2 hSA2e hW1e
-        (fun _ hu => ft_seg_SA2_W1 I hu) hx (Or.inr ⟨by omega, hx2⟩)
+        (fun _ hu => ft_seg_SA2_W1 I hu) hx (Or.inr ⟨by wr_omega, hx2⟩)
     · rw [idxOf_Ωa_rot_inYA I hy, idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem I.W1_ends.1; omega
+      have := List.idxOf_lt_length_of_mem I.W1_ends.1; wr_omega
   · exact absurd (Or.inl (node_of_piece I.SB1 hSB1)) (I.shared_AB v (Or.inl ((farRA I).farMap_isNode_imp hRA)))
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl (node_of_piece I.W4 hW4)) (Or.inl ((farRA I).farMap_isNode_imp hRA))
@@ -401,9 +401,9 @@ private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (h
     · rw [idxOf_Ωa_rot_inXA I hx, idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem hx
       exact seg_ft_between I (XbA_nd I) (inXA_nd I) I.W4_ends.1 I.SA1_ends.1 hW4s hSA1s
-        (fun _ hu => ft_seg_W4_SA1 I hu) hx (Or.inr ⟨hx1, by omega⟩)
+        (fun _ hu => ft_seg_W4_SA1 I hu) hx (Or.inr ⟨hx1, by wr_omega⟩)
     · rw [idxOf_Ωa_rot_inYA I hy, idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2] at hbd
-      have := List.idxOf_lt_length_of_mem I.W4_ends.1; have := List.idxOf_lt_length_of_mem hy; omega
+      have := List.idxOf_lt_length_of_mem I.W4_ends.1; have := List.idxOf_lt_length_of_mem hy; wr_omega
   · exact hnds.2.2.2.1 v ((farRA I).mem_ch2_nds_of_far_and_piece hRA hSA1)
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl (node_of_piece I.W3 hW3)) (Or.inl ((farRA I).farMap_isNode_imp hRA))
@@ -413,10 +413,10 @@ private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (h
     have hbd := chord_ν_rot_nonwrap I.W3 I.shift hW3_lt hvW3 hΩa
     rcases mem_farRA_ν_in_ΩA I hvRA hΩA with ⟨hx, _, _⟩ | ⟨hy, _, hy2⟩
     · rw [idxOf_Ωa_rot_inXA I hx, idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem hx; omega
+      have := List.idxOf_lt_length_of_mem hx; wr_omega
     · rw [idxOf_Ωa_rot_inYA I hy, idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1] at hbd
       exact seg_ft_between I (YbA_nd I) (inYA_nd I) I.SA1_ends.2 I.W3_ends.2 hSA1e hW3e
-        (fun _ hu => ft_seg_SA1_W3 I hu) hy (Or.inr ⟨by omega, hy2⟩)
+        (fun _ hu => ft_seg_SA1_W3 I hu) hy (Or.inr ⟨by wr_omega, hy2⟩)
   · exact absurd (Or.inl (node_of_piece I.SB2 hSB2)) (I.shared_AB v (Or.inl ((farRA I).farMap_isNode_imp hRA)))
   · have hsh : v ∈ XbA I ++ YbA I := by
       simpa [XbA, YbA, List.append_assoc] using I.shared_A v (Or.inl (node_of_piece I.W2 hW2)) (Or.inl ((farRA I).farMap_isNode_imp hRA))
@@ -426,10 +426,10 @@ private theorem paste4_disj_farRA {v : ℕ} (hRA : (farRA I).farMap.IsNode v) (h
     have hbd := chord_ν_rot_nonwrap I.W2 I.shift hW2_lt hvW2 hΩa
     rcases mem_farRA_ν_in_ΩA I hvRA hΩA with ⟨hx, _, _⟩ | ⟨hy, hy1, _⟩
     · rw [idxOf_Ωa_rot_inXA I hx, idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem hx; omega
+      have := List.idxOf_lt_length_of_mem hx; wr_omega
     · rw [idxOf_Ωa_rot_inYA I hy, idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1] at hbd
       exact seg_ft_between I (YbA_nd I) (inYA_nd I) I.W2_ends.1 I.SA2_ends.1 hW2s hSA2s
-        (fun _ hu => ft_seg_W2_SA2 I hu) hy (Or.inr ⟨hy1, by omega⟩)
+        (fun _ hu => ft_seg_W2_SA2 I hu) hy (Or.inr ⟨hy1, by wr_omega⟩)
   · exact hnds.2.2.2.2.2.2.2 v ((farRA I).mem_ch1_nds_of_far_and_piece hRA hSA2)
 
 private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (hsph : sph.M.IsNode v) :
@@ -445,16 +445,16 @@ private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (h
   have hW2e := hnds.2.2.2.2.2.2.1 _ (I.W2.hlast ▸ List.getElem_mem _)
   have hW1_lt : (I.Ωa.rotate I.shift).idxOf I.W1.endLab < (I.Ωa.rotate I.shift).idxOf I.W1.startLab := by
     rw [idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W1_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W1_ends.2; wr_omega
   have hW2_lt : (I.Ωa.rotate I.shift).idxOf I.W2.endLab < (I.Ωa.rotate I.shift).idxOf I.W2.startLab := by
     rw [idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W2_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W2_ends.2; wr_omega
   have hW3_lt : (I.Ωa.rotate I.shift).idxOf I.W3.endLab < (I.Ωa.rotate I.shift).idxOf I.W3.startLab := by
     rw [idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1]
-    have := List.idxOf_lt_length_of_mem I.W3_ends.2; omega
+    have := List.idxOf_lt_length_of_mem I.W3_ends.2; wr_omega
   have hW4_lt : (I.Ωa.rotate I.shift).idxOf I.W4.startLab < (I.Ωa.rotate I.shift).idxOf I.W4.endLab := by
     rw [idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2]
-    have := List.idxOf_lt_length_of_mem I.W4_ends.1; omega
+    have := List.idxOf_lt_length_of_mem I.W4_ends.1; wr_omega
   rcases sph_isNode_imp I hsph with hW1 | hSB1 | hW4 | hSA1 | hW3 | hSB2 | hW2 | hSA2
   · have hsh : v ∈ XbB I ++ YbB I := by
       simpa [XbB, YbB, List.append_assoc] using I.shared_B v (Or.inl (node_of_piece I.W1 hW1)) (Or.inl ((farRB I).farMap_isNode_imp hRB))
@@ -465,9 +465,9 @@ private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (h
     rcases mem_farRB_ν_in_ΩB I hvRB hΩB with ⟨hx, hx1, _⟩ | ⟨hy, _, _⟩
     · rw [idxOf_Ωa_rot_inXB I hx, idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1] at hbd
       exact seg_ft_between I (XbB_nd I) (inXB_nd I) I.W1_ends.1 I.SB1_ends.1 hW1s hSB1s
-        (fun _ hu => ft_seg_W1_SB1 I hu) hx (Or.inr ⟨hx1, by omega⟩)
+        (fun _ hu => ft_seg_W1_SB1 I hu) hx (Or.inr ⟨hx1, by wr_omega⟩)
     · rw [idxOf_Ωa_rot_inYB I hy, idxOf_Ωa_rot_inXA I I.W1_ends.2, idxOf_Ωa_rot_inXB I I.W1_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem I.W1_ends.1; omega
+      have := List.idxOf_lt_length_of_mem I.W1_ends.1; wr_omega
   · exact hnds.2.1 v ((farRB I).mem_ch2_nds_of_far_and_piece hRB hSB1)
   · have hsh : v ∈ XbB I ++ YbB I := by
       simpa [XbB, YbB, List.append_assoc] using I.shared_B v (Or.inl (node_of_piece I.W4 hW4)) (Or.inl ((farRB I).farMap_isNode_imp hRB))
@@ -477,11 +477,11 @@ private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (h
     have hbd := chord_ν_rot_wrap I.W4 I.shift hW4_lt hvW4 hΩa
     rcases mem_farRB_ν_in_ΩB I hvRB hΩB with ⟨hx, _, _⟩ | ⟨hy, _, hy2⟩
     · rw [idxOf_Ωa_rot_inXB I hx, idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2] at hbd
-      have := List.idxOf_lt_length_of_mem I.W4_ends.1; have := List.idxOf_lt_length_of_mem hx; omega
+      have := List.idxOf_lt_length_of_mem I.W4_ends.1; have := List.idxOf_lt_length_of_mem hx; wr_omega
     · rw [idxOf_Ωa_rot_inYB I hy, idxOf_Ωa_rot_inXA I I.W4_ends.1, idxOf_Ωa_rot_inYB I I.W4_ends.2] at hbd
       have := List.idxOf_lt_length_of_mem I.W4_ends.1
       exact seg_ft_between I (YbB_nd I) (inYB_nd I) I.SB1_ends.2 I.W4_ends.2 hSB1e hW4e
-        (fun _ hu => ft_seg_SB1_W4 I hu) hy (Or.inr ⟨by omega, hy2⟩)
+        (fun _ hu => ft_seg_SB1_W4 I hu) hy (Or.inr ⟨by wr_omega, hy2⟩)
   · exact absurd (Or.inl ((farRB I).farMap_isNode_imp hRB)) (I.shared_AB v (Or.inl (node_of_piece I.SA1 hSA1)))
   · have hsh : v ∈ XbB I ++ YbB I := by
       simpa [XbB, YbB, List.append_assoc] using I.shared_B v (Or.inl (node_of_piece I.W3 hW3)) (Or.inl ((farRB I).farMap_isNode_imp hRB))
@@ -491,10 +491,10 @@ private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (h
     have hbd := chord_ν_rot_nonwrap I.W3 I.shift hW3_lt hvW3 hΩa
     rcases mem_farRB_ν_in_ΩB I hvRB hΩB with ⟨hx, _, _⟩ | ⟨hy, hy1, _⟩
     · rw [idxOf_Ωa_rot_inXB I hx, idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem hx; omega
+      have := List.idxOf_lt_length_of_mem hx; wr_omega
     · rw [idxOf_Ωa_rot_inYB I hy, idxOf_Ωa_rot_inYA I I.W3_ends.2, idxOf_Ωa_rot_inYB I I.W3_ends.1] at hbd
       exact seg_ft_between I (YbB_nd I) (inYB_nd I) I.W3_ends.1 I.SB2_ends.1 hW3s hSB2s
-        (fun _ hu => ft_seg_W3_SB2 I hu) hy (Or.inr ⟨hy1, by omega⟩)
+        (fun _ hu => ft_seg_W3_SB2 I hu) hy (Or.inr ⟨hy1, by wr_omega⟩)
   · exact hnds.2.2.2.2.2.1 v ((farRB I).mem_ch1_nds_of_far_and_piece hRB hSB2)
   · have hsh : v ∈ XbB I ++ YbB I := by
       simpa [XbB, YbB, List.append_assoc] using I.shared_B v (Or.inl (node_of_piece I.W2 hW2)) (Or.inl ((farRB I).farMap_isNode_imp hRB))
@@ -505,9 +505,9 @@ private theorem paste4_disj_farRB {v : ℕ} (hRB : (farRB I).farMap.IsNode v) (h
     rcases mem_farRB_ν_in_ΩB I hvRB hΩB with ⟨hx, _, hx2⟩ | ⟨hy, _, _⟩
     · rw [idxOf_Ωa_rot_inXB I hx, idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1] at hbd
       exact seg_ft_between I (XbB_nd I) (inXB_nd I) I.SB2_ends.2 I.W2_ends.2 hSB2e hW2e
-        (fun _ hu => ft_seg_SB2_W2 I hu) hx (Or.inr ⟨by omega, hx2⟩)
+        (fun _ hu => ft_seg_SB2_W2 I hu) hx (Or.inr ⟨by wr_omega, hx2⟩)
     · rw [idxOf_Ωa_rot_inYB I hy, idxOf_Ωa_rot_inXB I I.W2_ends.2, idxOf_Ωa_rot_inYA I I.W2_ends.1] at hbd
-      have := List.idxOf_lt_length_of_mem I.W2_ends.1; omega
+      have := List.idxOf_lt_length_of_mem I.W2_ends.1; wr_omega
   · exact absurd (Or.inl ((farRB I).farMap_isNode_imp hRB)) (I.shared_AB v (Or.inl (node_of_piece I.SA2 hSA2)))
 
 theorem paste4_disj {v : ℕ}

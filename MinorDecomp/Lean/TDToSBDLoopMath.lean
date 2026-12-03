@@ -59,14 +59,14 @@ lemma card_topSet_split (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (h
   have hsub := X.kidsI_subset_topSet hC hb hbc hj
   have hnot : (.inr b : ℕ ⊕ Fin X.D.k) ∉ X.topSet z c (j + 1) := fun h => by
     have := ((mem_topSet.mp h).2.2.1 b rfl).2.2
-    omega
+    wr_omega
   have heq : X.topSet z c j = insert (.inr b) (X.topSet z c (j + 1) \ X.kidsI b) := by
     ext i
     rw [mem_topSet, X.isTop_split hC hb hbc hj, mem_insert, mem_sdiff, mem_topSet, X.mem_kidsI]
     tauto
   rw [heq, card_insert_of_notMem (fun h => hnot (mem_sdiff.mp h).1), card_sdiff_of_subset hsub]
   have := card_le_card hsub
-  omega
+  wr_omega
 
 lemma topSet_skip {b : Fin X.D.k} (hb : ¬ (X.IsBr b ∧ b ≠ c)) {j : ℕ}
     (hj : X.ord.idxOf b.1 = j) : X.topSet z c j = X.topSet z c (j + 1) := by
@@ -99,14 +99,14 @@ private lemma card_topSet_le_succ (hC : X.IsCenter z c) {j : ℕ} (hj : j < X.D.
   by_cases hb : X.IsBr (X.ordNode hj) ∧ X.ordNode hj ≠ c
   · have h1 := card_topSet_split hC hb.1 hb.2 (idxOf_ordNode hj)
     have h2 := X.two_le_card_kidsI hb.1 (X.not_isZ_of_ne_center hC hb.1 hb.2)
-    omega
+    wr_omega
   · rw [topSet_skip hb (idxOf_ordNode hj)]
 
 private lemma three_le_card_topSet (hC : X.IsCenter z c) {j : ℕ} (hj : j ≤ X.D.k) :
     3 ≤ (X.topSet z c j).card := by
   induction j with
   | zero => rw [topSet_zero hC]; exact X.three_le_card_kidsF hC
-  | succ j ih => exact (ih (by omega)).trans (card_topSet_le_succ hC (by omega))
+  | succ j ih => exact (ih (by wr_omega)).trans (card_topSet_le_succ hC (by wr_omega))
 
 /-- **Room at the center.** Before the split at `b`, at least two items at the center are not
 children of `b`. -/
@@ -114,8 +114,8 @@ lemma card_kidsI_add_two_le (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b
     {j : ℕ} (hj : X.ord.idxOf b.1 = j) :
     (X.kidsI b).card + 2 ≤ (X.topSet z c (j + 1)).card := by
   have h1 := card_topSet_split hC hb hbc hj
-  have h2 := three_le_card_topSet hC (j := j) (by have := X.hR.idxOf_lt b; omega)
-  omega
+  have h2 := three_le_card_topSet hC (j := j) (by have := X.hR.idxOf_lt b; wr_omega)
+  wr_omega
 
 /-! ## The child items of `b`, read from its bucket -/
 
@@ -134,10 +134,10 @@ private lemma decI_enc {i : ℕ ⊕ Fin X.D.k} (hi : X.IsItem i) : X.decI (X.enc
     have hb := b.2
     simp only [decI, enc, Nat.add_sub_cancel]
     split_ifs with h1 h2
-    · omega
+    · wr_omega
     · congr 2
-      omega
-    · omega
+      wr_omega
+    · wr_omega
 
 variable (X) in
 /-- The items of the slots of bucket `o`. -/
@@ -167,7 +167,7 @@ private lemma nodup_slots (o : ℕ) : (bucketSlots X.allPush o).Nodup := by
       apply List.eq_nil_iff_forall_not_mem.mpr
       intro s hs
       have := X.allPush_buckets (s, o) (mem_bucketSlots.mp hs)
-      omega
+      wr_omega
     rw [this]; exact List.nodup_nil
 
 private lemma enc_decI_of_mem {o : Fin X.D.k} {s : ℕ} (hs : s ∈ bucketSlots X.allPush o.1) :
@@ -182,7 +182,7 @@ lemma nodup_slotItems (o : Fin X.D.k) : (X.slotItems o.1).Nodup := by
   have hb1 := (X.allPush_bounds (s, o.1) (mem_bucketSlots.mp hs)).1
   have hb2 := (X.allPush_bounds (s', o.1) (mem_bucketSlots.mp hs')).1
   rw [h] at h1
-  omega
+  wr_omega
 
 lemma toFinset_slotItems {o : Fin X.D.k} : (X.slotItems o.1).toFinset = X.kidsI o := by
   ext i; rw [List.mem_toFinset, mem_slotItems, X.mem_kidsI]
@@ -256,7 +256,7 @@ noncomputable def splitSet (c : Fin X.D.k) : Finset (Fin X.D.k) := by
 /-- Over all places of `ord`, `remW` is the sum over the split nodes. -/
 private lemma remW_k (g : Fin X.D.k → ℕ) : X.remW c g X.D.k = ∑ b ∈ X.splitSet c, g b := by
   classical
-  set F : Fin X.D.k → ℕ := fun b => if X.IsBr b ∧ b ≠ c then g b else 0 with hF
+  wr_set F : Fin X.D.k → ℕ := fun b => if X.IsBr b ∧ b ≠ c then g b else 0 with hF
   have h1 : ∀ j ∈ range X.D.k, X.splitW c g j = X.liftF F (X.ord.getD j 0) := by
     intro j hj
     have hj' := mem_range.mp hj
@@ -290,7 +290,7 @@ lemma card_items_le : X.items.card ≤ X.N + X.D.k := by
   unfold items
   rw [card_disjSum, card_range]
   have : X.brItems.card ≤ X.D.k := (card_le_univ _).trans (by simp)
-  omega
+  wr_omega
 
 lemma remW_kids_le : X.remW c (fun b => (X.kidsI b).card) X.D.k ≤ X.N + X.D.k := by
   rw [remW_k, ← card_biUnion fun b _ b' _ h => kidsI_disjoint h]
@@ -303,7 +303,7 @@ lemma remW_one_le : X.remW c (fun _ => 1) X.D.k ≤ X.D.k := by
 private lemma bdI_inl_le {G : Graph} (hG : G.IsValid) (hN : X.N = G.n + G.m) {e : ℕ} (he : e < X.N) :
     X.bdI G (.inl e) ≤ 2 := by
   unfold bdI leafSetI
-  rw [← starBdList_toFinset hG (by omega)]
+  rw [← starBdList_toFinset hG (by wr_omega)]
   exact (List.toFinset_card_le _).trans (starBdList_length_le G e)
 
 private lemma bdI_inr_le {G : Graph} (hD : X.D.IsTreeDecomposition G) (hN : X.N = G.n + G.m)
@@ -333,7 +333,7 @@ lemma remW_wB_le {G : Graph} (hG : G.IsValid) (hD : X.D.IsTreeDecomposition G)
   have h3 : X.brItems.card ≤ X.D.k := (card_le_univ _).trans (by simp)
   simp only [sum_const, card_range, smul_eq_mul] at h1 h2
   have h4 : X.brItems.card * a ≤ X.D.k * a := Nat.mul_le_mul_right a h3
-  omega
+  wr_omega
 
 end LeafCtx
 

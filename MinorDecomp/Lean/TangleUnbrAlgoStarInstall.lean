@@ -59,7 +59,7 @@ theorem connChipStarInstalled_structValid {S : SBDState} {hg : HGState}
     hlV.trans hS.len_aVert,hlN.trans hS.len_aNext,
     hS.len_vGlob.trans hcV.symm,hS.len_eToH.trans hcE.symm,hS.len_gMark,
     hS.nodeNext_le,hS.teNext_pos,hS.teNext_le,
-    by dsimp only [connChipStarInstalled]; have := hS.adhNext_pos; omega,
+    by dsimp only [connChipStarInstalled]; have := hS.adhNext_pos; wr_omega,
     hroom,by dsimp only [connChipStarInstalled]; rw [hcV]; exact hS.vNext_le,
     hhg,hS.gMark_zero⟩
 
@@ -76,9 +76,9 @@ theorem connChipStarInstalled_preserves_adhesion {S : SBDState} {hg : HGState}
     oldSlots.map (fun s => T.aVert.getD s 0) = oldSlots.map (fun s => S.aVert.getD s 0) := by
   dsimp only [connChipStarInstalled]
   constructor
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+  · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by wr_omega),
       ← List.getD_eq_getElem?_getD]
-    exact (hsll.congr_nxt fun s hs => (hold s (hsll.bounds s hs).2).2).mono_cap (by omega)
+    exact (hsll.congr_nxt fun s hs => (hold s (hsll.bounds s hs).2).2).mono_cap (by wr_omega)
   · exact List.map_congr_left fun s hs => (hold s (hsll.bounds s hs).2).1
 
 wram_def connChipStarInstall (edgeP incP mapP adhP : ℕ)
@@ -159,13 +159,18 @@ theorem connChipStarInstall_meets {w : ℕ} {prog : Program} {f edgeP incP mapP 
   have hmem : S.hg.edgeNext ∈ S.hg.addEdge.toHGraph.edges := by
     rw [h_2]
     exact Finset.mem_insert_self _ _
-  have b1 := hA.hgVDegP
-  have b2 := hA.hgVIncHeadP
-  have b3 := hA.hgIncVP
-  have b4 := hA.hgIncEP
-  have b5 := hA.hgViPrevP
-  have b6 := hA.hgViNextP
-  have b7 := hA.hgEiNextP
+  -- expose `S.hg.addEdge` bounds without unfolding inside `sep_step`
+  have b1 : L.hgL.vDegP + S.hg.addEdge.capV < 2 ^ w := hA.hgVDegP
+  have b2 : L.hgL.vIncHeadP + S.hg.addEdge.capV < 2 ^ w := hA.hgVIncHeadP
+  have b3 : L.hgL.incVP + S.hg.addEdge.capI < 2 ^ w := hA.hgIncVP
+  have b4 : L.hgL.incEP + S.hg.addEdge.capI < 2 ^ w := hA.hgIncEP
+  have b5 : L.hgL.viPrevP + S.hg.addEdge.capI < 2 ^ w := hA.hgViPrevP
+  have b6 : L.hgL.viNextP + S.hg.addEdge.capI < 2 ^ w := hA.hgViNextP
+  have b7 : L.hgL.eiNextP + S.hg.addEdge.capI < 2 ^ w := hA.hgEiNextP
+  have b8 : L.hgL.eSizeP + S.hg.addEdge.capE < 2 ^ w := a4
+  have b9 : L.hgL.eIncHeadP + S.hg.addEdge.capE < 2 ^ w := a5
+  have b10 : S.hg.addEdge.incNext + len ≤ S.hg.addEdge.capI := hI
+  have b11 : S.hg.addEdge.totalInc + len < 2 ^ w := htot
   sep_step from (L.hgL,S.hg.addEdge,S.hg.edgeNext,vs,len)
   have hvg := hSV.len_vGlob
   have hvgP := hA.vGlobP
@@ -190,5 +195,7 @@ theorem connChipStarInstall_meets {w : ℕ} {prog : Program} {f edgeP incP mapP 
       (by assumption) (by assumption) (by assumption) (by assumption) hpool
   rw [h_17] at h_24
   sep_run
+  -- unfold `addEdge` fields to match `S.hg`
+  all_goals (dsimp only [HGState.addEdge] at *; assumption)
 
 end MinorDecomp

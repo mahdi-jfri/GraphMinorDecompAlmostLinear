@@ -36,29 +36,29 @@ theorem ConnChipStarInitIn.result_centerDLL {x : ConnChipStarInitIn} {q : ConnCh
   change ValidDLL ((affList x.loop.S.nEdgeHead 1 1 2 3 x.edgeLabels.length).set 0 2 |>.getD 0 0)
     (affList x.loop.S.hPrev 2 4 2 2 (x.edgeLabels.length-1))
     (affList x.loop.S.hNext 2 2 2 4 (x.edgeLabels.length-1)) _ _
-  rw [getD_set_eq (by rw [length_affList,hS.len_nEdgeHead]; omega),hlabels,hzeroP,hzeroN]
+  rw [getD_set_eq (by rw [length_affList,hS.len_nEdgeHead]; wr_omega),hlabels,hzeroP,hzeroN]
   have hl : ((List.range x.loop.m).map (fun e => 2*(e+1))).length = x.loop.m := by simp
   refine ⟨⟨?_,?_,?_,?_,?_⟩,?_,?_⟩
-  · exact List.Nodup.map (fun a b hab => by omega) List.nodup_range
+  · exact List.Nodup.map (fun a b hab => by wr_omega) List.nodup_range
   · intro s hs
     obtain ⟨e,he,rfl⟩ := List.mem_map.mp hs
     have he' := List.mem_range.mp he
-    omega
-  · rw [List.headD_eq_head?_getD,List.head?_eq_getElem?,List.getElem?_eq_getElem (by omega),
+    wr_omega
+  · rw [List.headD_eq_head?_getD,List.head?_eq_getElem?,List.getElem?_eq_getElem (by wr_omega),
       Option.getD_some,center_getElem]
   · intro i hi
     rw [center_getElem,center_getElem]
-    rw [getD_affList_hit (i := i) (by omega) (by omega) (by omega) (by simp; omega)]
+    rw [getD_affList_hit (i := i) (by wr_omega) (by wr_omega) (by wr_omega) (by simp; wr_omega)]
     ring
   · intro hne
     rw [List.getLast_eq_getElem,center_getElem]
-    rw [getD_affList_miss (by intro i hi; omega),getD_replicate_zero]
+    rw [getD_affList_miss (by intro i hi; wr_omega),getD_replicate_zero]
   · intro hne
     rw [List.head_eq_getElem,center_getElem]
-    rw [getD_affList_miss (by intro i hi; omega),getD_replicate_zero]
+    rw [getD_affList_miss (by intro i hi; wr_omega),getD_replicate_zero]
   · intro i hi
     rw [center_getElem,center_getElem]
-    rw [getD_affList_hit (i := i) (by omega) (by omega) (by omega) (by simp; omega)]
+    rw [getD_affList_hit (i := i) (by wr_omega) (by wr_omega) (by wr_omega) (by simp; wr_omega)]
     ring
 
 /-- A leaf's stored half-edge DLL contains precisely its odd half-edge. -/
@@ -75,20 +75,20 @@ theorem ConnChipStarInitIn.result_leafDLL {x : ConnChipStarInitIn} {q : ConnChip
   change ValidDLL ((affList x.loop.S.nEdgeHead 1 1 2 3 x.edgeLabels.length).set 0 2 |>.getD (e+1) 0)
     (affList x.loop.S.hPrev 2 4 2 2 (x.edgeLabels.length-1))
     (affList x.loop.S.hNext 2 2 2 4 (x.edgeLabels.length-1)) _ _
-  rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by omega),← List.getD_eq_getElem?_getD]
-  rw [hlabels,getD_affList_hit (i := e) (by omega) he (by omega)
-    (by rw [hS.len_nEdgeHead]; omega),hzeroP,hzeroN]
-  have hhead : 2*e+3 = 2*(e+1)+1 := by omega
+  rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by wr_omega),← List.getD_eq_getElem?_getD]
+  rw [hlabels,getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+    (by rw [hS.len_nEdgeHead]; wr_omega),hzeroP,hzeroN]
+  have hhead : 2*e+3 = 2*(e+1)+1 := by wr_omega
   rw [hhead]
   refine ⟨⟨List.nodup_singleton _,?_,rfl,?_,?_⟩,?_,?_⟩
-  · intro s hs; rw [List.mem_singleton] at hs; omega
+  · intro s hs; rw [List.mem_singleton] at hs; wr_omega
   · intro i hi; simp at hi
   · intro hne
     simp only [List.getLast_singleton]
-    rw [getD_affList_miss (by intro i hi; omega),getD_replicate_zero]
+    rw [getD_affList_miss (by intro i hi; wr_omega),getD_replicate_zero]
   · intro hne
     simp only [List.head_cons]
-    rw [getD_affList_miss (by intro i hi; omega),getD_replicate_zero]
+    rw [getD_affList_miss (by intro i hi; wr_omega),getD_replicate_zero]
   · intro i hi; simp at hi
 
 /-- The actual stored traversal at the center recovers the even half-edges
@@ -103,7 +103,7 @@ theorem ConnChipStarInitIn.result_centerHalfEdges {x : ConnChipStarInitIn} {q : 
     (x.result q).nodeHalfEdges 0 = (List.range x.loop.m).map (fun e => 2*(e+1)) := by
   have hdll := x.result_centerDLL h hS hlabels hN hTE hm hzeroP hzeroN
   have hcap : (x.result q).capTE = x.loop.S.capTE := by rw [x.result_eq h]; rfl
-  exact (slotWalk_eq_of_validSLL hdll.toValidSLL (by rw [hcap]; omega)).symm
+  exact (slotWalk_eq_of_validSLL hdll.toValidSLL (by rw [hcap]; wr_omega)).symm
 
 /-- The actual stored traversal at a leaf recovers its singleton odd half-edge. -/
 theorem ConnChipStarInitIn.result_leafHalfEdges {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -116,6 +116,6 @@ theorem ConnChipStarInitIn.result_leafHalfEdges {x : ConnChipStarInitIn} {q : Co
     (x.result q).nodeHalfEdges (e+1) = [2*(e+1)+1] := by
   have hdll := x.result_leafDLL h hS hlabels hN hzeroP hzeroN he
   have hcap : (x.result q).capTE = x.loop.S.capTE := by rw [x.result_eq h]; rfl
-  exact (slotWalk_eq_of_validSLL hdll.toValidSLL (by rw [hcap]; omega)).symm
+  exact (slotWalk_eq_of_validSLL hdll.toValidSLL (by rw [hcap]; wr_omega)).symm
 
 end MinorDecomp

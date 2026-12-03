@@ -42,7 +42,7 @@ section Fam
 
 /-- Lengths of appended lists of radial paths. -/
 local macro "letter_len" : tactic =>
-  `(tactic| (simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega))
+  `(tactic| (simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega))
 
 variable {mP gG : ℕ} (radX₀ radY₀ : Fin 2 → Fin mP → Path) (radG : Fin gG → Path)
 
@@ -85,7 +85,7 @@ variable {radX₀ radY₀ radG}
 /-- The radial path of position `i` of `letterHandleAll` for the `X` radial path `i` of `A`. -/
 theorem letterHandleAll_getX0 (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[i.1]'(by
-      rw [letterHandleAll_length]; have := i.2; omega) = radX₀ 0 i := by
+      rw [letterHandleAll_length]; have := i.2; wr_omega) = radX₀ 0 i := by
   have := i.2
   unfold letterHandleAll
   rw [List.getElem_append_left (by letter_len), List.getElem_append_left (by letter_len),
@@ -95,7 +95,7 @@ theorem letterHandleAll_getX0 (i : Fin mP) :
 /-- The radial path of position `mP + i` of `letterHandleAll` is the `X` radial path `i` of `B`. -/
 theorem letterHandleAll_getX1 (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[mP + i.1]'(by
-      rw [letterHandleAll_length]; have := i.2; omega) = radX₀ 1 i := by
+      rw [letterHandleAll_length]; have := i.2; wr_omega) = radX₀ 1 i := by
   have := i.2
   unfold letterHandleAll
   rw [List.getElem_append_left (by letter_len), List.getElem_append_left (by letter_len),
@@ -106,7 +106,7 @@ theorem letterHandleAll_getX1 (i : Fin mP) :
 `i` of `A`. -/
 theorem letterHandleAll_getY0 (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[2 * mP + (mP - 1 - i.1)]'(by
-      rw [letterHandleAll_length]; have := i.2; omega) = radY₀ 0 i := by
+      rw [letterHandleAll_length]; have := i.2; wr_omega) = radY₀ 0 i := by
   have := i.2
   unfold letterHandleAll
   rw [List.getElem_append_left (by letter_len), List.getElem_append_left (by letter_len),
@@ -115,13 +115,13 @@ theorem letterHandleAll_getY0 (i : Fin mP) :
   congr 1
   ext
   simp only
-  omega
+  wr_omega
 
 /-- The radial path of position `3 mP + (mP - 1 - i)` of `letterHandleAll` is the `Y` radial path
 `i` of `B`. -/
 theorem letterHandleAll_getY1 (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[3 * mP + (mP - 1 - i.1)]'(by
-      rw [letterHandleAll_length]; have := i.2; omega) = radY₀ 1 i := by
+      rw [letterHandleAll_length]; have := i.2; wr_omega) = radY₀ 1 i := by
   have := i.2
   unfold letterHandleAll
   rw [List.getElem_append_left (by letter_len), List.getElem_append_right (by letter_len)]
@@ -130,12 +130,12 @@ theorem letterHandleAll_getY1 (i : Fin mP) :
   congr 1
   ext
   simp only
-  omega
+  wr_omega
 
 /-- The radial path of position `4 mP + j` of `letterHandleAll` is the gap radial path `j`. -/
 theorem letterHandleAll_getG (j : Fin gG) :
     (letterHandleAll radX₀ radY₀ radG)[4 * mP + j.1]'(by
-      rw [letterHandleAll_length]; have := j.2; omega) = radG j := by
+      rw [letterHandleAll_length]; have := j.2; wr_omega) = radG j := by
   have := j.2
   unfold letterHandleAll
   rw [List.getElem_append_right (by letter_len)]
@@ -143,7 +143,7 @@ theorem letterHandleAll_getG (j : Fin gG) :
   congr 1
   ext
   simp only
-  omega
+  wr_omega
 
 end Fam
 
@@ -159,7 +159,7 @@ theorem letter_disj_iff_pairwise (L : List Path) :
     exact h ⟨i, hi⟩ ⟨j, hj⟩ fun e => by
       have := congrArg Fin.val e
       simp only at this
-      omega
+      wr_omega
   · intro h a b hab
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hab) with hlt | hlt
     · exact h a.1 b.1 a.2 b.2 hlt
@@ -214,17 +214,17 @@ theorem letter_four_banks_disj {L : List ℕ} (hL : L.Nodup) {xMA x0B xMB yMA y0
   have hA' : L.idxOf v ≤ L.idxOf xMA ∨ (L.idxOf yMA ≤ L.idxOf v ∧ L.idxOf v ≤ L.idxOf y0A) := by
     rcases hA with h | h
     · have := (letter_mem_slice hL 0 _ v).mp (by rwa [List.drop_zero])
-      omega
+      wr_omega
     · have := (letter_mem_slice hL _ _ v).mp h
-      omega
+      wr_omega
   have hB' := hB
   rcases hB' with h | h
   · have := (letter_mem_slice hLB 0 _ v).mp (by rwa [List.drop_zero])
     rw [hidx v hvL, hidx xMB hxMB] at this
-    split_ifs at this <;> omega
+    split_ifs at this <;> wr_omega
   · have := (letter_mem_slice hLB _ _ v).mp h
     rw [hidx v hvL, hidx yMB hyMB, hidx y0B hy0B] at this
-    split_ifs at this <;> omega
+    split_ifs at this <;> wr_omega
 
 end Banks
 
@@ -271,7 +271,7 @@ structure LetterHandleRun {S : Society} {R : Rendition} (T : TracedMap S R)
   hcontA : ∀ (t : Fin (mP + mP + mP + (mP + g))) (v : ℕ),
     (v ∈ ((List.ofFn (radX₀ 0) ++ List.ofFn (radX₀ 1) ++ (List.ofFn (radY₀ 0)).reverse ++
         List.ofFn (letterHG2A radY₀ radG))[t.1]'(by
-          simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega)).verts ∧
+          simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega)).verts ∧
       v ∈ (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts) ↔
     ∃ q, loA t ≤ q ∧ q ≤ hiA t ∧
       ∃ hq : q < ((T.orientedVerts hR (hN.grounded ⟨c + Wall.lemma106L p + 1,
@@ -287,7 +287,7 @@ structure LetterHandleRun {S : Society} {R : Rendition} (T : TracedMap S R)
   hcontB : ∀ (t : Fin (mP + mP + mP + (g + mP))) (v : ℕ),
     (v ∈ ((List.ofFn (radX₀ 1) ++ List.ofFn (letterHG1B radY₀) ++ (List.ofFn (radY₀ 1)).reverse ++
         List.ofFn (letterHG2B radX₀ radG))[t.1]'(by
-          simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega)).verts ∧
+          simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega)).verts ∧
       v ∈ (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts) ↔
     ∃ q, loB t ≤ q ∧ q ≤ hiB t ∧
       ∃ hq : q < ((T.orientedVerts hR (hN.grounded ⟨c + Wall.lemma106L p + 1,
@@ -337,10 +337,10 @@ structure LetterHandleCrop {S : Society} {R : Rendition} (T : TracedMap S R)
   hcrop_P : ∀ φ (i : Fin mP),
     bX0 φ i + bY0 φ i + 1 < (P_paths φ i).verts.length ∧
     (∀ m (hm : m ≤ bX0 φ i), ∃ hqm : m < (P_paths φ i).verts.length,
-      (P_paths φ i).verts[m]'hqm = (radX₀ φ i).verts[m]'(by have := hbX0 φ i; omega)) ∧
+      (P_paths φ i).verts[m]'hqm = (radX₀ φ i).verts[m]'(by have := hbX0 φ i; wr_omega)) ∧
     (∀ m (hm : m ≤ bY0 φ i), ∃ hqm : m < (P_paths φ i).verts.length,
-      (P_paths φ i).verts[(P_paths φ i).verts.length - 1 - m]'(by omega) =
-        (radY₀ φ i).verts[m]'(by have := hbY0 φ i; omega)) ∧
+      (P_paths φ i).verts[(P_paths φ i).verts.length - 1 - m]'(by wr_omega) =
+        (radY₀ φ i).verts[m]'(by have := hbY0 φ i; wr_omega)) ∧
     (let Q_mid := (P_paths φ i).subpath (bX0 φ i) ((P_paths φ i).verts.length - 1 - bY0 φ i)
      let Q_sub := pullPath rc.vInv rc.eInv Q_mid
      Q_sub.IsPathIn rc.S_g.graph {v | v < rc.S_g.graph.n} {e | e < rc.S_g.graph.m} ∧
@@ -375,7 +375,7 @@ structure LetterHandleCrop {S : Society} {R : Rendition} (T : TracedMap S R)
   hcontA : ∀ (t : Fin (mP + mP + mP + (mP + g))) (v : ℕ),
     (v ∈ ((List.ofFn (radX₀ 0) ++ List.ofFn (radX₀ 1) ++ (List.ofFn (radY₀ 0)).reverse ++
         List.ofFn (letterHG2A radY₀ radG))[t.1]'(by
-          simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega)).verts ∧
+          simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega)).verts ∧
       v ∈ (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts) ↔
     ∃ q, loA t ≤ q ∧ q ≤ hiA t ∧
       ∃ hq : q < ((T.orientedVerts hR (hN.grounded ⟨c + Wall.lemma106L p + 1,
@@ -391,7 +391,7 @@ structure LetterHandleCrop {S : Society} {R : Rendition} (T : TracedMap S R)
   hcontB : ∀ (t : Fin (mP + mP + mP + (g + mP))) (v : ℕ),
     (v ∈ ((List.ofFn (radX₀ 1) ++ List.ofFn (letterHG1B radY₀) ++ (List.ofFn (radY₀ 1)).reverse ++
         List.ofFn (letterHG2B radX₀ radG))[t.1]'(by
-          simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega)).verts ∧
+          simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega)).verts ∧
       v ∈ (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts) ↔
     ∃ q, loB t ≤ q ∧ q ≤ hiB t ∧
       ∃ hq : q < ((T.orientedVerts hR (hN.grounded ⟨c + Wall.lemma106L p + 1,
@@ -681,17 +681,17 @@ theorem letterHandleCrop_of_rc {S : Society} {R : Rendition} (T : TracedMap S R)
       bX0 bY0) := by
   classical
   let g' : Fin s := ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩
-  have hg_pos : 0 < g'.1 := by dsimp only [g']; omega
+  have hg_pos : 0 < g'.1 := by dsimp only [g']; wr_omega
   have hmP_ge : 8 * Wall.lemma106A p * n ≤ mP := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L p
     have h2 : (8 * Wall.lemma106A p) * n ≤ wallBandStepD p * n := Nat.mul_le_mul_right n h1
-    omega
+    wr_omega
   have hmP_ge80 : 80 ≤ mP := by
     have h80 : 8 * 1 * 10 ≤ 8 * Wall.lemma106A p * n :=
       Nat.mul_le_mul (Nat.mul_le_mul_left 8 (wall_lemma106A_pos p)) hn
-    omega
-  have hmP_pos : 0 < mP := by omega
-  have hmP2 : 2 ≤ mP := by omega
+    wr_omega
+  have hmP_pos : 0 < mP := by wr_omega
+  have hmP2 : 2 ≤ mP := by wr_omega
   -- 1. The restriction points lie on `C_g`, before the ends of the radial paths.
   have hX_pt := fun φ i => letterCropPoint hCyl hs g' hg_pos rc (hX_orth φ i) (hbX0_lt φ i)
     (hbX0_Ω φ i) (hbX0_last φ i)
@@ -709,10 +709,10 @@ theorem letterHandleCrop_of_rc {S : Society} {R : Rendition} (T : TracedMap S R)
   have hcrop_P : ∀ φ (i : Fin mP),
       bX0 φ i + bY0 φ i + 1 < (P_paths φ i).verts.length ∧
       (∀ m (hm : m ≤ bX0 φ i), ∃ hqm : m < (P_paths φ i).verts.length,
-        (P_paths φ i).verts[m]'hqm = (radX₀ φ i).verts[m]'(by have := hbX0 φ i; omega)) ∧
+        (P_paths φ i).verts[m]'hqm = (radX₀ φ i).verts[m]'(by have := hbX0 φ i; wr_omega)) ∧
       (∀ m (hm : m ≤ bY0 φ i), ∃ hqm : m < (P_paths φ i).verts.length,
-        (P_paths φ i).verts[(P_paths φ i).verts.length - 1 - m]'(by omega) =
-          (radY₀ φ i).verts[m]'(by have := hbY0 φ i; omega)) ∧
+        (P_paths φ i).verts[(P_paths φ i).verts.length - 1 - m]'(by wr_omega) =
+          (radY₀ φ i).verts[m]'(by have := hbY0 φ i; wr_omega)) ∧
       (let Q_mid := (P_paths φ i).subpath (bX0 φ i) ((P_paths φ i).verts.length - 1 - bY0 φ i)
        let Q_sub := pullPath rc.vInv rc.eInv Q_mid
        Q_sub.IsPathIn rc.S_g.graph {v | v < rc.S_g.graph.n} {e | e < rc.S_g.graph.m} ∧
@@ -734,7 +734,7 @@ theorem letterHandleCrop_of_rc {S : Society} {R : Rendition} (T : TracedMap S R)
     have h1 : rc.emb.vEmb u ∈ (rc.emb.pushPath (P_sub φ i)).verts := List.mem_map_of_mem hu
     rw [(hcrop_P φ i).2.2.2.2.2.2.2.1] at h1
     have hlen1 := (hcrop_P φ i).1
-    obtain ⟨q, _, _, hq, heq⟩ := (Path.mem_subpath_verts_iff (by omega) (by omega) _).mp h1
+    obtain ⟨q, _, _, hq, heq⟩ := (Path.mem_subpath_verts_iff (by wr_omega) (by wr_omega) _).mp h1
     exact heq ▸ List.getElem_mem hq
   -- 3. The order of each family, and its transaction.
   have hAll_disjA :
@@ -810,17 +810,17 @@ theorem letterHandleCrop_of_rc {S : Society} {R : Rendition} (T : TracedMap S R)
   let x0B := (radX₀ 1 ⟨0, hmP_pos⟩).verts[bX0 1 ⟨0, hmP_pos⟩]'(Nat.lt_of_succ_lt (hbX0 1 _))
   let LA := rc.Ω_g.rotate (rc.Ω_g.idxOf x0A)
   have hallA := letterHandle_allA_eq radX₀ radY₀ radG
-  have hK : mP + mP + mP + (mP + g) = 4 * mP + g := by omega
+  have hK : mP + mP + mP + (mP + g) = 4 * mP + g := by wr_omega
   have hlt : ∀ {t₁ t₂ : ℕ} {R₁ R₂ : Path} (h1 : 0 < t₁) (h12 : t₁ < t₂) (h2 : t₂ < 4 * mP + g)
-      (_e₁ : (letterHandleAll radX₀ radY₀ radG)[t₁]'(by rw [letterHandleAll_length]; omega) = R₁)
-      (_e₂ : (letterHandleAll radX₀ radY₀ radG)[t₂]'(by rw [letterHandleAll_length]; omega) = R₂)
+      (_e₁ : (letterHandleAll radX₀ radY₀ radG)[t₁]'(by rw [letterHandleAll_length]; wr_omega) = R₁)
+      (_e₂ : (letterHandleAll radX₀ radY₀ radG)[t₂]'(by rw [letterHandleAll_length]; wr_omega) = R₂)
       {v₁ v₂ : ℕ}, v₁ ∈ R₁.verts → v₁ ∈ rc.Ω_g → v₂ ∈ R₂.verts → v₂ ∈ rc.Ω_g →
       LA.idxOf v₁ < LA.idxOf v₂ := by
     intro t₁ t₂ R₁ R₂ h1 h12 h2 e₁ e₂ v₁ v₂ hv₁ hv₁Ω hv₂ hv₂Ω
     subst e₁ e₂
     refine letter_LΩ_lt rc (fun t : Fin (mP + mP + mP + (mP + g)) =>
-        (letterHandleAll radX₀ radY₀ radG)[t.1]'(by rw [letterHandleAll_length]; omega))
-      (rot := rotA) hhiA ?_ (t₀ := ⟨0, by omega⟩) (t₁ := ⟨t₁, by omega⟩) (t₂ := ⟨t₂, by omega⟩)
+        (letterHandleAll radX₀ radY₀ radG)[t.1]'(by rw [letterHandleAll_length]; wr_omega))
+      (rot := rotA) hhiA ?_ (t₀ := ⟨0, by wr_omega⟩) (t₁ := ⟨t₁, by wr_omega⟩) (t₂ := ⟨t₂, by wr_omega⟩)
       (Fin.mk_lt_mk.mpr h1) (Fin.mk_lt_mk.mpr h12) ?_ (hbX0_Ω 0 ⟨0, hmP_pos⟩) hv₁ hv₁Ω hv₂ hv₂Ω
     · intro t v
       have := hcontA t v
@@ -830,23 +830,23 @@ theorem letterHandleCrop_of_rc {S : Society} {R : Rendition} (T : TracedMap S R)
       simp only at e ⊢
       rw [e]
       exact List.getElem_mem _
-  have c1 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getX0 ⟨mP - 1, by omega⟩) (letterHandleAll_getX1 ⟨0, hmP_pos⟩)
+  have c1 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getX0 ⟨mP - 1, by wr_omega⟩) (letterHandleAll_getX1 ⟨0, hmP_pos⟩)
     (List.getElem_mem _) (hbX0_Ω 0 _) (List.getElem_mem _) (hbX0_Ω 1 _)
-  have c2 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getX1 ⟨0, hmP_pos⟩) (letterHandleAll_getX1 ⟨mP - 1, by omega⟩)
+  have c2 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getX1 ⟨0, hmP_pos⟩) (letterHandleAll_getX1 ⟨mP - 1, by wr_omega⟩)
     (List.getElem_mem _) (hbX0_Ω 1 _) (List.getElem_mem _) (hbX0_Ω 1 _)
-  have c3 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getX1 ⟨mP - 1, by omega⟩) (letterHandleAll_getY0 ⟨mP - 1, by omega⟩)
+  have c3 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getX1 ⟨mP - 1, by wr_omega⟩) (letterHandleAll_getY0 ⟨mP - 1, by wr_omega⟩)
     (List.getElem_mem _) (hbX0_Ω 1 _) (List.getElem_mem _) (hbY0_Ω 0 _)
-  have c4 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getY0 ⟨mP - 1, by omega⟩) (letterHandleAll_getY0 ⟨0, hmP_pos⟩)
+  have c4 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getY0 ⟨mP - 1, by wr_omega⟩) (letterHandleAll_getY0 ⟨0, hmP_pos⟩)
     (List.getElem_mem _) (hbY0_Ω 0 _) (List.getElem_mem _) (hbY0_Ω 0 _)
-  have c5 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getY0 ⟨0, hmP_pos⟩) (letterHandleAll_getY1 ⟨mP - 1, by omega⟩)
+  have c5 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getY0 ⟨0, hmP_pos⟩) (letterHandleAll_getY1 ⟨mP - 1, by wr_omega⟩)
     (List.getElem_mem _) (hbY0_Ω 0 _) (List.getElem_mem _) (hbY0_Ω 1 _)
-  have c6 := hlt (by dsimp only; omega) (by dsimp only; omega) (by dsimp only; omega)
-    (letterHandleAll_getY1 ⟨mP - 1, by omega⟩) (letterHandleAll_getY1 ⟨0, hmP_pos⟩)
+  have c6 := hlt (by dsimp only; wr_omega) (by dsimp only; wr_omega) (by dsimp only; wr_omega)
+    (letterHandleAll_getY1 ⟨mP - 1, by wr_omega⟩) (letterHandleAll_getY1 ⟨0, hmP_pos⟩)
     (List.getElem_mem _) (hbY0_Ω 1 _) (List.getElem_mem _) (hbY0_Ω 1 _)
   have hx0A_Ω : x0A ∈ rc.Ω_g := hbX0_Ω 0 _
   have hx0B_Ω : x0B ∈ rc.Ω_g := hbX0_Ω 1 _
@@ -966,7 +966,7 @@ theorem runLetterHandle {S : Society} {R : Rendition} (T : TracedMap S R)
     Nonempty (LetterHandleRun T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG) := by
   classical
   let g' : Fin s := ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩
-  have hg_pos : 0 < g'.1 := by dsimp only [g']; omega
+  have hg_pos : 0 < g'.1 := by dsimp only [g']; wr_omega
   obtain ⟨rc, hrc_node, hrc_rings⟩ := cropAtRing_exists_full T hR hCyl arcChoice hN g'
   have hlast : ∀ {P : Path}, T.IsOrthogonal arcChoice hs
       (fun m => T.fullTrace hR (hN.grounded m) (hN.avoids_center m)) C P →
@@ -983,7 +983,7 @@ theorem runLetterHandle {S : Society} {R : Rendition} (T : TracedMap S R)
   have hmP_ge : 8 * Wall.lemma106A p * n ≤ mP := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L p
     have h2 : (8 * Wall.lemma106A p) * n ≤ wallBandStepD p * n := Nat.mul_le_mul_right n h1
-    omega
+    wr_omega
   have horder : ∀ φ, Wall.lemma106A p * (8 * n) ≤
       (letterCropTx rc (P_paths φ) (bX0 φ) (bY0 φ)).paths.length := fun φ => by
     rw [letterCropTx_length, Nat.mul_left_comm, ← Nat.mul_assoc]

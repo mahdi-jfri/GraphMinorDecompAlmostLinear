@@ -55,78 +55,78 @@ private lemma add_mod_left_mod (a b L : ℕ) : (a % L + b) % L = (a + b) % L := 
   rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
 
 private lemma isSegment_of_rotation {C C' : List ℕ} (hL : 0 < C.length) (hlen : C'.length = C.length)
-    (s : ℕ) (hrot : ∀ i (hi : i < C.length), C'[i]'(by omega) = C[(s + i) % C.length]'(Nat.mod_lt _ hL))
+    (s : ℕ) (hrot : ∀ i (hi : i < C.length), C'[i]'(by wr_omega) = C[(s + i) % C.length]'(Nat.mod_lt _ hL))
     {A : Set ℕ} (hA : IsSegment C' A) : IsSegment C A := by
   obtain ⟨i, len, hle, rfl⟩ := hA
-  refine ⟨s + i, len, by omega, ?_⟩
+  refine ⟨s + i, len, by wr_omega, ?_⟩
   ext v
   simp only [Set.mem_ofPred_eq]
   constructor <;> rintro ⟨j, hj, rfl⟩ <;> refine ⟨j, hj, ?_⟩
-  · have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by omega)
+  · have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by wr_omega)
     have hm2 : (s + i + j) % C.length < C.length := Nat.mod_lt _ hL
     rw [List.getD_eq_getElem _ 0 hm1, List.getD_eq_getElem _ 0 hm2]
-    have hidx : (i + j) % C'.length < C.length := by omega
+    have hidx : (i + j) % C'.length < C.length := by wr_omega
     rw [hrot _ hidx]
     congr 1
     rw [hlen, add_mod_right_mod, Nat.add_assoc]
-  · have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by omega)
+  · have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by wr_omega)
     have hm2 : (s + i + j) % C.length < C.length := Nat.mod_lt _ hL
     rw [List.getD_eq_getElem _ 0 hm1, List.getD_eq_getElem _ 0 hm2]
-    have hidx : (i + j) % C'.length < C.length := by omega
+    have hidx : (i + j) % C'.length < C.length := by wr_omega
     rw [hrot _ hidx]
     congr 1
     rw [hlen, add_mod_right_mod, Nat.add_assoc]
 
 private lemma isSegment_of_reversal {C C' : List ℕ} (hL : 0 < C.length) (hlen : C'.length = C.length)
-    (s : ℕ) (hrev : ∀ i (hi : i < C.length), C'[i]'(by omega) = C[(s + C.length - i) % C.length]'(Nat.mod_lt _ hL))
+    (s : ℕ) (hrev : ∀ i (hi : i < C.length), C'[i]'(by wr_omega) = C[(s + C.length - i) % C.length]'(Nat.mod_lt _ hL))
     {A : Set ℕ} (hA : IsSegment C' A) : IsSegment C A := by
   obtain ⟨i, len, hle, rfl⟩ := hA
-  set L := C.length
+  wr_set L := C.length
   by_cases h0 : len = 0
   · subst h0
     refine ⟨0, 0, Nat.zero_le _, ?_⟩
     ext v; simp
-  · have hlen_le : len ≤ L := by omega
-    set i0 := i % L
+  · have hlen_le : len ≤ L := by wr_omega
+    wr_set i0 := i % L
     have hi0 : i0 < L := Nat.mod_lt i hL
-    set i' := s + 2 * L - i0 - (len - 1)
+    wr_set i' := s + 2 * L - i0 - (len - 1)
     have hmod_eq : ∀ j < len, (i' + (len - 1 - j)) % L = (s + L - ((i + j) % L)) % L := fun j hj => by
-      have h1 : i' + (len - 1 - j) = s + 2 * L - (i0 + j) := by omega
+      have h1 : i' + (len - 1 - j) = s + 2 * L - (i0 + j) := by wr_omega
       rw [h1]
       have hij : (i + j) % L = (i0 + j) % L := (add_mod_left_mod i j L).symm
       rw [hij]
       by_cases hlt : i0 + j < L
-      · rw [Nat.mod_eq_of_lt hlt, show s + 2 * L - (i0 + j) = (s + L - (i0 + j)) + L by omega,
+      · rw [Nat.mod_eq_of_lt hlt, show s + 2 * L - (i0 + j) = (s + L - (i0 + j)) + L by wr_omega,
             Nat.add_mod_right]
-      · have hge : L ≤ i0 + j := by omega
-        have hlt2 : i0 + j < 2 * L := by omega
+      · have hge : L ≤ i0 + j := by wr_omega
+        have hlt2 : i0 + j < 2 * L := by wr_omega
         have hmod : (i0 + j) % L = i0 + j - L := by
           have := Nat.mod_eq_sub_mod hge
-          rw [this, Nat.mod_eq_of_lt (by omega)]
-        rw [hmod, show s + L - (i0 + j - L) = s + 2 * L - (i0 + j) by omega]
+          rw [this, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [hmod, show s + L - (i0 + j - L) = s + 2 * L - (i0 + j) by wr_omega]
     refine ⟨i', len, hlen_le, ?_⟩
     ext v
     simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨j, hj, rfl⟩
-      refine ⟨len - 1 - j, by omega, ?_⟩
-      have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by omega)
+      refine ⟨len - 1 - j, by wr_omega, ?_⟩
+      have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by wr_omega)
       have hm2 : (i' + (len - 1 - j)) % L < L := Nat.mod_lt _ hL
       rw [List.getD_eq_getElem _ 0 hm1, List.getD_eq_getElem _ 0 hm2]
-      have hidx : (i + j) % C'.length < L := by omega
+      have hidx : (i + j) % C'.length < L := by wr_omega
       rw [hrev _ hidx]
       congr 1
       rw [hlen]
       exact hmod_eq j hj
     · rintro ⟨j', hj', rfl⟩
-      set j := len - 1 - j'
-      have hj : j < len := by omega
-      have hjj' : len - 1 - j = j' := by omega
+      wr_set j := len - 1 - j'
+      have hj : j < len := by wr_omega
+      have hjj' : len - 1 - j = j' := by wr_omega
       refine ⟨j, hj, ?_⟩
-      have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by omega)
+      have hm1 : (i + j) % C'.length < C'.length := Nat.mod_lt _ (by wr_omega)
       have hm2 : (i' + j') % L < L := Nat.mod_lt _ hL
       rw [List.getD_eq_getElem _ 0 hm1, List.getD_eq_getElem _ 0 hm2]
-      have hidx : (i + j) % C'.length < L := by omega
+      have hidx : (i + j) % C'.length < L := by wr_omega
       rw [hrev _ hidx]
       congr 1
       rw [hlen, ← hjj']
@@ -144,39 +144,39 @@ theorem isPermittedPair_of_cycle_retrace {J : Graph} {Ω : List ℕ} {d : ℕ} {
     (hEC'_eq : E_C'.toFinset = E_C.toFinset)
     (hC'_len : C'.length = C.length)
     (hrot :
-      (∃ s, ∀ i (hi : i < C.length), C'[i]'(by omega) = C[(s + i) % C.length]'(Nat.mod_lt _ (by have := hP.1.1; omega))) ∨
-      (∃ s, ∀ i (hi : i < C.length), C'[i]'(by omega) = C[(s + C.length - i) % C.length]'(Nat.mod_lt _ (by have := hP.1.1; omega)))) :
+      (∃ s, ∀ i (hi : i < C.length), C'[i]'(by wr_omega) = C[(s + i) % C.length]'(Nat.mod_lt _ (by have := hP.1.1; wr_omega))) ∨
+      (∃ s, ∀ i (hi : i < C.length), C'[i]'(by wr_omega) = C[(s + C.length - i) % C.length]'(Nat.mod_lt _ (by have := hP.1.1; wr_omega)))) :
     IsPermittedPair J Ω d V_F C' E_C' W E_H := by
-  have hL : 0 < C.length := by have := hP.1.1; omega
+  have hL : 0 < C.length := by have := hP.1.1; wr_omega
   have hmem_iff : ∀ v, v ∈ C' ↔ v ∈ C := fun v => by
     rcases hrot with ⟨s, hr⟩ | ⟨s, hr⟩
     · constructor
       · intro hv
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-        rw [hr i (by omega)]
+        rw [hr i (by wr_omega)]
         exact List.getElem_mem _
       · intro hv
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
-        set i := (k + C.length - s % C.length) % C.length
+        wr_set i := (k + C.length - s % C.length) % C.length
         have hi : i < C.length := Nat.mod_lt _ hL
         have hEq : (s + i) % C.length = k := by
           have hs : s % C.length < C.length := Nat.mod_lt s hL
           have h1 : (s + i) % C.length = (s % C.length + (k + C.length - s % C.length)) % C.length := by
             dsimp only [i]; rw [add_mod_right_mod, add_mod_left_mod]
-          rw [h1, show s % C.length + (k + C.length - s % C.length) = k + C.length by omega,
+          rw [h1, show s % C.length + (k + C.length - s % C.length) = k + C.length by wr_omega,
               Nat.add_mod_right, Nat.mod_eq_of_lt hk]
-        have hge : C'[i]'(by omega) = C[k]'hk := by
+        have hge : C'[i]'(by wr_omega) = C[k]'hk := by
           rw [hr i hi]; simp only [hEq]
         rw [← hge]
-        exact List.getElem_mem (by omega)
+        exact List.getElem_mem (by wr_omega)
     · constructor
       · intro hv
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-        rw [hr i (by omega)]
+        rw [hr i (by wr_omega)]
         exact List.getElem_mem _
       · intro hv
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
-        set i := (s + C.length - k) % C.length
+        wr_set i := (s + C.length - k) % C.length
         have hi : i < C.length := Nat.mod_lt _ hL
         have hEq : (s + C.length - i) % C.length = k := by
           have h1 : s % C.length < C.length := Nat.mod_lt s hL
@@ -186,21 +186,21 @@ theorem isPermittedPair_of_cycle_retrace {J : Graph} {Ω : List ℕ} {d : ℕ} {
           · have hi_eq : i = s % C.length - k := by
               dsimp only [i]
               rw [show s + C.length - k = (s % C.length - k) + (s / C.length + 1) * C.length by
-                    rw [Nat.add_mul, Nat.one_mul]; omega,
-                  Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+                    rw [Nat.add_mul, Nat.one_mul]; wr_omega,
+                  Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by wr_omega)]
             rw [hi_eq, show s + C.length - (s % C.length - k) = k + (s / C.length + 1) * C.length by
-                  rw [Nat.add_mul, Nat.one_mul]; omega,
+                  rw [Nat.add_mul, Nat.one_mul]; wr_omega,
                 Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hk]
           · have hi_eq : i = s % C.length + C.length - k := by
               dsimp only [i]
-              rw [show s + C.length - k = (s % C.length + C.length - k) + (s / C.length) * C.length by omega,
-                  Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
-            rw [hi_eq, show s + C.length - (s % C.length + C.length - k) = k + (s / C.length) * C.length by omega,
+              rw [show s + C.length - k = (s % C.length + C.length - k) + (s / C.length) * C.length by wr_omega,
+                  Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by wr_omega)]
+            rw [hi_eq, show s + C.length - (s % C.length + C.length - k) = k + (s / C.length) * C.length by wr_omega,
                 Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hk]
-        have hge : C'[i]'(by omega) = C[k]'hk := by
+        have hge : C'[i]'(by wr_omega) = C[k]'hk := by
           rw [hr i hi]; simp only [hEq]
         rw [← hge]
-        exact List.getElem_mem (by omega)
+        exact List.getElem_mem (by wr_omega)
   have hfin_eq : C'.toFinset = C.toFinset := by
     ext v; simp [hmem_iff v]
   have hseg : ∀ A, IsSegment C' A → IsSegment C A := fun A hA => by
@@ -234,10 +234,10 @@ theorem isPermittedPair_of_cycle_retrace {J : Graph} {Ω : List ℕ} {d : ℕ} {
         have hlt := hF0_val _ (List.getElem_mem j.2)
         rw [rimAugGraph_n] at hlt
         change ((rimAugGraph J Ω).edge j).1 < J.n + 2 ∧ ((rimAugGraph J Ω).edge j).2 < J.n + 2
-        exact ⟨by dsimp [Graph.edge]; omega, by dsimp [Graph.edge]; omega⟩
+        exact ⟨by dsimp [Graph.edge]; wr_omega, by dsimp [Graph.edge]; wr_omega⟩
       · have := hLv c hc
         change freshHub J < J.n + 2 ∧ c < J.n + 2
-        exact ⟨by unfold freshHub; omega, by omega⟩
+        exact ⟨by unfold freshHub; wr_omega, by wr_omega⟩
     have hval1 := hext_val C' (fun v hv => hP.2.1 v ((hmem_iff v).mp hv))
     have hval2 := hext_val C hP.2.1
     have hadj : ∀ u v, (exteriorWithHub J Ω V_F C' W E_H).adj.Adj u v ↔
@@ -312,9 +312,9 @@ private lemma buildSlotsModel_len (F₀ : Graph) (nJ : ℕ) (origEdges : List �
   | zero => simp [buildSlotsModel, SlotTable.init]
   | succ k ih =>
     dsimp only [buildSlotsModel, SlotTable.addEdge]
-    set st0 := buildSlotsModel F₀ nJ origEdges k
-    set eid := origEdges.getD k 0
-    set e := F₀.edges.getD eid (0, 0)
+    wr_set st0 := buildSlotsModel F₀ nJ origEdges k
+    wr_set eid := origEdges.getD k 0
+    wr_set e := F₀.edges.getD eid (0, 0)
     have h1 := slotTable_addHalf_len st0 e.1 e.2 eid nJ ih.1 ih.2.1 ih.2.2.1 ih.2.2.2.1 ih.2.2.2.2
     exact slotTable_addHalf_len (st0.addHalf e.1 e.2 eid) e.2 e.1 eid nJ h1.1 h1.2.1 h1.2.2.1 h1.2.2.2.1 h1.2.2.2.2
 
@@ -337,7 +337,7 @@ private lemma list_getD_set_ne {l : List ℕ} {i j v : ℕ} (hne : i ≠ j) :
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ 0 (by simp [hj]), List.getD_eq_getElem _ 0 hj,
         List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ 0 (by simp; omega), List.getD_eq_default _ 0 (by omega)]
+  · rw [List.getD_eq_default _ 0 (by simp; wr_omega), List.getD_eq_default _ 0 (by wr_omega)]
 
 private lemma slotMatches_addHalf {st : SlotTable} {inc : ℕ → List (ℕ × ℕ)} {nJ x0 y0 eid : ℕ}
     (hlen : st.deg.length = nJ ∧ st.e0.length = nJ ∧ st.e1.length = nJ ∧
@@ -349,29 +349,29 @@ private lemma slotMatches_addHalf {st : SlotTable} {inc : ℕ → List (ℕ × �
   by_cases hxx : x0 = x
   · subst hxx
     simp only [↓reduceIte] at hle ⊢
-    have hpre_le : (inc x0).length ≤ 1 := by simp at hle; omega
-    have hpre := hm x0 hx (by omega)
+    have hpre_le : (inc x0).length ≤ 1 := by simp at hle; wr_omega
+    have hpre := hm x0 hx (by wr_omega)
     rcases hinc : inc x0 with _ | ⟨a, tl⟩
     · -- `inc x0 = []`, so `deg[x0] = 0`
       have hdeg0 : st.deg.getD x0 0 = 0 := by rw [hpre.1, hinc]; rfl
       unfold SlotTable.addHalf
-      rw [ite_eq_right (by omega)]
-      refine ⟨by rw [list_getD_set_eq (by omega)]; rfl, ?_, fun _ _ h => by simp at h⟩
+      rw [ite_eq_right (by wr_omega)]
+      refine ⟨by rw [list_getD_set_eq (by wr_omega)]; rfl, ?_, fun _ _ h => by simp at h⟩
       intro a' ha'
       simp only [List.nil_append, List.cons.injEq, and_true] at ha'; subst ha'
-      exact ⟨list_getD_set_eq (by omega), list_getD_set_eq (by omega)⟩
+      exact ⟨list_getD_set_eq (by wr_omega), list_getD_set_eq (by wr_omega)⟩
     · -- `inc x0 = [a]`, since length `≤ 1`
       cases tl with
       | nil =>
         have hdeg1 : st.deg.getD x0 0 = 1 := by rw [hpre.1, hinc]; rfl
         have ha0 := hpre.2.1 a hinc
         unfold SlotTable.addHalf
-        rw [ite_eq_left (by omega)]
-        refine ⟨by rw [list_getD_set_eq (by omega)]; rfl, fun _ h => by simp at h, ?_⟩
+        rw [ite_eq_left (by wr_omega)]
+        refine ⟨by rw [list_getD_set_eq (by wr_omega)]; rfl, fun _ h => by simp at h, ?_⟩
         intro a' b' hab
         simp only [List.cons_append, List.nil_append, List.cons.injEq, and_true] at hab
         rcases hab with ⟨rfl, rfl⟩
-        exact ⟨ha0.1, ha0.2, list_getD_set_eq (by omega), list_getD_set_eq (by omega)⟩
+        exact ⟨ha0.1, ha0.2, list_getD_set_eq (by wr_omega), list_getD_set_eq (by wr_omega)⟩
       | cons _ _ => simp [hinc] at hpre_le
   · simp only [ite_eq_right hxx, List.append_nil] at hle ⊢
     have hpre := hm x hx hle
@@ -401,8 +401,8 @@ private lemma buildSlotsModel_matches (F₀ : Graph) (nJ : ℕ) (origEdges : Lis
       List.length_nil]
     rw [List.getD_eq_getElem _ 0 (by rw [hlen]; exact hx), List.getElem_replicate]
   | succ k ih =>
-    have hk : k < origEdges.length := by omega
-    have hpre := ih (by omega)
+    have hk : k < origEdges.length := by wr_omega
+    have hpre := ih (by wr_omega)
     have hlen := buildSlotsModel_len F₀ nJ origEdges k
     have h1 := slotMatches_addHalf (x0 := (F₀.edges.getD (origEdges.getD k 0) (0, 0)).1)
       (y0 := (F₀.edges.getD (origEdges.getD k 0) (0, 0)).2) (eid := origEdges.getD k 0) hlen hpre
@@ -435,9 +435,9 @@ private lemma cycle_edge_ne {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset ℕ} {C
   have hlen := hC.1
   have hi := i.2
   by_cases hlast : i.1 + 1 < C.length
-  · rw [Nat.mod_eq_of_lt hlast] at h1; omega
-  · have : i.1 + 1 = C.length := by omega
-    rw [this, Nat.mod_self] at h1; omega
+  · rw [Nat.mod_eq_of_lt hlast] at h1; wr_omega
+  · have : i.1 + 1 = C.length := by wr_omega
+    rw [this, Nat.mod_self] at h1; wr_omega
 
 /-- Characterize `incPrefix` at the end (`t = origEdges.length`) for every cycle vertex `C[i]`:
 it has length `2` and consists of the forward and backward cycle half-edges at `C[i]`. -/
@@ -455,27 +455,27 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
   have hL4 : 4 ≤ L := hC.1
   have hEC_len : E_C.length = L := hC.2.2.2.1
   have hEC_nd : E_C.Nodup := hC.2.2.2.2.1
-  set iprev := (i.1 + L - 1) % L
-  have hiprev_lt : iprev < L := Nat.mod_lt _ (by omega)
+  wr_set iprev := (i.1 + L - 1) % L
+  have hiprev_lt : iprev < L := Nat.mod_lt _ (by wr_omega)
   have hiprev_succ : (iprev + 1) % L = i.1 := by
     dsimp only [iprev]
     have hi_lt : i.1 < L := i.2
-    have hL1 : L - 1 < L := by omega
+    have hL1 : L - 1 < L := by wr_omega
     by_cases hi0 : i.1 = 0
-    · rw [hi0, Nat.zero_add, Nat.mod_eq_of_lt hL1, show L - 1 + 1 = L by omega, Nat.mod_self]
-    · have him1 : i.1 - 1 < L := by omega
-      rw [show i.1 + L - 1 = (i.1 - 1) + L by omega, Nat.add_mod_right,
-          Nat.mod_eq_of_lt him1, show i.1 - 1 + 1 = i.1 by omega, Nat.mod_eq_of_lt hi_lt]
+    · rw [hi0, Nat.zero_add, Nat.mod_eq_of_lt hL1, show L - 1 + 1 = L by wr_omega, Nat.mod_self]
+    · have him1 : i.1 - 1 < L := by wr_omega
+      rw [show i.1 + L - 1 = (i.1 - 1) + L by wr_omega, Nat.add_mod_right,
+          Nat.mod_eq_of_lt him1, show i.1 - 1 + 1 = i.1 by wr_omega, Nat.mod_eq_of_lt hi_lt]
   have hf_ne_b : E_C.getD i.1 0 ≠ E_C.getD iprev 0 := by
     have hi_lt : i.1 < L := i.2
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega)]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)]
     intro heq
-    have hidx := nodup_getElem_inj hEC_nd (by omega) (by omega) heq
+    have hidx := nodup_getElem_inj hEC_nd (by wr_omega) (by wr_omega) heq
     dsimp only [iprev] at hidx
     by_cases hi0 : i.1 = 0
-    · rw [hi0, Nat.zero_add, Nat.mod_eq_of_lt (by omega)] at hidx; omega
-    · rw [show i.1 + L - 1 = (i.1 - 1) + L by omega, Nat.add_mod_right,
-          Nat.mod_eq_of_lt (by omega)] at hidx; omega
+    · rw [hi0, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
+    · rw [show i.1 + L - 1 = (i.1 - 1) + L by wr_omega, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
   -- Helper: compute the per-edge contribution of `E_C.getD k 0` to `C[i]`.
   have hcontrib : ∀ k (hk : k < L),
       let eid := E_C.getD k 0
@@ -485,21 +485,21 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
     obtain ⟨hm, _, hJ⟩ := hC.2.2.2.2.2 ⟨k, hk⟩
     have he_eq : F₀.edges.getD (E_C.getD k 0) (0, 0) = F₀.edge ⟨E_C.getD k 0, hm⟩ :=
       List.getD_eq_getElem _ _ hm
-    have hne_end : C[k]'hk ≠ C[(k + 1) % L]'(Nat.mod_lt _ (by omega)) := cycle_edge_ne hC ⟨k, hk⟩
+    have hne_end : C[k]'hk ≠ C[(k + 1) % L]'(Nat.mod_lt _ (by wr_omega)) := cycle_edge_ne hC ⟨k, hk⟩
     have hc_inj : ∀ a b (ha : a < L) (hb : b < L), C[a]'ha = C[b]'hb → a = b := fun a b ha hb h =>
       nodup_getElem_inj hC.2.1 ha hb h
     have h1_iff : C[k]'hk = C[i] ↔ k = i.1 := ⟨fun h => hc_inj k i.1 hk i.2 h, fun h => by subst h; rfl⟩
-    have h2_iff : C[(k + 1) % L]'(Nat.mod_lt _ (by omega)) = C[i] ↔ k = iprev := by
+    have h2_iff : C[(k + 1) % L]'(Nat.mod_lt _ (by wr_omega)) = C[i] ↔ k = iprev := by
       constructor
       · intro h
-        have hmod := hc_inj _ i.1 (Nat.mod_lt _ (by omega)) i.2 h
+        have hmod := hc_inj _ i.1 (Nat.mod_lt _ (by wr_omega)) i.2 h
         dsimp only [iprev]
         by_cases hlast : k + 1 < L
         · rw [Nat.mod_eq_of_lt hlast] at hmod
-          rw [show i.1 + L - 1 = k + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hk]
-        · have hk1 : k + 1 = L := by omega
+          rw [show i.1 + L - 1 = k + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt hk]
+        · have hk1 : k + 1 = L := by wr_omega
           rw [hk1, Nat.mod_self] at hmod
-          rw [← hmod, Nat.zero_add, Nat.mod_eq_of_lt (by omega)]; omega
+          rw [← hmod, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
       · intro h; subst h
         change C[(iprev + 1) % L]'_ = C[i.1]'i.2
         simp only [hiprev_succ]
@@ -510,7 +510,7 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
     · rw [h1, h2]; simp only [Fin.getElem_fin] at h1_iff h2_iff hne_end ⊢
       by_cases hki : k = i.1
       · subst hki
-        have h2f : C[(i.1 + 1) % L]'(Nat.mod_lt _ (by omega)) ≠ C[i.1]'i.2 := Ne.symm hne_end
+        have h2f : C[(i.1 + 1) % L]'(Nat.mod_lt _ (by wr_omega)) ≠ C[i.1]'i.2 := Ne.symm hne_end
         rw [ite_eq_left rfl, ite_eq_right h2f, List.append_nil, ite_eq_left rfl]
       · rw [ite_eq_right (fun h => hki (h1_iff.mp h)), List.nil_append, ite_eq_right hki]
         by_cases hkp : k = iprev
@@ -519,7 +519,7 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
     · rw [h1, h2]; simp only [Fin.getElem_fin] at h1_iff h2_iff hne_end ⊢
       by_cases hki : k = i.1
       · subst hki
-        have h2f : C[(i.1 + 1) % L]'(Nat.mod_lt _ (by omega)) ≠ C[i.1]'i.2 := Ne.symm hne_end
+        have h2f : C[(i.1 + 1) % L]'(Nat.mod_lt _ (by wr_omega)) ≠ C[i.1]'i.2 := Ne.symm hne_end
         rw [ite_eq_right h2f, ite_eq_left rfl, List.nil_append, ite_eq_left rfl]
       · rw [ite_eq_right (fun h => hki (h1_iff.mp h)), List.append_nil, ite_eq_right hki]
         by_cases hkp : k = iprev
@@ -536,7 +536,7 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
     intro eid heid
     have heid_EC : eid ∈ E_C := List.mem_toFinset.mp (hfin ▸ List.mem_toFinset.mpr heid)
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp heid_EC
-    have hkL : k < L := by omega
+    have hkL : k < L := by wr_omega
     have hget : E_C[k]'hk = E_C.getD k 0 := (List.getD_eq_getElem _ 0 hk).symm
     rw [hget]
     change (let e := F₀.edges.getD (E_C.getD k 0) (0, 0);
@@ -544,11 +544,11 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
     rw [hcontrib k hkL]
     have hki_iff : E_C.getD k 0 = E_C.getD i.1 0 ↔ k = i.1 := by
       have hi_lt : i.1 < L := i.2
-      rw [List.getD_eq_getElem _ 0 hk, List.getD_eq_getElem _ 0 (by omega)]
-      exact ⟨fun h => nodup_getElem_inj hEC_nd hk (by omega) h, fun h => by subst h; rfl⟩
+      rw [List.getD_eq_getElem _ 0 hk, List.getD_eq_getElem _ 0 (by wr_omega)]
+      exact ⟨fun h => nodup_getElem_inj hEC_nd hk (by wr_omega) h, fun h => by subst h; rfl⟩
     have hkp_iff : E_C.getD k 0 = E_C.getD iprev 0 ↔ k = iprev := by
-      rw [List.getD_eq_getElem _ 0 hk, List.getD_eq_getElem _ 0 (by omega)]
-      exact ⟨fun h => nodup_getElem_inj hEC_nd hk (by omega) h, fun h => by subst h; rfl⟩
+      rw [List.getD_eq_getElem _ 0 hk, List.getD_eq_getElem _ 0 (by wr_omega)]
+      exact ⟨fun h => nodup_getElem_inj hEC_nd hk (by wr_omega) h, fun h => by subst h; rfl⟩
     by_cases h1 : k = i.1
     · rw [ite_eq_left h1, ite_eq_left (hki_iff.mpr h1)]
     · rw [ite_eq_right h1, ite_eq_right (fun h => h1 (hki_iff.mp h))]
@@ -557,10 +557,10 @@ private lemma incPrefix_full_cycle {F₀ : Graph} {maxEdge : ℕ} {V_F : Finset 
       · rw [ite_eq_right h2, ite_eq_right (fun h => h2 (hkp_iff.mp h))]
   have hmem_f : E_C.getD i.1 0 ∈ origEdges :=
     List.mem_toFinset.mp (hfin.symm ▸ List.mem_toFinset.mpr
-      (by rw [List.getD_eq_getElem _ 0 (by omega)]; exact List.getElem_mem _))
+      (by rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact List.getElem_mem _))
   have hmem_b : E_C.getD iprev 0 ∈ origEdges :=
     List.mem_toFinset.mp (hfin.symm ▸ List.mem_toFinset.mpr
-      (by rw [List.getD_eq_getElem _ 0 (by omega)]; exact List.getElem_mem _))
+      (by rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact List.getElem_mem _))
   -- Generic helper: flatMap on a nodup list with exactly 2 non-empty elements `a ≠ b` yields `[fa, fb]` or `[fb, fa]`.
   have hflat2 : ∀ (l : List ℕ) (a b : ℕ) (va vb : ℕ × ℕ) (g : ℕ → List (ℕ × ℕ)),
       l.Nodup → a ≠ b → a ∈ l → b ∈ l →
@@ -645,7 +645,7 @@ private lemma traceCycleModel_succ (st : SlotTable) (u0 : ℕ) {t : ℕ} (ht : 1
        (traceStep st (traceCycleModel st u0 t).2.2.1 (traceCycleModel st u0 t).2.2.2).2,
        (traceStep st (traceCycleModel st u0 t).2.2.1 (traceCycleModel st u0 t).2.2.2).1) := by
   cases t with
-  | zero => omega
+  | zero => wr_omega
   | succ k => rfl
 
 /-- Correctness of `traceCycleModel` on a valid simple cycle: after `L = C.length` steps starting
@@ -665,10 +665,10 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
     rimE.length = C.length ∧
     IsSimpleCycleCopies F₀ maxEdge V_F rim rimE ∧
     rimE.toFinset = E_C.toFinset ∧
-    ((∃ s0, ∀ i (hi : i < C.length), rim[i]'(by omega) = C[(s0 + i) % C.length]'(Nat.mod_lt _ (by have := hC.1; omega))) ∨
-     (∃ s0, ∀ i (hi : i < C.length), rim[i]'(by omega) = C[(s0 + C.length - i) % C.length]'(Nat.mod_lt _ (by have := hC.1; omega)))) := by
+    ((∃ s0, ∀ i (hi : i < C.length), rim[i]'(by wr_omega) = C[(s0 + i) % C.length]'(Nat.mod_lt _ (by have := hC.1; wr_omega))) ∨
+     (∃ s0, ∀ i (hi : i < C.length), rim[i]'(by wr_omega) = C[(s0 + C.length - i) % C.length]'(Nat.mod_lt _ (by have := hC.1; wr_omega)))) := by
   intro st res rim rimE
-  set L := C.length
+  wr_set L := C.length
   have hL4 : 4 ≤ L := hC.1
   have hs_lt : s < L := hs
   have hEC_len : E_C.length = L := hC.2.2.2.1
@@ -676,8 +676,8 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
   have hm := buildSlotsModel_matches F₀ nJ origEdges origEdges.length le_rfl
   -- Slot characterization for every cycle vertex `C[i]`.
   have hslot : ∀ i (hi : i < L),
-      let fwd := (E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by omega)))
-      let bwd := (E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by omega)))
+      let fwd := (E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by wr_omega)))
+      let bwd := (E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by wr_omega)))
       ((st.e0.getD (C[i]'hi) 0, st.n0.getD (C[i]'hi) 0) = fwd ∧
        (st.e1.getD (C[i]'hi) 0, st.n1.getD (C[i]'hi) 0) = bwd) ∨
       ((st.e0.getD (C[i]'hi) 0, st.n0.getD (C[i]'hi) 0) = bwd ∧
@@ -685,36 +685,36 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
     have hv_lt : C[i]'hi < nJ := hC_lt _ (List.getElem_mem hi)
     rcases incPrefix_full_cycle hC hnd hfin ⟨i, hi⟩ with h1 | h2
     · have h1' : incPrefix F₀ origEdges origEdges.length (C[i]'hi) =
-          [(E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by omega))),
-           (E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by omega)))] := h1
+          [(E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by wr_omega))),
+           (E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by wr_omega)))] := h1
       have h2s := (hm _ hv_lt (by rw [h1']; simp)).2.2 _ _ h1'
       exact Or.inl ⟨Prod.ext h2s.1 h2s.2.1, Prod.ext h2s.2.2.1 h2s.2.2.2⟩
     · have h2' : incPrefix F₀ origEdges origEdges.length (C[i]'hi) =
-          [(E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by omega))),
-           (E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by omega)))] := h2
+          [(E_C.getD ((i + L - 1) % L) 0, C[(i + L - 1) % L]'(Nat.mod_lt _ (by wr_omega))),
+           (E_C.getD i 0, C[(i + 1) % L]'(Nat.mod_lt _ (by wr_omega)))] := h2
       have h2s := (hm _ hv_lt (by rw [h2']; simp)).2.2 _ _ h2'
       exact Or.inr ⟨Prod.ext h2s.1 h2s.2.1, Prod.ext h2s.2.2.1 h2s.2.2.2⟩
   have he_ne_adj : ∀ k (hk : k < L), E_C.getD k 0 ≠ E_C.getD ((k + L - 1) % L) 0 := fun k hk => by
-    have hlt2 : (k + L - 1) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by omega)
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 hlt2]
+    have hlt2 : (k + L - 1) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by wr_omega)
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 hlt2]
     intro heq
-    have hidx := nodup_getElem_inj hEC_nd (by omega) hlt2 heq
+    have hidx := nodup_getElem_inj hEC_nd (by wr_omega) hlt2 heq
     by_cases hk0 : k = 0
-    · rw [hk0, Nat.zero_add, Nat.mod_eq_of_lt (by omega)] at hidx; omega
-    · rw [show k + L - 1 = (k - 1) + L by omega, Nat.add_mod_right,
-          Nat.mod_eq_of_lt (by omega)] at hidx; omega
+    · rw [hk0, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
+    · rw [show k + L - 1 = (k - 1) + L by wr_omega, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
   -- Case split on whether step 0 at `C[s]` takes `fwd` or `bwd`.
   rcases hslot s hs with ⟨hs0, _⟩ | ⟨hs0, _⟩
   · -- Case 1: Forward rotation!
     have hind : ∀ t, 1 ≤ t → t ≤ L →
         let r := traceCycleModel st (C[s]'hs) t
-        r.1 = (List.range t).map (fun i => C[(s + i) % L]'(Nat.mod_lt _ (by omega))) ∧
+        r.1 = (List.range t).map (fun i => C[(s + i) % L]'(Nat.mod_lt _ (by wr_omega))) ∧
         r.2.1 = (List.range t).map (fun i => E_C.getD ((s + i) % L) 0) ∧
-        r.2.2.1 = C[(s + t) % L]'(Nat.mod_lt _ (by omega)) ∧
+        r.2.2.1 = C[(s + t) % L]'(Nat.mod_lt _ (by wr_omega)) ∧
         r.2.2.2 = E_C.getD ((s + t + L - 1) % L) 0 := by
       intro t ht1 htL
       induction t with
-      | zero => omega
+      | zero => wr_omega
       | succ k ih =>
         cases k with
         | zero =>
@@ -727,60 +727,60 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
           · rw [show st.e0.getD (C[s]'hs) 0 = E_C.getD s 0 from congrArg Prod.fst hs0,
                 Nat.add_zero, Nat.mod_eq_of_lt hs_lt]
           · rw [show st.e0.getD (C[s]'hs) 0 = E_C.getD s 0 from congrArg Prod.fst hs0,
-                show s + 1 + L - 1 = s + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hs_lt]
+                show s + 1 + L - 1 = s + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt hs_lt]
         | succ m =>
-          obtain ⟨hr1, hr2, hcur, hprev⟩ := ih (by omega) (by omega)
-          set idx := (s + (m + 1)) % L
-          have hidx_lt : idx < L := Nat.mod_lt _ (by omega)
+          obtain ⟨hr1, hr2, hcur, hprev⟩ := ih (by wr_omega) (by wr_omega)
+          wr_set idx := (s + (m + 1)) % L
+          have hidx_lt : idx < L := Nat.mod_lt _ (by wr_omega)
           have hprev_idx : (s + (m + 1) + L - 1) % L = (idx + L - 1) % L := by
             dsimp only [idx]
             have h1 : (s + m + L) % L = ((s + (m + 1)) % L + L - 1) % L := by
               have hdiv : ((s + (m + 1)) / L) * L + (s + (m + 1)) % L = s + (m + 1) := by
                 rw [Nat.mul_comm]; exact Nat.div_add_mod (s + (m + 1)) L
-              have hL1 : L - 1 < L := by omega
+              have hL1 : L - 1 < L := by wr_omega
               by_cases h0 : (s + (m + 1)) % L = 0
               · have hq_pos : 1 ≤ (s + (m + 1)) / L := by
                   by_contra hq0
                   have hqz : (s + (m + 1)) / L = 0 := Nat.lt_one_iff.mp (Nat.not_le.mp hq0)
-                  rw [hqz, Nat.zero_mul, h0, Nat.add_zero] at hdiv; omega
+                  rw [hqz, Nat.zero_mul, h0, Nat.add_zero] at hdiv; wr_omega
                 have hq_mul : ((s + (m + 1)) / L) * L = ((s + (m + 1)) / L - 1) * L + L := by
                   have := Nat.sub_add_cancel hq_pos
                   conv_lhs => rw [← this, Nat.add_mul, Nat.one_mul]
                 rw [h0, Nat.zero_add, Nat.mod_eq_of_lt hL1,
-                    show s + m + L = (L - 1) + ((s + (m + 1)) / L) * L by omega,
+                    show s + m + L = (L - 1) + ((s + (m + 1)) / L) * L by wr_omega,
                     Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hL1]
-              · have hltm : (s + (m + 1)) % L < L := Nat.mod_lt _ (by omega)
-                have hm1 : (s + (m + 1)) % L - 1 < L := by omega
+              · have hltm : (s + (m + 1)) % L < L := Nat.mod_lt _ (by wr_omega)
+                have hm1 : (s + (m + 1)) % L - 1 < L := by wr_omega
                 calc (s + m + L) % L
                     = (((s + (m + 1)) % L - 1) + ((s + (m + 1)) / L + 1) * L) % L := by
-                        congr 1; rw [Nat.add_mul, Nat.one_mul]; omega
+                        congr 1; rw [Nat.add_mul, Nat.one_mul]; wr_omega
                   _ = ((s + (m + 1)) % L - 1) % L := Nat.add_mul_mod_self_right _ _ _
                   _ = (((s + (m + 1)) % L - 1) + L) % L := (Nat.add_mod_right _ L).symm
-                  _ = ((s + (m + 1)) % L + L - 1) % L := by congr 1; omega
-            rw [show s + (m + 1) + L - 1 = s + m + L by omega]; exact h1
+                  _ = ((s + (m + 1)) % L + L - 1) % L := by congr 1; wr_omega
+            rw [show s + (m + 1) + L - 1 = s + m + L by wr_omega]; exact h1
           have hstep : traceStep st (C[idx]'hidx_lt) (E_C.getD ((idx + L - 1) % L) 0) =
-              (E_C.getD idx 0, C[(idx + 1) % L]'(Nat.mod_lt _ (by omega))) := by
+              (E_C.getD idx 0, C[(idx + 1) % L]'(Nat.mod_lt _ (by wr_omega))) := by
             unfold traceStep
             rcases hslot idx hidx_lt with ⟨h0, _⟩ | ⟨h0, h1⟩
             · rw [show st.e0.getD (C[idx]'hidx_lt) 0 = E_C.getD idx 0 from congrArg Prod.fst h0,
                   ite_eq_right (he_ne_adj idx hidx_lt),
-                  show st.n0.getD (C[idx]'hidx_lt) 0 = C[(idx + 1) % L]'(Nat.mod_lt _ (by omega)) from congrArg Prod.snd h0]
+                  show st.n0.getD (C[idx]'hidx_lt) 0 = C[(idx + 1) % L]'(Nat.mod_lt _ (by wr_omega)) from congrArg Prod.snd h0]
             · rw [show st.e0.getD (C[idx]'hidx_lt) 0 = E_C.getD ((idx + L - 1) % L) 0 from congrArg Prod.fst h0,
                   ite_eq_left rfl,
                   show st.e1.getD (C[idx]'hidx_lt) 0 = E_C.getD idx 0 from congrArg Prod.fst h1,
-                  show st.n1.getD (C[idx]'hidx_lt) 0 = C[(idx + 1) % L]'(Nat.mod_lt _ (by omega)) from congrArg Prod.snd h1]
-          rw [traceCycleModel_succ st (C[s]'hs) (t := m + 1) (by omega),
+                  show st.n1.getD (C[idx]'hidx_lt) 0 = C[(idx + 1) % L]'(Nat.mod_lt _ (by wr_omega)) from congrArg Prod.snd h1]
+          rw [traceCycleModel_succ st (C[s]'hs) (t := m + 1) (by wr_omega),
               hr1, hr2, hcur, hprev, hprev_idx, hstep]
           dsimp only
           refine ⟨by conv_rhs => rw [List.range_succ, List.map_append, List.map_singleton],
                   by conv_rhs => rw [List.range_succ, List.map_append, List.map_singleton], ?_, ?_⟩
           · congr 1; dsimp only [idx]; rw [add_mod_left_mod, Nat.add_assoc]
           · congr 1
-            rw [show s + (m + 1 + 1) + L - 1 = s + (m + 1) + L by omega, Nat.add_mod_right]
-    obtain ⟨hrim_eq, hrimE_eq, _, _⟩ := hind L (by omega) le_rfl
+            rw [show s + (m + 1 + 1) + L - 1 = s + (m + 1) + L by wr_omega, Nat.add_mod_right]
+    obtain ⟨hrim_eq, hrimE_eq, _, _⟩ := hind L (by wr_omega) le_rfl
     have hrim_len : rim.length = L := by change (traceCycleModel st (C[s]'hs) L).1.length = L; rw [hrim_eq]; simp
     have hrimE_len : rimE.length = L := by change (traceCycleModel st (C[s]'hs) L).2.1.length = L; rw [hrimE_eq]; simp
-    have hrot_get : ∀ i (hi : i < L), rim[i]'(by omega) = C[(s + i) % L]'(Nat.mod_lt _ (by omega)) := fun i hi => by
+    have hrot_get : ∀ i (hi : i < L), rim[i]'(by wr_omega) = C[(s + i) % L]'(Nat.mod_lt _ (by wr_omega)) := fun i hi => by
       change (traceCycleModel st (C[s]'hs) L).1[i]'_ = _
       simp [hrim_eq]
     have hrimE_get : ∀ i (hi : i < L), rimE.getD i 0 = E_C.getD ((s + i) % L) 0 := fun i hi => by
@@ -790,89 +790,89 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
     have hmod_inj : ∀ i j, i < L → j < L → (s + i) % L = (s + j) % L → i = j := fun i j hi hj h => by
       have h1 : (s % L + i) % L = (s % L + j) % L := by
         rw [add_mod_left_mod s i L, add_mod_left_mod s j L]; exact h
-      have hsL : s % L < L := Nat.mod_lt s (by omega)
+      have hsL : s % L < L := Nat.mod_lt s (by wr_omega)
       by_cases hi1 : s % L + i < L <;> by_cases hj1 : s % L + j < L
-      · rw [Nat.mod_eq_of_lt hi1, Nat.mod_eq_of_lt hj1] at h1; omega
-      · rw [Nat.mod_eq_of_lt hi1, Nat.mod_eq_sub_mod (show L ≤ s % L + j by omega),
-            Nat.mod_eq_of_lt (show s % L + j - L < L by omega)] at h1; omega
-      · rw [Nat.mod_eq_sub_mod (show L ≤ s % L + i by omega), Nat.mod_eq_of_lt (show s % L + i - L < L by omega),
-            Nat.mod_eq_of_lt hj1] at h1; omega
-      · rw [Nat.mod_eq_sub_mod (show L ≤ s % L + i by omega), Nat.mod_eq_of_lt (show s % L + i - L < L by omega),
-            Nat.mod_eq_sub_mod (show L ≤ s % L + j by omega), Nat.mod_eq_of_lt (show s % L + j - L < L by omega)] at h1; omega
+      · rw [Nat.mod_eq_of_lt hi1, Nat.mod_eq_of_lt hj1] at h1; wr_omega
+      · rw [Nat.mod_eq_of_lt hi1, Nat.mod_eq_sub_mod (show L ≤ s % L + j by wr_omega),
+            Nat.mod_eq_of_lt (show s % L + j - L < L by wr_omega)] at h1; wr_omega
+      · rw [Nat.mod_eq_sub_mod (show L ≤ s % L + i by wr_omega), Nat.mod_eq_of_lt (show s % L + i - L < L by wr_omega),
+            Nat.mod_eq_of_lt hj1] at h1; wr_omega
+      · rw [Nat.mod_eq_sub_mod (show L ≤ s % L + i by wr_omega), Nat.mod_eq_of_lt (show s % L + i - L < L by wr_omega),
+            Nat.mod_eq_sub_mod (show L ≤ s % L + j by wr_omega), Nat.mod_eq_of_lt (show s % L + j - L < L by wr_omega)] at h1; wr_omega
     have hrim_nd : rim.Nodup := by
       rw [List.nodup_iff_injective_getElem]
       intro ⟨i, hi⟩ ⟨j, hj⟩ heq
-      have h1 := hrot_get i (by omega)
-      have h2 := hrot_get j (by omega)
-      have hc : C[(s + i) % L]'(Nat.mod_lt _ (by omega)) = C[(s + j) % L]'(Nat.mod_lt _ (by omega)) :=
+      have h1 := hrot_get i (by wr_omega)
+      have h2 := hrot_get j (by wr_omega)
+      have hc : C[(s + i) % L]'(Nat.mod_lt _ (by wr_omega)) = C[(s + j) % L]'(Nat.mod_lt _ (by wr_omega)) :=
         h1.symm.trans (heq.trans h2)
-      have hm_eq := nodup_getElem_inj hC.2.1 (Nat.mod_lt _ (by omega)) (Nat.mod_lt _ (by omega)) hc
-      exact Fin.ext (hmod_inj i j (by omega) (by omega) hm_eq)
+      have hm_eq := nodup_getElem_inj hC.2.1 (Nat.mod_lt _ (by wr_omega)) (Nat.mod_lt _ (by wr_omega)) hc
+      exact Fin.ext (hmod_inj i j (by wr_omega) (by wr_omega) hm_eq)
     have hrimE_nd : rimE.Nodup := by
       rw [List.nodup_iff_injective_getElem]
       intro ⟨i, hi⟩ ⟨j, hj⟩ heq
-      have hmi : (s + i) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by omega)
-      have hmj : (s + j) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by omega)
+      have hmi : (s + i) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by wr_omega)
+      have hmj : (s + j) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by wr_omega)
       have h1 : rimE[i]'hi = E_C[(s + i) % L]'hmi := by
-        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by omega), List.getD_eq_getElem _ 0 hmi]
+        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by wr_omega), List.getD_eq_getElem _ 0 hmi]
       have h2 : rimE[j]'hj = E_C[(s + j) % L]'hmj := by
-        rw [← List.getD_eq_getElem _ 0 hj, hrimE_get j (by omega), List.getD_eq_getElem _ 0 hmj]
+        rw [← List.getD_eq_getElem _ 0 hj, hrimE_get j (by wr_omega), List.getD_eq_getElem _ 0 hmj]
       have hm_eq := nodup_getElem_inj hEC_nd hmi hmj (h1.symm.trans (heq.trans h2))
-      exact Fin.ext (hmod_inj i j (by omega) (by omega) hm_eq)
+      exact Fin.ext (hmod_inj i j (by wr_omega) (by wr_omega) hm_eq)
     have hrimE_fin : rimE.toFinset = E_C.toFinset := by
       ext e; simp only [List.mem_toFinset]
       constructor
       · intro he
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
-        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by omega),
-            List.getD_eq_getElem _ 0 (by have := Nat.mod_lt (s + i) (by omega : 0 < L); omega)]
+        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by wr_omega),
+            List.getD_eq_getElem _ 0 (by have := Nat.mod_lt (s + i) (by wr_omega : 0 < L); wr_omega)]
         exact List.getElem_mem _
       · intro he
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp he
-        set i := (k + L - s % L) % L
-        have hi : i < L := Nat.mod_lt _ (by omega)
+        wr_set i := (k + L - s % L) % L
+        have hi : i < L := Nat.mod_lt _ (by wr_omega)
         have hsi : (s + i) % L = k := by
-          have hsL : s % L < L := Nat.mod_lt s (by omega)
+          have hsL : s % L < L := Nat.mod_lt s (by wr_omega)
           have h1 : (s + i) % L = (s % L + (k + L - s % L)) % L := by
             dsimp only [i]; rw [add_mod_right_mod, add_mod_left_mod]
-          rw [h1, show s % L + (k + L - s % L) = k + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        have hEq : rimE[i]'(by omega) = E_C[k]'hk := by
-          rw [← List.getD_eq_getElem _ 0 (by omega), hrimE_get i hi, hsi, List.getD_eq_getElem _ 0 hk]
+          rw [h1, show s % L + (k + L - s % L) = k + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        have hEq : rimE[i]'(by wr_omega) = E_C[k]'hk := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), hrimE_get i hi, hsi, List.getD_eq_getElem _ 0 hk]
         rw [← hEq]; exact List.getElem_mem _
-    refine ⟨hrim_len, hrimE_len, ⟨by omega, hrim_nd, ?_, by omega, hrimE_nd, ?_⟩, hrimE_fin, Or.inl ⟨s, hrot_get⟩⟩
+    refine ⟨hrim_len, hrimE_len, ⟨by wr_omega, hrim_nd, ?_, by wr_omega, hrimE_nd, ?_⟩, hrimE_fin, Or.inl ⟨s, hrot_get⟩⟩
     · intro v hv
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-      rw [hrot_get i (by omega)]
+      rw [hrot_get i (by wr_omega)]
       exact hC.2.2.1 _ (List.getElem_mem _)
     · intro ⟨i, hi⟩
-      have hiL : i < L := by omega
-      set k := (s + i) % L
-      have hkL : k < L := Nat.mod_lt _ (by omega)
+      have hiL : i < L := by wr_omega
+      wr_set k := (s + i) % L
+      have hkL : k < L := Nat.mod_lt _ (by wr_omega)
       obtain ⟨hmF, hmax, hJ⟩ := hC.2.2.2.2.2 ⟨k, hkL⟩
       have hge := hrimE_get i hiL
       refine ⟨hge.symm ▸ hmF, hge.symm ▸ hmax, ?_⟩
       have hfin_eq : (⟨rimE.getD i 0, hge.symm ▸ hmF⟩ : Fin F₀.m) = ⟨E_C.getD k 0, hmF⟩ := Fin.ext hge
       have hget1 : rim[i]'hi = C[k]'hkL := hrot_get i hiL
-      have hget2 : rim[(i + 1) % rim.length]'(Nat.mod_lt _ (by omega)) =
-          C[(s + (i + 1) % rim.length) % L]'(Nat.mod_lt _ (by omega)) :=
-        hrot_get ((i + 1) % rim.length) (by rw [hrim_len]; exact Nat.mod_lt _ (by omega))
+      have hget2 : rim[(i + 1) % rim.length]'(Nat.mod_lt _ (by wr_omega)) =
+          C[(s + (i + 1) % rim.length) % L]'(Nat.mod_lt _ (by wr_omega)) :=
+        hrot_get ((i + 1) % rim.length) (by rw [hrim_len]; exact Nat.mod_lt _ (by wr_omega))
       have hnext_mod : (s + (i + 1) % rim.length) % L = (k + 1) % L := by
         rw [hrim_len]; dsimp only [k]
         rw [add_mod_right_mod, ← Nat.add_assoc, add_mod_left_mod]
       change Joins (F₀.edge ⟨rimE.getD i 0, _⟩) (rim[i]'hi) (rim[(i + 1) % rim.length]'_)
       rw [hfin_eq, hget1, hget2]
-      have hJ' : Joins (F₀.edge ⟨E_C.getD k 0, hmF⟩) (C[k]'hkL) (C[(k + 1) % L]'(Nat.mod_lt _ (by omega))) := hJ
+      have hJ' : Joins (F₀.edge ⟨E_C.getD k 0, hmF⟩) (C[k]'hkL) (C[(k + 1) % L]'(Nat.mod_lt _ (by wr_omega))) := hJ
       simpa only [hnext_mod] using hJ'
   · -- Case 2: Reversal!
     have hind : ∀ t, 1 ≤ t → t ≤ L →
         let r := traceCycleModel st (C[s]'hs) t
-        r.1 = (List.range t).map (fun i => C[(s + L - i) % L]'(Nat.mod_lt _ (by omega))) ∧
+        r.1 = (List.range t).map (fun i => C[(s + L - i) % L]'(Nat.mod_lt _ (by wr_omega))) ∧
         r.2.1 = (List.range t).map (fun i => E_C.getD ((s + L - 1 - i) % L) 0) ∧
-        r.2.2.1 = C[(s + L - t) % L]'(Nat.mod_lt _ (by omega)) ∧
+        r.2.2.1 = C[(s + L - t) % L]'(Nat.mod_lt _ (by wr_omega)) ∧
         r.2.2.2 = E_C.getD ((s + L - t) % L) 0 := by
       intro t ht1 htL
       induction t with
-      | zero => omega
+      | zero => wr_omega
       | succ k ih =>
         cases k with
         | zero =>
@@ -885,49 +885,49 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
           · rw [show st.e0.getD (C[s]'hs) 0 = E_C.getD ((s + L - 1) % L) 0 from congrArg Prod.fst hs0,
                 Nat.sub_zero]
         | succ m =>
-          obtain ⟨hr1, hr2, hcur, hprev⟩ := ih (by omega) (by omega)
-          set idx := (s + L - (m + 1)) % L
-          have hidx_lt : idx < L := Nat.mod_lt _ (by omega)
+          obtain ⟨hr1, hr2, hcur, hprev⟩ := ih (by wr_omega) (by wr_omega)
+          wr_set idx := (s + L - (m + 1)) % L
+          have hidx_lt : idx < L := Nat.mod_lt _ (by wr_omega)
           have hstep : traceStep st (C[idx]'hidx_lt) (E_C.getD idx 0) =
-              (E_C.getD ((idx + L - 1) % L) 0, C[(idx + L - 1) % L]'(Nat.mod_lt _ (by omega))) := by
+              (E_C.getD ((idx + L - 1) % L) 0, C[(idx + L - 1) % L]'(Nat.mod_lt _ (by wr_omega))) := by
             unfold traceStep
             rcases hslot idx hidx_lt with ⟨h0, h1⟩ | ⟨h0, _⟩
             · rw [show st.e0.getD (C[idx]'hidx_lt) 0 = E_C.getD idx 0 from congrArg Prod.fst h0,
                   ite_eq_left rfl,
                   show st.e1.getD (C[idx]'hidx_lt) 0 = E_C.getD ((idx + L - 1) % L) 0 from congrArg Prod.fst h1,
-                  show st.n1.getD (C[idx]'hidx_lt) 0 = C[(idx + L - 1) % L]'(Nat.mod_lt _ (by omega)) from congrArg Prod.snd h1]
+                  show st.n1.getD (C[idx]'hidx_lt) 0 = C[(idx + L - 1) % L]'(Nat.mod_lt _ (by wr_omega)) from congrArg Prod.snd h1]
             · rw [show st.e0.getD (C[idx]'hidx_lt) 0 = E_C.getD ((idx + L - 1) % L) 0 from congrArg Prod.fst h0,
                   ite_eq_right (Ne.symm (he_ne_adj idx hidx_lt)),
-                  show st.n0.getD (C[idx]'hidx_lt) 0 = C[(idx + L - 1) % L]'(Nat.mod_lt _ (by omega)) from congrArg Prod.snd h0]
+                  show st.n0.getD (C[idx]'hidx_lt) 0 = C[(idx + L - 1) % L]'(Nat.mod_lt _ (by wr_omega)) from congrArg Prod.snd h0]
           have hprev_step : (idx + L - 1) % L = (s + L - 1 - (m + 1)) % L := by
             dsimp only [idx]
-            have hle : m + 1 < L := by omega
+            have hle : m + 1 < L := by wr_omega
             by_cases hge : m + 1 ≤ s
             · have h1 : (s + L - (m + 1)) % L = s - (m + 1) := by
-                rw [show s + L - (m + 1) = (s - (m + 1)) + L by omega, Nat.add_mod_right,
-                    Nat.mod_eq_of_lt (show s - (m + 1) < L by omega)]
+                rw [show s + L - (m + 1) = (s - (m + 1)) + L by wr_omega, Nat.add_mod_right,
+                    Nat.mod_eq_of_lt (show s - (m + 1) < L by wr_omega)]
               rw [h1]
               by_cases hlt1 : m + 1 < s
-              · rw [show s - (m + 1) + L - 1 = (s - (m + 1) - 1) + L by omega, Nat.add_mod_right,
-                    Nat.mod_eq_of_lt (show s - (m + 1) - 1 < L by omega),
-                    show s + L - 1 - (m + 1) = (s - (m + 1) - 1) + L by omega, Nat.add_mod_right,
-                    Nat.mod_eq_of_lt (show s - (m + 1) - 1 < L by omega)]
-              · rw [show s - (m + 1) = 0 by omega, Nat.zero_add,
-                    show s + L - 1 - (m + 1) = L - 1 by omega]
-            · rw [Nat.mod_eq_of_lt (show s + L - (m + 1) < L by omega),
-                  show s + L - (m + 1) + L - 1 = (s + L - 1 - (m + 1)) + L by omega,
+              · rw [show s - (m + 1) + L - 1 = (s - (m + 1) - 1) + L by wr_omega, Nat.add_mod_right,
+                    Nat.mod_eq_of_lt (show s - (m + 1) - 1 < L by wr_omega),
+                    show s + L - 1 - (m + 1) = (s - (m + 1) - 1) + L by wr_omega, Nat.add_mod_right,
+                    Nat.mod_eq_of_lt (show s - (m + 1) - 1 < L by wr_omega)]
+              · rw [show s - (m + 1) = 0 by wr_omega, Nat.zero_add,
+                    show s + L - 1 - (m + 1) = L - 1 by wr_omega]
+            · rw [Nat.mod_eq_of_lt (show s + L - (m + 1) < L by wr_omega),
+                  show s + L - (m + 1) + L - 1 = (s + L - 1 - (m + 1)) + L by wr_omega,
                   Nat.add_mod_right]
-          rw [traceCycleModel_succ st (C[s]'hs) (t := m + 1) (by omega),
+          rw [traceCycleModel_succ st (C[s]'hs) (t := m + 1) (by wr_omega),
               hr1, hr2, hcur, hprev, hstep]
           dsimp only
           refine ⟨by conv_rhs => rw [List.range_succ, List.map_append, List.map_singleton],
                   by (conv_rhs => rw [List.range_succ, List.map_append, List.map_singleton]); rw [hprev_step], ?_, ?_⟩
-          · congr 1; rw [hprev_step]; congr 1; omega
-          · congr 1; rw [hprev_step]; congr 1; omega
-    obtain ⟨hrim_eq, hrimE_eq, _, _⟩ := hind L (by omega) le_rfl
+          · congr 1; rw [hprev_step]; congr 1; wr_omega
+          · congr 1; rw [hprev_step]; congr 1; wr_omega
+    obtain ⟨hrim_eq, hrimE_eq, _, _⟩ := hind L (by wr_omega) le_rfl
     have hrim_len : rim.length = L := by change (traceCycleModel st (C[s]'hs) L).1.length = L; rw [hrim_eq]; simp
     have hrimE_len : rimE.length = L := by change (traceCycleModel st (C[s]'hs) L).2.1.length = L; rw [hrimE_eq]; simp
-    have hrev_get : ∀ i (hi : i < L), rim[i]'(by omega) = C[(s + L - i) % L]'(Nat.mod_lt _ (by omega)) := fun i hi => by
+    have hrev_get : ∀ i (hi : i < L), rim[i]'(by wr_omega) = C[(s + L - i) % L]'(Nat.mod_lt _ (by wr_omega)) := fun i hi => by
       change (traceCycleModel st (C[s]'hs) L).1[i]'_ = _
       simp [hrim_eq]
     have hrimE_get : ∀ i (hi : i < L), rimE.getD i 0 = E_C.getD ((s + L - 1 - i) % L) 0 := fun i hi => by
@@ -935,91 +935,91 @@ private theorem cycleTrace_correct {F₀ : Graph} {maxEdge nJ : ℕ} {V_F : Fins
       rw [hrimE_eq, List.getD_eq_getElem _ 0 (by simp [hi]), List.getElem_map, List.getElem_range]
     have hrev_inj : ∀ i j, i < L → j < L → (s + L - i) % L = (s + L - j) % L → i = j := fun i j hi hj h => by
       by_cases hi1 : i ≤ s <;> by_cases hj1 : j ≤ s
-      · rw [show s + L - i = (s - i) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-            show s + L - j = (s - j) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [show s + L - i = (s - i) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-            Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [Nat.mod_eq_of_lt (by omega),
-            show s + L - j = (s - j) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h; omega
+      · rw [show s + L - i = (s - i) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega),
+            show s + L - j = (s - j) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [show s + L - i = (s - i) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega),
+            Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [Nat.mod_eq_of_lt (by wr_omega),
+            show s + L - j = (s - j) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [Nat.mod_eq_of_lt (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
     have hrevE_inj : ∀ i j, i < L → j < L → (s + L - 1 - i) % L = (s + L - 1 - j) % L → i = j := fun i j hi hj h => by
       by_cases hi1 : i + 1 ≤ s <;> by_cases hj1 : j + 1 ≤ s
-      · rw [show s + L - 1 - i = (s - 1 - i) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-            show s + L - 1 - j = (s - 1 - j) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [show s + L - 1 - i = (s - 1 - i) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-            Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [Nat.mod_eq_of_lt (by omega),
-            show s + L - 1 - j = (s - 1 - j) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h; omega
-      · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h; omega
+      · rw [show s + L - 1 - i = (s - 1 - i) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega),
+            show s + L - 1 - j = (s - 1 - j) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [show s + L - 1 - i = (s - 1 - i) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega),
+            Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [Nat.mod_eq_of_lt (by wr_omega),
+            show s + L - 1 - j = (s - 1 - j) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
+      · rw [Nat.mod_eq_of_lt (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)] at h; wr_omega
     have hrim_nd : rim.Nodup := by
       rw [List.nodup_iff_injective_getElem]
       intro ⟨i, hi⟩ ⟨j, hj⟩ heq
-      have h1 := hrev_get i (by omega)
-      have h2 := hrev_get j (by omega)
-      have hm_eq := nodup_getElem_inj hC.2.1 (Nat.mod_lt _ (by omega)) (Nat.mod_lt _ (by omega)) (h1.symm.trans (heq.trans h2))
-      exact Fin.ext (hrev_inj i j (by omega) (by omega) hm_eq)
+      have h1 := hrev_get i (by wr_omega)
+      have h2 := hrev_get j (by wr_omega)
+      have hm_eq := nodup_getElem_inj hC.2.1 (Nat.mod_lt _ (by wr_omega)) (Nat.mod_lt _ (by wr_omega)) (h1.symm.trans (heq.trans h2))
+      exact Fin.ext (hrev_inj i j (by wr_omega) (by wr_omega) hm_eq)
     have hrimE_nd : rimE.Nodup := by
       rw [List.nodup_iff_injective_getElem]
       intro ⟨i, hi⟩ ⟨j, hj⟩ heq
-      have hmi : (s + L - 1 - i) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by omega)
-      have hmj : (s + L - 1 - j) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by omega)
+      have hmi : (s + L - 1 - i) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by wr_omega)
+      have hmj : (s + L - 1 - j) % L < E_C.length := by rw [hEC_len]; exact Nat.mod_lt _ (by wr_omega)
       have h1 : rimE[i]'hi = E_C[(s + L - 1 - i) % L]'hmi := by
-        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by omega), List.getD_eq_getElem _ 0 hmi]
+        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by wr_omega), List.getD_eq_getElem _ 0 hmi]
       have h2 : rimE[j]'hj = E_C[(s + L - 1 - j) % L]'hmj := by
-        rw [← List.getD_eq_getElem _ 0 hj, hrimE_get j (by omega), List.getD_eq_getElem _ 0 hmj]
+        rw [← List.getD_eq_getElem _ 0 hj, hrimE_get j (by wr_omega), List.getD_eq_getElem _ 0 hmj]
       have hm_eq := nodup_getElem_inj hEC_nd hmi hmj (h1.symm.trans (heq.trans h2))
-      exact Fin.ext (hrevE_inj i j (by omega) (by omega) hm_eq)
+      exact Fin.ext (hrevE_inj i j (by wr_omega) (by wr_omega) hm_eq)
     have hrimE_fin : rimE.toFinset = E_C.toFinset := by
       ext e; simp only [List.mem_toFinset]
       constructor
       · intro he
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
-        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by omega),
-            List.getD_eq_getElem _ 0 (by have := Nat.mod_lt (s + L - 1 - i) (by omega : 0 < L); omega)]
+        rw [← List.getD_eq_getElem _ 0 hi, hrimE_get i (by wr_omega),
+            List.getD_eq_getElem _ 0 (by have := Nat.mod_lt (s + L - 1 - i) (by wr_omega : 0 < L); wr_omega)]
         exact List.getElem_mem _
       · intro he
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp he
-        set i := (s + L - 1 - k) % L
-        have hi : i < L := Nat.mod_lt _ (by omega)
+        wr_set i := (s + L - 1 - k) % L
+        have hi : i < L := Nat.mod_lt _ (by wr_omega)
         have hsi : (s + L - 1 - i) % L = k := by
           by_cases hks : k + 1 ≤ s
           · have hi_eq : i = s - 1 - k := by
               dsimp only [i]
-              rw [show s + L - 1 - k = (s - 1 - k) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-            rw [hi_eq, show s + L - 1 - (s - 1 - k) = k + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              rw [show s + L - 1 - k = (s - 1 - k) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+            rw [hi_eq, show s + L - 1 - (s - 1 - k) = k + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
           · have hi_eq : i = s + L - 1 - k := by
-              dsimp only [i]; rw [Nat.mod_eq_of_lt (by omega)]
-            rw [hi_eq, show s + L - 1 - (s + L - 1 - k) = k by omega, Nat.mod_eq_of_lt (by omega)]
-        have hEq : rimE[i]'(by omega) = E_C[k]'hk := by
-          rw [← List.getD_eq_getElem _ 0 (by omega), hrimE_get i hi, hsi, List.getD_eq_getElem _ 0 hk]
+              dsimp only [i]; rw [Nat.mod_eq_of_lt (by wr_omega)]
+            rw [hi_eq, show s + L - 1 - (s + L - 1 - k) = k by wr_omega, Nat.mod_eq_of_lt (by wr_omega)]
+        have hEq : rimE[i]'(by wr_omega) = E_C[k]'hk := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), hrimE_get i hi, hsi, List.getD_eq_getElem _ 0 hk]
         rw [← hEq]; exact List.getElem_mem _
-    refine ⟨hrim_len, hrimE_len, ⟨by omega, hrim_nd, ?_, by omega, hrimE_nd, ?_⟩, hrimE_fin, Or.inr ⟨s, hrev_get⟩⟩
+    refine ⟨hrim_len, hrimE_len, ⟨by wr_omega, hrim_nd, ?_, by wr_omega, hrimE_nd, ?_⟩, hrimE_fin, Or.inr ⟨s, hrev_get⟩⟩
     · intro v hv
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-      rw [hrev_get i (by omega)]
+      rw [hrev_get i (by wr_omega)]
       exact hC.2.2.1 _ (List.getElem_mem _)
     · intro ⟨i, hi⟩
-      have hiL : i < L := by omega
-      set k := (s + L - 1 - i) % L
-      have hkL : k < L := Nat.mod_lt _ (by omega)
+      have hiL : i < L := by wr_omega
+      wr_set k := (s + L - 1 - i) % L
+      have hkL : k < L := Nat.mod_lt _ (by wr_omega)
       obtain ⟨hmF, hmax, hJ⟩ := hC.2.2.2.2.2 ⟨k, hkL⟩
       have hge := hrimE_get i hiL
       refine ⟨hge.symm ▸ hmF, hge.symm ▸ hmax, ?_⟩
       have hfin_eq : (⟨rimE.getD i 0, hge.symm ▸ hmF⟩ : Fin F₀.m) = ⟨E_C.getD k 0, hmF⟩ := Fin.ext hge
-      have hget1 : rim[i]'hi = C[(s + L - i) % L]'(Nat.mod_lt _ (by omega)) := hrev_get i hiL
-      have hget2 : rim[(i + 1) % rim.length]'(Nat.mod_lt _ (by omega)) =
-          C[(s + L - (i + 1) % rim.length) % L]'(Nat.mod_lt _ (by omega)) :=
-        hrev_get ((i + 1) % rim.length) (by rw [hrim_len]; exact Nat.mod_lt _ (by omega))
+      have hget1 : rim[i]'hi = C[(s + L - i) % L]'(Nat.mod_lt _ (by wr_omega)) := hrev_get i hiL
+      have hget2 : rim[(i + 1) % rim.length]'(Nat.mod_lt _ (by wr_omega)) =
+          C[(s + L - (i + 1) % rim.length) % L]'(Nat.mod_lt _ (by wr_omega)) :=
+        hrev_get ((i + 1) % rim.length) (by rw [hrim_len]; exact Nat.mod_lt _ (by wr_omega))
       have h1_mod : (s + L - i) % L = (k + 1) % L := by
         dsimp only [k]
-        rw [add_mod_left_mod, show s + L - 1 - i + 1 = s + L - i by omega]
+        rw [add_mod_left_mod, show s + L - 1 - i + 1 = s + L - i by wr_omega]
       have h2_mod : (s + L - (i + 1) % rim.length) % L = k := by
         rw [hrim_len]; dsimp only [k]
         by_cases hlast : i + 1 < L
-        · rw [Nat.mod_eq_of_lt hlast, show s + L - (i + 1) = s + L - 1 - i by omega]
-        · have hi_eq : i = L - 1 := by omega
-          rw [show i + 1 = L by omega, Nat.mod_self, Nat.sub_zero, Nat.add_mod_right,
-              show s + L - 1 - i = s by omega]
+        · rw [Nat.mod_eq_of_lt hlast, show s + L - (i + 1) = s + L - 1 - i by wr_omega]
+        · have hi_eq : i = L - 1 := by wr_omega
+          rw [show i + 1 = L by wr_omega, Nat.mod_self, Nat.sub_zero, Nat.add_mod_right,
+              show s + L - 1 - i = s by wr_omega]
       change Joins (F₀.edge ⟨rimE.getD i 0, _⟩) (rim[i]'hi) (rim[(i + 1) % rim.length]'_)
       rw [hfin_eq, hget1, hget2]
       simp only [h1_mod, h2_mod]
@@ -1214,13 +1214,13 @@ private lemma encodeWitness_1_2_split (bqOutAddr : ℕ) (W_list E_Hk_list E_Ck_l
   rw [encodeWitness_1_2]
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one, List.length_append,
     List.length_cons, List.length_nil]
-  simp only [show bqOutAddr + 1 + 1 = bqOutAddr + 2 by omega,
-    show bqOutAddr + (0 + 1 + 1 + W_list.length) = bqOutAddr + 2 + W_list.length by omega,
-    show bqOutAddr + (0 + 1 + 1 + W_list.length + (0 + 1 + 1)) = bqOutAddr + 2 + W_list.length + 2 by omega,
+  simp only [show bqOutAddr + 1 + 1 = bqOutAddr + 2 by wr_omega,
+    show bqOutAddr + (0 + 1 + 1 + W_list.length) = bqOutAddr + 2 + W_list.length by wr_omega,
+    show bqOutAddr + (0 + 1 + 1 + W_list.length + (0 + 1 + 1)) = bqOutAddr + 2 + W_list.length + 2 by wr_omega,
     show bqOutAddr + (0 + 1 + 1 + W_list.length + (0 + 1 + 1) + E_Hk_list.length) =
-      bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length by omega,
+      bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length by wr_omega,
     show bqOutAddr + (0 + 1 + 1 + W_list.length + (0 + 1 + 1) + E_Hk_list.length + (0 + 1)) =
-      bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length + 1 by omega]
+      bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length + 1 by wr_omega]
   ac_rfl
 
 private lemma rimAnswer_encode_split (p : ℕ) (A : RimAnswer) :
@@ -1239,17 +1239,17 @@ private lemma rimAnswer_encode_split (p : ℕ) (A : RimAnswer) :
 private lemma rimAnswer_encode_length (A : RimAnswer) :
     A.encode.length = 4 + A.rim.length + A.rimEdges.length + A.insideVerts.length + A.insideEdges.length := by
   unfold RimAnswer.encode encList
-  simp only [List.length_append, List.length_cons]; omega
+  simp only [List.length_append, List.length_cons]; wr_omega
 
 private lemma graph_encode_split' (G : Graph) (g : ℕ) :
     Assn.list g G.encode = (g ↦ G.n) * (g + 1 ↦ G.m) * Assn.list (g + 2) (edgeCells G.edges) := by
   have h : G.encode = G.n :: G.m :: edgeCells G.edges := by
     simp [Graph.encode, Graph.m, encPairs, edgeCells]
-  rw [h, Assn.list_cons, Assn.list_cons, show g + 1 + 1 = g + 2 by omega]
+  rw [h, Assn.list_cons, Assn.list_cons, show g + 1 + 1 = g + 2 by wr_omega]
   ac_rfl
 
 private lemma edgeCells_getElem_even' (es : List (ℕ × ℕ)) {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j]'(by rw [length_edgeCells]; omega) = (es[j]'hj).1 := by
+    (edgeCells es)[j + j]'(by rw [length_edgeCells]; wr_omega) = (es[j]'hj).1 := by
   induction es generalizing j with
   | nil => simp at hj
   | cons p tl ih =>
@@ -1258,14 +1258,14 @@ private lemma edgeCells_getElem_even' (es : List (ℕ × ℕ)) {j : ℕ} (hj : j
     | succ k =>
       have hk : k < tl.length := by simpa using hj
       have h1 : edgeCells (p :: tl) = p.1 :: p.2 :: edgeCells tl := rfl
-      have hidx : k + 1 + (k + 1) = (k + k) + 2 := by omega
-      have h2 : (edgeCells (p :: tl))[k + 1 + (k + 1)]'(by rw [length_edgeCells]; simp at hj ⊢; omega) =
-          (p.1 :: p.2 :: edgeCells tl)[(k + k) + 2]'(by simp only [List.length_cons, length_edgeCells]; omega) := by
+      have hidx : k + 1 + (k + 1) = (k + k) + 2 := by wr_omega
+      have h2 : (edgeCells (p :: tl))[k + 1 + (k + 1)]'(by rw [length_edgeCells]; simp at hj ⊢; wr_omega) =
+          (p.1 :: p.2 :: edgeCells tl)[(k + k) + 2]'(by simp only [List.length_cons, length_edgeCells]; wr_omega) := by
         simp only [h1, hidx]
       rw [h2]; exact ih hk
 
 private lemma edgeCells_getElem_odd' (es : List (ℕ × ℕ)) {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; omega) = (es[j]'hj).2 := by
+    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; wr_omega) = (es[j]'hj).2 := by
   induction es generalizing j with
   | nil => simp at hj
   | cons p tl ih =>
@@ -1274,9 +1274,9 @@ private lemma edgeCells_getElem_odd' (es : List (ℕ × ℕ)) {j : ℕ} (hj : j 
     | succ k =>
       have hk : k < tl.length := by simpa using hj
       have h1 : edgeCells (p :: tl) = p.1 :: p.2 :: edgeCells tl := rfl
-      have hidx : k + 1 + (k + 1) + 1 = (k + k + 1) + 2 := by omega
-      have h2 : (edgeCells (p :: tl))[k + 1 + (k + 1) + 1]'(by rw [length_edgeCells]; simp at hj ⊢; omega) =
-          (p.1 :: p.2 :: edgeCells tl)[(k + k + 1) + 2]'(by simp only [List.length_cons, length_edgeCells]; omega) := by
+      have hidx : k + 1 + (k + 1) + 1 = (k + k + 1) + 2 := by wr_omega
+      have h2 : (edgeCells (p :: tl))[k + 1 + (k + 1) + 1]'(by rw [length_edgeCells]; simp at hj ⊢; wr_omega) =
+          (p.1 :: p.2 :: edgeCells tl)[(k + k + 1) + 2]'(by simp only [List.length_cons, length_edgeCells]; wr_omega) := by
         simp only [h1, hidx]
       rw [h2]; exact ih hk
 
@@ -1285,7 +1285,7 @@ private lemma list_set_pad_one_at' {pre : List ℕ} {k rem v : ℕ}
     (pre ++ List.replicate rem 0).set k v = (pre ++ [v]) ++ List.replicate (rem - 1) 0 := by
   subst hlen
   cases rem with
-  | zero => omega
+  | zero => wr_omega
   | succ m =>
     rw [List.replicate_succ, List.set_append_right (h := Nat.le_refl _), Nat.sub_self, List.set_cons_zero]
     simp [List.append_assoc]
@@ -1308,7 +1308,7 @@ private lemma slot_merge_five (h nJ : ℕ) :
   have h2 := Assn.block_add h (nJ + nJ) nJ
   have h3 := Assn.block_add h (nJ + nJ + nJ) nJ
   have h4 := Assn.block_add h (nJ + nJ + nJ + nJ) nJ
-  rw [show 5 * nJ = (nJ + nJ + nJ + nJ) + nJ by omega, h4, h3, h2, h1]
+  rw [show 5 * nJ = (nJ + nJ + nJ + nJ) + nJ by wr_omega, h4, h3, h2, h1]
   simp only [Nat.add_assoc]
 
 public section
@@ -1320,10 +1320,10 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
     (hp : P.procs[f]? = some traceRimAnswer) :
     Meets w P f (traceRimAnswerSpec w) := by
   sep_enter a with hS hWit hE0_lt hE1_lt hPerm hf0F horigF hbqF hhF hw4
-  set J := a.S.graph
-  set Ω := a.S.sites
-  set F₀ := rimAugGraph J Ω
-  set surv := survivingRimEdges J Ω a.V_F
+  wr_set J := a.S.graph
+  wr_set Ω := a.S.sites
+  wr_set F₀ := rimAugGraph J Ω
+  wr_set surv := survivingRimEdges J Ω a.V_F
   -- Unpack `IsWitnessLists` for `nV = 1, nE = 2`
   obtain ⟨hvlen, helen, hv_wit, he_wit⟩ := hWit
   rcases hvl : a.vLists with _ | ⟨W_list, vl_tl⟩
@@ -1347,7 +1347,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
             have hL4 : 4 ≤ C.length := hP.1.1
             have hC_lt : ∀ v ∈ C, v < J.n := hP.2.1
             -- Map `E_Hk_list` and `E_Ck_list` through `origList = surv.map Fin.val`
-            set origList := surv.map Fin.val
+            wr_set origList := surv.map Fin.val
             have horig_len : origList.length = surv.length := List.length_map ..
             have hEHk_lt : ∀ k ∈ E_Hk_list, k < surv.length := fun k hk =>
               hE0_lt k (hEHk_fin ▸ List.mem_toFinset.mpr hk)
@@ -1358,8 +1358,8 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               rw [List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hk)]
               dsimp only [origList, rimQueryEdgeOrig]
               rw [List.getElem_map, dite_eq_left hk]
-            set E_H_orig := E_Hk_list.map (origList.getD · 0)
-            set origEdges := E_Ck_list.map (origList.getD · 0)
+            wr_set E_H_orig := E_Hk_list.map (origList.getD · 0)
+            wr_set origEdges := E_Ck_list.map (origList.getD · 0)
             have hEH_orig_nd : E_H_orig.Nodup := by
               rw [List.nodup_map_iff_inj_on hEHk_nd]
               intro k1 hk1 k2 hk2 heq
@@ -1392,7 +1392,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                 rw [← List.toFinset_card_of_nodup horigE_nd, horigE_fin, List.toFinset_card_of_nodup hP.1.2.2.2.2.1]
               have h2 : origEdges.length = E_Ck_list.length := List.length_map ..
               have h3 : E_C.length = C.length := hP.1.2.2.2.1
-              omega
+              wr_omega
             -- Size bounds: `C.length ≤ J.n`, `W_list.length ≤ J.n`, `E_Hk_list.length ≤ F₀.m`
             have hC_le_nJ : C.length ≤ J.n := by
               rw [← List.toFinset_card_of_nodup hP.1.2.1]
@@ -1407,14 +1407,14 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have hsub : (a.A_mso.eSets 0).image (rimQueryEdgeOrig J Ω a.V_F) ⊆ Finset.range F₀.m := by
                 intro j hj
                 obtain ⟨hjm, _, _⟩ := hP.2.2.2.2.2.2.1 j hj
-                exact Finset.mem_range.mpr (by rw [rimAugGraph_m]; omega)
+                exact Finset.mem_range.mpr (by rw [rimAugGraph_m]; wr_omega)
               exact (Finset.card_le_card hsub).trans (by simp)
             have hEC_lt_m0 : ∀ eid ∈ origEdges, eid < F₀.m ∧ (F₀.edges.getD eid (0, 0)).1 < J.n ∧
                 (F₀.edges.getD eid (0, 0)).2 < J.n := by
               intro eid heid
               have heid_EC : eid ∈ E_C := List.mem_toFinset.mp (horigE_fin ▸ List.mem_toFinset.mpr heid)
               obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp heid_EC
-              have hiC : i < C.length := by have := hP.1.2.2.2.1; omega
+              have hiC : i < C.length := by have := hP.1.2.2.2.1; wr_omega
               obtain ⟨hmF, _, hJ⟩ := hP.1.2.2.2.2.2 ⟨i, hiC⟩
               have hget : E_C.getD i 0 = E_C[i]'hi := List.getD_eq_getElem _ 0 hi
               have hm' : E_C[i]'hi < F₀.m := hget ▸ hmF
@@ -1426,19 +1426,19 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               · rw [he_eq]
                 rcases hJ with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rw [h1]
                 · exact hC_lt _ (List.getElem_mem hiC)
-                · exact hC_lt _ (List.getElem_mem (Nat.mod_lt _ (by omega)))
+                · exact hC_lt _ (List.getElem_mem (Nat.mod_lt _ (by wr_omega)))
               · rw [he_eq]
                 rcases hJ with ⟨_, h2⟩ | ⟨_, h2⟩ <;> rw [h2]
-                · exact hC_lt _ (List.getElem_mem (Nat.mod_lt _ (by omega)))
+                · exact hC_lt _ (List.getElem_mem (Nat.mod_lt _ (by wr_omega)))
                 · exact hC_lt _ (List.getElem_mem hiC)
             -- Starting vertex `u0 = (F₀.edges.getD (origEdges.getD 0 0) (0, 0)).1` belongs to `C`!
-            have h0_lt : 0 < origEdges.length := by rw [List.length_map]; omega
+            have h0_lt : 0 < origEdges.length := by rw [List.length_map]; wr_omega
             have hu0_memC : (F₀.edges.getD (origEdges.getD 0 0) (0, 0)).1 ∈ C := by
               have he0 : origEdges.getD 0 0 ∈ origEdges := by
                 rw [List.getD_eq_getElem _ 0 h0_lt]; exact List.getElem_mem h0_lt
               have he0_EC : origEdges.getD 0 0 ∈ E_C := List.mem_toFinset.mp (horigE_fin ▸ List.mem_toFinset.mpr he0)
               obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp he0_EC
-              have hiC : i < C.length := by have := hP.1.2.2.2.1; omega
+              have hiC : i < C.length := by have := hP.1.2.2.2.1; wr_omega
               obtain ⟨hmF, _, hJ⟩ := hP.1.2.2.2.2.2 ⟨i, hiC⟩
               have hget : E_C.getD i 0 = origEdges.getD 0 0 := (List.getD_eq_getElem _ 0 hi).trans heq
               have he_eq : F₀.edges.getD (origEdges.getD 0 0) (0, 0) = F₀.edge ⟨E_C.getD i 0, hmF⟩ := by
@@ -1446,16 +1446,16 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               rw [he_eq]
               rcases hJ with ⟨h1, _⟩ | ⟨h1, _⟩ <;> rw [h1]
               · exact List.getElem_mem hiC
-              · exact List.getElem_mem (Nat.mod_lt _ (by omega))
+              · exact List.getElem_mem (Nat.mod_lt _ (by wr_omega))
             obtain ⟨s0, hs0, hu0_eq⟩ := List.mem_iff_getElem.mp hu0_memC
             -- Apply pure cycle-tracing correctness theorem!
-            set stFin := buildSlotsModel F₀ J.n origEdges origEdges.length
-            set traceRes := traceCycleModel stFin (C[s0]'hs0) C.length
+            wr_set stFin := buildSlotsModel F₀ J.n origEdges origEdges.length
+            wr_set traceRes := traceCycleModel stFin (C[s0]'hs0) C.length
             obtain ⟨hrim_len, hrimE_len, htr_cyc, htr_fin, htr_rot⟩ :=
               cycleTrace_correct hP.1 hC_lt horigE_nd horigE_fin hs0
-            set rim := traceRes.1
-            set rimE := traceRes.2.1
-            set A_out : RimAnswer := ⟨rim, rimE, W_list, E_H_orig⟩
+            wr_set rim := traceRes.1
+            wr_set rimE := traceRes.2.1
+            wr_set A_out : RimAnswer := ⟨rim, rimE, W_list, E_H_orig⟩
             have hA_valid : A_out.IsValid J Ω a.d := by
               refine ⟨hW_nd, hEH_orig_nd, ?_⟩
               have hP' := isPermittedPair_of_cycle_retrace hS hP htr_cyc htr_fin hrim_len htr_rot
@@ -1465,19 +1465,19 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               change 4 + rim.length + rimE.length + W_list.length + E_H_orig.length = _
               rw [hrim_len, hrimE_len, List.length_map]
             have hA_fit : 5 * J.n + A_out.encode.length ≤ traceRimSpace J.n F₀.m := by
-              unfold traceRimSpace; omega
+              unfold traceRimSpace; wr_omega
             -- Split input & heap memory
             sep_apply graph_encode_split' F₀ f0Addr
             sep_apply encodeWitness_1_2_split bqOutAddr W_list E_Hk_list E_Ck_list
-            set L := C.length
-            set lenW0 := W_list.length
-            set lenEH0 := E_Hk_list.length
-            set ansP := h + J.n + J.n + J.n + J.n + J.n
-            set reH := ansP + 1 + L
-            set wO := reH + 1 + L
-            set ehO := wO + 1 + lenW0
-            set tailRem := traceRimSpace J.n F₀.m - 5 * J.n - A_out.encode.length
-            have hansP_eq : ansP = h + 5 * J.n := by dsimp only [ansP]; omega
+            wr_set L := C.length
+            wr_set lenW0 := W_list.length
+            wr_set lenEH0 := E_Hk_list.length
+            wr_set ansP := h + J.n + J.n + J.n + J.n + J.n
+            wr_set reH := ansP + 1 + L
+            wr_set wO := reH + 1 + L
+            wr_set ehO := wO + 1 + lenW0
+            wr_set tailRem := traceRimSpace J.n F₀.m - 5 * J.n - A_out.encode.length
+            have hansP_eq : ansP = h + 5 * J.n := by dsimp only [ansP]; wr_omega
             have hsp_split : Assn.free h (traceRimSpace J.n F₀.m + a.r) =
                 Assn.list h (SlotTable.init J.n).deg *
                 Assn.list (h + J.n) (SlotTable.init J.n).e0 *
@@ -1506,7 +1506,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have h14 := Assn.free_add' (ehO + 1 + lenEH0) tailRem a.r
               have htot : traceRimSpace J.n F₀.m + a.r =
                   J.n + (J.n + (J.n + (J.n + (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))))))))) := by
-                dsimp only [tailRem]; omega
+                dsimp only [tailRem]; wr_omega
               rw [htot, h1, h2, h3, h4, h5]
               change Assn.free h J.n * (Assn.free (h + J.n) J.n * (Assn.free (h + J.n + J.n) J.n *
                 (Assn.free (h + J.n + J.n + J.n) J.n * (Assn.free (h + J.n + J.n + J.n + J.n) J.n *
@@ -1519,30 +1519,30 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               change _ * (_ * (_ * (_ * (_ * (_ * (_ * (_ * (_ * (Assn.free wO 1 * (Assn.free (wO + 1) lenW0 * Assn.free ehO _)))))))))) = _
               rw [h12, h13, h14]
               rw [show ehO + 1 + lenEH0 + tailRem = h + traceRimSpace J.n F₀.m by
-                    dsimp only [ehO, wO, reH, ansP, tailRem]; omega]
+                    dsimp only [ehO, wO, reH, ansP, tailRem]; wr_omega]
               simp only [Assn.free, SlotTable.init, List.replicate_one, Assn.list_singleton]
               ac_rfl
             sep_apply hsp_split
             have hF0m_def : F₀.edges.length = F₀.m := rfl
-            have htot_ec0 : (edgeCells F₀.edges).length = 2 * F₀.m := by rw [length_edgeCells, hF0m_def]; omega
+            have htot_ec0 : (edgeCells F₀.edges).length = 2 * F₀.m := by rw [length_edgeCells, hF0m_def]; wr_omega
             have hbq_len : (Mso.encodeWitness [W_list] [E_Hk_list, E_Ck_list]).length =
                 5 + lenW0 + lenEH0 + L := by
-              rw [encodeWitness_1_2]; simp only [List.length_append, List.length_cons, List.length_nil]; omega
+              rw [encodeWitness_1_2]; simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
             rw [hvl, hel, hbq_len] at hbqF
             have hf0_enc_len : F₀.encode.length = 2 + 2 * F₀.m := graph_encode_length F₀
             have hsp_val : traceRimSpace J.n F₀.m = 8 * J.n + F₀.m + 4 := rfl
             have hcost_val : traceRimCost J.n (rimAugGraph J Ω).m = 200 * (J.n + F₀.m + 1) + 300 := rfl
             rw [hsp_val] at hhF
-            have hansP1_fit : ansP + 1 < 2 ^ w := by dsimp only [ansP]; omega
-            have hansP2_fit : ansP + 2 < 2 ^ w := by dsimp only [ansP]; omega
-            have hansP_fit : ansP + 1 + L < 2 ^ w := by dsimp only [ansP]; omega
-            have hreH1_fit : reH + 1 < 2 ^ w := by dsimp only [reH, ansP]; omega
-            have hreH_fit : reH + 1 + L < 2 ^ w := by dsimp only [reH, ansP]; omega
-            have hreH2_fit : reH + 2 < 2 ^ w := by dsimp only [reH, ansP]; omega
-            have hwO1_fit : wO + 1 < 2 ^ w := by dsimp only [wO, reH, ansP]; omega
-            have hwO_fit : wO + 1 + lenW0 < 2 ^ w := by dsimp only [wO, reH, ansP]; omega
-            have hehO1_fit : ehO + 1 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; omega
-            have hehO_fit : ehO + 1 + lenEH0 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; omega
+            have hansP1_fit : ansP + 1 < 2 ^ w := by dsimp only [ansP]; wr_omega
+            have hansP2_fit : ansP + 2 < 2 ^ w := by dsimp only [ansP]; wr_omega
+            have hansP_fit : ansP + 1 + L < 2 ^ w := by dsimp only [ansP]; wr_omega
+            have hreH1_fit : reH + 1 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+            have hreH_fit : reH + 1 + L < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+            have hreH2_fit : reH + 2 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+            have hwO1_fit : wO + 1 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
+            have hwO_fit : wO + 1 + lenW0 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
+            have hehO1_fit : ehO + 1 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
+            have hehO_fit : ehO + 1 + lenEH0 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
             -- Header parsing (14 assignments)
             sep_step; sep_step; sep_step; sep_step; sep_step
             sep_step; sep_step; sep_step; sep_step; sep_step
@@ -1577,18 +1577,18 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                  Assn.free (ehO + 1 + lenEH0) tailRem,
                  Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
               with ⟨kv, eidv, uv, vv, duv, dvv⟩
-            · set st := buildSlotsModel F₀ J.n origEdges idx
+            · wr_set st := buildSlotsModel F₀ J.n origEdges idx
               have hst_len := buildSlotsModel_len F₀ J.n origEdges idx
               have hst_deg_l : st.deg.length = J.n := hst_len.1
               have hst_e0_l : st.e0.length = J.n := hst_len.2.1
               have hst_e1_l : st.e1.length = J.n := hst_len.2.2.1
               have hst_n0_l : st.n0.length = J.n := hst_len.2.2.2.1
               have hst_n1_l : st.n1.length = J.n := hst_len.2.2.2.2
-              have hidx_ec : idx < E_Ck_list.length := by omega
+              have hidx_ec : idx < E_Ck_list.length := by wr_omega
               have hidx_oe : idx < origEdges.length := by rw [List.length_map]; exact hidx_ec
-              set k_i := E_Ck_list[idx]'hidx_ec
+              wr_set k_i := E_Ck_list[idx]'hidx_ec
               have hk_lt : k_i < surv.length := hECk_lt k_i (List.getElem_mem hidx_ec)
-              set eid_i := origEdges.getD idx 0
+              wr_set eid_i := origEdges.getD idx 0
               have heid_eq : origList[k_i]'(by rw [horig_len]; exact hk_lt) = eid_i := by
                 conv_rhs =>
                   dsimp only [eid_i, origEdges]
@@ -1598,23 +1598,23 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                 dsimp only [eid_i]
                 rw [List.getD_eq_getElem _ 0 hidx_oe]; exact List.getElem_mem hidx_oe
               obtain ⟨heid_m, hu_lt, hv_lt⟩ := hEC_lt_m0 eid_i heid_mem
-              set e_i := F₀.edges.getD eid_i (0, 0)
+              wr_set e_i := F₀.edges.getD eid_i (0, 0)
               have hu_lt_n : e_i.1 < J.n := hu_lt
               have hv_lt_n : e_i.2 < J.n := hv_lt
-              have hu_deg : e_i.1 < st.deg.length := by omega
-              have hu_e0 : e_i.1 < st.e0.length := by omega
-              have hu_e1 : e_i.1 < st.e1.length := by omega
-              have hu_n0 : e_i.1 < st.n0.length := by omega
-              have hu_n1 : e_i.1 < st.n1.length := by omega
-              have hv_deg : e_i.2 < st.deg.length := by omega
-              have hv_e0 : e_i.2 < st.e0.length := by omega
-              have hv_e1 : e_i.2 < st.e1.length := by omega
-              have hv_n0 : e_i.2 < st.n0.length := by omega
-              have hv_n1 : e_i.2 < st.n1.length := by omega
+              have hu_deg : e_i.1 < st.deg.length := by wr_omega
+              have hu_e0 : e_i.1 < st.e0.length := by wr_omega
+              have hu_e1 : e_i.1 < st.e1.length := by wr_omega
+              have hu_n0 : e_i.1 < st.n0.length := by wr_omega
+              have hu_n1 : e_i.1 < st.n1.length := by wr_omega
+              have hv_deg : e_i.2 < st.deg.length := by wr_omega
+              have hv_e0 : e_i.2 < st.e0.length := by wr_omega
+              have hv_e1 : e_i.2 < st.e1.length := by wr_omega
+              have hv_n0 : e_i.2 < st.n0.length := by wr_omega
+              have hv_n1 : e_i.2 < st.n1.length := by wr_omega
               have he_i_eq : e_i = F₀.edges[eid_i]'heid_m := List.getD_eq_getElem _ _ heid_m
-              have hu_ec : (edgeCells F₀.edges)[eid_i + eid_i]'(by rw [htot_ec0]; omega) = e_i.1 := by
+              have hu_ec : (edgeCells F₀.edges)[eid_i + eid_i]'(by rw [htot_ec0]; wr_omega) = e_i.1 := by
                 rw [edgeCells_getElem_even' F₀.edges heid_m, ← he_i_eq]
-              have hv_ec : (edgeCells F₀.edges)[eid_i + eid_i + 1]'(by rw [htot_ec0]; omega) = e_i.2 := by
+              have hv_ec : (edgeCells F₀.edges)[eid_i + eid_i + 1]'(by rw [htot_ec0]; wr_omega) = e_i.2 := by
                 rw [edgeCells_getElem_odd' F₀.edges heid_m, ← he_i_eq]
               sep_step; sep_step
               have heid_reg : eid = eid_i := by rw [heid, heid_eq]
@@ -1624,9 +1624,9 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have hv_reg : v = e_i.2 := by rw [hv, hv_ec]
               subst hu_reg; subst hv_reg
               sep_step
-              have hdu_get : du = st.deg.getD e_i.1 0 := by rw [hdu, ← List.getD_eq_getElem _ 0 (by omega)]
+              have hdu_get : du = st.deg.getD e_i.1 0 := by rw [hdu, ← List.getD_eq_getElem _ 0 (by wr_omega)]
               -- First `if du`: `st1 := st.addHalf e_i.1 e_i.2 eid_i`
-              set st1 := st.addHalf e_i.1 e_i.2 eid_i
+              wr_set st1 := st.addHalf e_i.1 e_i.2 eid_i
               have hst1_len := slotTable_addHalf_len st e_i.1 e_i.2 eid_i J.n
                 hst_len.1 hst_len.2.1 hst_len.2.2.1 hst_len.2.2.2.1 hst_len.2.2.2.2
               sep_step
@@ -1636,7 +1636,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                   unfold st1 SlotTable.addHalf; rw [ite_eq_left (by rw [← hdu_get]; exact hcond)]
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
                 have hdv_get : dv = st1.deg.getD e_i.2 0 := by
-                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; omega)]
+                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
                 sep_step
                 · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
                       SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
@@ -1650,17 +1650,17 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                       SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
                         (st1.n0.set e_i.2 e_i.1) st1.n1 := by
                     change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; omega)]
+                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
                   sep_step; sep_step; sep_step; sep_step; sep_step
                   rw [hst2_eq, hst1_eq]
                   sep_run
               · -- `du = 0`
                 have hst1_eq : st1 = SlotTable.mk (st.deg.set e_i.1 1) (st.e0.set e_i.1 eid_i) st.e1
                     (st.n0.set e_i.1 e_i.2) st.n1 := by
-                  unfold st1 SlotTable.addHalf; rw [ite_eq_right (by rw [← hdu_get]; omega)]
+                  unfold st1 SlotTable.addHalf; rw [ite_eq_right (by rw [← hdu_get]; wr_omega)]
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
                 have hdv_get : dv = st1.deg.getD e_i.2 0 := by
-                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; omega)]
+                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
                 sep_step
                 · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
                       SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
@@ -1674,7 +1674,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                       SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
                         (st1.n0.set e_i.2 e_i.1) st1.n1 := by
                     change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; omega)]
+                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
                   sep_step; sep_step; sep_step; sep_step; sep_step
                   rw [hst2_eq, hst1_eq]
                   sep_run
@@ -1689,8 +1689,8 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have hstF_n0 : stFin.n0.length = J.n := hstF_len.2.2.2.1
               have hstF_n1 : stFin.n1.length = J.n := hstF_len.2.2.2.2
               -- Step 0 of tracing
-              have hk0_lt : E_Ck_list[0]'(by omega) < surv.length := hECk_lt _ (List.getElem_mem _)
-              have heid0_eq : origList[E_Ck_list[0]'(by omega)]'(by rw [horig_len]; exact hk0_lt) =
+              have hk0_lt : E_Ck_list[0]'(by wr_omega) < surv.length := hECk_lt _ (List.getElem_mem _)
+              have heid0_eq : origList[E_Ck_list[0]'(by wr_omega)]'(by rw [horig_len]; exact hk0_lt) =
                   origEdges.getD 0 0 := by
                 conv_rhs =>
                   dsimp only [origEdges]
@@ -1699,7 +1699,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have heid0_mem : origEdges.getD 0 0 ∈ origEdges := by
                 rw [List.getD_eq_getElem _ 0 h0_lt]; exact List.getElem_mem h0_lt
               obtain ⟨heid0_m, hu0_lt, _⟩ := hEC_lt_m0 (origEdges.getD 0 0) heid0_mem
-              have hu0_ec : (edgeCells F₀.edges)[origEdges.getD 0 0 + origEdges.getD 0 0]'(by rw [htot_ec0]; omega) =
+              have hu0_ec : (edgeCells F₀.edges)[origEdges.getD 0 0 + origEdges.getD 0 0]'(by rw [htot_ec0]; wr_omega) =
                   C[s0]'hs0 := by
                 rw [edgeCells_getElem_even' F₀.edges heid0_m, ← List.getD_eq_getElem _ (0, 0) heid0_m, ← hu0_eq]
               have hu0_ltJ : C[s0]'hs0 < J.n := hC_lt _ (List.getElem_mem hs0)
@@ -1711,13 +1711,13 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               subst hcur0_reg
               sep_step; sep_step
               have hne0 : ne = stFin.e0.getD (C[s0]'hs0) 0 := by
-                rw [hne, ← List.getD_eq_getElem _ 0 (by omega)]
+                rw [hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]
               have hnv0 : nv = stFin.n0.getD (C[s0]'hs0) 0 := by
-                rw [hnv, ← List.getD_eq_getElem _ 0 (by omega)]
+                rw [hnv, ← List.getD_eq_getElem _ 0 (by wr_omega)]
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hrep_set1 : ∀ x : ℕ, (List.replicate L 0).set 0 x = [x] ++ List.replicate (L - 1) 0 := fun x => by
                 cases hL_eq : L with
-                | zero => omega
+                | zero => wr_omega
                 | succ m => simp [List.replicate_succ]
               rw [hrep_set1 (C[s0]'hs0), hrep_set1 ne, hne0, hnv0]
               -- Loop 2: `for step in 0 .. (L - 1)` tracing remaining `L - 1` steps
@@ -1731,13 +1731,13 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                     (traceCycleModel stFin (C[s0]'hs0) t).2.1.length = t := by
                   intro t ht1 htL
                   induction t with
-                  | zero => omega
+                  | zero => wr_omega
                   | succ k ih =>
                     cases k with
                     | zero => simp [traceCycleModel]
                     | succ m =>
-                      rw [traceCycleModel_succ stFin _ (by omega)]
-                      have := ih (by omega) (by omega)
+                      rw [traceCycleModel_succ stFin _ (by wr_omega)]
+                      have := ih (by wr_omega) (by wr_omega)
                       simp [this.1, this.2]
                 refine ⟨(hlen_r step hs1 hsL).1, (hlen_r step hs1 hsL).2, fun hlt => ?_⟩
                 -- `r.2.2.1` equals `rim[step]`, which is in `C`, hence `< J.n`!
@@ -1749,13 +1749,13 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                     (traceCycleModel stFin (C[s0]'hs0) t₁).1 <+: (traceCycleModel stFin (C[s0]'hs0) t₂).1 := by
                   intro t₁ t₂ h1 h12 h2L
                   induction t₂ with
-                  | zero => omega
+                  | zero => wr_omega
                   | succ k ih =>
                     by_cases heq : t₁ = k + 1
                     · subst heq; exact List.prefix_rfl
-                    · rw [hpref k (by omega) (by omega)]
-                      exact (ih (by omega) (by omega)).trans (List.prefix_append _ _)
-                have hp1 := hsub (step + 1) L (by omega) (by omega) le_rfl
+                    · rw [hpref k (by wr_omega) (by wr_omega)]
+                      exact (ih (by wr_omega) (by wr_omega)).trans (List.prefix_append _ _)
+                have hp1 := hsub (step + 1) L (by wr_omega) (by wr_omega) le_rfl
                 have hmem : (traceCycleModel stFin (C[s0]'hs0) step).2.2.1 ∈ rim := by
                   apply hp1.subset
                   rw [hpref step hs1 hlt]
@@ -1764,8 +1764,8 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                   obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hmem
                   rw [← heq]
                   rcases htr_rot with ⟨s', hr⟩ | ⟨s', hr⟩
-                  · rw [hr i (by omega)]; exact List.getElem_mem _
-                  · rw [hr i (by omega)]; exact List.getElem_mem _
+                  · rw [hr i (by wr_omega)]; exact List.getElem_mem _
+                  · rw [hr i (by wr_omega)]; exact List.getElem_mem _
                 exact hC_lt _ hmemC
               sep_for (fun step (eav : ℕ) =>
                 let r := traceCycleModel stFin (C[s0]'hs0) (step + 1)
@@ -1773,7 +1773,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                    bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
                    bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
                    h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                   L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by omega), origEdges.getD 0 0,
+                   L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
                    r.2.2.1, r.2.2.2, r.2.2.1, r.2.2.2, L - 1, step, eav, 0, 0, 0, 0, 0],
                   step ≤ L - 1,
                   45 * (L - 1 - step) + 30 * lenW0 + 35 * lenEH0 + 100,
@@ -1793,54 +1793,54 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                    Assn.free (ehO + 1 + lenEH0) tailRem,
                    Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
                 with eav
-              · set r := traceCycleModel stFin (C[s0]'hs0) (step + 1)
-                have ⟨hr1_len, hr2_len, hcur_lt⟩ := htrace_inv (step + 1) (by omega) (by omega)
+              · wr_set r := traceCycleModel stFin (C[s0]'hs0) (step + 1)
+                have ⟨hr1_len, hr2_len, hcur_lt⟩ := htrace_inv (step + 1) (by wr_omega) (by wr_omega)
                 have hr1_len' : r.1.length = step + 1 := hr1_len
                 have hr2_len' : r.2.1.length = step + 1 := hr2_len
                 have hr1_pad : (r.1 ++ List.replicate (L - 1 - step) 0).length = L := by
-                  rw [List.length_append, List.length_replicate, hr1_len']; omega
+                  rw [List.length_append, List.length_replicate, hr1_len']; wr_omega
                 have hr2_pad : (r.2.1 ++ List.replicate (L - 1 - step) 0).length = L := by
-                  rw [List.length_append, List.length_replicate, hr2_len']; omega
-                have hcur_ltJ : r.2.2.1 < J.n := hcur_lt (by omega)
+                  rw [List.length_append, List.length_replicate, hr2_len']; wr_omega
+                have hcur_ltJ : r.2.2.1 < J.n := hcur_lt (by wr_omega)
                 sep_step; sep_step
                 have hea_get : ea = stFin.e0.getD r.2.2.1 0 := by
-                  rw [hea, ← List.getD_eq_getElem _ 0 (by omega)]
+                  rw [hea, ← List.getD_eq_getElem _ 0 (by wr_omega)]
                 sep_step
                 · -- `ea == prevE`
                   have hstep_eq : traceCycleModel stFin (C[s0]'hs0) (step + 1 + 1) =
                       (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e1.getD r.2.2.1 0],
                        stFin.n1.getD r.2.2.1 0, stFin.e1.getD r.2.2.1 0) := by
-                    rw [traceCycleModel_succ stFin _ (by omega)]
+                    rw [traceCycleModel_succ stFin _ (by wr_omega)]
                     unfold traceStep
                     rw [ite_eq_left (by rw [← hea_get]; exact hcond)]
                   sep_step; sep_step; sep_step
-                  have hne_g : ne_1 = stFin.e1.getD r.2.2.1 0 := by rw [hne_1, ← List.getD_eq_getElem _ 0 (by omega)]
-                  have hnv_g : nv_1 = stFin.n1.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by omega)]
+                  have hne_g : ne_1 = stFin.e1.getD r.2.2.1 0 := by rw [hne_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+                  have hnv_g : nv_1 = stFin.n1.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
                   subst hne_g; subst hnv_g
                   sep_step; sep_step
-                  rw [list_set_pad_one_at' hr1_len' (by omega),
-                      list_set_pad_one_at' hr2_len' (by omega),
-                      show L - 1 - step - 1 = L - 1 - (step + 1) by omega,
+                  rw [list_set_pad_one_at' hr1_len' (by wr_omega),
+                      list_set_pad_one_at' hr2_len' (by wr_omega),
+                      show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
                       hstep_eq]
                   sep_step
                 · -- `ea ≠ prevE`
                   have hstep_eq : traceCycleModel stFin (C[s0]'hs0) (step + 1 + 1) =
                       (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e0.getD r.2.2.1 0],
                        stFin.n0.getD r.2.2.1 0, stFin.e0.getD r.2.2.1 0) := by
-                    rw [traceCycleModel_succ stFin _ (by omega)]
+                    rw [traceCycleModel_succ stFin _ (by wr_omega)]
                     unfold traceStep
                     rw [ite_eq_right (by rw [← hea_get]; exact hcond)]
                   sep_step; sep_step; sep_step
-                  have hnv_g : nv_1 = stFin.n0.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by omega)]
+                  have hnv_g : nv_1 = stFin.n0.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
                   subst hnv_g; subst hea_get
                   sep_step; sep_step
-                  rw [list_set_pad_one_at' hr1_len' (by omega),
-                      list_set_pad_one_at' hr2_len' (by omega),
-                      show L - 1 - step - 1 = L - 1 - (step + 1) by omega,
+                  rw [list_set_pad_one_at' hr1_len' (by wr_omega),
+                      list_set_pad_one_at' hr2_len' (by wr_omega),
+                      show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
                       hstep_eq]
                   sep_step
               · -- Loop 2 exit (`step = L - 1`): `r.1 = rim`, `r.2.1 = rimE`!
-                rw [show L - 1 + 1 = L by omega, Nat.sub_self, List.replicate_zero, List.append_nil, List.append_nil]
+                rw [show L - 1 + 1 = L by wr_omega, Nat.sub_self, List.replicate_zero, List.append_nil, List.append_nil]
                 -- Loop 3: copy `W_list` into `wO + 1 .. wO + lenW0`
                 sep_step; subst hwOut; sep_step
                 have hw0_eq : List.replicate lenW0 0 = W_list.take 0 ++ List.replicate (lenW0 - 0) 0 := by simp
@@ -1850,7 +1850,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                      bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
                      bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
                      h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                     L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by omega), origEdges.getD 0 0,
+                     L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
                      traceRes.2.2.1, traceRes.2.2.2, traceRes.2.2.1, traceRes.2.2.2, L - 1, L - 1, eav,
                      wO, i, xv, 0, 0],
                     i ≤ lenW0,
@@ -1871,12 +1871,12 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                      Assn.free (ehO + 1 + lenEH0) tailRem,
                      Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
                   with xv
-                · have htake_len : (W_list.take i).length = i := List.length_take_of_le (by omega)
+                · have htake_len : (W_list.take i).length = i := List.length_take_of_le (by wr_omega)
                   have hw_pad : (W_list.take i ++ List.replicate (lenW0 - i) 0).length = lenW0 := by
-                    simp [htake_len]; omega
+                    simp [htake_len]; wr_omega
                   sep_step; sep_step
-                  rw [list_set_pad_one_at' htake_len (by omega), ← List.take_succ_eq_append_getElem hhi,
-                      show lenW0 - i - 1 = lenW0 - (i + 1) by omega]
+                  rw [list_set_pad_one_at' htake_len (by wr_omega), ← List.take_succ_eq_append_getElem hhi,
+                      show lenW0 - i - 1 = lenW0 - (i + 1) by wr_omega]
                 · -- Loop 3 exit (`i = lenW0`)
                   rw [List.take_length, Nat.sub_self, List.replicate_zero, List.append_nil]
                   -- Loop 4: map `E_Hk_list` through `origAddr` into `ehO + 1 .. ehO + lenEH0`
@@ -1888,7 +1888,7 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                        bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
                        bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
                        h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                       L, tmp4.1, tmp4.2, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by omega), origEdges.getD 0 0,
+                       L, tmp4.1, tmp4.2, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
                        traceRes.2.2.1, traceRes.2.2.2, traceRes.2.2.1, traceRes.2.2.2, L - 1, L - 1, eav,
                        wO, lenW0, xv, ehO, j],
                       j ≤ lenEH0,
@@ -1910,18 +1910,18 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                        Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
                     with ⟨kv4, eidv4⟩
                   · have htake_len : (E_H_orig.take j).length = j := by
-                      rw [List.length_take_of_le (by simp [E_H_orig]; omega)]
+                      rw [List.length_take_of_le (by simp [E_H_orig]; wr_omega)]
                     have heh_pad : (E_H_orig.take j ++ List.replicate (lenEH0 - j) 0).length = lenEH0 := by
-                      simp [htake_len]; omega
+                      simp [htake_len]; wr_omega
                     have hkj_lt : E_Hk_list[j]'hhi < surv.length := hEHk_lt _ (List.getElem_mem hhi)
                     have heid_j : origList[E_Hk_list[j]'hhi]'(by rw [horig_len]; exact hkj_lt) =
                         E_H_orig[j]'(by simp [E_H_orig]; exact hhi) := by
                       simp only [E_H_orig, List.getElem_map]
                       rw [List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hkj_lt)]
                     sep_step; sep_step; sep_step
-                    rw [heid, heid_j, list_set_pad_one_at' htake_len (by omega),
+                    rw [heid, heid_j, list_set_pad_one_at' htake_len (by wr_omega),
                         ← List.take_succ_eq_append_getElem (by simp [E_H_orig]; exact hhi),
-                        show lenEH0 - j - 1 = lenEH0 - (j + 1) by omega]
+                        show lenEH0 - j - 1 = lenEH0 - (j + 1) by wr_omega]
                   · -- Final return & reassembly
                     rw [List.take_of_length_le (by simp [E_H_orig, lenEH0]), Nat.sub_self, List.replicate_zero, List.append_nil]
                     sep_apply (graph_encode_split' F₀ f0Addr).symm
@@ -1953,11 +1953,11 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                     have htail_blk : Assn.free (ehO + 1 + lenEH0) tailRem ≤
                         Assn.block (h + 5 * J.n + A_out.encode.length) tailRem := by
                       rw [show ehO + 1 + lenEH0 = h + 5 * J.n + A_out.encode.length by
-                            dsimp only [ehO, wO, reH, ansP]; omega]
+                            dsimp only [ehO, wO, reH, ansP]; wr_omega]
                       exact Assn.list_le_block List.length_replicate
                     sep_apply htail_blk
                     sep_run
-                    all_goals omega
+                    all_goals wr_omega
 
 end
 

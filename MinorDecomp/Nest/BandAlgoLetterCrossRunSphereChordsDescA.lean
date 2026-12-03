@@ -234,7 +234,7 @@ private lemma free51_split4 (p : ℕ) :
   have hpeel : ∀ q a b, Assn.free q (a + b) = Assn.free q a * Assn.free (q + a) b := fun q a b => by
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
   rw [show (51 : ℕ) = 20 + (4 + (20 + 7)) from rfl, hpeel, hpeel, hpeel]
-  simp only [show p + 20 + 4 = p + 24 by omega, show p + 24 + 20 = p + 44 by omega,
+  simp only [show p + 20 + 4 = p + 24 by wr_omega, show p + 24 + 20 = p + 44 by wr_omega,
     Assn.free, List.nil_append, mul_assoc]
 
 set_option maxHeartbeats 600000 in
@@ -252,17 +252,17 @@ public theorem lcRunSphereChordsDescA_meets {w : ℕ} {p : Program} {fn write10 
   have gCr : ∀ i (hi : i < u.dCrop.length), u.dCrop[i]! = u.dCrop[i] := fun i hi => getElem!_pos _ i hi
   have gRc : ∀ i (hi : i < u.dRect.length), u.dRect[i]! = u.dRect[i] := fun i hi => getElem!_pos _ i hi
   have gCm : ∀ i (hi : i < u.copyMeta.length), u.copyMeta[i]! = u.copyMeta[i] := fun i hi => getElem!_pos _ i hi
-  rw [gCr 0 (by omega)] at hCr0; rw [gCr 27 (by omega)] at hCr27
-  rw [gCr 32 (by omega)] at hCr32; rw [gCr 33 (by omega)] at hCr33
-  rw [gRc 18 (by omega)] at hRc18; rw [gRc 19 (by omega)] at hRc19
-  rw [gRc 20 (by omega)] at hRc20; rw [gRc 21 (by omega)] at hRc21
-  rw [gRc 30 (by omega)] at hRc30; rw [gRc 31 (by omega)] at hRc31
-  rw [gRc 32 (by omega)] at hRc32; rw [gRc 33 (by omega)] at hRc33
-  rw [gRc 34 (by omega)] at hRc34; rw [gRc 35 (by omega)] at hRc35
-  rw [gRc 36 (by omega)] at hRc36; rw [gRc 37 (by omega)] at hRc37
-  rw [gCm 10 (by omega)] at hCm10; rw [gCm 12 (by omega)] at hCm12
-  rw [gCm 14 (by omega)] at hCm14; rw [gCm 16 (by omega)] at hCm16
-  rw [gCm 18 (by omega)] at hCm18
+  rw [gCr 0 (by wr_omega)] at hCr0; rw [gCr 27 (by wr_omega)] at hCr27
+  rw [gCr 32 (by wr_omega)] at hCr32; rw [gCr 33 (by wr_omega)] at hCr33
+  rw [gRc 18 (by wr_omega)] at hRc18; rw [gRc 19 (by wr_omega)] at hRc19
+  rw [gRc 20 (by wr_omega)] at hRc20; rw [gRc 21 (by wr_omega)] at hRc21
+  rw [gRc 30 (by wr_omega)] at hRc30; rw [gRc 31 (by wr_omega)] at hRc31
+  rw [gRc 32 (by wr_omega)] at hRc32; rw [gRc 33 (by wr_omega)] at hRc33
+  rw [gRc 34 (by wr_omega)] at hRc34; rw [gRc 35 (by wr_omega)] at hRc35
+  rw [gRc 36 (by wr_omega)] at hRc36; rw [gRc 37 (by wr_omega)] at hRc37
+  rw [gCm 10 (by wr_omega)] at hCm10; rw [gCm 12 (by wr_omega)] at hCm12
+  rw [gCm 14 (by wr_omega)] at hCm14; rw [gCm 16 (by wr_omega)] at hCm16
+  rw [gCm 18 (by wr_omega)] at hCm18
   sep_apply free51_split4 pDescBuf
   -- First 10 words of pBanks
   sep_step; rw [hCr0] at ha0; subst a0
@@ -364,7 +364,7 @@ public theorem lcRunSphereChordsDescA_meets {w : ℕ} {p : Program} {fn write10 
       pWork + 10 * u.S + 11 + 13 * u.S + 2, pWork + 10 * u.S + 11 + 17 * u.S + 2,
       pWork + 10 * u.S + 11 + 21 * u.S + 2]
     have h44 : pDescBuf + 44 = pDescBuf + 24 + L1.length := by
-      show pDescBuf + 44 = pDescBuf + 24 + 20; omega
+      show pDescBuf + 44 = pDescBuf + 24 + 20; wr_omega
     rw [h44]
     change Assn.list (pDescBuf + 24) L1 * Assn.list (pDescBuf + 24 + L1.length) L2 =
       Assn.list (pDescBuf + 24) (pathsDescList u.paths

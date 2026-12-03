@@ -77,22 +77,22 @@ theorem rcApplyCompStep_meets {ws : ℕ} {prog : Program} {f compOneP : ℕ} {Tc
     Meets ws prog f ((rcApplyCompStepSpec ws).withCost fun d _ => Tcmp d.B0 + 60) := by
   sep_enter d with hu_m hrl hpl htbl htbag htop_ok hst_ok hpart htmp hws
   sep_words
-  have hru_get : d.role[d.p]'(by omega) = d.role.getD d.p 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hpr_u : pRole + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+  have hru_get : d.role[d.p]'(by wr_omega) = d.role.getD d.p 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hpr_u : pRole + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- ru := mem[pRole + u]
   have hru1 : ru = d.role.getD d.p 0 := by rw [hru, hru_get]
   subst hru1
   sep_step -- if ru == 3
   · have hr3 : d.role.getD d.p 0 = 3 := hcond
     obtain ⟨hv_m, hne, hnxt⟩ := hpart hr3
-    set v := d.partner.getD d.p d.m
-    have hv_get : d.partner[d.p]'(by omega) = v := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hpp_u : pPartner + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    wr_set v := d.partner.getD d.p d.m
+    have hv_get : d.partner[d.p]'(by wr_omega) = v := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hpp_u : pPartner + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hnxt1_ws : d.st.nextOut + 1 < 2 ^ ws := by
       have : d.st.out.outPar.length = d.capOut := hst_ok.2.2.2.2.2.2.1
       have hcap_ws : d.capOut < 2 ^ ws := by
-        have := hwords_11 (List.ne_nil_of_length_pos (by omega)); omega
-      omega
+        have := hwords_11 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      wr_omega
     sep_step -- seq_assoc
     sep_step -- v := mem[pPartner + u]
     have hv1 : v_1 = v := by rw [hv_1, hv_get]
@@ -257,7 +257,7 @@ theorem rcApplyCompPass_meets {ws : ℕ} {prog : Program} {f compStepP : ℕ} {T
     Meets ws prog f ((rcApplyCompPassSpec ws).withCost fun d _ => d.alive * (Tstep d.B0 + 40) + 30) := by
   sep_enter d with halive hrl hpl htbl htbag htop_ok hst0_ok hact htmp hws
   sep_words
-  set stepC := Tstep d.B0 + 40 with hsc_def
+  wr_set stepC := Tstep d.B0 + 40 with hsc_def
   sep_step -- nextOut := nextOut0
   sep_step -- i := 0
   sep_while (fun st : ℕ × RcPassState × ℕ =>
@@ -279,16 +279,16 @@ theorem rcApplyCompPass_meets {ws : ℕ} {prog : Program} {f compStepP : ℕ} {T
     with ⟨i, cur, u0⟩
   · rw [RcCompPassInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq, hcur_ok⟩
-    have hi_lt : i < d.alive := by omega
-    have hi_act : i < d.active.length := by omega
-    set u := d.active.getD i d.m
+    have hi_lt : i < d.alive := by wr_omega
+    have hi_act : i < d.active.length := by wr_omega
+    wr_set u := d.active.getD i d.m
     have hu_get : d.active[i]'hi_act = u := (List.getD_eq_getElem _ _ hi_act).symm
     obtain ⟨hu_m, hpart⟩ := hact i hi_lt
     have hpart' : d.role.getD u 0 = 3 → d.partner.getD u d.m < d.m ∧ u ≠ d.partner.getD u d.m ∧ cur.nextOut < d.capOut := by
       rw [hcur_eq]; exact hpart
-    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hws_sub : d.m * d.B0 + d.capOut * (3 * d.B0) + d.capTmp + 3 * d.B0 + 64 < 2 ^ ws := by omega
+    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hws_sub : d.m * d.B0 + d.capOut * (3 * d.B0) + d.capTmp + 3 * d.B0 + 64 < 2 ^ ws := by wr_omega
     have hstep_split : ((d.alive : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.alive : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
@@ -302,11 +302,11 @@ theorem rcApplyCompPass_meets {ws : ℕ} {prog : Program} {f compStepP : ℕ} {T
       rw [hcur_eq]; rfl
     have hinv' : RcCompPassInv d (i + 1)
         (rcCompApplyStepModel d.m d.capOut d.B0 d.role d.partner d.topBL d.topBag u cur) := by
-      rw [RcCompPassInv_def]; exact ⟨by omega, hloop', hok'⟩
+      rw [RcCompPassInv_def]; exact ⟨by wr_omega, hloop', hok'⟩
     sep_step -- i := i + 1
   · rw [RcCompPassInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq, _⟩
-    have hi_eq : i = d.alive := by omega
+    have hi_eq : i = d.alive := by wr_omega
     subst hi_eq; subst hcur_eq
     sep_step -- return nextOut
   · rw [RcCompPassInv_def]; exact ⟨Nat.zero_le _, rfl, hst0_ok⟩

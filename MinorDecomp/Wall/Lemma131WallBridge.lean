@@ -64,7 +64,7 @@ public lemma toDeleteVerts_rowSubpathLeft_verts {G : Graph} {h w : ℕ} (B : Wal
     ((B.toDeleteVerts hdisj).rowSubpathLeft r jHi jLo).verts = (B.rowSubpathLeft r jHi jLo).verts := by
   have hgen : ∀ l : List ℕ,
       (∀ u ∈ l, u ∈ elemWallVerts h w) →
-      (∀ i (hi : i + 1 < l.length), (elemWallAdj h w).Adj (l[i]'(by omega)) (l[i + 1]'hi)) →
+      (∀ i (hi : i + 1 < l.length), (elemWallAdj h w).Adj (l[i]'(by wr_omega)) (l[i + 1]'hi)) →
       ((B.toDeleteVerts hdisj).subdiv.liftElemPath l).verts = (B.subdiv.liftElemPath l).verts := by
     intro l
     induction l with
@@ -80,23 +80,23 @@ public lemma toDeleteVerts_rowSubpathLeft_verts {G : Graph} {h w : ℕ} (B : Wal
           ih (fun x hx => hmem x (List.mem_cons_of_mem _ hx))
             (fun i hi => hadj (i + 1) (by simpa using hi))]
   have hnc : ∀ c < 2 * w, isElemWallCorner h w r c = false := fun c _ => by
-    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
+    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by wr_omega, fun ⟨h1, _⟩ => by wr_omega⟩
   apply hgen
   · intro u hu
     rcases List.mem_map.mp hu with ⟨k, hk, rfl⟩
     rw [List.mem_range] at hk
-    exact gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc _ (by omega))
+    exact gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) (hnc _ (by wr_omega))
   · intro i hi
     simp only [List.length_map, List.length_range] at hi
     simp only [List.getElem_map, List.getElem_range]
-    exact ⟨r, jHi - i, r, jHi - (i + 1), rfl, rfl, by omega, by omega, by omega, by omega,
-      hnc _ (by omega), hnc _ (by omega), Or.inl ⟨rfl, Or.inr (by omega)⟩⟩
+    exact ⟨r, jHi - i, r, jHi - (i + 1), rfl, rfl, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      hnc _ (by wr_omega), hnc _ (by wr_omega), Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩
 
 /-! ## 2. Coordinate-Step Correspondence on Interior Subwalls -/
 
 private lemma gv_div' {w i j : ℕ} (hj : j < w) : gridVertex w i j / w = i := by
   unfold gridVertex
-  rw [show i * w + j = j + w * i by ring, Nat.add_mul_div_left _ _ (by omega),
+  rw [show i * w + j = j + w * i by ring, Nat.add_mul_div_left _ _ (by wr_omega),
     Nat.div_eq_of_lt hj, Nat.zero_add]
 
 private lemma gv_mod' {w i j : ℕ} (hj : j < w) : gridVertex w i j % w = j := by
@@ -134,21 +134,21 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
     candSubwallInterior_nc hh a.2 r2 c2 hr2 hc2 hnc2
   have hvm1 : B.subdiv.vertMap (gridVertex (2 * h) r1 c1) =
       W₀.subdiv.vertMap (gridVertex (2 * Q) (rInt + r1) (jInt + c1)) :=
-    W₀.properSubwall_vertMap h h rInt jInt (by omega) (by omega) (by omega) (by omega) (by omega)
+    W₀.properSubwall_vertMap h h rInt jInt (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       (candSubwallInterior_nc hh a.2) hc1
   have hbt1 : (wallBranchTable W₀).getD ((rInt + r1) * (2 * Q) + (jInt + c1)) 0 =
       B.subdiv.vertMap (gridVertex (2 * h) r1 c1) := by
     have hidx : (rInt + r1) * (2 * Q) + (jInt + c1) < (wallBranchTable W₀).length := by
       rw [wallBranchTable_length]
-      have h1 : (rInt + r1 + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+      have h1 : (rInt + r1 + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
       have h2 : (rInt + r1 + 1) * (2 * Q) = (rInt + r1) * (2 * Q) + 2 * Q := by ring
       change (rInt + r1) * (2 * Q) + (jInt + c1) < Q * (2 * Q)
-      omega
-    rw [List.getD_eq_getElem _ _ hidx, wallBranchTable_getElem W₀ (by omega) (by omega) hnc1', hvm1]
+      wr_omega
+    rw [List.getD_eq_getElem _ _ hidx, wallBranchTable_getElem W₀ (by wr_omega) (by wr_omega) hnc1', hvm1]
   have hep_eq : B.subdiv.edgePath s(gridVertex (2 * h) r1 c1, gridVertex (2 * h) r2 c2) =
       W₀.subdiv.edgePath s(gridVertex (2 * Q) (rInt + r1) (jInt + c1),
         gridVertex (2 * Q) (rInt + r2) (jInt + c2)) :=
-    W₀.properSubwall_edgePath h h rInt jInt (by omega) (by omega) (by omega) (by omega) (by omega)
+    W₀.properSubwall_edgePath h h rInt jInt (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       (candSubwallInterior_nc hh a.2) hc1 hc2
   have hPval := (B.subdiv.edgePath_valid _ (gridVertex_mem_elemWallVerts hr1 hc1 hnc1)
     _ (gridVertex_mem_elemWallVerts hr2 hc2 hnc2)
@@ -159,23 +159,23 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
   rcases hdir with ⟨hr_eq, hc_step⟩ | ⟨hc_eq, hr_step⟩
   · -- Horizontal step (`r1 = r2`)
     subst hr_eq
-    set cMin := (jInt + c1) - if jInt + c2 < jInt + c1 then 1 else 0
+    wr_set cMin := (jInt + c1) - if jInt + c2 < jInt + c1 then 1 else 0
     have hcMin_lt : cMin < 2 * Q - 1 := by
-      dsimp only [cMin]; rcases hc_step with h | h <;> split_ifs <;> omega
+      dsimp only [cMin]; rcases hc_step with h | h <;> split_ifs <;> wr_omega
     have hpair_eq : s(gridVertex (2 * Q) (rInt + r1) cMin, gridVertex (2 * Q) (rInt + r1) (cMin + 1)) =
         s(gridVertex (2 * Q) (rInt + r1) (jInt + c1), gridVertex (2 * Q) (rInt + r1) (jInt + c2)) := by
       dsimp only [cMin]
       rcases hc_step with h | h
-      · rw [ite_eq_right (by omega), Nat.sub_zero, show jInt + c1 + 1 = jInt + c2 by omega]
-      · rw [ite_eq_left (by omega), show jInt + c1 - 1 = jInt + c2 by omega,
-            show jInt + c2 + 1 = jInt + c1 by omega, Sym2.eq_swap]
+      · rw [ite_eq_right (by wr_omega), Nat.sub_zero, show jInt + c1 + 1 = jInt + c2 by wr_omega]
+      · rw [ite_eq_left (by wr_omega), show jInt + c1 - 1 = jInt + c2 by wr_omega,
+            show jInt + c2 + 1 = jInt + c1 by wr_omega, Sym2.eq_swap]
     have hnc_min : isElemWallCorner Q Q (rInt + r1) cMin = false ∧
         isElemWallCorner Q Q (rInt + r1) (cMin + 1) = false := by
       dsimp only [cMin]
       rcases hc_step with h | h
-      · rw [ite_eq_right (by omega), Nat.sub_zero, show jInt + c1 + 1 = jInt + c2 by omega]; exact ⟨hnc1', hnc2'⟩
-      · rw [ite_eq_left (by omega), show jInt + c1 - 1 = jInt + c2 by omega,
-            show jInt + c2 + 1 = jInt + c1 by omega]; exact ⟨hnc2', hnc1'⟩
+      · rw [ite_eq_right (by wr_omega), Nat.sub_zero, show jInt + c1 + 1 = jInt + c2 by wr_omega]; exact ⟨hnc1', hnc2'⟩
+      · rw [ite_eq_left (by wr_omega), show jInt + c1 - 1 = jInt + c2 by wr_omega,
+            show jInt + c2 + 1 = jInt + c1 by wr_omega]; exact ⟨hnc2', hnc1'⟩
     have hdiv : ((rInt + r1) * (2 * Q - 1) + cMin) / (2 * Q - 1) = rInt + r1 := gv_div' hcMin_lt
     have hmod : ((rInt + r1) * (2 * Q - 1) + cMin) % (2 * Q - 1) = cMin := gv_mod' hcMin_lt
     have hHV : wallHorizVerts W₀ ((rInt + r1) * (2 * Q - 1) + cMin) =
@@ -194,8 +194,8 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
             gridVertex (2 * Q) (((rInt + r1) * (2 * Q - 1) + cMin) / (2 * Q - 1))
               (((rInt + r1) * (2 * Q - 1) + cMin) % (2 * Q - 1) + 1))).verts
         else []) = _
-      rw [hdiv, hmod, ite_eq_right (by omega),
-        ite_eq_left ⟨by omega, by omega, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
+      rw [hdiv, hmod, ite_eq_right (by wr_omega),
+        ite_eq_left ⟨by wr_omega, by wr_omega, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
     have hHE : wallHorizEdges W₀ ((rInt + r1) * (2 * Q - 1) + cMin) =
         (B.subdiv.edgePath s(gridVertex (2 * h) r1 c1, gridVertex (2 * h) r1 c2)).edges := by
       unfold wallHorizEdges
@@ -212,9 +212,9 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
             gridVertex (2 * Q) (((rInt + r1) * (2 * Q - 1) + cMin) / (2 * Q - 1))
               (((rInt + r1) * (2 * Q - 1) + cMin) % (2 * Q - 1) + 1))).edges
         else []) = _
-      rw [hdiv, hmod, ite_eq_right (by omega),
-        ite_eq_left ⟨by omega, by omega, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
-    refine ⟨⟨by omega, by omega, by
+      rw [hdiv, hmod, ite_eq_right (by wr_omega),
+        ite_eq_left ⟨by wr_omega, by wr_omega, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
+    refine ⟨⟨by wr_omega, by wr_omega, by
       simp only [↓reduceIte]
       exact ⟨hcMin_lt, by rw [hHV, hHE]; exact hvlen, fun t ht => he_lt _ (hHE ▸ List.getElem_mem ht)⟩⟩, ?_, ?_⟩
     · unfold wallPairSegV; simp only [↓reduceIte]
@@ -226,31 +226,31 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
       rw [hHV, hHE, hbt1, orientSegE_eq_path]; rfl
   · -- Vertical step (`c1 = c2`, `r1 ≠ r2`)
     subst hc_eq
-    have hr_ne : rInt + r1 ≠ rInt + r2 := by rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
-    set rMin := (rInt + r1) - if rInt + r2 < rInt + r1 then 1 else 0
+    have hr_ne : rInt + r1 ≠ rInt + r2 := by rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
+    wr_set rMin := (rInt + r1) - if rInt + r2 < rInt + r1 then 1 else 0
     have hrMin_lt : rMin < Q - 1 := by
-      dsimp only [rMin]; rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩ <;> split_ifs <;> omega
+      dsimp only [rMin]; rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩ <;> split_ifs <;> wr_omega
     have hrMin_par : rMin % 2 = (jInt + c1) % 2 := by
       dsimp only [rMin]
       rcases hr_step with ⟨h, hp⟩ | ⟨h, hp⟩
-      · rw [ite_eq_right (by omega), Nat.sub_zero]; omega
-      · rw [ite_eq_left (by omega), show rInt + r1 - 1 = rInt + r2 by omega]; omega
+      · rw [ite_eq_right (by wr_omega), Nat.sub_zero]; wr_omega
+      · rw [ite_eq_left (by wr_omega), show rInt + r1 - 1 = rInt + r2 by wr_omega]; wr_omega
     have hpair_eq : s(gridVertex (2 * Q) rMin (jInt + c1), gridVertex (2 * Q) (rMin + 1) (jInt + c1)) =
         s(gridVertex (2 * Q) (rInt + r1) (jInt + c1), gridVertex (2 * Q) (rInt + r2) (jInt + c1)) := by
       dsimp only [rMin]
       rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩
-      · rw [ite_eq_right (by omega), Nat.sub_zero, show rInt + r1 + 1 = rInt + r2 by omega]
-      · rw [ite_eq_left (by omega), show rInt + r1 - 1 = rInt + r2 by omega,
-            show rInt + r2 + 1 = rInt + r1 by omega, Sym2.eq_swap]
+      · rw [ite_eq_right (by wr_omega), Nat.sub_zero, show rInt + r1 + 1 = rInt + r2 by wr_omega]
+      · rw [ite_eq_left (by wr_omega), show rInt + r1 - 1 = rInt + r2 by wr_omega,
+            show rInt + r2 + 1 = rInt + r1 by wr_omega, Sym2.eq_swap]
     have hnc_min : isElemWallCorner Q Q rMin (jInt + c1) = false ∧
         isElemWallCorner Q Q (rMin + 1) (jInt + c1) = false := by
       dsimp only [rMin]
       rcases hr_step with ⟨h, _⟩ | ⟨h, _⟩
-      · rw [ite_eq_right (by omega), Nat.sub_zero, show rInt + r1 + 1 = rInt + r2 by omega]; exact ⟨hnc1', hnc2'⟩
-      · rw [ite_eq_left (by omega), show rInt + r1 - 1 = rInt + r2 by omega,
-            show rInt + r2 + 1 = rInt + r1 by omega]; exact ⟨hnc2', hnc1'⟩
-    have hdiv : (rMin * (2 * Q) + (jInt + c1)) / (2 * Q) = rMin := gv_div' (by omega)
-    have hmod : (rMin * (2 * Q) + (jInt + c1)) % (2 * Q) = jInt + c1 := gv_mod' (by omega)
+      · rw [ite_eq_right (by wr_omega), Nat.sub_zero, show rInt + r1 + 1 = rInt + r2 by wr_omega]; exact ⟨hnc1', hnc2'⟩
+      · rw [ite_eq_left (by wr_omega), show rInt + r1 - 1 = rInt + r2 by wr_omega,
+            show rInt + r2 + 1 = rInt + r1 by wr_omega]; exact ⟨hnc2', hnc1'⟩
+    have hdiv : (rMin * (2 * Q) + (jInt + c1)) / (2 * Q) = rMin := gv_div' (by wr_omega)
+    have hmod : (rMin * (2 * Q) + (jInt + c1)) % (2 * Q) = jInt + c1 := gv_mod' (by wr_omega)
     have hVV : wallVertVerts W₀ (rMin * (2 * Q) + (jInt + c1)) =
         (B.subdiv.edgePath s(gridVertex (2 * h) r1 c1, gridVertex (2 * h) r2 c1)).verts := by
       unfold wallVertVerts
@@ -268,8 +268,8 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
             gridVertex (2 * Q) ((rMin * (2 * Q) + (jInt + c1)) / (2 * Q) + 1)
               ((rMin * (2 * Q) + (jInt + c1)) % (2 * Q)))).verts
         else []) = _
-      rw [hdiv, hmod, ite_eq_right (by omega),
-        ite_eq_left ⟨by omega, by omega, hrMin_par, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
+      rw [hdiv, hmod, ite_eq_right (by wr_omega),
+        ite_eq_left ⟨by wr_omega, by wr_omega, hrMin_par, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
     have hVE : wallVertEdges W₀ (rMin * (2 * Q) + (jInt + c1)) =
         (B.subdiv.edgePath s(gridVertex (2 * h) r1 c1, gridVertex (2 * h) r2 c1)).edges := by
       unfold wallVertEdges
@@ -287,9 +287,9 @@ public lemma candSubwallInterior_step_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
             gridVertex (2 * Q) ((rMin * (2 * Q) + (jInt + c1)) / (2 * Q) + 1)
               ((rMin * (2 * Q) + (jInt + c1)) % (2 * Q)))).edges
         else []) = _
-      rw [hdiv, hmod, ite_eq_right (by omega),
-        ite_eq_left ⟨by omega, by omega, hrMin_par, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
-    refine ⟨⟨by omega, by omega, by
+      rw [hdiv, hmod, ite_eq_right (by wr_omega),
+        ite_eq_left ⟨by wr_omega, by wr_omega, hrMin_par, hnc_min.1, hnc_min.2⟩, hpair_eq, hep_eq]
+    refine ⟨⟨by wr_omega, by wr_omega, by
       simp only [hr_ne, ↓reduceIte]
       exact ⟨hrMin_lt, by rw [hVV, hVE]; exact hvlen, fun t ht => he_lt _ (hVE ▸ List.getElem_mem ht)⟩⟩, ?_, ?_⟩
     · unfold wallPairSegV; simp only [hr_ne, ↓reduceIte]
@@ -307,12 +307,12 @@ private lemma elemWallLayerCoords_col_lt {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h)
   unfold elemWallLayerCoords at hp
   simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hp
   rcases hp with ((⟨k, hk, rfl⟩ | ⟨k, hk, hm⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, hm⟩
-  · dsimp only; omega
+  · dsimp only; wr_omega
   · split_ifs at hm <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hm <;>
-      rcases hm with rfl | rfl <;> dsimp only <;> omega
-  · dsimp only; omega
+      rcases hm with rfl | rfl <;> dsimp only <;> wr_omega
+  · dsimp only; wr_omega
   · split_ifs at hm <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hm <;>
-      rcases hm with rfl | rfl <;> dsimp only <;> omega
+      rcases hm with rfl | rfl <;> dsimp only <;> wr_omega
 
 /-- Exact correspondence between `layerRawVs`/`layerRawEs` of a `WallDesc` for `B` and
 `B.layerCycle ℓ`. -/
@@ -329,19 +329,19 @@ public theorem layerRaw_eq_layerCycle {G : Graph} {p σ : ℕ} (hσ : 10 ≤ σ)
     (eMap : List ℕ) (heMap_len : G.m ≤ eMap.length)
     {ℓ : ℕ} (hl : 2 * ℓ + 2 < 6 * σ + 21) :
     let h := 6 * σ + 21
-    let B := candSubwallInterior (by omega : 3 ≤ h) W₀ a
+    let B := candSubwallInterior (by wr_omega : 3 ≤ h) W₀ a
     let cs := layerCoords d.h ℓ
     WallCoordCycleValid d.gHV d.gHE d.gVV d.gVE eMap d.Q d.rInt d.jInt
       (cs.map Prod.fst) (cs.map Prod.snd) ∧
     layerRawVs d ℓ = (B.layerCycle ℓ).verts ∧
     layerRawEs d eMap ℓ = (B.layerCycle ℓ).edges.map (fun e => eMap.getD e 0) := by
   intro h B cs
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
   have hcs_eq : cs = elemWallLayerCoords h ℓ := by
     change layerCoords d.h ℓ = elemWallLayerCoords h ℓ
     rw [layerCoords_def, hdh]
   have hL_pos : 0 < (elemWallLayerCoords h ℓ).length := by
-    rw [elemWallLayerCoords_length hl]; omega
+    rw [elemWallLayerCoords_length hl]; wr_omega
   have hstep_adj : ∀ k (hk : k < (elemWallLayerCoords h ℓ).length),
       let p1 := (elemWallLayerCoords h ℓ)[k]'hk
       let p2 := (elemWallLayerCoords h ℓ)[(k + 1) % (elemWallLayerCoords h ℓ).length]'(Nat.mod_lt _ hL_pos)
@@ -378,7 +378,7 @@ public theorem layerRaw_eq_layerCycle {G : Graph} {p σ : ℕ} (hσ : 10 ≤ σ)
       rcases List.mem_iff_getElem.mp he with ⟨t, ht, rfl⟩
       exact lt_of_lt_of_le (hPv.2.2.2.2 ⟨t, ht⟩).1 heMap_len
     rw [hdQ, hdr, hdj, hdHV, hdHE, hdVV, hdVE, hdbt]
-    exact candSubwallInterior_step_eq (by omega) W₀ a eMap hedge he_lt
+    exact candSubwallInterior_step_eq (by wr_omega) W₀ a eMap hedge he_lt
   have hvalid : WallCoordCycleValid d.gHV d.gHE d.gVV d.gVE eMap d.Q d.rInt d.jInt
       (cs.map Prod.fst) (cs.map Prod.snd) := by
     rw [hcs_eq]
@@ -491,11 +491,11 @@ public lemma invEdgeTable_compEdgeToG_inv {G : Graph} (hG : G.IsValid) {h : ℕ}
 `B_Z.compassGraph` with vertices equal to `(B_Z.layerCycle ℓ).verts`. -/
 public theorem layerCycleComp_spec {G : Graph} (hG : G.IsValid) {p σ : ℕ} (hσ : 10 ≤ σ)
     {Z : Finset ℕ} (W₀ : Wall G (wallStateHeight p σ) (wallStateHeight p σ))
-    (a : Fin (claim13AT p)) (hdisjZ : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
+    (a : Fin (claim13AT p)) (hdisjZ : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
     {M_comp : List ℕ} (hMlen : M_comp.length = G.n)
-    (hM : markSet M_comp = ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
+    (hM : markSet M_comp = ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
     {R : Rendition}
-    (hR : R.IsRendition ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety)
+    (hR : R.IsRendition ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety)
     (hOrd : R.IsOrdinary)
     (d : WallDesc)
     (hdQ : d.Q = wallStateHeight p σ)
@@ -507,7 +507,7 @@ public theorem layerCycleComp_spec {G : Graph} (hG : G.IsValid) {p σ : ℕ} (h�
     (hdbt : d.bt = wallBranchTable W₀)
     {ℓ : ℕ} (h1 : 1 ≤ ℓ) (h2 : ℓ ≤ σ + 7) :
     let h := 6 * σ + 21
-    let B := candSubwallInterior (by omega : 3 ≤ h) W₀ a
+    let B := candSubwallInterior (by wr_omega : 3 ≤ h) W₀ a
     let B_Z := B.toDeleteVerts hdisjZ
     let origE := inducedOrigE (deleteVertsGraph G Z) M_comp
     let gToComp := invEdgeTable G.m origE (delEdgeToG G Z) origE.length
@@ -516,10 +516,10 @@ public theorem layerCycleComp_spec {G : Graph} (hG : G.IsValid) {p σ : ℕ} (h�
     C.IsCycleIn B_Z.compassGraph ∧
     Rendition.IsGrounded B_Z.compassSociety R C := by
   intro h B B_Z origE gToComp C
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
-  have hl : 2 * ℓ + 2 < h := by omega
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
+  have hl : 2 * ℓ + 2 < h := by wr_omega
   obtain ⟨_, hgLen, edgeToG, _, _, hctg_edge, hctg_surj, hinv_ok⟩ :=
-    invEdgeTable_compEdgeToG_inv hG (by omega : 2 ≤ h) B hdisjZ hMlen hM
+    invEdgeTable_compEdgeToG_inv hG (by wr_omega : 2 ≤ h) B hdisjZ hMlen hM
   obtain ⟨_, hVs, hEs⟩ := layerRaw_eq_layerCycle hσ W₀ a d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
     gToComp (le_of_eq hgLen.symm) hl
   have hC0 := (B.layerCycle_spec hodd hl).1
@@ -573,7 +573,7 @@ public theorem layerCycleComp_spec {G : Graph} (hG : G.IsValid) {p σ : ℕ} (h�
       change Joins (B_Z.compassGraph.edge ⟨C.edges[t]'ht, hget ▸ j.2⟩) _ _
       rw [hfin, hj_edge, hCV_eq]
       exact (hC0.2.2.2.2.2 ⟨t, ht0⟩).2
-  exact ⟨hCv_eq, hC_in, B_Z.layer_grounded hodd h1 (by omega) hR hOrd hCv_eq hC_in⟩
+  exact ⟨hCv_eq, hC_in, B_Z.layer_grounded hodd h1 (by wr_omega) hR hOrd hCv_eq hC_in⟩
 
 private lemma elemWallLayerCoords_first_two {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h) :
     ∃ (h0 : 0 < (elemWallLayerCoords h ℓ).length) (h1 : 1 < (elemWallLayerCoords h ℓ).length),
@@ -581,14 +581,14 @@ private lemma elemWallLayerCoords_first_two {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h)
       (elemWallLayerCoords h ℓ)[1]'h1 = (ℓ, 2 * ℓ + ℓ % 2 + 1) := by
   have hlen : (elemWallLayerCoords h ℓ).length = 8 * (h - 1 - 2 * ℓ) - 2 :=
     elemWallLayerCoords_length hl
-  have h0 : 0 < (elemWallLayerCoords h ℓ).length := by omega
-  have h1 : 1 < (elemWallLayerCoords h ℓ).length := by omega
+  have h0 : 0 < (elemWallLayerCoords h ℓ).length := by wr_omega
+  have h1 : 1 < (elemWallLayerCoords h ℓ).length := by wr_omega
   have hrun := elemWallLayerCoords_eq_runs (h := h) (ℓ := ℓ)
   dsimp only at hrun
   have htb0 : 0 < (layerRunHCoords ℓ (2 * ℓ + ℓ % 2) 1 (2 * (h - 1 - ℓ) - 2 * ℓ + 1)).length := by
-    rw [layerRunHCoords_length]; omega
+    rw [layerRunHCoords_length]; wr_omega
   have htb1 : 1 < (layerRunHCoords ℓ (2 * ℓ + ℓ % 2) 1 (2 * (h - 1 - ℓ) - 2 * ℓ + 1)).length := by
-    rw [layerRunHCoords_length]; omega
+    rw [layerRunHCoords_length]; wr_omega
   refine ⟨h0, h1, ?_, ?_⟩
   · have := List.getElem_of_eq hrun h0
     rw [this, List.getElem_append_left (by simp [layerRunHCoords_length]),
@@ -596,19 +596,19 @@ private lemma elemWallLayerCoords_first_two {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h)
         List.getElem_append_left htb0]
     simp [layerRunHCoords]
   · have := List.getElem_of_eq hrun h1
-    rw [this, List.getElem_append_left (by simp [layerRunHCoords_length]; omega),
-        List.getElem_append_left (by simp [layerRunHCoords_length]; omega),
+    rw [this, List.getElem_append_left (by simp [layerRunHCoords_length]; wr_omega),
+        List.getElem_append_left (by simp [layerRunHCoords_length]; wr_omega),
         List.getElem_append_left htb1]
     simp [layerRunHCoords]
 
 /-- `readCoreCellVal` returns the exact index of the cell owning edge `0` of layer `σ + 7`. -/
 public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ : ℕ} (hσ : 10 ≤ σ)
     {Z : Finset ℕ} (W₀ : Wall G (wallStateHeight p σ) (wallStateHeight p σ))
-    (a : Fin (claim13AT p)) (hdisjZ : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
+    (a : Fin (claim13AT p)) (hdisjZ : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
     {M_comp : List ℕ} (hMlen : M_comp.length = G.n)
-    (hM : markSet M_comp = ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
+    (hM : markSet M_comp = ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
     {R : Rendition}
-    (hR : R.IsRendition ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety)
+    (hR : R.IsRendition ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety)
     (hOrd : R.IsOrdinary)
     (d : WallDesc)
     (hdQ : d.Q = wallStateHeight p σ)
@@ -619,10 +619,10 @@ public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ 
     (hdVV : d.gVV = wallVertVerts W₀) (hdVE : d.gVE = wallVertEdges W₀)
     (hdbt : d.bt = wallBranchTable W₀)
     (eToCell : List ℕ)
-    (heToCell_len : eToCell.length = ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m)
+    (heToCell_len : eToCell.length = ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m)
     (heToCell : ∀ i : Fin R.cells.length, ∀ e ∈ R.cells[i].edges, eToCell.getD e 0 = i.1) :
     let h := 6 * σ + 21
-    let B := candSubwallInterior (by omega : 3 ≤ h) W₀ a
+    let B := candSubwallInterior (by wr_omega : 3 ≤ h) W₀ a
     let B_Z := B.toDeleteVerts hdisjZ
     let origE := inducedOrigE (deleteVertsGraph G Z) M_comp
     let gToComp := invEdgeTable G.m origE (delEdgeToG G Z) origE.length
@@ -635,17 +635,17 @@ public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ 
       readCoreCellVal d σ gToComp eToCell = (Rendition.cellOfEdge hR he0_lt).1 := by
   intro h B B_Z origE gToComp C_core eIdx
   have hC := layerCycleComp_spec hG hσ W₀ a hdisjZ hMlen hM hR hOrd d hdQ hdr hdj hdh
-    hdHV hdHE hdVV hdVE hdbt (by omega : 1 ≤ σ + 7) le_rfl
+    hdHV hdHE hdVV hdVE hdbt (by wr_omega : 1 ≤ σ + 7) le_rfl
   have hpos : 0 < C_core.edges.length := by rw [hC.2.1.2.1]; exact hC.2.1.1
   have he0_lt : C_core.edges[0]'hpos < B_Z.compassGraph.m := (hC.2.1.2.2.2.2.2 ⟨0, hpos⟩).1
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
-  have hl : 2 * (σ + 7) + 2 < h := by omega
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
+  have hl : 2 * (σ + 7) + 2 < h := by wr_omega
   obtain ⟨hL_pos, hc1_lt, hc0, hc1⟩ := elemWallLayerCoords_first_two hl
   have hcs : layerCoords d.h (σ + 7) = elemWallLayerCoords h (σ + 7) := by
     rw [layerCoords_def, hdh]
   have hgLen : gToComp.length = G.m := invEdgeTable_length G.m origE (delEdgeToG G Z) origE.length
   obtain ⟨hVal, _, _⟩ := layerRaw_eq_layerCycle hσ W₀ a d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
-    gToComp (by omega) hl
+    gToComp (by wr_omega) hl
   have hseg0_eq : wallStepSegE d.gHV d.gHE d.gVV d.gVE d.bt gToComp d.Q d.rInt d.jInt
       ((layerCoords d.h (σ + 7)).map Prod.fst) ((layerCoords d.h (σ + 7)).map Prod.snd) 0 =
       orientSegE (d.gHV eIdx) (d.gHE eIdx) gToComp
@@ -655,7 +655,7 @@ public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ 
         List.getD_eq_getElem _ _ (by simp [hc1_lt]), List.getD_eq_getElem _ _ (by simp [hc1_lt]),
         List.getElem_map, List.getElem_map, List.getElem_map, List.getElem_map, hc0, hc1]
     simp only [wallPairSegE, ↓reduceIte,
-      show ¬ (d.jInt + (2 * (σ + 7) + (σ + 7) % 2 + 1) < d.jInt + (2 * (σ + 7) + (σ + 7) % 2)) by omega,
+      show ¬ (d.jInt + (2 * (σ + 7) + (σ + 7) % 2 + 1) < d.jInt + (2 * (σ + 7) + (σ + 7) % 2)) by wr_omega,
       Nat.sub_zero, eIdx, readCoreEdgeIdx]
   have hval0 : WallPairValid d.gHV d.gHE d.gVV d.gVE gToComp d.Q
       (d.rInt + (σ + 7)) (d.jInt + (2 * (σ + 7) + (σ + 7) % 2))
@@ -668,36 +668,36 @@ public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ 
     exact hv
   have hval0' := hval0
   simp only [WallPairValid, ↓reduceIte,
-    show ¬ (d.jInt + (2 * (σ + 7) + (σ + 7) % 2 + 1) < d.jInt + (2 * (σ + 7) + (σ + 7) % 2)) by omega,
+    show ¬ (d.jInt + (2 * (σ + 7) + (σ + 7) % 2 + 1) < d.jInt + (2 * (σ + 7) + (σ + 7) % 2)) by wr_omega,
     Nat.sub_zero] at hval0'
   -- Step `0` has `≥ 1` edge since endpoints are distinct branch vertices!
   have hseg0_pos : 0 < (d.gHE eIdx).length := by
     have hnc0 : isElemWallCorner h h (σ + 7) (2 * (σ + 7) + (σ + 7) % 2) = false := by
-      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
+      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by wr_omega, fun ⟨h1, _⟩ => by wr_omega⟩
     have hnc1 : isElemWallCorner h h (σ + 7) (2 * (σ + 7) + (σ + 7) % 2 + 1) = false := by
-      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
+      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by wr_omega, fun ⟨h1, _⟩ => by wr_omega⟩
     have hedge : isElemWallEdge h h (σ + 7) (2 * (σ + 7) + (σ + 7) % 2)
         (σ + 7) (2 * (σ + 7) + (σ + 7) % 2 + 1) :=
-      ⟨by omega, by omega, by omega, by omega, hnc0, hnc1, Or.inl ⟨rfl, Or.inl rfl⟩⟩
+      ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hnc0, hnc1, Or.inl ⟨rfl, Or.inl rfl⟩⟩
     have hadj : (elemWallAdj h h).Adj
         (gridVertex (2 * h) (σ + 7) (2 * (σ + 7) + (σ + 7) % 2))
         (gridVertex (2 * h) (σ + 7) (2 * (σ + 7) + (σ + 7) % 2 + 1)) :=
       ⟨_, _, _, _, rfl, rfl, hedge⟩
     have hne_seg := (B.subdiv.orientEdgePath_spec
-      (gridVertex_mem_elemWallVerts (by omega) (by omega) hnc0)
-      (gridVertex_mem_elemWallVerts (by omega) (by omega) hnc1) hadj).2.2.2.1
+      (gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) hnc0)
+      (gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) hnc1) hadj).2.2.2.1
     have he_lt : ∀ e ∈ (B.subdiv.edgePath s(
         gridVertex (2 * h) (σ + 7) (2 * (σ + 7) + (σ + 7) % 2),
         gridVertex (2 * h) (σ + 7) (2 * (σ + 7) + (σ + 7) % 2 + 1))).edges, e < gToComp.length := by
       intro e he
-      have hPv := (B.subdiv.edgePath_valid _ (gridVertex_mem_elemWallVerts (by omega) (by omega) hnc0)
-        _ (gridVertex_mem_elemWallVerts (by omega) (by omega) hnc1) hadj).1
+      have hPv := (B.subdiv.edgePath_valid _ (gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) hnc0)
+        _ (gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) hnc1) hadj).1
       rcases List.mem_iff_getElem.mp he with ⟨t, ht, rfl⟩
-      exact lt_of_lt_of_le (hPv.2.2.2.2 ⟨t, ht⟩).1 (by omega)
-    have hst := (candSubwallInterior_step_eq (by omega) W₀ a gToComp hedge he_lt).2.2
+      exact lt_of_lt_of_le (hPv.2.2.2.2 ⟨t, ht⟩).1 (by wr_omega)
+    have hst := (candSubwallInterior_step_eq (by wr_omega) W₀ a gToComp hedge he_lt).2.2
     simp only [wallPairSegE, ↓reduceIte] at hst
     have hlen_st := congrArg List.length hst
-    rw [orientSegE_length rfl, List.length_map, ite_eq_right (by omega), Nat.sub_zero] at hlen_st
+    rw [orientSegE_length rfl, List.length_map, ite_eq_right (by wr_omega), Nat.sub_zero] at hlen_st
     have he_eq : d.gHE eIdx = wallHorizEdges (Q := claim13AHeight p (6 * σ + 21)) W₀
         ((claim13AR0 p (6 * σ + 21) a.1 + 2 + (σ + 7)) * (2 * claim13AHeight p (6 * σ + 21) - 1) +
           (claim13AJ0 p (6 * σ + 21) + 2 + (2 * (σ + 7) + (σ + 7) % 2))) := by
@@ -720,7 +720,7 @@ public theorem readCoreCellVal_eq_cellOfEdge {G : Graph} (hG : G.IsValid) {p σ 
       have hlen_pos : 0 < (layerCoords d.h (σ + 7)).length := by rw [hcs]; exact hL_pos
       have hr : List.range (layerCoords d.h (σ + 7)).length =
           0 :: (List.range ((layerCoords d.h (σ + 7)).length - 1)).map (· + 1) := by
-        rw [← List.range_succ_eq_map]; congr 1; omega
+        rw [← List.range_succ_eq_map]; congr 1; wr_omega
       rw [hr, List.flatMap_cons, hseg0_eq]
     rw [List.headD_eq_getD, List.getD_eq_getElem _ _ (by rw [orientSegE_length rfl]; exact hseg0_pos)]
     have hget := List.getElem_of_eq hsplit hpos

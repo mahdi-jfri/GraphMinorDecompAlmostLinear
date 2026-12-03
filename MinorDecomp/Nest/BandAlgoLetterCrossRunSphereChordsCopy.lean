@@ -186,10 +186,10 @@ private lemma lcRun_free_slots_step (base S k n : ℕ) (hk : k < n) :
   have hpeel : ∀ q a b, Assn.free q (a + b) = Assn.free q a * Assn.free (q + a) b := fun q a b => by
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
   have h1 : (n - k) * S = S + (n - (k + 1)) * S := by
-    have : n - k = 1 + (n - (k + 1)) := by omega
+    have : n - k = 1 + (n - (k + 1)) := by wr_omega
     rw [this, Nat.add_mul, Nat.one_mul]
   rw [h1, hpeel, show base + k * S + S = base + (k + 1) * S by
-    rw [Nat.add_mul, Nat.one_mul]; omega]
+    rw [Nat.add_mul, Nat.one_mul]; wr_omega]
 
 private lemma lcRun_tx_split_path (p : ℕ) (Ps : List Path) {k : ℕ} (hk : k < Ps.length) :
     let off := 1 + ((Ps.take k).flatMap Path.encode).length
@@ -221,12 +221,12 @@ private lemma lcRun_tx_split_path (p : ℕ) (Ps : List Path) {k : ℕ} (hk : k <
     simp [encList, List.append_assoc]
   rw [henc, Assn.list_append, Assn.list_append, Assn.list_append]
   simp only [List.length_append, List.length_cons, Assn.list_cons]
-  have h1 : ((Ps.take k).flatMap Path.encode).length + 1 = off := by dsimp only [off]; omega
+  have h1 : ((Ps.take k).flatMap Path.encode).length + 1 = off := by dsimp only [off]; wr_omega
   rw [h1]
-  simp only [show p + (off + (P.verts.length + 1)) = p + off + 1 + P.verts.length by omega,
-    show p + off + 1 + P.verts.length + 1 = p + off + 2 + P.verts.length by omega,
+  simp only [show p + (off + (P.verts.length + 1)) = p + off + 1 + P.verts.length by wr_omega,
+    show p + off + 1 + P.verts.length + 1 = p + off + 2 + P.verts.length by wr_omega,
     show p + (off + (P.verts.length + 1) + (P.edges.length + 1)) =
-      p + off + 2 + P.verts.length + P.edges.length by omega, mul_assoc]
+      p + off + 2 + P.verts.length + P.edges.length by wr_omega, mul_assoc]
 
 private lemma lcRun_tx_path_off_le (Ps : List Path) {k : ℕ} (hk : k < Ps.length) :
     let off := 1 + ((Ps.take k).flatMap Path.encode).length
@@ -247,7 +247,7 @@ private lemma lcRun_tx_path_off_le (Ps : List Path) {k : ℕ} (hk : k < Ps.lengt
     rw [hflat]; simp [List.append_assoc]
   rw [henc]
   simp only [List.length_append, List.length_cons, Path.encode, encList, off]
-  omega
+  wr_omega
 
 private lemma lcRun_txPathOffs_getElem (Ps : List Path) {k : ℕ} (hk : k < Ps.length) :
     (lcRunTxPathOffs Ps)[k]'(by simp [lcRunTxPathOffs, hk]) =
@@ -262,7 +262,7 @@ private lemma lcRun_free24_split (p S : ℕ) :
 
 private lemma lcRun_free14_split (p S : ℕ) :
     Assn.free p (14 * S) = Assn.free p (10 * S) * Assn.free (p + 10 * S) (4 * S) := by
-  have h : 14 * S = 10 * S + 4 * S := by omega
+  have h : 14 * S = 10 * S + 4 * S := by wr_omega
   rw [h]; unfold Assn.free
   rw [List.replicate_add, Assn.list_append, List.length_replicate]
 
@@ -274,15 +274,15 @@ private lemma lcRun_free_rail2_step (base S t : ℕ) (ht : t < 2) :
   have hpeel : ∀ q a b, Assn.free q (a + b) = Assn.free q a * Assn.free (q + a) b := fun q a b => by
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
   have h1 : (4 - 2 * t) * S = S + (S + (4 - 2 * (t + 1)) * S) := by
-    have : t = 0 ∨ t = 1 := by omega
-    rcases this with rfl | rfl <;> simp <;> omega
+    have : t = 0 ∨ t = 1 := by wr_omega
+    rcases this with rfl | rfl <;> simp <;> wr_omega
   rw [h1, hpeel, hpeel]
   have ha1 : base + (10 + 2 * t) * S + S = base + (11 + 2 * t) * S := by
-    have : t = 0 ∨ t = 1 := by omega
-    rcases this with rfl | rfl <;> omega
+    have : t = 0 ∨ t = 1 := by wr_omega
+    rcases this with rfl | rfl <;> wr_omega
   have ha2 : base + (11 + 2 * t) * S + S = base + (10 + 2 * (t + 1)) * S := by
-    have : t = 0 ∨ t = 1 := by omega
-    rcases this with rfl | rfl <;> omega
+    have : t = 0 ∨ t = 1 := by wr_omega
+    rcases this with rfl | rfl <;> wr_omega
   rw [ha1, ha2, mul_assoc]
 
 set_option maxHeartbeats 800000 in
@@ -293,34 +293,34 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
   sep_enter x with hn10 hSelL hRlL hParts hAv hAe hBv hBe hpCyl hpRlS hpRlO hpSel hpBuf h8n hw10
   dsimp only [lcRunSphereChordsCopyCost]
   dsimp only [lcRunSphereChordsCopySpace] at hpBuf
-  set exV := 3 * x.n + 2
-  set rExV := x.g + 1 + exV
-  set aSV := 2 + exV
-  set bSV := 8 * x.n - 3 - exV
-  set jAV := x.selAll.getD aSV 0
-  set jBV := x.selAll.getD bSV 0
-  set idxs := lcRunChordsPartIdxs x
+  wr_set exV := 3 * x.n + 2
+  wr_set rExV := x.g + 1 + exV
+  wr_set aSV := 2 + exV
+  wr_set bSV := 8 * x.n - 3 - exV
+  wr_set jAV := x.selAll.getD aSV 0
+  wr_set jBV := x.selAll.getD bSV 0
+  wr_set idxs := lcRunChordsPartIdxs x
   have hIdxsL : idxs.length = 10 := rfl
-  have haS_lt : aSV < x.selAll.length := by omega
-  have hbS_lt : bSV < x.selAll.length := by omega
+  have haS_lt : aSV < x.selAll.length := by wr_omega
+  have hbS_lt : bSV < x.selAll.length := by wr_omega
   have hjA_eq : x.selAll[aSV]'haS_lt = jAV := by dsimp only [jAV]; rw [List.getD_eq_getElem _ _ haS_lt]
   have hjB_eq : x.selAll[bSV]'hbS_lt = jBV := by dsimp only [jBV]; rw [List.getD_eq_getElem _ _ hbS_lt]
   have hEncLen := encParts_length x.ls
-  have hls_len_lt : x.ls.length < (encParts x.ls).length := by omega
+  have hls_len_lt : x.ls.length < (encParts x.ls).length := by wr_omega
   -- Every part index in `idxs` is `< x.ls.length`, hence `< 2 ^ w`
-  have hp_lt : ∀ t (ht : t < 10), idxs[t]'(by omega) < x.ls.length ∧
-      (x.ls.getD (idxs[t]'(by omega)) []).length ≤ x.S := fun t ht =>
-    hParts (idxs[t]'(by omega)) (List.getElem_mem _)
-  have hp0 : 9 + rExV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, rExV, exV] using (hp_lt 0 (by omega)).1
-  have hp1 : 9 + x.s + rExV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, rExV, exV] using (hp_lt 1 (by omega)).1
-  have hp2 : 9 + 2 * x.s + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 2 (by omega)).1
-  have hp3 : 9 + 2 * x.s + x.K + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 3 (by omega)).1
-  have hp4 : 9 + 2 * x.s + x.r + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 4 (by omega)).1
-  have hp5 : 9 + 2 * x.s + x.K + x.r + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 5 (by omega)).1
-  have hp6 : 9 + 2 * x.s + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 6 (by omega)).1
-  have hp7 : 9 + 2 * x.s + x.K + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 7 (by omega)).1
-  have hp8 : 9 + 2 * x.s + x.r + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 8 (by omega)).1
-  have hp9 : 9 + 2 * x.s + x.K + x.r + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 9 (by omega)).1
+  have hp_lt : ∀ t (ht : t < 10), idxs[t]'(by wr_omega) < x.ls.length ∧
+      (x.ls.getD (idxs[t]'(by wr_omega)) []).length ≤ x.S := fun t ht =>
+    hParts (idxs[t]'(by wr_omega)) (List.getElem_mem _)
+  have hp0 : 9 + rExV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, rExV, exV] using (hp_lt 0 (by wr_omega)).1
+  have hp1 : 9 + x.s + rExV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, rExV, exV] using (hp_lt 1 (by wr_omega)).1
+  have hp2 : 9 + 2 * x.s + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 2 (by wr_omega)).1
+  have hp3 : 9 + 2 * x.s + x.K + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 3 (by wr_omega)).1
+  have hp4 : 9 + 2 * x.s + x.r + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 4 (by wr_omega)).1
+  have hp5 : 9 + 2 * x.s + x.K + x.r + jAV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jAV, aSV, exV] using (hp_lt 5 (by wr_omega)).1
+  have hp6 : 9 + 2 * x.s + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 6 (by wr_omega)).1
+  have hp7 : 9 + 2 * x.s + x.K + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 7 (by wr_omega)).1
+  have hp8 : 9 + 2 * x.s + x.r + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 8 (by wr_omega)).1
+  have hp9 : 9 + 2 * x.s + x.K + x.r + jBV < x.ls.length := by simpa [idxs, lcRunChordsPartIdxs, jBV, bSV, exV] using (hp_lt 9 (by wr_omega)).1
   -- Split pBuf into 24-word metadata + 10*S cyl slots + 4*S path slots
   sep_apply lcRun_free24_split pBuf x.S
   sep_apply lcRun_free14_split (pBuf + 24) x.S
@@ -366,25 +366,25 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
       Assn.list pRailOffs (lcRunTxPathOffs x.rails_S),
       Assn.list pSelAll x.selAll,
       Assn.free (pBuf + 24 + 10 * x.S) (4 * x.S)]⟩) with ⟨pIdx0, off0, nxt0, len0, u0⟩
-  · have ht : t < 10 := by omega
+  · have ht : t < 10 := by wr_omega
     have hMetaL : (lensPref t).length = 24 := by
-      simp [lensPref, hIdxsL]; omega
-    have hgIdx : (lensPref t)[t]'(by omega) = idxs[t]'(by omega) := by
+      simp [lensPref, hIdxsL]; wr_omega
+    have hgIdx : (lensPref t)[t]'(by wr_omega) = idxs[t]'(by wr_omega) := by
       dsimp only [lensPref]
-      rw [List.getElem_append_left (by simp [hIdxsL]; omega),
-          List.getElem_append_left (by omega)]
+      rw [List.getElem_append_left (by simp [hIdxsL]; wr_omega),
+          List.getElem_append_left (by wr_omega)]
     have hPinfo := hp_lt t ht
-    set pIdxV := idxs[t]'(by omega)
+    wr_set pIdxV := idxs[t]'(by wr_omega)
     have hP_lt_ls : pIdxV < x.ls.length := hPinfo.1
     have hP_le_S : (x.ls.getD pIdxV []).length ≤ x.S := hPinfo.2
-    have hOffEq : (encParts x.ls)[pIdxV + 1]'(by omega) = partStart x.ls pIdxV := by
+    have hOffEq : (encParts x.ls)[pIdxV + 1]'(by wr_omega) = partStart x.ls pIdxV := by
       rw [← List.getD_eq_getElem _ 0]
       exact encParts_getD_start x.ls (Nat.le_of_lt hP_lt_ls)
-    have hNxtEq : (encParts x.ls)[pIdxV + 2]'(by omega) = partStart x.ls (pIdxV + 1) := by
+    have hNxtEq : (encParts x.ls)[pIdxV + 2]'(by wr_omega) = partStart x.ls (pIdxV + 1) := by
       rw [← List.getD_eq_getElem _ 0]
       exact encParts_getD_start x.ls (Nat.succ_le_of_lt hP_lt_ls)
     have hSub : partStart x.ls (pIdxV + 1) - partStart x.ls pIdxV = (x.ls.getD pIdxV []).length := by
-      rw [partStart_succ x.ls hP_lt_ls]; omega
+      rw [partStart_succ x.ls hP_lt_ls]; wr_omega
     have hPartAdd : partStart x.ls pIdxV + (x.ls.getD pIdxV []).length ≤ (encParts x.ls).length :=
       partStart_add_le x.ls hP_lt_ls
     sep_step; rw [hgIdx] at hpIdx; subst pIdx
@@ -393,30 +393,30 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
     sep_step; rw [hSub] at hlen; subst len
     sep_step
     have hSetMeta : (lensPref t).set (t + 10) (x.ls.getD pIdxV []).length = lensPref (t + 1) := by
-      refine List.ext_getElem (by simp [lensPref, hIdxsL]; omega) fun q hq _ => ?_
-      have hq24 : q < 24 := by simp [lensPref, hIdxsL] at hq; omega
+      refine List.ext_getElem (by simp [lensPref, hIdxsL]; wr_omega) fun q hq _ => ?_
+      have hq24 : q < 24 := by simp [lensPref, hIdxsL] at hq; wr_omega
       by_cases hqt : q = t + 10
       · subst hqt
         rw [List.getElem_set_self]
         dsimp only [lensPref]
-        rw [List.getElem_append_left (by simp [hIdxsL]; omega),
+        rw [List.getElem_append_left (by simp [hIdxsL]; wr_omega),
             List.getElem_append_right (by simp [hIdxsL])]
         simp [hIdxsL, pIdxV]
       · rw [List.getElem_set_ne (Ne.symm hqt)]
         dsimp only [lensPref]
         by_cases hq10 : q < 10
-        · rw [List.getElem_append_left (by simp [hIdxsL]; omega),
-              List.getElem_append_left (by omega),
-              List.getElem_append_left (by simp [hIdxsL]; omega),
-              List.getElem_append_left (by omega)]
+        · rw [List.getElem_append_left (by simp [hIdxsL]; wr_omega),
+              List.getElem_append_left (by wr_omega),
+              List.getElem_append_left (by simp [hIdxsL]; wr_omega),
+              List.getElem_append_left (by wr_omega)]
         · by_cases hq10t : q < 10 + t
-          · rw [List.getElem_append_left (by simp [hIdxsL]; omega),
-                List.getElem_append_right (by simp [hIdxsL]; omega),
-                List.getElem_append_left (by simp [hIdxsL]; omega),
-                List.getElem_append_right (by simp [hIdxsL]; omega)]
+          · rw [List.getElem_append_left (by simp [hIdxsL]; wr_omega),
+                List.getElem_append_right (by simp [hIdxsL]; wr_omega),
+                List.getElem_append_left (by simp [hIdxsL]; wr_omega),
+                List.getElem_append_right (by simp [hIdxsL]; wr_omega)]
             simp [hIdxsL]
-          · rw [List.getElem_append_right (by simp [hIdxsL]; omega),
-                List.getElem_append_right (by simp [hIdxsL]; omega)]
+          · rw [List.getElem_append_right (by simp [hIdxsL]; wr_omega),
+                List.getElem_append_right (by simp [hIdxsL]; wr_omega)]
             simp [hIdxsL]
     rw [hSetMeta]
     -- Peel slot `t` from `Assn.free (pBuf + 24 + t * S) ((10 - t) * S)`
@@ -425,14 +425,14 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
     have hSplit := lcRun_encParts_split1 pCyl x.ls hP_lt_ls
     sep_apply hSplit
     have hSlotBound : pBuf + 24 + t * x.S + x.S < 2 ^ w := by
-      have : (t + 1) * x.S ≤ 10 * x.S := Nat.mul_le_mul_right x.S (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (t + 1) * x.S ≤ 10 * x.S := Nat.mul_le_mul_right x.S (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hCredStep : ((10 : ℤ) - (t : ℤ)) * (40 * (x.S : ℤ) + 90) =
         ((10 : ℤ) - ((t + 1 : ℕ) : ℤ)) * (40 * (x.S : ℤ) + 90) + (40 * (x.S : ℤ) + 90) := by
       push_cast; ring
     have hCredStepN : (10 - t) * (40 * x.S + 90) =
         (10 - (t + 1)) * (40 * x.S + 90) + (40 * x.S + 90) := by
-      have : 10 - t = (10 - (t + 1)) + 1 := by omega
+      have : 10 - t = (10 - (t + 1)) + 1 := by wr_omega
       rw [this, Nat.add_mul, Nat.one_mul]
     sep_step from (x.ls.getD pIdxV [], ([] : List ℕ), x.S)
     -- Reassemble `encParts x.ls` and fold slot `t` before `nop := 0`
@@ -442,7 +442,7 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
         Assn.list (pBuf + 24 + t * x.S)
           (x.ls.getD pIdxV [] ++ List.replicate (x.S - (x.ls.getD pIdxV []).length) 0) := by
       dsimp only [lcRunCopyCylSlots]
-      rw [List.getD_eq_getElem _ _ (show t < idxs.length by omega)]
+      rw [List.getD_eq_getElem _ _ (show t < idxs.length by wr_omega)]
     sep_apply hSlotEq.symm
     sep_step
   -- After Loop 1: write aS, bS at pBuf[20..21] and run Loop 2 (2 iterations: railA and railB)
@@ -460,11 +460,11 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
       ((idxs ++ (idxs.map fun q => (x.ls.getD q []).length) ++ [0, 0, 0, 0]).set 20 aSV).set 21 bSV =
       idxs ++ (idxs.map fun q => (x.ls.getD q []).length) ++ [aSV, bSV, 0, 0] := by
     have h1 := List.set_append_right (s := idxs ++ (idxs.map fun q => (x.ls.getD q []).length))
-      (t := [0, 0, 0, 0]) (i := 20) (x := aSV) (by omega)
+      (t := [0, 0, 0, 0]) (i := 20) (x := aSV) (by wr_omega)
     simp only [hPref20L, Nat.sub_self, List.set_cons_zero] at h1
     rw [h1]
     have h2 := List.set_append_right (s := idxs ++ (idxs.map fun q => (x.ls.getD q []).length))
-      (t := [aSV, 0, 0, 0]) (i := 21) (x := bSV) (by omega)
+      (t := [aSV, 0, 0, 0]) (i := 21) (x := bSV) (by wr_omega)
     simp only [hPref20L, show 21 - 20 = 1 from rfl, List.set_cons_succ, List.set_cons_zero] at h2
     exact h2
   rw [hSet2021]
@@ -506,23 +506,23 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
       Assn.list pBuf (rMeta t),
       rDone t,
       Assn.free (pBuf + 24 + (10 + 2 * t) * x.S) ((4 - 2 * t) * x.S)]⟩) with ⟨k0, rOff0, nv0, ne0, u1⟩
-  · have ht2 : t = 0 ∨ t = 1 := by omega
+  · have ht2 : t = 0 ∨ t = 1 := by wr_omega
     have hrMetaL : (rMeta t).length = 24 := by
       rcases ht2 with rfl | rfl <;> simp [rMeta, rKs, hIdxsL]
     have hOffsL : (lcRunTxPathOffs x.rails_S).length = x.rails_S.length := by
       simp [lcRunTxPathOffs]
     rcases ht2 with rfl | rfl
     · -- t = 0 (railA)
-      set P := x.rails_S.getD aSV ⟨[], []⟩
-      have hka : aSV < x.rails_S.length := by omega
-      set offA := 1 + ((x.rails_S.take aSV).flatMap Path.encode).length
+      wr_set P := x.rails_S.getD aSV ⟨[], []⟩
+      have hka : aSV < x.rails_S.length := by wr_omega
+      wr_set offA := 1 + ((x.rails_S.take aSV).flatMap Path.encode).length
       have hOffLe : offA + 2 + P.verts.length + P.edges.length ≤ (Transaction.mk x.rails_S).encode.length :=
         lcRun_tx_path_off_le x.rails_S hka
       have hOffLe' : offA + 2 + (x.rails_S.getD aSV ⟨[], []⟩).verts.length + P.edges.length ≤
           (Transaction.mk x.rails_S).encode.length := hOffLe
       have hOffEq : (lcRunTxPathOffs x.rails_S)[aSV]'(by simp [lcRunTxPathOffs, hka]) = offA :=
         lcRun_txPathOffs_getElem x.rails_S hka
-      have hgk : (rMeta 0)[20]'(by omega) = aSV := by
+      have hgk : (rMeta 0)[20]'(by wr_omega) = aSV := by
         dsimp only [rMeta]
         rw [List.getElem_append_left (by simp [hIdxsL]),
             List.getElem_append_left (by simp [hIdxsL]),
@@ -544,7 +544,7 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
           hIdxsL, show 10 + 10 + 2 = 22 from rfl, Nat.sub_self, List.set_cons_zero] at h1
         simpa [List.append_assoc, P] using h1
       rw [hSet22]
-      sep_apply lcRun_free_rail2_step (pBuf + 24) x.S 0 (by omega)
+      sep_apply lcRun_free_rail2_step (pBuf + 24) x.S 0 (by wr_omega)
       sep_apply (show Assn.list (pRailsS + offA + 1) P.verts =
           Assn.list (pRailsS + offA + 1) (P.verts ++ []) by simp)
       sep_step from (P.verts, ([] : List ℕ), x.S)
@@ -562,16 +562,16 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
       simp only [Nat.mul_zero, Nat.add_zero, mul_assoc]
       sep_entail
     · -- t = 1 (railB)
-      set P := x.rails_S.getD bSV ⟨[], []⟩
-      have hkb : bSV < x.rails_S.length := by omega
-      set offB := 1 + ((x.rails_S.take bSV).flatMap Path.encode).length
+      wr_set P := x.rails_S.getD bSV ⟨[], []⟩
+      have hkb : bSV < x.rails_S.length := by wr_omega
+      wr_set offB := 1 + ((x.rails_S.take bSV).flatMap Path.encode).length
       have hOffLe : offB + 2 + P.verts.length + P.edges.length ≤ (Transaction.mk x.rails_S).encode.length :=
         lcRun_tx_path_off_le x.rails_S hkb
       have hOffLe' : offB + 2 + (x.rails_S.getD bSV ⟨[], []⟩).verts.length + P.edges.length ≤
           (Transaction.mk x.rails_S).encode.length := hOffLe
       have hOffEq : (lcRunTxPathOffs x.rails_S)[bSV]'(by simp [lcRunTxPathOffs, hkb]) = offB :=
         lcRun_txPathOffs_getElem x.rails_S hkb
-      have hgk : (rMeta 1)[21]'(by omega) = bSV := by
+      have hgk : (rMeta 1)[21]'(by wr_omega) = bSV := by
         dsimp only [rMeta, rKs]
         rw [List.getElem_append_left (by simp [hIdxsL]),
             List.getElem_append_left (by simp [hIdxsL]),
@@ -594,7 +594,7 @@ public theorem lcRunSphereChordsCopy_meets {w : ℕ} {p : Program} {fn copyP : �
           hIdxsL, show 10 + 10 + 2 + 1 = 23 from rfl, Nat.sub_self, List.set_cons_zero] at h1
         simpa [List.append_assoc, P] using h1
       rw [hSet23]
-      sep_apply lcRun_free_rail2_step (pBuf + 24) x.S 1 (by omega)
+      sep_apply lcRun_free_rail2_step (pBuf + 24) x.S 1 (by wr_omega)
       sep_apply (show Assn.list (pRailsS + offB + 1) P.verts =
           Assn.list (pRailsS + offB + 1) (P.verts ++ []) by simp)
       sep_step from (P.verts, ([] : List ℕ), x.S)

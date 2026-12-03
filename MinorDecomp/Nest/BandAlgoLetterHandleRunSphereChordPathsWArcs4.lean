@@ -126,18 +126,18 @@ private lemma free_arcbuf_split_a4 (pArcBuf L : ℕ) :
       Assn.free (pArcBuf + 2 * s) (L + 1) * Assn.free (pArcBuf + 2 * s + L + 1) L *
       Assn.free (pArcBuf + 3 * s) (L + 1) * Assn.free (pArcBuf + 3 * s + L + 1) L := by
   dsimp only
-  set s := 2 * L + 1
+  wr_set s := 2 * L + 1
   have h1 : Assn.free pArcBuf (4 * s) =
       Assn.free pArcBuf s * Assn.free (pArcBuf + s) s *
       Assn.free (pArcBuf + 2 * s) s * Assn.free (pArcBuf + 3 * s) s := by
-    have h2 : pArcBuf + 2 * s = pArcBuf + (s + s) := by omega
-    have h3 : pArcBuf + 3 * s = pArcBuf + (s + s + s) := by omega
+    have h2 : pArcBuf + 2 * s = pArcBuf + (s + s) := by wr_omega
+    have h3 : pArcBuf + 3 * s = pArcBuf + (s + s + s) := by wr_omega
     rw [h3, h2, ← Assn.free_add' pArcBuf s s,
       ← Assn.free_add' pArcBuf (s + s) s,
       ← Assn.free_add' pArcBuf (s + s + s) s]
-    congr 1; omega
+    congr 1; wr_omega
   have hslot : ∀ b, Assn.free b s = Assn.free b (L + 1) * Assn.free (b + L + 1) L := fun b => by
-    rw [show s = (L + 1) + L by omega, Assn.free_add', Nat.add_assoc]
+    rw [show s = (L + 1) + L by wr_omega, Assn.free_add', Nat.add_assoc]
   rw [h1, hslot pArcBuf, hslot (pArcBuf + s), hslot (pArcBuf + 2 * s), hslot (pArcBuf + 3 * s)]
   ac_rfl
 
@@ -164,8 +164,8 @@ theorem lhRunSphChordPathsWArcs4_meets {w : ℕ} {p : Program} {fn arc1P : ℕ}
   rcases hV with ⟨hNodup, hEL, hPos, hC8, hP8, hPosLt, hPosEq,
     hpCV, hpCE, hpPos, hpAv, hpArcB, hpLens, hw2L, hw6⟩
   dsimp only [lhRunSphChordPathsWArcs4Cost] at *
-  set L := C.verts.length with hL
-  set ar := lhRunSphFourArcsOut C conts
+  wr_set L := C.verts.length with hL
+  wr_set ar := lhRunSphFourArcsOut C conts
   have hCost1 : lhRunSphChordPathsWArc1Cost L = 160 * L + 800 := by
     unfold lhRunSphChordPathsWArc1Cost; rfl
   sep_apply free6_to_list_a4 pAv
@@ -181,22 +181,22 @@ theorem lhRunSphChordPathsWArcs4_meets {w : ℕ} {p : Program} {fn arc1P : ℕ}
       ([pos.getD 0 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 6 0, pos.getD 7 0].map
         fun k => C.verts.getD k 0) = ar.1 := by
     simp only [List.map_cons, List.map_nil, ar, lhRunSphFourArcsOut]
-    rw [hPosEq 0 (by omega), hPosEq 1 (by omega), hPosEq 2 (by omega), hPosEq 3 (by omega),
-      hPosEq 4 (by omega), hPosEq 5 (by omega), hPosEq 6 (by omega), hPosEq 7 (by omega)]
+    rw [hPosEq 0 (by wr_omega), hPosEq 1 (by wr_omega), hPosEq 2 (by wr_omega), hPosEq 3 (by wr_omega),
+      hPosEq 4 (by wr_omega), hPosEq 5 (by wr_omega), hPosEq 6 (by wr_omega), hPosEq 7 (by wr_omega)]
   have hV0 : LhRunSphChordPathsWArc1Valid w
       ⟨C, pos.getD 1 0, pos.getD 2 0,
        [pos.getD 0 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 6 0, pos.getD 7 0]⟩
       pCV pCE pAv pArcBuf (pArcBuf + L + 1) :=
-    ⟨hNodup, hEL, hPos, hPosLt 1 (by omega), hPosLt 2 (by omega), rfl,
+    ⟨hNodup, hEL, hPos, hPosLt 1 (by wr_omega), hPosLt 2 (by wr_omega), rfl,
      by intro k hk; simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
         rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-        · exact hPosLt 0 (by omega)
-        · exact hPosLt 3 (by omega)
-        · exact hPosLt 4 (by omega)
-        · exact hPosLt 5 (by omega)
-        · exact hPosLt 6 (by omega)
-        · exact hPosLt 7 (by omega),
-     hpCV, hpCE, hpAv, by dsimp only; omega, by dsimp only; omega, hw2L, hw6⟩
+        · exact hPosLt 0 (by wr_omega)
+        · exact hPosLt 3 (by wr_omega)
+        · exact hPosLt 4 (by wr_omega)
+        · exact hPosLt 5 (by wr_omega)
+        · exact hPosLt 6 (by wr_omega)
+        · exact hPosLt 7 (by wr_omega),
+     hpCV, hpCE, hpAv, by dsimp only; wr_omega, by dsimp only; wr_omega, hw2L, hw6⟩
   sep_step from (⟨C, pos.getD 1 0, pos.getD 2 0,
     [pos.getD 0 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 6 0, pos.getD 7 0]⟩ :
     LhRunSphChordPathsWArc1Input)
@@ -208,22 +208,22 @@ theorem lhRunSphChordPathsWArcs4_meets {w : ℕ} {p : Program} {fn arc1P : ℕ}
       ([pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 4 0, pos.getD 6 0, pos.getD 7 0].map
         fun k => C.verts.getD k 0) = ar.2.1 := by
     simp only [List.map_cons, List.map_nil, ar, lhRunSphFourArcsOut]
-    rw [hPosEq 0 (by omega), hPosEq 1 (by omega), hPosEq 2 (by omega), hPosEq 3 (by omega),
-      hPosEq 4 (by omega), hPosEq 5 (by omega), hPosEq 6 (by omega), hPosEq 7 (by omega)]
+    rw [hPosEq 0 (by wr_omega), hPosEq 1 (by wr_omega), hPosEq 2 (by wr_omega), hPosEq 3 (by wr_omega),
+      hPosEq 4 (by wr_omega), hPosEq 5 (by wr_omega), hPosEq 6 (by wr_omega), hPosEq 7 (by wr_omega)]
   have hV1 : LhRunSphChordPathsWArc1Valid w
       ⟨C, pos.getD 3 0, pos.getD 5 0,
        [pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 4 0, pos.getD 6 0, pos.getD 7 0]⟩
       pCV pCE pAv (pArcBuf + (2 * L + 1)) (pArcBuf + (2 * L + 1) + L + 1) :=
-    ⟨hNodup, hEL, hPos, hPosLt 3 (by omega), hPosLt 5 (by omega), rfl,
+    ⟨hNodup, hEL, hPos, hPosLt 3 (by wr_omega), hPosLt 5 (by wr_omega), rfl,
      by intro k hk; simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
         rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-        · exact hPosLt 0 (by omega)
-        · exact hPosLt 1 (by omega)
-        · exact hPosLt 2 (by omega)
-        · exact hPosLt 4 (by omega)
-        · exact hPosLt 6 (by omega)
-        · exact hPosLt 7 (by omega),
-     hpCV, hpCE, hpAv, by dsimp only; omega, by dsimp only; omega, hw2L, hw6⟩
+        · exact hPosLt 0 (by wr_omega)
+        · exact hPosLt 1 (by wr_omega)
+        · exact hPosLt 2 (by wr_omega)
+        · exact hPosLt 4 (by wr_omega)
+        · exact hPosLt 6 (by wr_omega)
+        · exact hPosLt 7 (by wr_omega),
+     hpCV, hpCE, hpAv, by dsimp only; wr_omega, by dsimp only; wr_omega, hw2L, hw6⟩
   sep_step from (⟨C, pos.getD 3 0, pos.getD 5 0,
     [pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 4 0, pos.getD 6 0, pos.getD 7 0]⟩ :
     LhRunSphChordPathsWArc1Input)
@@ -235,22 +235,22 @@ theorem lhRunSphChordPathsWArcs4_meets {w : ℕ} {p : Program} {fn arc1P : ℕ}
       ([pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 5 0, pos.getD 6 0].map
         fun k => C.verts.getD k 0) = ar.2.2.1 := by
     simp only [List.map_cons, List.map_nil, ar, lhRunSphFourArcsOut]
-    rw [hPosEq 0 (by omega), hPosEq 1 (by omega), hPosEq 2 (by omega), hPosEq 3 (by omega),
-      hPosEq 4 (by omega), hPosEq 5 (by omega), hPosEq 6 (by omega), hPosEq 7 (by omega)]
+    rw [hPosEq 0 (by wr_omega), hPosEq 1 (by wr_omega), hPosEq 2 (by wr_omega), hPosEq 3 (by wr_omega),
+      hPosEq 4 (by wr_omega), hPosEq 5 (by wr_omega), hPosEq 6 (by wr_omega), hPosEq 7 (by wr_omega)]
   have hV2 : LhRunSphChordPathsWArc1Valid w
       ⟨C, pos.getD 4 0, pos.getD 7 0,
        [pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 5 0, pos.getD 6 0]⟩
       pCV pCE pAv (pArcBuf + 2 * (2 * L + 1)) (pArcBuf + 2 * (2 * L + 1) + L + 1) :=
-    ⟨hNodup, hEL, hPos, hPosLt 4 (by omega), hPosLt 7 (by omega), rfl,
+    ⟨hNodup, hEL, hPos, hPosLt 4 (by wr_omega), hPosLt 7 (by wr_omega), rfl,
      by intro k hk; simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
         rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-        · exact hPosLt 0 (by omega)
-        · exact hPosLt 1 (by omega)
-        · exact hPosLt 2 (by omega)
-        · exact hPosLt 3 (by omega)
-        · exact hPosLt 5 (by omega)
-        · exact hPosLt 6 (by omega),
-     hpCV, hpCE, hpAv, by dsimp only; omega, by dsimp only; omega, hw2L, hw6⟩
+        · exact hPosLt 0 (by wr_omega)
+        · exact hPosLt 1 (by wr_omega)
+        · exact hPosLt 2 (by wr_omega)
+        · exact hPosLt 3 (by wr_omega)
+        · exact hPosLt 5 (by wr_omega)
+        · exact hPosLt 6 (by wr_omega),
+     hpCV, hpCE, hpAv, by dsimp only; wr_omega, by dsimp only; wr_omega, hw2L, hw6⟩
   sep_step from (⟨C, pos.getD 4 0, pos.getD 7 0,
     [pos.getD 0 0, pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 5 0, pos.getD 6 0]⟩ :
     LhRunSphChordPathsWArc1Input)
@@ -262,22 +262,22 @@ theorem lhRunSphChordPathsWArcs4_meets {w : ℕ} {p : Program} {fn arc1P : ℕ}
       ([pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 7 0].map
         fun k => C.verts.getD k 0) = ar.2.2.2 := by
     simp only [List.map_cons, List.map_nil, ar, lhRunSphFourArcsOut]
-    rw [hPosEq 0 (by omega), hPosEq 1 (by omega), hPosEq 2 (by omega), hPosEq 3 (by omega),
-      hPosEq 4 (by omega), hPosEq 5 (by omega), hPosEq 6 (by omega), hPosEq 7 (by omega)]
+    rw [hPosEq 0 (by wr_omega), hPosEq 1 (by wr_omega), hPosEq 2 (by wr_omega), hPosEq 3 (by wr_omega),
+      hPosEq 4 (by wr_omega), hPosEq 5 (by wr_omega), hPosEq 6 (by wr_omega), hPosEq 7 (by wr_omega)]
   have hV3 : LhRunSphChordPathsWArc1Valid w
       ⟨C, pos.getD 6 0, pos.getD 0 0,
        [pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 7 0]⟩
       pCV pCE pAv (pArcBuf + 3 * (2 * L + 1)) (pArcBuf + 3 * (2 * L + 1) + L + 1) :=
-    ⟨hNodup, hEL, hPos, hPosLt 6 (by omega), hPosLt 0 (by omega), rfl,
+    ⟨hNodup, hEL, hPos, hPosLt 6 (by wr_omega), hPosLt 0 (by wr_omega), rfl,
      by intro k hk; simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
         rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-        · exact hPosLt 1 (by omega)
-        · exact hPosLt 2 (by omega)
-        · exact hPosLt 3 (by omega)
-        · exact hPosLt 4 (by omega)
-        · exact hPosLt 5 (by omega)
-        · exact hPosLt 7 (by omega),
-     hpCV, hpCE, hpAv, by dsimp only; omega, by dsimp only; omega, hw2L, hw6⟩
+        · exact hPosLt 1 (by wr_omega)
+        · exact hPosLt 2 (by wr_omega)
+        · exact hPosLt 3 (by wr_omega)
+        · exact hPosLt 4 (by wr_omega)
+        · exact hPosLt 5 (by wr_omega)
+        · exact hPosLt 7 (by wr_omega),
+     hpCV, hpCE, hpAv, by dsimp only; wr_omega, by dsimp only; wr_omega, hw2L, hw6⟩
   sep_step from (⟨C, pos.getD 6 0, pos.getD 0 0,
     [pos.getD 1 0, pos.getD 2 0, pos.getD 3 0, pos.getD 4 0, pos.getD 5 0, pos.getD 7 0]⟩ :
     LhRunSphChordPathsWArc1Input)

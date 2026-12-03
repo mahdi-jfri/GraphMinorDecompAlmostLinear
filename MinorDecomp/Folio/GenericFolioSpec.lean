@@ -62,7 +62,7 @@ private lemma mem_subsetsFrom_iff (n : ℕ) :
   induction d with
   | zero =>
     intro lo r hd s
-    have hge : ¬ lo < n := by omega
+    have hge : ¬ lo < n := by wr_omega
     cases r with
     | zero =>
       rw [subsetsFrom]; simp only [List.mem_singleton]
@@ -74,7 +74,7 @@ private lemma mem_subsetsFrom_iff (n : ℕ) :
       rintro ⟨hlen, _, hmem⟩
       cases s with
       | nil => simp at hlen
-      | cons a t => have := hmem a (List.mem_cons_self ..); omega
+      | cons a t => have := hmem a (List.mem_cons_self ..); wr_omega
   | succ d ih =>
     intro lo r hd s
     cases r with
@@ -86,17 +86,17 @@ private lemma mem_subsetsFrom_iff (n : ℕ) :
     | succ r =>
       by_cases hlt : lo < n
       · rw [subsetsFrom]; simp only [hlt, ↓reduceIte, List.mem_append, List.mem_map]
-        have hd' : n - (lo + 1) ≤ d := by omega
+        have hd' : n - (lo + 1) ≤ d := by wr_omega
         constructor
         · rintro (⟨t, ht, rfl⟩ | hs)
           · obtain ⟨hlen, hpw, hmem⟩ := (ih (lo + 1) r hd' t).mp ht
-            refine ⟨by simp [hlen], List.pairwise_cons.mpr ⟨fun x hx => by have := hmem x hx; omega, hpw⟩, ?_⟩
+            refine ⟨by simp [hlen], List.pairwise_cons.mpr ⟨fun x hx => by have := hmem x hx; wr_omega, hpw⟩, ?_⟩
             intro x hx
             rcases List.mem_cons.mp hx with rfl | hx
-            · omega
-            · have := hmem x hx; omega
+            · wr_omega
+            · have := hmem x hx; wr_omega
           · obtain ⟨hlen, hpw, hmem⟩ := (ih (lo + 1) (r + 1) hd' s).mp hs
-            exact ⟨hlen, hpw, fun x hx => by have := hmem x hx; omega⟩
+            exact ⟨hlen, hpw, fun x hx => by have := hmem x hx; wr_omega⟩
         · rintro ⟨hlen, hpw, hmem⟩
           cases s with
           | nil => simp at hlen
@@ -110,24 +110,24 @@ private lemma mem_subsetsFrom_iff (n : ℕ) :
               intro x hx
               have hx1 := hat x hx
               have hx2 := hmem x (List.mem_cons_of_mem _ hx)
-              omega
+              wr_omega
             · right
               refine (ih (lo + 1) (r + 1) hd' (a :: t)).mpr ⟨hlen, hpw, ?_⟩
               intro x hx
               rcases List.mem_cons.mp hx with rfl | hx
-              · omega
+              · wr_omega
               · have hx1 := hat x hx
                 have hx2 := hmem x (List.mem_cons_of_mem _ hx)
-                omega
+                wr_omega
       · rw [subsetsFrom]; simp only [hlt, ↓reduceIte, List.not_mem_nil, false_iff]
         rintro ⟨hlen, _, hmem⟩
         cases s with
         | nil => simp at hlen
-        | cons a t => have := hmem a (List.mem_cons_self ..); omega
+        | cons a t => have := hmem a (List.mem_cons_self ..); wr_omega
 
 theorem mem_subsetsOfSize_iff {n r : ℕ} {s : List ℕ} :
     s ∈ subsetsOfSize n r ↔ s.length = r ∧ s.Pairwise (· < ·) ∧ ∀ x ∈ s, x < n := by
-  have h := mem_subsetsFrom_iff n n 0 r (by omega) s
+  have h := mem_subsetsFrom_iff n n 0 r (by wr_omega) s
   simpa [subsetsOfSize] using h
 
 theorem exists_mem_subsetsOfSize_toFinset_eq {n r : ℕ} {W : List ℕ}
@@ -141,8 +141,8 @@ theorem exists_mem_subsetsOfSize_toFinset_eq {n r : ℕ} {W : List ℕ}
     intro i j hi hj hij
     have hle := hs_pw_le i j hi hj hij
     have hne : s[i] ≠ s[j] := fun heq => by
-      have := (List.Nodup.getElem_inj_iff hs_nd).mp heq; omega
-    omega
+      have := (List.Nodup.getElem_inj_iff hs_nd).mp heq; wr_omega
+    wr_omega
   have hs_fin : s.toFinset = W.toFinset := by
     ext x; simp [s]
   have hs_len : s.length = r := by
@@ -221,12 +221,12 @@ private lemma filterMap_lt_eq (h u : ℕ) :
       rw [List.range_succ, List.filterMap_append, ih]
       simp only [List.filterMap_cons, List.filterMap_nil]
       by_cases hum : u < m
-      · have hsub : m + 1 - (u + 1) = (m - (u + 1)) + 1 := by omega
-        have heq_m : u + 1 + (m - (u + 1)) = m := by omega
+      · have hsub : m + 1 - (u + 1) = (m - (u + 1)) + 1 := by wr_omega
+        have heq_m : u + 1 + (m - (u + 1)) = m := by wr_omega
         simp only [hum, ↓reduceIte, hsub, List.range_succ, List.map_append, List.map_cons,
           List.map_nil, heq_m]
-      · have hsub1 : m + 1 - (u + 1) = 0 := by omega
-        have hsub2 : m - (u + 1) = 0 := by omega
+      · have hsub1 : m + 1 - (u + 1) = 0 := by wr_omega
+        have hsub2 : m - (u + 1) = 0 := by wr_omega
         simp only [hum, ↓reduceIte, hsub1, hsub2, List.range_zero, List.map_nil, List.append_nil]
   exact hgo h
 
@@ -234,7 +234,7 @@ private lemma list_range_split {h u : ℕ} (hu : u < h) :
     List.range h = List.range u ++ u :: ((List.range (h - (u + 1))).map (u + 1 + ·)) := by
   have h1 : List.range h = List.range (u + 1) ++ (List.range (h - (u + 1))).map (u + 1 + ·) := by
     have := List.range_add (n := u + 1) (m := h - (u + 1))
-    rw [show u + 1 + (h - (u + 1)) = h by omega] at this
+    rw [show u + 1 + (h - (u + 1)) = h by wr_omega] at this
     exact this
   rw [h1, List.range_succ, List.append_assoc, List.singleton_append]
 
@@ -248,37 +248,37 @@ private lemma completeGraph_edges_prefix_len (h : ℕ) :
   | zero => intro _; simp
   | succ u ih =>
     intro hu
-    rw [List.range_succ, List.flatMap_append, List.length_append, ih (by omega),
+    rw [List.range_succ, List.flatMap_append, List.length_append, ih (by wr_omega),
       List.map_append, List.sum_append]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.map_cons, List.map_nil,
       List.sum_cons, List.sum_nil, add_zero, filterMap_lt_eq, List.length_map, List.length_range]
-    omega
+    wr_omega
 
 theorem completeGraphEdgeIdx_lt {h u v : ℕ} (huv : u < v) (hvh : v < h) :
     completeGraphEdgeIdx h u v < (completeGraph h).m := by
-  have hsplit := list_range_split (h := h) (u := u) (by omega)
-  set f : ℕ → List (ℕ × ℕ) := fun a =>
+  have hsplit := list_range_split (h := h) (u := u) (by wr_omega)
+  wr_set f : ℕ → List (ℕ × ℕ) := fun a =>
     (List.range h).filterMap fun b => if a < b then some (a, b) else none
   have hlen : (completeGraph h).edges.length =
       ((List.range u).map fun i => h - 1 - i).sum + (h - (u + 1)) +
       (((List.range (h - (u + 1))).map (u + 1 + ·)).flatMap f).length := by
     change ((List.range h).flatMap f).length = _
     rw [hsplit, List.flatMap_append, List.length_append, List.flatMap_cons, List.length_append]
-    have h1 := completeGraph_edges_prefix_len h u (by omega)
+    have h1 := completeGraph_edges_prefix_len h u (by wr_omega)
     have h2 : (f u).length = h - (u + 1) := by simp [f, filterMap_lt_eq]
     change ((List.range u).flatMap f).length = _ at h1
-    omega
+    wr_omega
   change completeGraphEdgeIdx h u v < (completeGraph h).edges.length
   unfold completeGraphEdgeIdx
-  omega
+  wr_omega
 
 theorem completeGraph_edge_at_idx {h u v : ℕ} (huv : u < v) (hvh : v < h) :
     (completeGraph h).edges[completeGraphEdgeIdx h u v]'(completeGraphEdgeIdx_lt huv hvh) = (u, v) := by
-  have hsplit := list_range_split (h := h) (u := u) (by omega)
-  set f : ℕ → List (ℕ × ℕ) := fun a =>
+  have hsplit := list_range_split (h := h) (u := u) (by wr_omega)
+  wr_set f : ℕ → List (ℕ × ℕ) := fun a =>
     (List.range h).filterMap fun b => if a < b then some (a, b) else none
   have hpre_len : ((List.range u).flatMap f).length = ((List.range u).map fun i => h - 1 - i).sum :=
-    completeGraph_edges_prefix_len h u (by omega)
+    completeGraph_edges_prefix_len h u (by wr_omega)
   have hfu : f u = (List.range (h - (u + 1))).map fun d => (u, u + 1 + d) := filterMap_lt_eq h u
   have heq : (completeGraph h).edges =
       ((List.range u).flatMap f) ++ (f u ++ ((List.range (h - (u + 1))).map (u + 1 + ·)).flatMap f) := by
@@ -287,13 +287,13 @@ theorem completeGraph_edge_at_idx {h u v : ℕ} (huv : u < v) (hvh : v < h) :
     rw [List.flatMap_append, List.flatMap_cons]
   have hidx_eq : completeGraphEdgeIdx h u v = ((List.range u).flatMap f).length + (v - u - 1) := by
     rw [hpre_len]; rfl
-  have hd_lt : v - u - 1 < (f u).length := by rw [hfu, List.length_map, List.length_range]; omega
+  have hd_lt : v - u - 1 < (f u).length := by rw [hfu, List.length_map, List.length_range]; wr_omega
   have h1 : ((completeGraph h).edges.getD (completeGraphEdgeIdx h u v) (0, 0)) = (u, v) := by
-    rw [heq, hidx_eq, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left,
+    rw [heq, hidx_eq, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left,
       List.getD_append _ _ _ _ hd_lt, hfu]
-    rw [List.getD_eq_getElem _ _ (by simp; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega)]
     simp only [List.getElem_map, List.getElem_range]
-    exact Prod.ext rfl (by omega)
+    exact Prod.ext rfl (by wr_omega)
   rwa [List.getD_eq_getElem _ _ (completeGraphEdgeIdx_lt huv hvh)] at h1
 
 /-! ## Section 3: Canonical row specifications of detail at most `δ` -/
@@ -507,15 +507,15 @@ def mkRowSpec (k δ rN : ℕ) (hrN : rN ≤ k + δ) (assign : List ℕ) (es : Li
       · simp only [List.mem_singleton] at hi; subst hi
         have hlt_rk : emptyRank u < δ := by
           have hsub : (List.range (u + 1)).Sublist (List.range rN) :=
-            list_range_sublist_of_le (by omega)
+            list_range_sublist_of_le (by wr_omega)
           have hle := (hsub.filter (fun v => (labelOf v).isEmpty)).length_le
           rw [List.range_succ, List.filter_append] at hle
           simp only [List.filter_cons, hem, ↓reduceIte, List.filter_nil, List.length_append,
             List.length_cons, List.length_nil] at hle
           dsimp only [emptyRank, labelOf] at hle ⊢
-          omega
-        omega
-      · have := List.mem_range.mp (List.mem_filter.mp hi).1; omega
+          wr_omega
+        wr_omega
+      · have := List.mem_range.mp (List.mem_filter.mp hi).1; wr_omega
     constituents_kind := by
       intro c hc
       simp only [consList, List.mem_map, List.mem_range] at hc
@@ -524,13 +524,13 @@ def mkRowSpec (k δ rN : ℕ) (hrN : rN ≤ k + δ) (assign : List ℕ) (es : Li
       · right
         refine ⟨emptyRank u, ?_, rfl⟩
         have hsub : (List.range (u + 1)).Sublist (List.range rN) :=
-          list_range_sublist_of_le (by omega)
+          list_range_sublist_of_le (by wr_omega)
         have hle := (hsub.filter (fun v => (labelOf v).isEmpty)).length_le
         rw [List.range_succ, List.filter_append] at hle
         simp only [List.filter_cons, hem, ↓reduceIte, List.filter_nil, List.length_append,
           List.length_cons, List.length_nil] at hle
         dsimp only [emptyRank, labelOf] at hle ⊢
-        omega
+        wr_omega
       · left; intro i hi; exact List.mem_range.mp (List.mem_filter.mp hi).1
     constituents_disj := by
       intro u v huv x hxu hxv
@@ -542,25 +542,25 @@ def mkRowSpec (k δ rN : ℕ) (hrN : rN ≤ k + δ) (assign : List ℕ) (es : Li
       have hne : u.1 ≠ v.1 := fun h => huv (Fin.ext h)
       split_ifs at hxu hxv with hu hv
       · simp only [List.mem_singleton] at hxu hxv
-        have hreq : emptyRank u.1 = emptyRank v.1 := by omega
+        have hreq : emptyRank u.1 = emptyRank v.1 := by wr_omega
         -- Strictly monotone on empty vertices: `a < b` with `empty a` implies `emptyRank a < emptyRank b`.
         have hlt_mono : ∀ {a b : ℕ}, a < b → (labelOf a).isEmpty = true → emptyRank a < emptyRank b := by
           intro a b hab ha
           have hsub : (List.range (a + 1)).Sublist (List.range b) :=
-            list_range_sublist_of_le (by omega)
+            list_range_sublist_of_le (by wr_omega)
           have hle := (hsub.filter (fun w => (labelOf w).isEmpty)).length_le
           rw [List.range_succ, List.filter_append] at hle
           simp only [List.filter_cons, ha, ↓reduceIte, List.filter_nil, List.length_append,
             List.length_cons, List.length_nil] at hle
           dsimp only [emptyRank]
-          omega
+          wr_omega
         rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-        · have := hlt_mono hlt hu; omega
-        · have := hlt_mono hgt hv; omega
+        · have := hlt_mono hlt hu; wr_omega
+        · have := hlt_mono hgt hv; wr_omega
       · simp only [List.mem_singleton] at hxu
-        have := List.mem_range.mp (List.mem_filter.mp hxv).1; omega
+        have := List.mem_range.mp (List.mem_filter.mp hxv).1; wr_omega
       · simp only [List.mem_singleton] at hxv
-        have := List.mem_range.mp (List.mem_filter.mp hxu).1; omega
+        have := List.mem_range.mp (List.mem_filter.mp hxu).1; wr_omega
       · have h1 : assign.getD x rN = u.1 := by simpa using (List.mem_filter.mp hxu).2
         have h2 : assign.getD x rN = v.1 := by simpa using (List.mem_filter.mp hxv).2
         exact hne (h1.symm.trans h2)
@@ -591,7 +591,7 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
       rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
     have heq : Finset.univ.image names = X :=
       Finset.eq_of_subset_of_card_le
-        (fun x hx => by rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hbij i) (by omega)
+        (fun x hx => by rcases Finset.mem_image.mp hx with ⟨i, _, rfl⟩; exact hbij i) (by wr_omega)
     intro x hx; rw [← heq, Finset.mem_image] at hx; rcases hx with ⟨i, _, hi⟩; exact ⟨i, hi⟩
   have hrN_le : R.n ≤ X.card + δ := Row.card_le_of_detail_le R hdet
   let assign : List ℕ := (List.range X.card).map fun i =>
@@ -623,7 +623,7 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
     | none =>
       dsimp only
       constructor
-      · intro h; have := u.2; omega
+      · intro h; have := u.2; wr_omega
       · intro hmem
         exact absurd (decide_eq_true hmem) (List.find?_eq_none.mp hf u (List.mem_finRange u))
     | some v =>
@@ -672,7 +672,7 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
       · intro u hu
         exact ⟨u.1, List.mem_toFinset.mpr (List.mem_filter.mpr
           ⟨List.mem_range.mpr u.2, (hempty_iff u).mpr (Finset.mem_filter.mp hu).2⟩), rfl⟩
-    omega
+    wr_omega
   let es : List (ℕ × ℕ) := (allPairs R.n).filter fun e =>
     if h : e.1 < R.n ∧ e.2 < R.n then decide (R.graph.Adj ⟨e.1, h.1⟩ ⟨e.2, h.2⟩) else false
   have hes : es.Sublist (allPairs R.n) := List.filter_sublist
@@ -680,7 +680,7 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
   refine ⟨spec, ?_, ?_⟩
   · unfold allCanonicalRowSpecs
     rw [List.mem_flatMap]
-    refine ⟨⟨R.n, List.mem_range.mpr (by omega)⟩, List.mem_attach _ _, ?_⟩
+    refine ⟨⟨R.n, List.mem_range.mpr (by wr_omega)⟩, List.mem_attach _ _, ?_⟩
     rw [List.mem_flatMap]
     refine ⟨assign, hassign_mem, ?_⟩
     simp only [hdet_list, ↓reduceDIte, List.mem_map]
@@ -692,29 +692,29 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
       constructor
       · rintro ⟨hp, hdec⟩
         have hlt := mem_completeGraph_edges_iff.mp hp
-        have hcond : min u.1 v.1 < R.n ∧ max u.1 v.1 < R.n := ⟨by omega, by omega⟩
+        have hcond : min u.1 v.1 < R.n ∧ max u.1 v.1 < R.n := ⟨by wr_omega, by wr_omega⟩
         simp only [hcond.1, hcond.2, and_self, ↓reduceDIte] at hdec
         have hadj := of_decide_eq_true hdec
         by_cases huv : u.1 ≤ v.1
         · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = u := Fin.ext (min_eq_left huv)
           have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = v := Fin.ext (max_eq_right huv)
           rwa [h1, h2] at hadj
-        · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = v := Fin.ext (min_eq_right (by omega))
-          have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = u := Fin.ext (max_eq_left (by omega))
+        · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = v := Fin.ext (min_eq_right (by wr_omega))
+          have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = u := Fin.ext (max_eq_left (by wr_omega))
           rw [h1, h2] at hadj; exact hadj.symm
       · intro hadj
         have hne : u.1 ≠ v.1 := fun h => hadj.ne (Fin.ext h)
         have hp : (min u.1 v.1, max u.1 v.1) ∈ allPairs R.n :=
-          mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩
+          mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩
         refine ⟨hp, ?_⟩
-        have hcond : min u.1 v.1 < R.n ∧ max u.1 v.1 < R.n := ⟨by omega, by omega⟩
+        have hcond : min u.1 v.1 < R.n ∧ max u.1 v.1 < R.n := ⟨by wr_omega, by wr_omega⟩
         simp only [hcond.1, hcond.2, and_self, ↓reduceDIte, decide_eq_true_iff]
         by_cases huv : u.1 ≤ v.1
         · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = u := Fin.ext (min_eq_left huv)
           have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = v := Fin.ext (max_eq_right huv)
           rwa [h1, h2]
-        · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = v := Fin.ext (min_eq_right (by omega))
-          have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = u := Fin.ext (max_eq_left (by omega))
+        · have h1 : (⟨min u.1 v.1, hcond.1⟩ : Fin R.n) = v := Fin.ext (min_eq_right (by wr_omega))
+          have h2 : (⟨max u.1 v.1, hcond.2⟩ : Fin R.n) = u := Fin.ext (max_eq_left (by wr_omega))
           rw [h1, h2]; exact hadj.symm
     · intro u
       ext x
@@ -733,7 +733,7 @@ theorem exists_iso_mem_allCanonicalRowSpecs {X : Finset ℕ} {δ : ℕ}
         rw [hlu]; simp only [Finset.notMem_empty, iff_false]
         rintro ⟨i, hi, hopt⟩
         simp only [List.mem_singleton] at hi
-        have : ¬ i < X.card := by omega
+        have : ¬ i < X.card := by wr_omega
         simp [this] at hopt
       · constructor
         · rintro ⟨i, hi, hopt⟩
@@ -807,10 +807,10 @@ theorem isBranchTree_of_path_append_branch {G : Graph} (_hG : G.IsValid)
     -- Since `v ∈ P.verts` and `v ≠ P.first`, some edge of `P` in `contractOnBranches G M W` hits `v`.
     obtain ⟨idx, hidx, hveq⟩ := List.getElem_of_mem hv_mem
     have hidx_pos : 0 < idx := by
-      by_contra h0; have : idx = 0 := by omega
+      by_contra h0; have : idx = 0 := by wr_omega
       subst this
       exact hv_nefirst (by rw [Flow.path_first_eq_getElem hP.1.1, hveq])
-    have he_lt : idx - 1 < P.edges.length := by have := hP.1.2.2.1; omega
+    have he_lt : idx - 1 < P.edges.length := by have := hP.1.2.2.1; wr_omega
     obtain ⟨hm, _, hjoin⟩ := hP.1.2.2.2.2 ⟨idx - 1, he_lt⟩
     have hmG : P.edges[idx - 1]'he_lt < G.m := by simpa [contractOnBranches, redirectGraph, Graph.m] using hm
     have hedge_eq : (contractOnBranches G M W).edge ⟨P.edges[idx - 1]'he_lt, hm⟩ =
@@ -907,7 +907,7 @@ theorem isBranchTree_of_path_append_branch {G : Graph} (_hG : G.IsValid)
             exact ⟨hm, by simpa using hj⟩
           have hT_rest : IsBranchTree G ((b :: tail).dropLast.toFinset ∪ (M.branch.getD i₀ []).toFinset)
               (es' ++ te) :=
-            ih es' (List.cons_ne_nil _ _) hnd_cons.2 (by simp at hlen ⊢; omega)
+            ih es' (List.cons_ne_nil _ _) hnd_cons.2 (by simp at hlen ⊢; wr_omega)
               (fun v hv => hlt v (List.mem_cons_of_mem _ hv)) hrest_nb hrest_lst hrest_edges
           -- Edge `e` joins `a` to some vertex in `(b :: tail).dropLast.toFinset ∪ B_{i₀}`.
           obtain ⟨hm0, hjoin0⟩ := hedges ⟨0, by simp⟩

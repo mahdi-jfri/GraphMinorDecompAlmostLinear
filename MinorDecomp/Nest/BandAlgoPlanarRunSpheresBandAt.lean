@@ -381,7 +381,7 @@ public theorem lpRunSpheresBandAt_meets {w : ℕ} {p : Program} {fn bandF : ℕ}
     simp only [LpRunBandIn.n, hp0, hp1, f5, f7]
     rw [hE]
     refine ⟨hpI, ?_, ?_, f4, ?_, f6, ?_, ?_, ?_, hC2, hR2, hR17, hC3, hR18, f15, ?_, ?_, ?_, ?_,
-      ?_, ?_, ?_, ?_, ?_, by omega⟩ <;> omega
+      ?_, ?_, ?_, ?_, ?_, by wr_omega⟩ <;> wr_omega
   clear hF0 hF1 hC0 hC2 hC3 hR0 hR2 hR3 hR17 hR18 hF0' hY0 hY1 hY2 hY5 hY6 f4 f5
     f6 f7 f15 hl1 hl2 v1 v2 r1 r2 r16 r17 y0 y1 y4 y5 v35 v37 v25 v26 hCL hRL hFL hYL hEL hpI
     g0 g1 e0 e1 he0 he1

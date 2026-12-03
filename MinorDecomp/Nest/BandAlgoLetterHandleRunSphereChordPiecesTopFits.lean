@@ -37,7 +37,7 @@ public theorem lhRunChordTop_rectFits {pt : LhRunRectPtrs} {G : Graph} {rc : Let
     pt.pInX + rc.inX.length < 2 ^ w ∧ pt.pInR + rc.inR.length < 2 ^ w ∧
     pt.pInY + rc.inY.length < 2 ^ w ∧ pt.pInL + rc.inL.length < 2 ^ w := by
   obtain ⟨h1, -, h3, -, h5, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h20, h21, h22, h23⟩ := h
-  exact ⟨h1, by omega, h5, h20, h21, h22, h23⟩
+  exact ⟨h1, by wr_omega, h5, h20, h21, h22, h23⟩
 
 /-- The bounds of the restriction that the calls use. -/
 public theorem lhRunChordTop_cropFits {pt : LhRunCropPtrs} {idx : Lemma107Idx} {w : ℕ}
@@ -80,10 +80,10 @@ public theorem lhRunChordTop_banksValid {w : ℕ} (x : LhRunBuildChordPiecesInpu
   have hCL : (lhRunChordTopBanksIn x hN.hole_lt).dCr.length = 52 := rfl
   have hAL : (lhRunChordTopBanksIn x hN.hole_lt).dRfA.length = 11 := rfl
   exact
-    { hdCrL := by omega
+    { hdCrL := by wr_omega
       hdRc0L := rfl
       hdRc1L := rfl
-      hdRfAL := by omega
+      hdRfAL := by wr_omega
       hc8 := rfl
       hc12 := rfl
       hc47 := rfl
@@ -125,7 +125,7 @@ public theorem lhRunChordTop_banksValid {w : ℕ} (x : LhRunBuildChordPiecesInpu
       hxRB := c1.2.1.trans hn0
       hyRB := c1.2.2.1.trans hn0
       hy1B := c1.2.2.2.trans hn0
-      hpCrop := by omega
+      hpCrop := by wr_omega
       hpRect0 := hR0d
       hpRect1 := hR1d
       hpRefA := hAd
@@ -141,9 +141,9 @@ public theorem lhRunChordTop_banksValid {w : ℕ} (x : LhRunBuildChordPiecesInpu
       hpInY1 := hY1
       hpInL1 := hL1
       hhp := hhp
-      hpMeta0 := by omega
-      hpMeta14 := by omega
-      hw4 := by omega }
+      hpMeta0 := by wr_omega
+      hpMeta14 := by wr_omega
+      hw4 := by wr_omega }
 
 /-- The eleven boundaries and gaps at `m` fit in a word. -/
 @[expose] public def LhRunChordBanksFit (sp : LetterHandleSphereDet) (m : List ℕ) (w : ℕ) : Prop :=
@@ -176,7 +176,7 @@ public theorem lhRunChordTop_banks_fit {w : ℕ} (idx : Lemma107Idx) (st : Lette
   simp only [LhRunChordBanksFit, lhRunSphChordBanksMeta14, List.getD_cons_zero,
     List.getD_cons_succ, List.length_append, List.length_cons, List.length_nil,
     lhRunSphChordBanksOneSpace]
-  omega
+  wr_omega
 
 /-! ## 3. The facts of the copied paths -/
 
@@ -197,10 +197,10 @@ public theorem lhRunChordTop_railsValid {w : ℕ} (x : LhRunBuildChordPiecesInpu
   have r0 := hN.rails_len 0
   have r1 := hN.rails_len 1
   exact
-    { ha0 := by show 3 * x.idx.n + 4 < (lhRcD x.idx x.st 0).rails_S.length; omega
-      hb0 := by show 5 * x.idx.n - 5 < (lhRcD x.idx x.st 0).rails_S.length; omega
-      ha1 := by show 3 * x.idx.n + 4 < (lhRcD x.idx x.st 1).rails_S.length; omega
-      hb1 := by show 5 * x.idx.n - 5 < (lhRcD x.idx x.st 1).rails_S.length; omega
+    { ha0 := by show 3 * x.idx.n + 4 < (lhRcD x.idx x.st 0).rails_S.length; wr_omega
+      hb0 := by show 5 * x.idx.n - 5 < (lhRcD x.idx x.st 0).rails_S.length; wr_omega
+      ha1 := by show 3 * x.idx.n + 4 < (lhRcD x.idx x.st 1).rails_S.length; wr_omega
+      hb1 := by show 5 * x.idx.n - 5 < (lhRcD x.idx x.st 1).rails_S.length; wr_omega
       hE0 := (hN.rails_e 0).1
       hE1 := (hN.rails_e 0).2
       hE2 := (hN.rails_e 1).1
@@ -210,7 +210,7 @@ public theorem lhRunChordTop_railsValid {w : ℕ} (x : LhRunBuildChordPiecesInpu
       hpRails1 := hS1
       hpOut12 := hpO
       hpBuf := hh2
-      hw2 := by omega }
+      hw2 := by wr_omega }
 
 /-- The four paths copied to `pBuf` end at or before `pBuf` plus the words they use. -/
 public theorem lhRunChordTop_qS_in (r : LhRunSphChordCopyRailsInput) (pBuf : ℕ) :
@@ -219,13 +219,13 @@ public theorem lhRunChordTop_qS_in (r : LhRunSphChordCopyRailsInput) (pBuf : ℕ
       (pBuf + lhRunSphChordRailsUsed r) := by
   simp only [LhRunPaths4In, lhRunChordTopQS, lhRunSphChordRailsUsed, lhRunSphChordRails4,
     List.getD_cons_zero, List.getD_cons_succ]
-  omega
+  wr_omega
 
 /-- Four paths that end at or before `e < 2 ^ w` fit in a word. -/
 public theorem lhRunChordTop_paths4Fits {P0 P1 P2 P3 : Path} {q : List ℕ} {e w : ℕ}
     (h : LhRunPaths4In P0 P1 P2 P3 q e) (he : e < 2 ^ w) : LhRunPaths4Fits P0 P1 P2 P3 q w := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := h
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## 4. The pointers of the chord tables -/
 
@@ -238,13 +238,13 @@ public theorem lhRunChordTop_chordFits {w : ℕ} (c : LhRunChordOneIn) (a : ℕ)
     lhRunChordOneSide c a + 2 * c.M.F + c.pc.otn.length < 2 ^ w := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hR
   simp only [LhRunChordPtrs.Fits, lhRunChordOnePtrs, lhRunChordOneSide]
-  exact ⟨⟨by omega, by omega⟩, by omega, by omega, by omega⟩
+  exact ⟨⟨by wr_omega, by wr_omega⟩, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Each chord's block lies in the heap of the eight chords. -/
 public theorem lhRunChordTop_addr_le (d : LhRunChordEightData) (hp : ℕ) :
     ∀ k < 8, d.addr hp k + d.S k ≤ hp + d.space := by
   intro k hk
-  interval_cases k <;> simp [LhRunChordEightData.addr, LhRunChordEightData.space] <;> omega
+  interval_cases k <;> simp [LhRunChordEightData.addr, LhRunChordEightData.space] <;> wr_omega
 
 /-- The bounds of chord `k` of the eight chords built from `h3`, with its piece named by `pc`. -/
 theorem lhRunChordTop_chordK {w : ℕ} (d : LhRunChordEightData) (h3 : ℕ)
@@ -256,7 +256,7 @@ theorem lhRunChordTop_chordK {w : ℕ} (d : LhRunChordEightData) (h3 : ℕ)
     d.side h3 k + 2 * (d.chord k).M.F + (d.pcs.getD k d.sp.W1).otn.length < 2 ^ w := by
   rw [← (hOk k hk).2]
   exact lhRunChordTop_chordFits (d.chord k) (d.addr h3 k) (hR k hk)
-    (by have := lhRunChordTop_addr_le d h3 k hk; unfold LhRunChordEightData.S at this; omega)
+    (by have := lhRunChordTop_addr_le d h3 k hk; unfold LhRunChordEightData.S at this; wr_omega)
 
 /-- **The pointers of the chord tables of the run fit in a word**, when the boundaries at `m` fit,
 the first 145 words from `hp` fit, the chords from `h3` fit and the flat list at `h4` fits. -/
@@ -268,12 +268,12 @@ public theorem lhRunChordTop_po_fits {w : ℕ} (d : LhRunChordEightData) (m : Li
   have c := lhRunChordTop_chordK d h3 hOk hR h3e
   unfold LhRunChordBuildPtrs.Fits
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10⟩ := hB
-  refine ⟨by show hp + 48 < 2 ^ w; omega, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10,
+  refine ⟨by show hp + 48 < 2 ^ w; wr_omega, b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10,
     (c 0 (by decide)).1, (c 1 (by decide)).1, (c 2 (by decide)).1, (c 3 (by decide)).1,
     (c 4 (by decide)).1, (c 5 (by decide)).1, (c 6 (by decide)).1, (c 7 (by decide)).1,
-    by show hp + 48 + 8 < 2 ^ w; omega, by show hp + 80 + 16 < 2 ^ w; omega,
-    by show hp + 96 + 25 < 2 ^ w; omega, h4e, by show hp + 56 + 8 < 2 ^ w; omega, rfl,
-    ?_, by show hp + 64 + 8 < 2 ^ w; omega, rfl, ?_, by show hp + 72 + 8 < 2 ^ w; omega, rfl,
+    by show hp + 48 + 8 < 2 ^ w; wr_omega, by show hp + 80 + 16 < 2 ^ w; wr_omega,
+    by show hp + 96 + 25 < 2 ^ w; wr_omega, h4e, by show hp + 56 + 8 < 2 ^ w; wr_omega, rfl,
+    ?_, by show hp + 64 + 8 < 2 ^ w; wr_omega, rfl, ?_, by show hp + 72 + 8 < 2 ^ w; wr_omega, rfl,
     ?_⟩
   · intro i hi
     interval_cases i

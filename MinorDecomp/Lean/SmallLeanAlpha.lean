@@ -133,16 +133,16 @@ theorem slInter_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_step
   sep_for fun v => ⟨[bm, n, x, y, ((Finset.range v).filter fun u => u ∈ D.bag x ∧
       u ∈ D.bag y).card, v], v ≤ n, 30 * (n - v) + 5, [Assn.list bm (D.slBM n)]⟩
-  · have hl1 : x * n + v < (D.slBM n).length := by rw [length_slBM]; nlinarith
-    have hl2 : y * n + v < (D.slBM n).length := by rw [length_slBM]; nlinarith
+  · have hl1 : x * n + v < (D.slBM n).length := by rw [length_slBM]; wr_nlinarith
+    have hl2 : y * n + v < (D.slBM n).length := by rw [length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n hx hhi hl1
     have e2 := D.getElem_slBM n hy hhi hl2
     have hcv : ((Finset.range v).filter fun u => u ∈ D.bag x ∧ u ∈ D.bag y).card ≤ v := by
       simpa using Finset.card_filter_le (Finset.range v) _
     have hnw : n < 2 ^ w := by
       rcases Nat.eq_zero_or_pos D.k with h0 | h0
-      · omega
-      · nlinarith
+      · wr_omega
+      · wr_nlinarith
     rw [card_filter_range_succ]
     sep_step
     · rw [e1] at hcond
@@ -226,8 +226,8 @@ theorem slAlphaP_meets {w : ℕ} {p : Program} {f it : ℕ} (hp : p.procs[f]? = 
   sep_enter ⟨D, n, kk, t₁, t₂⟩ with hT ht₁ ht₂ hw
   have hKn := hw.mul_n
   have hKK := hw.mul_K
-  have hK0 : 0 < D.k := by omega
-  have hl0 : t₁ * D.k + t₂ < D.slDM.length := by rw [length_slDM]; nlinarith
+  have hK0 : 0 < D.k := by wr_omega
+  have hl0 : t₁ * D.k + t₂ < D.slDM.length := by rw [length_slDM]; wr_nlinarith
   have e0 := D.getElem_slDM ht₁ ht₂ hl0
   sep_step
   rw [e0] at hdd
@@ -245,20 +245,20 @@ theorem slAlphaP_meets {w : ℕ} {p : Program} {f it : ℕ} (hp : p.procs[f]? = 
       [Assn.list bm (D.slBM n), Assn.list dm D.slDM]⟩) with c
     · have hm1 : mnr (D.slAlArg n kk t₁ t₂ x) (mnr2 (D.slAlArg n kk t₁ t₂) kk D.k x) y ≤ kk :=
         le_trans (mnr_le_c _ _ _) hmc
-      have hl1 : x * D.k + y < D.slDM.length := by rw [length_slDM]; nlinarith
-      have hl2 : t₁ * D.k + x < D.slDM.length := by rw [length_slDM]; nlinarith
-      have hl3 : y * D.k + t₂ < D.slDM.length := by rw [length_slDM]; nlinarith
-      have hx' : x < D.k := by omega
-      have hy' : y < D.k := by omega
+      have hl1 : x * D.k + y < D.slDM.length := by rw [length_slDM]; wr_nlinarith
+      have hl2 : t₁ * D.k + x < D.slDM.length := by rw [length_slDM]; wr_nlinarith
+      have hl3 : y * D.k + t₂ < D.slDM.length := by rw [length_slDM]; wr_nlinarith
+      have hx' : x < D.k := by wr_omega
+      have hy' : y < D.k := by wr_omega
       have e1 := D.getElem_slDM hx' hy' hl1
       have e2 := D.getElem_slDM ht₁ hx' hl2
       have e3 := D.getElem_slDM hy' ht₂ hl3
       have d2 := D.tdist_lt hT t₁ x hK0
       have d3 := D.tdist_lt hT y t₂ hK0
-      have hsum : D.slDM[t₁ * D.k + x] + 1 < 2 ^ w := by rw [e2]; omega
+      have hsum : D.slDM[t₁ * D.k + x] + 1 < 2 ^ w := by rw [e2]; wr_omega
       have hsum2 : D.slDM[t₁ * D.k + x] + 1 + D.slDM[y * D.k + t₂] < 2 ^ w := by
-        have : D.k + D.k < 2 ^ w := by nlinarith
-        rw [e2, e3]; omega
+        have : D.k + D.k < 2 ^ w := by wr_nlinarith
+        rw [e2, e3]; wr_omega
       sep_step
       · rw [e1] at hcond
         sep_step
@@ -279,6 +279,6 @@ theorem slAlphaP_meets {w : ℕ} {p : Program} {f it : ℕ} (hp : p.procs[f]? = 
         rw [mnr_slAlArg_neg hmc (fun h => hcond h.1)]
         sep_run
   · sep_run
-  · unfold slAlphaCost; simp only [Nat.sub_zero]; push_cast; ring_nf; omega
+  · unfold slAlphaCost; simp only [Nat.sub_zero]; push_cast; ring_nf; wr_omega
 
 end MinorDecomp

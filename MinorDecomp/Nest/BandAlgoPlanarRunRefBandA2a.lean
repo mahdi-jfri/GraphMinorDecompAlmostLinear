@@ -101,7 +101,7 @@ private lemma refBandA2a_skel_eqs {cr : PlanarCropDet} {rc2 : PlanarRectDet}
   have hHoleLt := hF.hHoleLt; have hFlatLt := hF.hFlatLt; have hB_F := hF.hB_F
   rw [← hrb] at hSlice1 hSlice2 hOmLenEq hHoleLt hFlatLt hB_F
   dsimp only
-  set x := lpRunRefBandSkelInputAt cr rc2 rb
+  wr_set x := lpRunRefBandSkelInputAt cr rc2 rb
   have hx_sh : x.shift = rb.shift := hsh.symm
   have hx_rot : x.rotΩ = cr.Ω_g.rotate rb.shift := by
     dsimp only [LpRunRefBandSkelInput.rotΩ]; rw [hx_sh]; rfl
@@ -146,7 +146,7 @@ private lemma refBandA2a_bounds {c : LpRunRefBandCoreIn} {w : ℕ}
   have hCnrLt := hV.hF.hCornersLt
   have hSp := hV.hSpaceW
   dsimp only [lpRunRefBandSpaceAt, lpRunRefBandSpaceA] at hSp
-  set x := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
+  wr_set x := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
   have hsA : bandRefineMapSpace ⟨c.G, c.cr.M_out, c.cr.outerCells⟩ =
       4 * c.cr.M_out.F + 66 * c.cr.outerCells.length + c.G.n + c.G.m + 11 := rfl
   have hsR : bandRefineMapSpace ⟨c.G, c.rc2.M_rect, c.rc2.rectCells⟩ =
@@ -154,12 +154,12 @@ private lemma refBandA2a_bounds {c : LpRunRefBandCoreIn} {w : ℕ}
   have hsS : lpRunRefBandSkelSpace x =
       x.inG1.length + x.inG2.length + (1 + 4 * x.BF) + x.Ω.length +
       59 + x.flatL.length + 4 * x.BF := rfl
-  refine ⟨fun v hv => by have := hCnrLt v hv; omega,
-    fun u hu => by have := hFlatLt u hu; omega,
-    by omega, by omega, by omega,
+  refine ⟨fun v hv => by have := hCnrLt v hv; wr_omega,
+    fun u hu => by have := hFlatLt u hu; wr_omega,
+    by wr_omega, by wr_omega, by wr_omega,
     by have : x.inX.length = c.rc2.inX.length := rfl
        have : x.inY.length = c.rc2.inY.length := rfl
-       rw [hG1, hG2] at hOmEq; omega, by omega, by omega⟩
+       rw [hG1, hG2] at hOmEq; wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Verification of `lpRunRefBandA2a`. -/
 public theorem lpRunRefBandA2a_meets {w : ℕ} {p : Program} {fn callSkelP : ℕ}
@@ -196,7 +196,7 @@ public theorem lpRunRefBandA2a_meets {w : ℕ} {p : Program} {fn callSkelP : ℕ
   obtain ⟨hx_sh, hx_G1, hx_G2, hx_B, hx_BF, hx_x1f, hHoleLt, hSl1, hSl2, hOmEq, _, _⟩ := hEq
   obtain ⟨hCnrW, hFlatW, hhpAW, hpSMW, hSkelSpW, h2Om, hBFw, h49w⟩ := hBd
   clear hV
-  set annD := lpRunRefBandAnnDesc c poA
+  wr_set annD := lpRunRefBandAnnDesc c poA
   have haL : annD.length = 11 := rfl
   have ha2 : annD.getD 2 0 = poA.pT0 := rfl
   have ha3 : annD.getD 3 0 = poA.pT1 := rfl
@@ -220,6 +220,6 @@ public theorem lpRunRefBandA2a_meets {w : ℕ} {p : Program} {fn callSkelP : ℕ
   dsimp only [Spec.withCost, lpRunRefBandA2aSpec, List.foldr, lpRunRefBandRectSides,
     lpRunRefBandSkelMeta, lpRunRefBandSkelInputAt, annD]
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

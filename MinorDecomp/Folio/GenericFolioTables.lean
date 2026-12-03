@@ -80,9 +80,9 @@ private lemma free_split_rowGenScratch (k δ scratch : ℕ) :
       Assn.free p2 (K * K) * Assn.free p3 (K * K) *
       Assn.free p4 (K * K) * Assn.free p5 2 := by
   dsimp only [gfRowGenScratch]
-  set K := k + δ
+  wr_set K := k + δ
   have hsum : k + (2 * K + 2) + K * K + K * K + K * K + 2 =
-      k + ((2 * K + 2) + (K * K + (K * K + (K * K + 2)))) := by omega
+      k + ((2 * K + 2) + (K * K + (K * K + (K * K + 2)))) := by wr_omega
   rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add]
   change Assn.free scratch k * (Assn.free (scratch + k) (2 * K + 2) *
     (Assn.free (scratch + k + (2 * K + 2)) (K * K) *
@@ -103,9 +103,9 @@ private lemma repack_rowGenScratch (k δ scratch : ℕ) :
     Assn.block p4 (K * K) * Assn.block p5 2 =
       Assn.block scratch (gfRowGenScratch k δ) := by
   dsimp only [gfRowGenScratch]
-  set K := k + δ
+  wr_set K := k + δ
   rw [show k + (2 * K + 2) + K * K + K * K + K * K + 2 =
-    k + ((2 * K + 2) + (K * K + (K * K + (K * K + 2)))) by omega]
+    k + ((2 * K + 2) + (K * K + (K * K + (K * K + 2)))) by wr_omega]
   repeat rw [Assn.block_add]
   simp only [Nat.add_assoc]; ac_rfl
 
@@ -116,16 +116,16 @@ theorem gfGenRowTable_meets {w : ℕ} {prog : Program} {f rowRNP : ℕ}
       gfGenRowTableRNCost x.1 x.2.1)) :
     Meets w prog f ((gfGenRowTableSpec w).withCost fun x _ => gfGenRowTableCost x.1 x.2) := by
   sep_enter ⟨k, δ⟩ with htblW hscrW homW hnrW hKW
-  set K := k + δ
-  set rTbl := rowTable k δ
-  have h1w : 1 < 2 ^ w := by omega
-  have h2w : 2 < 2 ^ w := by omega
-  have hK2_w : (k + δ) * (k + δ) < 2 ^ w := by dsimp only [K] at hKW; omega
-  have hp1_w : scratch + k < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only at hscrW; omega
-  have hp2_w : scratch + k + (2 * K + 2) < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; omega
-  have hp3_w : scratch + k + (2 * K + 2) + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; omega
-  have hp4_w : scratch + k + (2 * K + 2) + K * K + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; omega
-  have hp5_w : scratch + k + (2 * K + 2) + K * K + K * K + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; omega
+  wr_set K := k + δ
+  wr_set rTbl := rowTable k δ
+  have h1w : 1 < 2 ^ w := by wr_omega
+  have h2w : 2 < 2 ^ w := by wr_omega
+  have hK2_w : (k + δ) * (k + δ) < 2 ^ w := by dsimp only [K] at hKW; wr_omega
+  have hp1_w : scratch + k < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only at hscrW; wr_omega
+  have hp2_w : scratch + k + (2 * K + 2) < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; wr_omega
+  have hp3_w : scratch + k + (2 * K + 2) + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; wr_omega
+  have hp4_w : scratch + k + (2 * K + 2) + K * K + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; wr_omega
+  have hp5_w : scratch + k + (2 * K + 2) + K * K + K * K + K * K < 2 ^ w := by unfold gfRowGenScratch at hscrW; dsimp only [K] at hscrW ⊢; wr_omega
   sep_apply free_split_rowGenScratch k δ scratch
   sep_step -- K := k + δ
   sep_step -- assign
@@ -138,16 +138,16 @@ theorem gfGenRowTable_meets {w : ℕ} {prog : Program} {f rowRNP : ℕ}
   subst eBits
   sep_step -- tmpMeta
   subst tmpMeta
-  set assignA := scratch
-  set cbA := assignA + k
-  set pUA := cbA + (2 * K + 2)
-  set pVA := pUA + K * K
-  set ebA := pVA + K * K
-  set tmA := ebA + K * K
+  wr_set assignA := scratch
+  wr_set cbA := assignA + k
+  wr_set pUA := cbA + (2 * K + 2)
+  wr_set pVA := pUA + K * K
+  wr_set ebA := pVA + K * K
+  wr_set tmA := ebA + K * K
   have htmW : tmA + 2 < 2 ^ w := by
     unfold gfRowGenScratch at hscrW
     dsimp only [K, assignA, cbA, pUA, pVA, ebA, tmA] at hscrW ⊢
-    omega
+    wr_omega
   refine se_unpack_block (pre := [Assn.free tbl rTbl.length, Assn.free assignA k,
       Assn.free cbA (2 * K + 2), Assn.free pUA (K * K), Assn.free pVA (K * K),
       Assn.free ebA (K * K), Assn.free tmA 2]) (post := []) fun om0 hom0 => ?_
@@ -196,7 +196,7 @@ theorem gfGenRowTable_meets {w : ℕ} {prog : Program} {f rowRNP : ℕ}
   sep_apply (repack_rowGenScratch k δ scratch)
   sep_step -- return 0
   unfold gfGenRowTableCost gfGenRowTableRNCost; dsimp only [K]; simp only [Nat.sub_zero]
-  push_cast; ring_nf; linarith
+  push_cast; ring_nf; wr_linarith
 
 /-! ## Section 5: Deterministic module `gfTablesMod` and primitive-recursive bounds -/
 

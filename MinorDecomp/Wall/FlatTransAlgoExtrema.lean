@@ -68,7 +68,7 @@ theorem flatRecordAttachment_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((flatRecordAttachmentSpec w).withCost fun _ _ => 80) := by
   sep_enter ⟨low, high, lowSite, highSite, comp, col, v⟩ with
     hc hh hlv hhv hw
-  have hhc : comp < high.length := by omega
+  have hhc : comp < high.length := by wr_omega
   have hlow := List.getD_eq_getElem low 0 hc
   have hhigh := List.getD_eq_getElem high 0 hhc
   dsimp only [Spec.withCost, flatRecordAttachmentSpec, flatAttachmentExtrema]

@@ -275,7 +275,7 @@ theorem level_trace (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) :
       ∀ c ∈ Γ, ∃ q, X.toChordRing.GoodFlag q c := by
   obtain ⟨hA1, hA2, -, -, -, hB1, hB2, -, -, -⟩ := su.level_rails i hi
   have hAB : letterRailA hn i < letterRailB hn i := by
-    rw [Fin.lt_def]; simp only [letterRailA, letterRailB]; have := i.2; omega
+    rw [Fin.lt_def]; simp only [letterRailA, letterRailB]; have := i.2; wr_omega
   have hXA := su.mem_Xb_of_inX (su.cX_inX ⟨hA1, hA2⟩)
   have hXB := su.mem_Xb_of_inX (su.cX_inX ⟨hB1, hB2⟩)
   have hYA := su.mem_Yb_of_inY (su.cY_inY ⟨hA1, hA2⟩)

@@ -27,8 +27,8 @@ private lemma affList_range {xs : List ℕ} {n : ℕ} (h : xs.length = n) :
   rw [List.getElem_range, ← List.getD_eq_getElem _ 0 h1]
   rw [length_affList] at h1
   rw [getD_affList_hit (i := i) Nat.one_pos (by rw [List.length_range] at h2; exact h2)
-    (by omega) h1]
-  omega
+    (by wr_omega) h1]
+  wr_omega
 
 wram_def tdsStore (hasEP starP affP : ℕ) (descP, eP, hasP, wP, arP, n, m, nn, len) {
   x := hasEP(eP, m, n, hasP)
@@ -98,7 +98,7 @@ theorem tdsStore_meets {w : ℕ} {p : Program} {f hasEP starP affP : ℕ}
       1640 * (x.G.n + x.G.m) + 25 * x.ar.length + 800) := by
   sep_enter ⟨G, L, capN, capTE, capA, capV, capE, capI, capVG, buf, hs, ar⟩ with hGv hGs hN1
     hcN hcTE hcA hcV hcE hcI hcVG hsv hA hbuf hhs heP hhasP hwP hw hw2 harP
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (G, hs)
   sep_step from (StarIn.mk G L capN capTE capA capV capE capI capVG buf)
   simp only [StarIn.S0] at *

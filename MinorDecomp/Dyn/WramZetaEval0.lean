@@ -69,8 +69,8 @@ lemma encodeClAdj_eq_edgeRel {M : ℕ} {H : FinGraph} (hcard : H.verts.card ≤ 
     exact ⟨hi, hj, hne, hadj.2.2.2⟩
   · rintro ⟨hi, hj, hne, he⟩
     have hlen : (H.verts.sort (· ≤ ·)).length = H.verts.card := Finset.length_sort _
-    have hi' : i < (H.verts.sort (· ≤ ·)).length := by omega
-    have hj' : j < (H.verts.sort (· ≤ ·)).length := by omega
+    have hi' : i < (H.verts.sort (· ≤ ·)).length := by wr_omega
+    have hj' : j < (H.verts.sort (· ≤ ·)).length := by wr_omega
     have hu : (H.verts.sort (· ≤ ·)).getD i 0 ∈ H.verts := by
       rw [List.getD_eq_getElem _ _ hi']
       exact (Finset.mem_sort _).mp (List.getElem_mem hi')
@@ -101,10 +101,10 @@ lemma subIndicator_forb_ok {W : ℕ} {B X : Finset ℕ} (hBW : B.card ≤ W + 1)
     ∀ i < B.card, (subIndicator W B X).getD i 0 =
       if (B.sort (· ≤ ·)).getD i 0 ∈ X then 1 else 0 := by
   refine ⟨by rw [subIndicator_length]; exact hBW, fun i hi => ?_⟩
-  have hiW : i < W + 1 := by omega
+  have hiW : i < W + 1 := by wr_omega
   have hlen : (B.sort (· ≤ ·)).length = B.card := Finset.length_sort _
   rw [List.getD_eq_getElem _ _ (by rw [subIndicator_length]; exact hiW),
-      subIndicator_getElem W B X hiW, List.getD_eq_getElem _ _ (by omega)]
+      subIndicator_getElem W B X hiW, List.getD_eq_getElem _ _ (by wr_omega)]
   simp only [encodeBnd, Finset.mem_filter, Finset.mem_univ, true_and, hlen, hi, exists_true_left]
 
 lemma edgeRel_src_ok (Vsrc : Finset ℕ) (Esrc : Finset (Sym2 ℕ)) :
@@ -129,13 +129,13 @@ lemma addAdjMatRel_edgeRel_eq {Vsrc Vdst Forb : Finset ℕ} {Esrc E0 : Finset (S
     rw [← Bool.decide_or, decide_eq_decide]
     have hvd_len : (Vdst.sort (· ≤ ·)).length = Vdst.card := Finset.length_sort _
     have hvi : (Vdst.sort (· ≤ ·)).getD i 0 ∈ Vdst := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact (Finset.mem_sort _).mp (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact (Finset.mem_sort _).mp (List.getElem_mem (by wr_omega))
     have hvj : (Vdst.sort (· ≤ ·)).getD j 0 ∈ Vdst := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact (Finset.mem_sort _).mp (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact (Finset.mem_sort _).mp (List.getElem_mem (by wr_omega))
     have hne_iff : i ≠ j ↔ (Vdst.sort (· ≤ ·)).getD i 0 ≠ (Vdst.sort (· ≤ ·)).getD j 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       exact not_congr (List.Nodup.getElem_inj_iff (Finset.sort_nodup _ _)).symm
     cases useForb
     · simp only [Bool.false_eq_true, ↓reduceIte, true_or, and_true, Finset.mem_union,
@@ -259,14 +259,14 @@ lemma split_eval_scr (pScr tw W : ℕ) :
   dsimp only
   unfold zetaEvalScrWords
   have h1 : (W + 1) * (W + 1) + 3 * (W + 1) + bkEvalScrWords tw W =
-      (((W + 1) * (W + 1) + (W + 1)) + (W + 1) + (W + 1)) + bkEvalScrWords tw W := by omega
+      (((W + 1) * (W + 1) + (W + 1)) + (W + 1) + (W + 1)) + bkEvalScrWords tw W := by wr_omega
   rw [h1, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
   simp only [← Nat.add_assoc]
 
 lemma split_block_sq (p k w1 : ℕ) (h : k ≤ w1) :
     Assn.block p (w1 * w1) = Assn.block p (k * k) * Assn.block (p + k * k) (w1 * w1 - k * k) := by
   have hle : k * k ≤ w1 * w1 := Nat.mul_le_mul h h
-  conv_lhs => rw [show w1 * w1 = k * k + (w1 * w1 - k * k) by omega, Assn.block_add]
+  conv_lhs => rw [show w1 * w1 = k * k + (w1 * w1 - k * k) by wr_omega, Assn.block_add]
 
 lemma unpack_eval_scr (pScr tw W k : ℕ) (hk : k ≤ W + 1) :
     let w1 := W + 1
@@ -300,7 +300,7 @@ lemma repack_eval_scr (pScr tw W k : ℕ) (hk : k ≤ W + 1)
   exact mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' h1 le_rfl) h2) h3) h4) le_rfl
 
 lemma bkEvalScrWords_pos (tw W : ℕ) : 0 < bkEvalScrWords tw W := by
-  unfold bkEvalScrWords bkStateWords; omega
+  unfold bkEvalScrWords bkStateWords; wr_omega
 
 lemma bkEvalCost_mono {tw W b1 b2 l1 l1' l2 l2' : ℕ}
     (hb : b1 ≤ b2) (h1 : l1 ≤ l1') (h2 : l2 ≤ l2') :
@@ -348,8 +348,8 @@ lemma copySubAdjMatRel_succ (Rsrc R0 : ℕ → ℕ → Bool) (forbList : List �
   unfold copySubAdjRowRel copySubAdjMatRel
   by_cases hir : i = r
   · subst hir
-    simp only [true_and, Nat.lt_irrefl, false_and, ↓reduceIte, show i < i + 1 by omega]
-  · have hlt_iff : i < r + 1 ↔ i < r := by omega
+    simp only [true_and, Nat.lt_irrefl, false_and, ↓reduceIte, show i < i + 1 by wr_omega]
+  · have hlt_iff : i < r + 1 ↔ i < r := by wr_omega
     simp [hir, hlt_iff]
 
 lemma copySubAdjMatRel_edgeRel_eq {V Forb : Finset ℕ} {E : Finset (Sym2 ℕ)}
@@ -364,7 +364,7 @@ lemma copySubAdjMatRel_edgeRel_eq {V Forb : Finset ℕ} {E : Finset (Sym2 ℕ)}
   unfold copySubAdjMatRel edgeRel
   have hvd_len : (V.sort (· ≤ ·)).length = V.card := Finset.length_sort _
   have hne_iff : i ≠ j ↔ (V.sort (· ≤ ·)).getD i 0 ≠ (V.sort (· ≤ ·)).getD j 0 := by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     exact not_congr (List.Nodup.getElem_inj_iff (Finset.sort_nodup _ _)).symm
   cases useForb
   · simp only [Bool.false_eq_true, ↓reduceIte, hi, hj, true_and, true_or, and_true,
@@ -375,8 +375,8 @@ lemma copySubAdjMatRel_edgeRel_eq {V Forb : Finset ℕ} {E : Finset (Sym2 ℕ)}
   · obtain ⟨_, hfi⟩ := hforb rfl
     simp only [↓reduceIte, Bool.true_eq_false, false_or, hi, hj, true_and,
       Finset.mem_sdiff, mem_pairFinset_iff, hfi i hi, hfi j hj]
-    set ui := (V.sort (· ≤ ·)).getD i 0
-    set vj := (V.sort (· ≤ ·)).getD j 0
+    wr_set ui := (V.sort (· ≤ ·)).getD i 0
+    wr_set vj := (V.sort (· ≤ ·)).getD j 0
     by_cases hne : i ≠ j
     · by_cases he : s(ui, vj) ∈ E
       · by_cases hfi' : ui ∈ Forb <;> by_cases hfj' : vj ∈ Forb <;>
@@ -450,15 +450,15 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
     Meets ws prog f ((zetaCopySubAdjRowSpec ws).withCost fun d _ => d.k * 120 + 80) := by
   sep_enter d with hkM hrk hforb hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hk2_le : d.k * d.k ≤ d.Msrc * d.Msrc := Nat.mul_le_mul hkM hkM
   have hM_le_M2 : d.Msrc ≤ d.Msrc * d.Msrc := Nat.le_mul_self d.Msrc
   have hpSrc_end : pAdjSrc + d.Msrc * d.Msrc ≤ 2 ^ ws := by
-    have hpos : 0 < d.Msrc * d.Msrc := Nat.mul_pos (by omega) (by omega)
+    have hpos : 0 < d.Msrc * d.Msrc := Nat.mul_pos (by wr_omega) (by wr_omega)
     have h := hwords (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact hpos))
     rwa [encodeBoolMat_length] at h
   have hpDst_end : pAdjDst + d.k * d.k ≤ 2 ^ ws := by
-    have hpos : 0 < d.k * d.k := Nat.mul_pos (by omega) (by omega)
+    have hpos : 0 < d.k * d.k := Nat.mul_pos (by wr_omega) (by wr_omega)
     have h := hwords_2 (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact hpos))
     rwa [encodeBoolMat_length] at h
   have hfr_le : (if d.useForb then d.forbList.getD d.r 0 else 0) ≤ 1 := by
@@ -473,7 +473,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
   sep_step from (d.forbList, d.useForb, d.r) -- readForbP
   subst hfr
   sep_step -- c := 0
-  set frV := if d.useForb then d.forbList.getD d.r 0 else 0
+  wr_set frV := if d.useForb then d.forbList.getD d.r 0 else 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ =>
     (⟨[pAdjSrc, d.Msrc, d.k, pAdjDst, pForb, if d.useForb then 1 else 0, d.r,
         frV, st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2],
@@ -485,25 +485,25 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
     (fun st => d.k - st.1)
     from (0, 0, 0, 0, 0) with st
   · rcases st with ⟨c, s0, e0, fc0, p0⟩; dsimp only at hinv hcond ⊢
-    have hc_lt : c < d.k := by omega
+    have hc_lt : c < d.k := by wr_omega
     have hc_forb : d.useForb = true → c < d.forbList.length := fun h => lt_of_lt_of_le hc_lt (hforb h).1
     have hdst_len : (encodeBoolMat d.k (copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r c)).length = d.k * d.k :=
       encodeBoolMat_length _ _
     have hstep_split : ((d.k : ℤ) - (c : ℤ)) * 120 = ((d.k : ℤ) - ((c + 1 : ℕ) : ℤ)) * 120 + 120 := by
       push_cast; ring
     have hrM_lt : d.r * d.Msrc + c < d.Msrc * d.Msrc := by
-      have : (d.r + 1) * d.Msrc ≤ d.Msrc * d.Msrc := Nat.mul_le_mul_right d.Msrc (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (d.r + 1) * d.Msrc ≤ d.Msrc * d.Msrc := Nat.mul_le_mul_right d.Msrc (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hrk_lt : d.r * d.k + c < d.k * d.k := by
-      have : (d.r + 1) * d.k ≤ d.k * d.k := Nat.mul_le_mul_right d.k (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (d.r + 1) * d.k ≤ d.k * d.k := Nat.mul_le_mul_right d.k (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     sep_step -- if c == r
     · have hrel_unch : copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r c =
           copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r (c + 1) := by
         funext i j; unfold copySubAdjRowRel
         by_cases hj : j = c
         · subst hj; simp [hcond_1]
-        · have : j < c + 1 ↔ j < c := by omega
+        · have : j < c + 1 ↔ j < c := by wr_omega
           simp [this]
       sep_step -- _skip := 0
       sep_apply (show Assn.list pAdjDst (encodeBoolMat d.k (copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r c)) =
@@ -512,7 +512,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
       sep_step -- c := c + 1
     · have hcr_ne : c ≠ d.r := hcond_1
       have hsrc_get : (encodeBoolMat d.Msrc d.Rsrc)[d.r * d.Msrc + c]'(by rw [encodeBoolMat_length]; exact hrM_lt) =
-          if d.Rsrc d.r c then 1 else 0 := encodeBoolMat_getElem (by omega) (by omega) d.Rsrc
+          if d.Rsrc d.r c then 1 else 0 := encodeBoolMat_getElem (by wr_omega) (by wr_omega) d.Rsrc
       sep_step -- seq
       sep_step -- e := mem[pAdjSrc + r * Msrc + c]
       rw [hsrc_get] at he; subst he
@@ -527,7 +527,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
         subst hfc
         have hprod_ws : frV * (if d.useForb then d.forbList.getD c 0 else 0) < 2 ^ ws := by
           have : frV * (if d.useForb then d.forbList.getD c 0 else 0) ≤ 1 := Nat.mul_le_mul hfr_le hfc_le
-          omega
+          wr_omega
         sep_step -- seq
         sep_step -- prod := fr * fc
         subst hprod
@@ -535,7 +535,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
         · have hok : d.useForb = false ∨ ¬ (d.forbList.getD d.r 0 = 1 ∧ d.forbList.getD c 0 = 1) := by
             cases hu : d.useForb
             · exact Or.inl rfl
-            · right; rintro ⟨h1, h2⟩; dsimp only [frV] at hcond_3; simp only [hu, ↓reduceIte, h1, h2] at hcond_3; omega
+            · right; rintro ⟨h1, h2⟩; dsimp only [frV] at hcond_3; simp only [hu, ↓reduceIte, h1, h2] at hcond_3; wr_omega
           have hset : (encodeBoolMat d.k (copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r c)).set (d.r * d.k + c) 1 =
               encodeBoolMat d.k (copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r (c + 1)) := by
             have h1 := encodeBoolMat_set hrk hc_lt (copySubAdjRowRel d.Rsrc d.R0 d.forbList d.useForb d.r c) true
@@ -548,7 +548,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
               · by_cases hi : i = d.r
                 · subst hi
                   have hne_jc : j ≠ c := fun h => hij ⟨rfl, h⟩
-                  have hlt_iff : j < c + 1 ↔ j < c := by omega
+                  have hlt_iff : j < c + 1 ↔ j < c := by wr_omega
                   simp [hne_jc, hlt_iff]
                 · simp [hi])
           sep_step -- mem[pAdjDst + r * k + c] := 1
@@ -564,7 +564,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
               have h2 : d.forbList.getD c 0 ≤ 1 := (hforb hu).2 c hc_lt
               have hne1 : d.forbList.getD d.r 0 ≠ 0 := fun h => hcond_3 (by rw [h]; simp)
               have hne2 : d.forbList.getD c 0 ≠ 0 := fun h => hcond_3 (by rw [h]; simp)
-              have h11 : d.forbList.getD d.r 0 = 1 ∧ d.forbList.getD c 0 = 1 := by omega
+              have h11 : d.forbList.getD d.r 0 = 1 ∧ d.forbList.getD c 0 = 1 := by wr_omega
               rintro (h | h)
               · cases h
               · exact h h11
@@ -577,7 +577,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
             · by_cases hi : i = d.r
               · subst hi
                 have hne_jc : j ≠ c := fun h => hij ⟨rfl, h⟩
-                have hlt_iff : j < c + 1 ↔ j < c := by omega
+                have hlt_iff : j < c + 1 ↔ j < c := by wr_omega
                 simp [hlt_iff]
               · simp [hi]
           sep_step -- skip
@@ -594,7 +594,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
           · by_cases hi : i = d.r
             · subst hi
               have hne_jc : j ≠ c := fun h => hij ⟨rfl, h⟩
-              have hlt_iff : j < c + 1 ↔ j < c := by omega
+              have hlt_iff : j < c + 1 ↔ j < c := by wr_omega
               simp [hlt_iff]
             · simp [hi]
         sep_step -- skip
@@ -603,7 +603,7 @@ theorem zetaCopySubAdjRow_meets {ws : ℕ} {prog : Program} {f readForbP : ℕ}
           congrArg _ (congrArg _ hrel_unch))
         sep_step -- c := c + 1
   · rcases st with ⟨c, s0, e0, fc0, p0⟩; dsimp only at hinv hcond ⊢
-    have hc_eq : c = d.k := by omega
+    have hc_eq : c = d.k := by wr_omega
     subst hc_eq
     sep_step -- return 0
 
@@ -638,12 +638,12 @@ theorem zetaCopySubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     Meets ws prog f ((zetaCopySubAdjSpec ws).withCost fun d _ => d.k * (d.k * 120 + 130) + 40) := by
   sep_enter d with hkM hforb hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_apply (show Assn.list pAdjDst (encodeBoolMat d.k d.R0) =
     Assn.list pAdjDst (encodeBoolMat d.k (copySubAdjMatRel d.Rsrc d.R0 d.forbList d.useForb d.k 0)) from by
     rw [copySubAdjMatRel_zero])
   sep_step -- r := 0
-  set stepC := d.k * 120 + 130
+  wr_set stepC := d.k * 120 + 130
   sep_while (fun st : ℕ × ℕ =>
     (⟨[pAdjSrc, d.Msrc, d.k, pAdjDst, pForb, if d.useForb then 1 else 0, st.1, st.2],
       st.1 ≤ d.k,
@@ -654,7 +654,7 @@ theorem zetaCopySubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     (fun st => d.k - st.1)
     from (0, 0) with st
   · rcases st with ⟨r, x0⟩; dsimp only at hinv hcond ⊢
-    have hr_lt : r < d.k := by omega
+    have hr_lt : r < d.k := by wr_omega
     have hstep_split : ((d.k : ℤ) - (r : ℤ)) * (stepC : ℤ) =
         ((d.k : ℤ) - ((r + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
@@ -667,7 +667,7 @@ theorem zetaCopySubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
       rw [copySubAdjMatRel_succ])
     sep_step -- r := r + 1
   · rcases st with ⟨r, x0⟩; dsimp only at hinv hcond ⊢
-    have hr_eq : r = d.k := by omega
+    have hr_eq : r = d.k := by wr_omega
     subst hr_eq
     sep_step -- return 0
 
@@ -742,18 +742,18 @@ theorem zetaPrepApp_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
       Kadd * ((d.W + 1) * (d.W + 2) * (d.W + 2) + 1) +
       (d.W + 1) * ((d.W + 1) * 120 + 130) + 180) := by
   sep_enter d with hcan hXV hVW hVM hXB hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kV := d.H.verts.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kV := d.H.verts.card
   have hEsub : d.H.edges ⊆ pairFinset d.H.verts := finGraph_edges_sub_pairFinset hcan
   sep_apply (show Assn.block pWOut (B * B) = ⨆ initW : List ℕ, ⌜initW.length = B * B⌝ * Assn.list pWOut initW from rfl)
   sep_apply (show Assn.block pJ (kV * kV) = ⨆ initJ : List ℕ, ⌜initJ.length = kV * kV⌝ * Assn.list pJ initJ from rfl)
   sep_apply (show Assn.block pSub0 w1 = ⨆ init0 : List ℕ, ⌜init0.length = w1⌝ * Assn.list pSub0 init0 from rfl)
   sep_apply (show Assn.block pSub1 w1 = ⨆ init1 : List ℕ, ⌜init1.length = w1⌝ * Assn.list pSub1 init1 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   have hw1_le_w1w1 : w1 ≤ w1 * w1 := Nat.le_mul_self w1
   have hkV2_le : kV * kV ≤ w1 * w1 := Nat.mul_le_mul hVW hVW
   sep_step -- B := ell + 1
@@ -777,16 +777,16 @@ theorem zetaPrepApp_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
   have hpreW : ZetaAddAdjPre ws d.H.verts d.X ∅ d.H.edges d.M B false
       (subIndicator d.W d.H.verts d.X) (edgeRel d.H.verts d.H.edges) := by
     refine ⟨hVM, hXB, edgeRel_src_ok _ _, (fun h => by cases h), ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.H.verts, d.X, ∅, d.H.edges, d.M, B, false,
     subIndicator d.W d.H.verts d.X, edgeRel d.H.verts d.H.edges, edgeRel d.X ∅⟩ : ZetaAddAdjMatIn)
   have hforb_ok : (true = true) → kV ≤ (subIndicator d.W d.H.verts d.X).length ∧
       ∀ i < kV, (subIndicator d.W d.H.verts d.X).getD i 0 ≤ 1 := fun _ => by
     obtain ⟨hl, hg⟩ := subIndicator_forb_ok (X := d.X) hVW
     refine ⟨hl, fun i hi => ?_⟩
-    rw [hg i hi]; split_ifs <;> omega
+    rw [hg i hi]; split_ifs <;> wr_omega
   have hws_cpy : d.M * d.M + (subIndicator d.W d.H.verts d.X).length + 64 < 2 ^ ws := by
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.M, kV, true, subIndicator d.W d.H.verts d.X,
     edgeRel d.H.verts d.H.edges, fun _ _ => false⟩ : ZetaCopySubAdjIn)
   sep_apply (show Assn.list pAdjH (encodeBoolMat d.M (edgeRel d.H.verts d.H.edges)) =
@@ -828,19 +828,19 @@ theorem zetaPrepApp_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
     have hX_le : d.X.card ≤ kV := Finset.card_le_card hXV
     have hf1 : Kfill * (B * B + 1) + Kfill * (kV * kV + 1) + Kfill * (w1 + 1) + Kfill * (w1 + 1) ≤
         Kfill * (B * B + w1 * w1 + 2 * w1 + 4) := by
-      have : (B * B + 1) + (kV * kV + 1) + (w1 + 1) + (w1 + 1) ≤ B * B + w1 * w1 + 2 * w1 + 4 := by omega
+      have : (B * B + 1) + (kV * kV + 1) + (w1 + 1) + (w1 + 1) ≤ B * B + w1 * w1 + 2 * w1 + 4 := by wr_omega
       have hmul := Nat.mul_le_mul_left Kfill this
       have hring : Kfill * ((B * B + 1) + (kV * kV + 1) + (w1 + 1) + (w1 + 1)) =
           Kfill * (B * B + 1) + Kfill * (kV * kV + 1) + Kfill * (w1 + 1) + Kfill * (w1 + 1) := by ring
-      omega
+      wr_omega
     have hs1 : Ksub * (d.W + kV * (d.X.card + 1) + 1) ≤ Ksub * (d.W + w1 * (d.W + 2) + 1) :=
-      Nat.mul_le_mul_left Ksub (by have := Nat.mul_le_mul hVW (show d.X.card + 1 ≤ d.W + 2 by omega); omega)
-    have hkv1 : kV * (kV + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hVW (by omega)
+      Nat.mul_le_mul_left Ksub (by have := Nat.mul_le_mul hVW (show d.X.card + 1 ≤ d.W + 2 by wr_omega); wr_omega)
+    have hkv1 : kV * (kV + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hVW (by wr_omega)
     have ha1 : Kadd * (kV * (kV + 1) * (d.X.card + 1) + 1) ≤ Kadd * (w1 * (d.W + 2) * (d.W + 2) + 1) :=
-      Nat.mul_le_mul_left Kadd (Nat.add_le_add_right (Nat.mul_le_mul hkv1 (by omega)) 1)
+      Nat.mul_le_mul_left Kadd (Nat.add_le_add_right (Nat.mul_le_mul hkv1 (by wr_omega)) 1)
     have hcp : kV * (kV * 120 + 130) ≤ w1 * (w1 * 120 + 130) :=
-      Nat.mul_le_mul hVW (by omega)
-    omega
+      Nat.mul_le_mul hVW (by wr_omega)
+    wr_omega
   sep_step -- return 0
 
 /-- Evaluates one appendix representative `(pV, kV, pAdjH)` (stride `M`) at an appendix node with
@@ -911,22 +911,22 @@ theorem zetaEvalAppOne_meets {ws : ℕ} {prog : Program} {f prepP bkEvalP : ℕ}
     Meets ws prog f ((zetaEvalAppOneSpec ws).withCost fun d _ =>
       Tprep ⟨d.W, d.ell, d.M, d.H, d.X⟩ + Tbk d.tw d.W (d.W + 1) 1 1 + 80) := by
   sep_enter d with hcan hXV hVW hVM hXB hcap hws
-  set w1 := d.W + 1
-  set kV := d.H.verts.card
+  wr_set w1 := d.W + 1
+  wr_set kV := d.H.verts.card
   have hEsub : d.H.edges ⊆ pairFinset d.H.verts := finGraph_edges_sub_pairFinset hcan
   sep_apply (unpack_eval_scr pScr d.tw d.W kV hVW)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hscr_def : zetaEvalScrWords d.tw d.W = (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + bkEvalScrWords d.tw d.W := rfl
   have hbk_pos : 0 < bkEvalScrWords d.tw d.W := bkEvalScrWords_pos d.tw d.W
   have hpScr_end : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) < 2 ^ ws := by
     have hle : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws :=
       ‹initB ≠ [] → pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by omega))
-    omega
+        (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   have hw1_le_w1w1 : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_self (d.W + 1)
   have hws_prep : (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + d.M * d.M + (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_apply (Assn.list_le_block (a := pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1))
     (n := bkEvalScrWords d.tw d.W) ‹initB.length = bkEvalScrWords d.tw d.W›)
   sep_step -- w1 := W + 1
@@ -1037,9 +1037,9 @@ theorem zetaPrepLeaf_meets {ws : ℕ} {prog : Program} {f fillP subIndP copySubP
       Ksub * (d.W + (d.W + 1) * (d.W + 2) + 1) +
       (d.W + 1) * ((d.W + 1) * 120 + 130) + 180) := by
   sep_enter d with hcan hXB hBB hBW hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hXleB : d.X.card ≤ B := le_trans (Finset.card_le_card hXB) hBB
   sep_apply (show Assn.block pWOut (B * B) = ⨆ initW : List ℕ, ⌜initW.length = B * B⌝ * Assn.list pWOut initW from rfl)
@@ -1047,9 +1047,9 @@ theorem zetaPrepLeaf_meets {ws : ℕ} {prog : Program} {f fillP subIndP copySubP
   sep_apply (show Assn.block pSub0 w1 = ⨆ init0 : List ℕ, ⌜init0.length = w1⌝ * Assn.list pSub0 init0 from rfl)
   sep_apply (show Assn.block pSub1 w1 = ⨆ init1 : List ℕ, ⌜init1.length = w1⌝ * Assn.list pSub1 init1 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   have hw1_le_w1w1 : w1 ≤ w1 * w1 := Nat.le_mul_self w1
   have hkB2_le : kB * kB ≤ w1 * w1 := Nat.mul_le_mul hkBW hkBW
   sep_step -- B := ell + 1
@@ -1071,9 +1071,9 @@ theorem zetaPrepLeaf_meets {ws : ℕ} {prog : Program} {f fillP subIndP copySubP
       ∀ i < kB, (subIndicator d.W d.HB.verts d.X).getD i 0 ≤ 1 := fun _ => by
     obtain ⟨hl, hg⟩ := subIndicator_forb_ok (X := d.X) hkBW
     refine ⟨hl, fun i hi => ?_⟩
-    rw [hg i hi]; split_ifs <;> omega
+    rw [hg i hi]; split_ifs <;> wr_omega
   have hws_cpy : B * B + (subIndicator d.W d.HB.verts d.X).length + 64 < 2 ^ ws := by
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨B, kB, true, subIndicator d.W d.HB.verts d.X,
     edgeRel d.HB.verts d.HB.edges, fun _ _ => false⟩ : ZetaCopySubAdjIn)
   sep_apply (show Assn.list pEdges (encodeBoolMat B (edgeRel d.HB.verts d.HB.edges)) =
@@ -1109,15 +1109,15 @@ theorem zetaPrepLeaf_meets {ws : ℕ} {prog : Program} {f fillP subIndP copySubP
     have hX_le : d.X.card ≤ kB := Finset.card_le_card hXB
     have hf1 : Kfill * (B * B + 1) + Kfill * (kB * kB + 1) + Kfill * (w1 + 1) + Kfill * (w1 + 1) ≤
         Kfill * (B * B + w1 * w1 + 2 * w1 + 4) := by
-      have : (B * B + 1) + (kB * kB + 1) + (w1 + 1) + (w1 + 1) ≤ B * B + w1 * w1 + 2 * w1 + 4 := by omega
+      have : (B * B + 1) + (kB * kB + 1) + (w1 + 1) + (w1 + 1) ≤ B * B + w1 * w1 + 2 * w1 + 4 := by wr_omega
       have hmul := Nat.mul_le_mul_left Kfill this
       have hring : Kfill * ((B * B + 1) + (kB * kB + 1) + (w1 + 1) + (w1 + 1)) =
           Kfill * (B * B + 1) + Kfill * (kB * kB + 1) + Kfill * (w1 + 1) + Kfill * (w1 + 1) := by ring
-      omega
+      wr_omega
     have hs1 : Ksub * (d.W + kB * (d.X.card + 1) + 1) ≤ Ksub * (d.W + w1 * (d.W + 2) + 1) :=
-      Nat.mul_le_mul_left Ksub (by have := Nat.mul_le_mul hkBW (show d.X.card + 1 ≤ d.W + 2 by omega); omega)
-    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by omega)
-    omega
+      Nat.mul_le_mul_left Ksub (by have := Nat.mul_le_mul hkBW (show d.X.card + 1 ≤ d.W + 2 by wr_omega); wr_omega)
+    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by wr_omega)
+    wr_omega
   sep_step -- return 0
 
 /-- Evaluates a prefix leaf `(B_u, E_u, X)`: zeroes `pWOut` (`W_out = ∅`) and calls
@@ -1186,23 +1186,23 @@ theorem zetaEvalLeaf_meets {ws : ℕ} {prog : Program} {f prepP bkEvalP : ℕ}
     Meets ws prog f ((zetaEvalLeafSpec ws).withCost fun d _ =>
       Tprep ⟨d.W, d.ell, d.HB, d.X⟩ + Tbk d.tw d.W (d.W + 1) 1 1 + 80) := by
   sep_enter d with hcan hXB hBB hBW hcap hws
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hEsub : d.HB.edges ⊆ pairFinset d.HB.verts := finGraph_edges_sub_pairFinset hcan
   sep_apply (unpack_eval_scr pScr d.tw d.W kB hkBW)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hscr_def : zetaEvalScrWords d.tw d.W = (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + bkEvalScrWords d.tw d.W := rfl
   have hbk_pos : 0 < bkEvalScrWords d.tw d.W := bkEvalScrWords_pos d.tw d.W
   have hpScr_end : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) < 2 ^ ws := by
     have hle : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws :=
       ‹initB ≠ [] → pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by omega))
-    omega
+        (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   have hw1_le_w1w1 : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_self (d.W + 1)
   have hws_prep : (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_apply (Assn.list_le_block (a := pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1))
     (n := bkEvalScrWords d.tw d.W) ‹initB.length = bkEvalScrWords d.tw d.W›)
   sep_step -- w1 := W + 1

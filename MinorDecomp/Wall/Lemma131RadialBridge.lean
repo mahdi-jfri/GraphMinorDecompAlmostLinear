@@ -52,8 +52,8 @@ private lemma mem_edgePath_inner_of_ne {P : Path} {a b x : ℕ}
         simpa [Path.last, hl'] using hlast v0 tl
       rw [hget] at hxa hxb; rcases hfl with ⟨_, hl''⟩ | ⟨_, hl''⟩ <;> [exact hxb hl''; exact hxa hl'']
     simp only [Path.inner, List.mem_iff_getElem]
-    refine ⟨m - 1, by rw [List.length_dropLast, List.length_tail]; simp only [List.length_cons] at hm hml ⊢; omega, ?_⟩
-    rw [List.getElem_dropLast, List.getElem_tail]; congr 1; omega
+    refine ⟨m - 1, by rw [List.length_dropLast, List.length_tail]; simp only [List.length_cons] at hm hml ⊢; wr_omega, ?_⟩
+    rw [List.getElem_dropLast, List.getElem_tail]; congr 1; wr_omega
 
 private lemma vertMap_on_edgePath_ends' {G : Graph} {h r : ℕ} (W : Wall G h r)
     {u v w : ℕ} (hu : u ∈ elemWallVerts h r) (hv : v ∈ elemWallVerts h r)
@@ -123,11 +123,11 @@ private lemma wallBranchTable_shift_eq {G : Graph} {p h : ℕ} (hh : 3 ≤ h)
     candSubwallInterior_nc hh a.2 r c hr hc hnc
   have hidx : (rInt + r) * (2 * Q) + (jInt + c) < (wallBranchTable W₀).length := by
     rw [wallBranchTable_length]
-    have h1 : (rInt + r + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (rInt + r + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (rInt + r + 1) * (2 * Q) = (rInt + r) * (2 * Q) + 2 * Q := by ring
-    change (rInt + r) * (2 * Q) + (jInt + c) < Q * (2 * Q); omega
-  rw [List.getD_eq_getElem _ _ hidx, wallBranchTable_getElem W₀ (by omega) (by omega) hnc']
-  exact (W₀.properSubwall_vertMap h h rInt jInt (by omega) (by omega) (by omega) (by omega) (by omega)
+    change (rInt + r) * (2 * Q) + (jInt + c) < Q * (2 * Q); wr_omega
+  rw [List.getD_eq_getElem _ _ hidx, wallBranchTable_getElem W₀ (by wr_omega) (by wr_omega) hnc']
+  exact (W₀.properSubwall_vertMap h h rInt jInt (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
     (candSubwallInterior_nc hh a.2) hc).symm
 
 /-- Exact correspondence between `radialRawVs`/`radialRawEs` of `WallDesc` and
@@ -145,7 +145,7 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
     (hrow1 : 0 < rowOff) (hrow2 : rowOff + 1 < 6 * σ + 21)
     (hjle : jLoOff ≤ jHiOff) (hjHi : jHiOff < 2 * (6 * σ + 21)) :
     let h := 6 * σ + 21
-    let B := candSubwallInterior (by omega : 3 ≤ h) W₀ a
+    let B := candSubwallInterior (by wr_omega : 3 ≤ h) W₀ a
     (ReadRowDescInput.mk 0 d rowOff jHiOff jLoOff eMap 0).RowValid ∧
     radialRawVs d rowOff jHiOff jLoOff = (B.rowSubpathLeft rowOff jHiOff jLoOff).verts ∧
     radialRawEs d eMap rowOff jHiOff jLoOff =
@@ -157,7 +157,7 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
   have hjb : claim13AJ0 p (6 * σ + 21) + 2 * (2 * (6 * σ + 21) + 3) ≤ 2 * claim13AHeight p (6 * σ + 21) :=
     claim13AJ0_add_le p (6 * σ + 21)
   have hnc_row : ∀ c < 2 * h, isElemWallCorner h h rowOff c = false := fun c _ => by
-    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
+    rw [isElemWallCorner_eq_false_iff]; split_ifs <;> exact ⟨fun ⟨h1, _⟩ => by wr_omega, fun ⟨h1, _⟩ => by wr_omega⟩
   have hstep_ok : ∀ k < jHiOff - jLoOff,
       let c := jHiOff - k
       let P := B.subdiv.orientEdgePath (gridVertex (2 * h) rowOff c) (gridVertex (2 * h) rowOff (c - 1))
@@ -169,8 +169,8 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
         P.edges.map (fun e => eMap.getD e 0) := by
     intro k hk
     have hedge : isElemWallEdge h h rowOff (jHiOff - k) rowOff (jHiOff - k - 1) :=
-      ⟨by omega, by omega, by omega, by omega, hnc_row _ (by omega), hnc_row _ (by omega),
-        Or.inl ⟨rfl, Or.inr (by omega)⟩⟩
+      ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hnc_row _ (by wr_omega), hnc_row _ (by wr_omega),
+        Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩
     have he_lt : ∀ e ∈ (B.subdiv.edgePath
         s(gridVertex (2 * h) rowOff (jHiOff - k), gridVertex (2 * h) rowOff (jHiOff - k - 1))).edges,
         e < eMap.length := by
@@ -180,16 +180,16 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
         ⟨rowOff, jHiOff - k, rowOff, jHiOff - k - 1, rfl, rfl, hedge⟩).1
       rcases List.mem_iff_getElem.mp he with ⟨t, ht, rfl⟩
       exact lt_of_lt_of_le (hPv.2.2.2.2 ⟨t, ht⟩).1 heMap_len
-    have hst := candSubwallInterior_step_eq (by omega : 3 ≤ h) W₀ a eMap hedge he_lt
+    have hst := candSubwallInterior_step_eq (by wr_omega : 3 ≤ h) W₀ a eMap hedge he_lt
     simp only [WallPairValid, wallPairSegV, wallPairSegE, ↓reduceIte] at hst
-    rw [ite_eq_left (by omega : claim13AJ0 p h + 2 + (jHiOff - k - 1) < claim13AJ0 p h + 2 + (jHiOff - k))] at hst
+    rw [ite_eq_left (by wr_omega : claim13AJ0 p h + 2 + (jHiOff - k - 1) < claim13AJ0 p h + 2 + (jHiOff - k))] at hst
     rw [hdQ, hdr, hdj, hdHV, hdHE, hdbt]
     exact ⟨hst.1.2.2.2.1, hst.1.2.2.2.2, hst.2.1, hst.2.2⟩
   have hbt_at : ∀ j, j < 2 * h →
       d.bt.getD ((d.rInt + rowOff) * (2 * d.Q) + (d.jInt + j)) 0 =
         B.subdiv.vertMap (gridVertex (2 * h) rowOff j) := fun j hj => by
     rw [hdQ, hdr, hdj, hdbt]
-    exact wallBranchTable_shift_eq (by omega) W₀ a (by omega) hj (hnc_row j hj)
+    exact wallBranchTable_shift_eq (by wr_omega) W₀ a (by wr_omega) hj (hnc_row j hj)
   have hlift_ne : ∀ l : List ℕ, l ≠ [] → (B.subdiv.liftElemPath l).verts ≠ [] := by
     intro l; induction l with
     | nil => intro h0; exact (h0 rfl).elim
@@ -225,28 +225,28 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
     intro m; induction m with
     | zero =>
       intro jLo hjm _
-      have hj : jLo = jHiOff := by omega
+      have hj : jLo = jHiOff := by wr_omega
       subst hj
       simp only [rowLeftSegV, rowLeftSegE, Wall.rowSubpathLeft, Nat.sub_self, Nat.zero_add,
         List.range_zero, List.flatMap_nil, List.nil_append, List.range_one, List.map_singleton,
         Nat.sub_zero, Subdivision.liftElemPath]
-      exact ⟨congrArg (· :: []) (hbt_at jLo (by omega)), rfl⟩
+      exact ⟨congrArg (· :: []) (hbt_at jLo (by wr_omega)), rfl⟩
     | succ m ih =>
-      intro jLo hjm hjge; obtain ⟨ihV, ihE⟩ := ih (jLo + 1) (by omega) (by omega)
+      intro jLo hjm hjge; obtain ⟨ihV, ihE⟩ := ih (jLo + 1) (by wr_omega) (by wr_omega)
       have hmap_snoc : ((List.range (jHiOff - jLo + 1)).map fun k => gridVertex (2 * h) rowOff (jHiOff - k)) =
           ((List.range m).map fun k => gridVertex (2 * h) rowOff (jHiOff - k)) ++
             [gridVertex (2 * h) rowOff (jLo + 1), gridVertex (2 * h) rowOff jLo] := by
-        rw [show jHiOff - jLo + 1 = (m + 1) + 1 by omega, List.range_succ, List.range_succ,
+        rw [show jHiOff - jLo + 1 = (m + 1) + 1 by wr_omega, List.range_succ, List.range_succ,
             List.map_append, List.map_append, List.map_singleton, List.map_singleton, List.append_assoc]
-        simp only [List.singleton_append, show jHiOff - m = jLo + 1 by omega, show jHiOff - (m + 1) = jLo by omega]
+        simp only [List.singleton_append, show jHiOff - m = jLo + 1 by wr_omega, show jHiOff - (m + 1) = jLo by wr_omega]
       have hmap_prev : ((List.range (jHiOff - (jLo + 1) + 1)).map fun k => gridVertex (2 * h) rowOff (jHiOff - k)) =
           ((List.range m).map fun k => gridVertex (2 * h) rowOff (jHiOff - k)) ++
             [gridVertex (2 * h) rowOff (jLo + 1)] := by
-        rw [show jHiOff - (jLo + 1) + 1 = m + 1 by omega, List.range_succ, List.map_append,
-            List.map_singleton, show jHiOff - m = jLo + 1 by omega]
-      have hst := hstep_ok m (by omega)
-      have hsub_eq : d.jInt + jHiOff - m = d.jInt + (jHiOff - m) := by omega
-      have hjm_eq : jHiOff - m = jLo + 1 := by omega
+        rw [show jHiOff - (jLo + 1) + 1 = m + 1 by wr_omega, List.range_succ, List.map_append,
+            List.map_singleton, show jHiOff - m = jLo + 1 by wr_omega]
+      have hst := hstep_ok m (by wr_omega)
+      have hsub_eq : d.jInt + jHiOff - m = d.jInt + (jHiOff - m) := by wr_omega
+      have hjm_eq : jHiOff - m = jLo + 1 := by wr_omega
       have hprev_dl : (B.subdiv.liftElemPath (((List.range m).map fun k => gridVertex (2 * h) rowOff (jHiOff - k)) ++
           [gridVertex (2 * h) rowOff (jLo + 1)])).verts.dropLast =
           rowLeftSegV d.gHV d.bt d.Q (d.rInt + rowOff) (d.jInt + jHiOff) m := by
@@ -260,18 +260,18 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
         (gridVertex (2 * h) rowOff (jLo + 1)) (gridVertex (2 * h) rowOff jLo)
       exact ⟨by rw [Wall.rowSubpathLeft, hmap_snoc, hsnoc.1, hprev_dl, rowLeftSegV, List.range_succ,
             List.flatMap_append, List.flatMap_singleton, hsub_eq, hst.2.2.1, hjm_eq,
-            show jLo + 1 - 1 = jLo by omega, hbt_at jLo (by omega)]; rfl,
+            show jLo + 1 - 1 = jLo by wr_omega, hbt_at jLo (by wr_omega)]; rfl,
         by rw [Wall.rowSubpathLeft, hmap_snoc, hsnoc.2, List.map_append, hprev_e, rowLeftSegE,
             List.range_succ, List.flatMap_append, List.flatMap_singleton, hsub_eq, hst.2.2.2,
-            hjm_eq, show jLo + 1 - 1 = jLo by omega]; rfl⟩
-  obtain ⟨hV, hE⟩ := hind (jHiOff - jLoOff) jLoOff (by omega) le_rfl
+            hjm_eq, show jLo + 1 - 1 = jLo by wr_omega]; rfl⟩
+  obtain ⟨hV, hE⟩ := hind (jHiOff - jLoOff) jLoOff (by wr_omega) le_rfl
   refine ⟨?_,
-    by rw [radialRawVs_def, show (d.jInt + jHiOff) - (d.jInt + jLoOff) = jHiOff - jLoOff by omega]; exact hV,
-    by rw [radialRawEs_def, show (d.jInt + jHiOff) - (d.jInt + jLoOff) = jHiOff - jLoOff by omega]; exact hE⟩
+    by rw [radialRawVs_def, show (d.jInt + jHiOff) - (d.jInt + jLoOff) = jHiOff - jLoOff by wr_omega]; exact hV,
+    by rw [radialRawEs_def, show (d.jInt + jHiOff) - (d.jInt + jLoOff) = jHiOff - jLoOff by wr_omega]; exact hE⟩
   dsimp only [ReadRowDescInput.RowValid]
-  refine ⟨by rw [hdQ, hdr]; omega, by omega, by rw [hdQ, hdj]; omega, fun k hk => ?_⟩
-  have hst := hstep_ok k (by omega)
-  rw [show d.jInt + jHiOff - k - 1 = d.jInt + (jHiOff - k) - 1 by omega]; exact ⟨hst.1, hst.2.1⟩
+  refine ⟨by rw [hdQ, hdr]; wr_omega, by wr_omega, by rw [hdQ, hdj]; wr_omega, fun k hk => ?_⟩
+  have hst := hstep_ok k (by wr_omega)
+  rw [show d.jInt + jHiOff - k - 1 = d.jInt + (jHiOff - k) - 1 by wr_omega]; exact ⟨hst.1, hst.2.1⟩
 
 /-! ## 2. Concrete Working Cycles (`layerLiftedCycle_eq_liftCycleWork`) -/
 
@@ -279,14 +279,14 @@ public theorem radialRaw_eq_rowSubpathLeft {G : Graph} {p σ : ℕ} (hσ : 10 �
 public lemma layerLiftedCycle_eq_liftCycleWork {G : Graph} (hG : G.IsValid) {p σ : ℕ} (hσ : 10 ≤ σ)
     {Z : Finset ℕ} (W₀ : Wall G (claim13AHeight p (6 * σ + 21)) (claim13AHeight p (6 * σ + 21)))
     (a : Fin (claim13AT p))
-    (hdisjZ : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
+    (hdisjZ : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
     {M_comp : List ℕ} (hMlen : M_comp.length = G.n)
-    (hM : markSet M_comp = ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
+    (hM : markSet M_comp = ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassVerts)
     {R_cyl : Rendition}
-    (T : TracedMap ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety R_cyl)
+    (T : TracedMap ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassSociety R_cyl)
     {Γ_e Γ_w : List (Fin T.map.F)}
-    (D : WallSphereData Z (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a) hdisjZ T Γ_e Γ_w)
-    (hDam : ∀ j : Fin ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m,
+    (D : WallSphereData Z (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a) hdisjZ T Γ_e Γ_w)
+    (hDam : ∀ j : Fin ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m,
       D.annEdgeMap j = (D.edges_work.map Fin.val).idxOf ((compEdgeToG G Z M_comp).getD j.1 0))
     (d : WallDesc)
     (hdQ : d.Q = claim13AHeight p (6 * σ + 21))
@@ -302,19 +302,19 @@ public lemma layerLiftedCycle_eq_liftCycleWork {G : Graph} (hG : G.IsValid) {p �
     (heTW : ∀ e ∈ D.edges_work, eToWork.getD e.1 0 = (D.edges_work.map Fin.val).idxOf e.1)
     (i : Fin σ)
     (hCi_vs : ∀ v ∈ layerRawVs d (4 + i.1), v ∈ D.vs_work)
-    (hCi_es : ∀ e ∈ (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a |>.layerCycle (4 + i.1)).edges,
+    (hCi_es : ∀ e ∈ (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a |>.layerCycle (4 + i.1)).edges,
       ∃ e' ∈ D.edges_work, e'.1 = e) :
     let origE := inducedOrigE (deleteVertsGraph G Z) M_comp
     let gToComp := invEdgeTable G.m origE (delEdgeToG G Z) origE.length
     let C_comp_i : Cycle := ⟨layerRawVs d (4 + i.1), layerRawEs d gToComp (4 + i.1)⟩
     layerLiftedCycle d vToWork eToWork (4 + i.1) = liftCycleWork D C_comp_i := by
   intro origE gToComp C_comp_i
-  have hodd : Odd (6 * σ + 21) := ⟨3 * σ + 10, by omega⟩
-  have hli : 2 * (4 + i.1) + 2 < 6 * σ + 21 := by omega
-  let B := candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a
+  have hodd : Odd (6 * σ + 21) := ⟨3 * σ + 10, by wr_omega⟩
+  have hli : 2 * (4 + i.1) + 2 < 6 * σ + 21 := by wr_omega
+  let B := candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a
   let B_Z := B.toDeleteVerts hdisjZ
   obtain ⟨_, hgLen, edgeToG, hctg_eq, _, _, hctg_surj, hinv_ok⟩ :=
-    invEdgeTable_compEdgeToG_inv hG (by omega : 2 ≤ 6 * σ + 21) B hdisjZ hMlen hM
+    invEdgeTable_compEdgeToG_inv hG (by wr_omega : 2 ≤ 6 * σ + 21) B hdisjZ hMlen hM
   obtain ⟨_, _, hEs_g⟩ := layerRaw_eq_layerCycle hσ W₀ a d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
     gToComp (le_of_eq hgLen.symm) hli
   obtain ⟨_, _, hEs_w⟩ := layerRaw_eq_layerCycle hσ W₀ a d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
@@ -366,13 +366,13 @@ Lemma 13.1. -/
 public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p σ : ℕ} (hσ : 10 ≤ σ)
     {Z : Finset ℕ} (W₀ : Wall G (claim13AHeight p (6 * σ + 21)) (claim13AHeight p (6 * σ + 21)))
     (a_cand : Fin (claim13AT p))
-    (hdisjZ : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).verts (Z : Set ℕ))
+    (hdisjZ : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).verts (Z : Set ℕ))
     {M_comp : List ℕ} (hMlen : M_comp.length = G.n)
-    (hM : markSet M_comp = ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassVerts)
+    (hM : markSet M_comp = ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassVerts)
     {R_cyl : Rendition}
-    (hR_cyl : R_cyl.IsRendition ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety)
+    (hR_cyl : R_cyl.IsRendition ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety)
     (hCyl : R_cyl.IsCylindrical)
-    (T : TracedMap ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety R_cyl)
+    (T : TracedMap ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety R_cyl)
     (d : WallDesc)
     (hdQ : d.Q = claim13AHeight p (6 * σ + 21))
     (hdr : d.rInt = claim13AR0 p (6 * σ + 21) a_cand.1 + 2)
@@ -387,17 +387,17 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
         layerRawEs d (invEdgeTable G.m (inducedOrigE (deleteVertsGraph G Z) M_comp)
           (delEdgeToG G Z) (inducedOrigE (deleteVertsGraph G Z) M_comp).length) ℓ⟩)
     (hC_spec : ∀ ℓ (h1 : 1 ≤ ℓ) (h2 : ℓ ≤ σ + 7),
-      (C_comp ℓ h1 h2).verts = (((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).layerCycle ℓ).verts ∧
-      (C_comp ℓ h1 h2).IsCycleIn ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassGraph ∧
-      Rendition.IsGrounded ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety R_cyl (C_comp ℓ h1 h2))
-    {hGe : Rendition.IsGrounded _ R_cyl (C_comp 2 (by omega) (by omega))}
-    {hAve : Rendition.AvoidsCenter R_cyl (C_comp 2 (by omega) (by omega))}
-    {hG3 : Rendition.IsGrounded _ R_cyl (C_comp 3 (by omega) (by omega))}
-    {hAv3 : Rendition.AvoidsCenter R_cyl (C_comp 3 (by omega) (by omega))}
-    {hGw : Rendition.IsGrounded _ R_cyl (C_comp (σ + 5) (by omega) (by omega))}
-    {hAvw : Rendition.AvoidsCenter R_cyl (C_comp (σ + 5) (by omega) (by omega))}
-    {hG6 : Rendition.IsGrounded _ R_cyl (C_comp (σ + 6) (by omega) (by omega))}
-    {hAv6 : Rendition.AvoidsCenter R_cyl (C_comp (σ + 6) (by omega) (by omega))}
+      (C_comp ℓ h1 h2).verts = (((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).layerCycle ℓ).verts ∧
+      (C_comp ℓ h1 h2).IsCycleIn ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassGraph ∧
+      Rendition.IsGrounded ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassSociety R_cyl (C_comp ℓ h1 h2))
+    {hGe : Rendition.IsGrounded _ R_cyl (C_comp 2 (by wr_omega) (by wr_omega))}
+    {hAve : Rendition.AvoidsCenter R_cyl (C_comp 2 (by wr_omega) (by wr_omega))}
+    {hG3 : Rendition.IsGrounded _ R_cyl (C_comp 3 (by wr_omega) (by wr_omega))}
+    {hAv3 : Rendition.AvoidsCenter R_cyl (C_comp 3 (by wr_omega) (by wr_omega))}
+    {hGw : Rendition.IsGrounded _ R_cyl (C_comp (σ + 5) (by wr_omega) (by wr_omega))}
+    {hAvw : Rendition.AvoidsCenter R_cyl (C_comp (σ + 5) (by wr_omega) (by wr_omega))}
+    {hG6 : Rendition.IsGrounded _ R_cyl (C_comp (σ + 6) (by wr_omega) (by wr_omega))}
+    {hAv6 : Rendition.AvoidsCenter R_cyl (C_comp (σ + 6) (by wr_omega) (by wr_omega))}
     (hsep_e : T.SeparatesCenter (T.fullTrace hR_cyl hGe hAve))
     (hsep_w : T.SeparatesCenter (T.fullTrace hR_cyl hGw hAvw))
     (hlab_3 : ∀ c ∈ T.fullTrace hR_cyl hG3 hAv3, ∃ v, T.map.lab c = some v)
@@ -405,18 +405,18 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
     (hlab_6 : ∀ c ∈ T.fullTrace hR_cyl hG6 hAv6, ∃ v, T.map.lab c = some v)
     (h6_in_w : ∀ z ∈ T.fullTrace hR_cyl hG6 hAv6, T.onDiskSide (T.fullTrace hR_cyl hGw hAvw) z)
     (h6_in_e : ∀ z ∈ T.fullTrace hR_cyl hG6 hAv6, T.onDiskSide (T.fullTrace hR_cyl hGe hAve) z)
-    (D : WallSphereData Z (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand) hdisjZ T
+    (D : WallSphereData Z (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand) hdisjZ T
       (T.fullTrace hR_cyl hGe hAve) (T.fullTrace hR_cyl hGw hAvw))
-    (hDam : ∀ j : Fin ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassGraph.m,
+    (hDam : ∀ j : Fin ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a_cand).toDeleteVerts hdisjZ).compassGraph.m,
       D.annEdgeMap j = (D.edges_work.map Fin.val).idxOf ((compEdgeToG G Z M_comp).getD j.1 0))
     (T_work : TracedMap D.S_work D.R_work)
-    (hNest : T_work.IsNest D.hR_work (fun k : Fin σ => liftCycleWork D (C_comp (4 + k.1) (by omega) (by omega))))
+    (hNest : T_work.IsNest D.hR_work (fun k : Fin σ => liftCycleWork D (C_comp (4 + k.1) (by wr_omega) (by wr_omega))))
     (onW onE vToWork eToWork : List ℕ)
     (honW : ∀ v < G.n, onW.getD v 0 ≠ 0 ↔ v ∈ T.trackNodes (T.fullTrace hR_cyl hGw hAvw))
     (honE : ∀ v < G.n, onE.getD v 0 ≠ 0 ↔ v ∈ T.trackNodes (T.fullTrace hR_cyl hGe hAve))
     (hvTW : ∀ v ∈ D.vs_work, vToWork.getD v 0 = D.vs_work.idxOf v)
     (heTW : ∀ e ∈ D.edges_work, eToWork.getD e.1 0 = (D.edges_work.map Fin.val).idxOf e.1) :
-    let C_work : Fin σ → Cycle := fun i => liftCycleWork D (C_comp (4 + i.1) (by omega) (by omega))
+    let C_work : Fin σ → Cycle := fun i => liftCycleWork D (C_comp (4 + i.1) (by wr_omega) (by wr_omega))
     let Γ_work : Fin σ → List (Fin T_work.map.F) := fun i =>
       T_work.fullTrace D.hR_work (hNest.grounded i) (hNest.avoids_center i)
     let P_work : Fin σ → Path := fun k =>
@@ -433,7 +433,7 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
       (∀ t < qE.length, qE.getD t 0 < G.m)) ∧
     (∀ a b : Fin σ, a ≠ b → Disjoint {v | v ∈ (P_work a).verts} {v | v ∈ (P_work b).verts}) ∧
     (∀ (arcChoice : Fin D.R_work.cells.length → Bool) (k : Fin σ),
-      T_work.IsOrthogonal arcChoice (by omega : 0 < σ) Γ_work C_work (P_work k)) ∧
+      T_work.IsOrthogonal arcChoice (by wr_omega : 0 < σ) Γ_work C_work (P_work k)) ∧
     (∀ k : Fin σ, (P_work k).last ∈ (D.R_work.cells[0]'(by rw [← D.hcenter_zero]; exact D.hCyl_work.1)).ports) ∧
     (∀ k : Fin σ, ∃ (a₀ a₁ : Fin σ → ℕ),
       (∀ i : Fin σ, a₀ i ≤ a₁ i ∧ a₁ i < (P_work k).verts.length ∧
@@ -443,15 +443,15 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
     (∀ a b : Fin σ, a < b → D.S_work.sites.idxOf (P_work a).first < D.S_work.sites.idxOf (P_work b).first) := by
   intro C_work Γ_work P_work
   let h := 6 * σ + 21
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
-  let B := candSubwallInterior (by omega : 3 ≤ h) W₀ a_cand
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
+  let B := candSubwallInterior (by wr_omega : 3 ≤ h) W₀ a_cand
   let B_Z := B.toDeleteVerts hdisjZ
   let origE := inducedOrigE (deleteVertsGraph G Z) M_comp
   let gToComp := invEdgeTable G.m origE (delEdgeToG G Z) origE.length
   let Γ_e := T.fullTrace hR_cyl hGe hAve
   let Γ_w := T.fullTrace hR_cyl hGw hAvw
   obtain ⟨_, hgLen, edgeToG, hctg_eq, _, hctg_edge, hctg_surj, hinv_ok⟩ :=
-    invEdgeTable_compEdgeToG_inv hG (by omega : 2 ≤ h) B hdisjZ hMlen hM
+    invEdgeTable_compEdgeToG_inv hG (by wr_omega : 2 ≤ h) B hdisjZ hMlen hM
   have hrel_inj : ∀ {u v}, u ∈ D.vs_work → v ∈ D.vs_work → D.vs_work.idxOf u = D.vs_work.idxOf v → u = v := by
     intro u v hu hv heq
     rw [← List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hu),
@@ -482,20 +482,20 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
           (∀ i j : Fin σ, i < j → a₁ j < a₀ i)) := by
     intro k
     let r := (2 * σ + 6) - k.1
-    have hr1 : σ + 6 < r := by dsimp only [r]; omega
-    have hr2 : r < 5 * σ + 14 := by dsimp only [r]; omega
-    have hjHi_eq : 2 * (σ + 6) + 1 = 2 * σ + 13 := by omega
+    have hr1 : σ + 6 < r := by dsimp only [r]; wr_omega
+    have hr2 : r < 5 * σ + 14 := by dsimp only [r]; wr_omega
+    have hjHi_eq : 2 * (σ + 6) + 1 = 2 * σ + 13 := by wr_omega
     obtain ⟨hRV, hqV_eq, hqE_id⟩ := radialRaw_eq_rowSubpathLeft hσ W₀ a_cand d hdQ hdr hdj
-      hdHV hdHE hdbt (List.range G.m) (by simp) r (2 * σ + 13) 2 (by omega) (by omega) (by omega) (by omega)
+      hdHV hdHE hdbt (List.range G.m) (by simp) r (2 * σ + 13) 2 (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
     obtain ⟨_, _, hqE_comp⟩ := radialRaw_eq_rowSubpathLeft hσ W₀ a_cand d hdQ hdr hdj
-      hdHV hdHE hdbt gToComp (le_of_eq hgLen.symm) r (2 * σ + 13) 2 (by omega) (by omega) (by omega) (by omega)
+      hdHV hdHE hdbt gToComp (le_of_eq hgLen.symm) r (2 * σ + 13) 2 (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
     change radialRawVs d r (2 * σ + 13) 2 = (B.rowSubpathLeft r (2 * σ + 13) 2).verts at hqV_eq
     change radialRawEs d (List.range G.m) r (2 * σ + 13) 2 =
       (B.rowSubpathLeft r (2 * σ + 13) 2).edges.map (fun e => (List.range G.m).getD e 0) at hqE_id
     change radialRawEs d gToComp r (2 * σ + 13) 2 =
       (B.rowSubpathLeft r (2 * σ + 13) 2).edges.map (fun e => gToComp.getD e 0) at hqE_comp
-    have hQ0B := B.rowSubpathLeft_spec (by omega : 0 < r) (by omega : r + 1 < h)
-      (by omega : 2 ≤ 2 * σ + 13) (by omega : 2 * σ + 13 < 2 * h)
+    have hQ0B := B.rowSubpathLeft_spec (by wr_omega : 0 < r) (by wr_omega : r + 1 < h)
+      (by wr_omega : 2 ≤ 2 * σ + 13) (by wr_omega : 2 * σ + 13 < 2 * h)
     have hqE_eq : radialRawEs d (List.range G.m) r (2 * σ + 13) 2 = (B.rowSubpathLeft r (2 * σ + 13) 2).edges := by
       rw [hqE_id]; apply List.ext_getElem (by simp); intro t ht1 ht2
       simp only [List.getElem_map]
@@ -514,31 +514,31 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
         Finset.mem_range.mpr (hQ0B.1.2.2.2.1 v (List.mem_toFinset.mp hv))
       have hcard : (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length ≤ G.n := by
         rw [← List.toFinset_card_of_nodup hQ0B.1.2.1]; exact le_trans (Finset.card_le_card hsub) (by simp)
-      rw [← hqV_eq, hqV_len] at hcard; omega
+      rw [← hqV_eq, hqV_len] at hcard; wr_omega
     let Q : Path := ⟨radialRawVs d r (2 * σ + 13) 2, radialRawEs d gToComp r (2 * σ + 13) 2⟩
     have hQv_B : Q.verts = (B.rowSubpathLeft r (2 * σ + 13) 2).verts := hqV_eq
     have hQv : Q.verts = (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts := by
-      rw [hQv_B, hjHi_eq, toDeleteVerts_rowSubpathLeft_verts B hdisjZ (by omega) (by omega) (by omega) (by omega)]
+      rw [hQv_B, hjHi_eq, toDeleteVerts_rowSubpathLeft_verts B hdisjZ (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)]
     have hQrow : ∀ v ∈ Q.verts, v ∈ B_Z.rowVerts r := fun v hv => by
       rcases hQ0B.2.2.2.1 v (hQv_B ▸ hv) with ⟨u, hu, rfl⟩ | ⟨u, hu, v', hv', hadj, hm⟩
       · exact Or.inl ⟨u, hu, (B.toDeleteVerts_vertMap hdisjZ u).symm⟩
       · refine Or.inr ⟨u, hu, v', hv', hadj, ?_⟩
-        rw [B.toDeleteVerts_edgePath_verts hdisjZ (elemWallRow_subset_verts' (by omega) u hu)
-          (elemWallRow_subset_verts' (by omega) v' hv') hadj]; exact hm
+        rw [B.toDeleteVerts_edgePath_verts hdisjZ (elemWallRow_subset_verts' (by wr_omega) u hu)
+          (elemWallRow_subset_verts' (by wr_omega) v' hv') hadj]; exact hm
     have hQ_vert_comp : ∀ v ∈ Q.verts, v ∈ B_Z.compassVerts := fun v hv => by
       apply B_Z.verts_subset_compassVerts
       rcases hQrow v hv with ⟨u, hu, rfl⟩ | ⟨u, hu, v', hv', hadj, hm⟩
-      · exact Or.inl ⟨u, elemWallRow_subset_verts' (by omega) u hu, rfl⟩
-      · exact Or.inr ⟨u, elemWallRow_subset_verts' (by omega) u hu, v',
-          elemWallRow_subset_verts' (by omega) v' hv', hadj, hm⟩
+      · exact Or.inl ⟨u, elemWallRow_subset_verts' (by wr_omega) u hu, rfl⟩
+      · exact Or.inr ⟨u, elemWallRow_subset_verts' (by wr_omega) u hu, v',
+          elemWallRow_subset_verts' (by wr_omega) v' hv', hadj, hm⟩
     have hQ_edge_bij : ∀ t : Fin (B.rowSubpathLeft r (2 * σ + 13) 2).edges.length,
         ∃ j : Fin B_Z.compassGraph.m,
           gToComp.getD ((B.rowSubpathLeft r (2 * σ + 13) 2).edges[t.1]'t.2) 0 = j.1 ∧
           B_Z.compassGraph.edge j = G.edge ⟨(B.rowSubpathLeft r (2 * σ + 13) 2).edges[t.1]'t.2, (hQ0B.1.2.2.2.2 t).1⟩ ∧
           (edgeToG j).1 = (B.rowSubpathLeft r (2 * σ + 13) 2).edges[t.1]'t.2 := by
       intro t; obtain ⟨he_lt, _, hjoins⟩ := hQ0B.1.2.2.2.2 t; simp only [Fin.getElem_fin] at hjoins
-      have ht1 : t.1 < (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length := by have := hQ0B.1.2.2.1; omega
-      have ht2 : t.1 + 1 < (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length := by have := hQ0B.1.2.2.1; omega
+      have ht1 : t.1 < (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length := by have := hQ0B.1.2.2.1; wr_omega
+      have ht2 : t.1 + 1 < (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length := by have := hQ0B.1.2.2.1; wr_omega
       rw [List.getD_eq_getElem _ _ ht1, List.getD_eq_getElem _ _ ht2] at hjoins
       have hv1 := hQ_vert_comp _ (by rw [hQv_B]; exact List.getElem_mem ht1)
       have hv2 := hQ_vert_comp _ (by rw [hQv_B]; exact List.getElem_mem ht2)
@@ -571,53 +571,53 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
     have hhit_w_ex : ∃ t < (radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1,
         onW.getD ((radialRawVs d r (2 * σ + 13) 2).getD t 0) 0 ≠ 0 := by
       have hkw' : kw < (radialRawVs d r (2 * σ + 13) 2).length := by rw [hQv_eq_ex]; exact hkw
-      exact ⟨kw, by omega, (honW _ (hqV_lt kw hkw')).mpr (by rw [List.getD_eq_getElem _ _ hkw', List.getElem_of_eq hQv_eq_ex hkw']; exact hkw_tr)⟩
+      exact ⟨kw, by wr_omega, (honW _ (hqV_lt kw hkw')).mpr (by rw [List.getD_eq_getElem _ _ hkw', List.getElem_of_eq hQv_eq_ex hkw']; exact hkw_tr)⟩
     have hhit_e_ex : ∃ t < (radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1,
         onE.getD ((radialRawVs d r (2 * σ + 13) 2).getD t 0) 0 ≠ 0 := by
       have hke' : ke < (radialRawVs d r (2 * σ + 13) 2).length := by rw [hQv_eq_ex]; exact hke
-      exact ⟨ke, by omega, (honE _ (hqV_lt ke hke')).mpr (by rw [List.getD_eq_getElem _ _ hke', List.getElem_of_eq hQv_eq_ex hke']; exact hke_tr)⟩
+      exact ⟨ke, by wr_omega, (honE _ (hqV_lt ke hke')).mpr (by rw [List.getD_eq_getElem _ _ hke', List.getElem_of_eq hQv_eq_ex hke']; exact hke_tr)⟩
     obtain ⟨ha_lt_n, ha_ne, ha_max_m⟩ := lastHitPrefix_spec hhit_w_ex
     obtain ⟨_, hb_lt_n, hb_ne, hb_min_m⟩ := firstHitPrefix_spec hhit_e_ex
-    set a := lastHitPrefix (radialRawVs d r (2 * σ + 13) 2) onW ((radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1)
-    set b := (firstHitPrefix (radialRawVs d r (2 * σ + 13) 2) onE ((radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1)).1
-    have ha_lt : a < Q.verts.length := by change a < (radialRawVs d r (2 * σ + 13) 2).length; omega
-    have hb_lt : b < Q.verts.length := by change b < (radialRawVs d r (2 * σ + 13) 2).length; omega
+    wr_set a := lastHitPrefix (radialRawVs d r (2 * σ + 13) 2) onW ((radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1)
+    wr_set b := (firstHitPrefix (radialRawVs d r (2 * σ + 13) 2) onE ((radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length + 1)).1
+    have ha_lt : a < Q.verts.length := by change a < (radialRawVs d r (2 * σ + 13) 2).length; wr_omega
+    have hb_lt : b < Q.verts.length := by change b < (radialRawVs d r (2 * σ + 13) 2).length; wr_omega
     have ha_tr : Q.verts[a]'ha_lt ∈ T.trackNodes Γ_w := by
       have := (honW _ (hqV_lt a ha_lt)).mp ha_ne; rwa [List.getD_eq_getElem _ _ ha_lt] at this
     have hb_tr : Q.verts[b]'hb_lt ∈ T.trackNodes Γ_e := by
       have := (honE _ (hqV_lt b hb_lt)).mp hb_ne; rwa [List.getD_eq_getElem _ _ hb_lt] at this
     have ha_max : ∀ t (ht : t < Q.verts.length), a < t → Q.verts[t]'ht ∉ T.trackNodes Γ_w := fun t ht hgt htr =>
       ((honW _ (hqV_lt t ht)).mpr (by rw [List.getD_eq_getElem _ _ ht]; exact htr))
-        (ha_max_m t (by change t < (radialRawVs d r (2 * σ + 13) 2).length at ht; omega) hgt)
+        (ha_max_m t (by change t < (radialRawVs d r (2 * σ + 13) 2).length at ht; wr_omega) hgt)
     have hb_min : ∀ t (ht : t < Q.verts.length), t < b → Q.verts[t]'ht ∉ T.trackNodes Γ_e := fun t ht hlt htr =>
       ((honE _ (hqV_lt t ht)).mpr (by rw [List.getD_eq_getElem _ _ ht]; exact htr)) (hb_min_m t hlt)
-    obtain ⟨posB, _, _, hposB_mono, _, hposB_seg⟩ := rowSubpathLeft_layer_intervals hodd (by omega : 0 < r)
-      (by omega : r + 1 < h) (by omega : 2 ≤ 2 * (σ + 6) + 1) (by omega : 2 * (σ + 6) + 1 < 2 * h) B
+    obtain ⟨posB, _, _, hposB_mono, _, hposB_seg⟩ := rowSubpathLeft_layer_intervals hodd (by wr_omega : 0 < r)
+      (by wr_omega : r + 1 < h) (by wr_omega : 2 ≤ 2 * (σ + 6) + 1) (by wr_omega : 2 * (σ + 6) + 1 < 2 * h) B
     have hqV_B_eq : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts = Q.verts := by rw [hjHi_eq, hQv_B]
-    have ha_in_w : a ≤ posB ⟨(2 * (σ + 6) + 1) - (2 * (σ + 5) + 1) + 1, by omega⟩ := by
-      have hseg := hposB_seg (σ + 5) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    have ha_in_w : a ≤ posB ⟨(2 * (σ + 6) + 1) - (2 * (σ + 5) + 1) + 1, by wr_omega⟩ := by
+      have hseg := hposB_seg (σ + 5) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       have ht0 : a < (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by rw [hqV_B_eq]; exact ha_lt
       exact ((hseg.1 a ht0).mp (by
-        rw [List.getElem_of_eq hqV_B_eq ht0, ← toDeleteVerts_layerCycle_verts hodd (by omega) B hdisjZ,
-            ← (hC_spec (σ + 5) (by omega) (by omega)).1]; exact T.trackNodes_fullTrace_subset hR_cyl hGw hAvw ha_tr)).2
-    have hb_in_e : posB ⟨(2 * (σ + 6) + 1) - (2 * 2 + 1), by omega⟩ ≤ b := by
-      have hseg := hposB_seg 2 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        rw [List.getElem_of_eq hqV_B_eq ht0, ← toDeleteVerts_layerCycle_verts hodd (by wr_omega) B hdisjZ,
+            ← (hC_spec (σ + 5) (by wr_omega) (by wr_omega)).1]; exact T.trackNodes_fullTrace_subset hR_cyl hGw hAvw ha_tr)).2
+    have hb_in_e : posB ⟨(2 * (σ + 6) + 1) - (2 * 2 + 1), by wr_omega⟩ ≤ b := by
+      have hseg := hposB_seg 2 (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       have ht0 : b < (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by rw [hqV_B_eq]; exact hb_lt
       exact ((hseg.1 b ht0).mp (by
-        rw [List.getElem_of_eq hqV_B_eq ht0, ← toDeleteVerts_layerCycle_verts hodd (by omega) B hdisjZ,
-            ← (hC_spec 2 (by omega) (by omega)).1]; exact T.trackNodes_fullTrace_subset hR_cyl hGe hAve hb_tr)).1
+        rw [List.getElem_of_eq hqV_B_eq ht0, ← toDeleteVerts_layerCycle_verts hodd (by wr_omega) B hdisjZ,
+            ← (hC_spec 2 (by wr_omega) (by wr_omega)).1]; exact T.trackNodes_fullTrace_subset hR_cyl hGe hAve hb_tr)).1
     have hab_le : a ≤ b := by
-      have hlt : (⟨(2 * (σ + 6) + 1) - (2 * (σ + 5) + 1) + 1, by omega⟩ : Fin (2 * (σ + 6) + 1 - 2 + 1)) <
-          ⟨(2 * (σ + 6) + 1) - (2 * 2 + 1), by omega⟩ := Fin.mk_lt_mk.mpr (by omega)
-      have := hposB_mono hlt; omega
+      have hlt : (⟨(2 * (σ + 6) + 1) - (2 * (σ + 5) + 1) + 1, by wr_omega⟩ : Fin (2 * (σ + 6) + 1 - 2 + 1)) <
+          ⟨(2 * (σ + 6) + 1) - (2 * 2 + 1), by wr_omega⟩ := Fin.mk_lt_mk.mpr (by wr_omega)
+      have := hposB_mono hlt; wr_omega
     have hQ_ring_edge : ∀ (t : ℕ) (ht : t < (pathSlice Q a b).edges.length) (i : Fin σ),
         ∀ (heQ0 : a + t < (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).edges.length),
         (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).edges[a + t]'heQ0 ∈ (B_Z.layerCycle (4 + i.1)).edges →
-        (pathSlice Q a b).edges[t]'ht ∈ (C_comp (4 + i.1) (by omega) (by omega)).edges := by
+        (pathSlice Q a b).edges[t]'ht ∈ (C_comp (4 + i.1) (by wr_omega) (by wr_omega)).edges := by
       intro t ht i heQ0 he_mem
-      have hQ0Z := B_Z.rowSubpathLeft_spec (by omega : 0 < r) (by omega : r + 1 < h)
-        (by omega : 2 ≤ 2 * (σ + 6) + 1) (by omega : 2 * (σ + 6) + 1 < 2 * h)
-      have hL0Z := B_Z.layerCycle_spec hodd (by omega : 2 * (4 + i.1) + 2 < h)
+      have hQ0Z := B_Z.rowSubpathLeft_spec (by wr_omega : 0 < r) (by wr_omega : r + 1 < h)
+        (by wr_omega : 2 ≤ 2 * (σ + 6) + 1) (by wr_omega : 2 * (σ + 6) + 1 < 2 * h)
+      have hL0Z := B_Z.layerCycle_spec hodd (by wr_omega : 2 * (4 + i.1) + 2 < h)
       obtain ⟨he_ltZ, _, hjoinsZ⟩ := hQ0Z.1.2.2.2.2 ⟨a + t, heQ0⟩
       rcases List.mem_iff_getElem.mp he_mem with ⟨m, hm, hm_eq⟩
       obtain ⟨hm_ltZ, hjoinsL⟩ := hL0Z.1.2.2.2.2.2 ⟨m, hm⟩
@@ -626,18 +626,18 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
           (deleteVertsGraph G Z).edge ⟨(B_Z.layerCycle (4 + i.1)).edges[m]'hm, hm_ltZ⟩ := by
         congr 1; exact Fin.ext hm_eq.symm
       rw [hgeZ] at hjoinsZ
-      have ht1Z : a + t < (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by have := hQ0Z.1.2.2.1; omega
-      have ht2Z : a + t + 1 < (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by have := hQ0Z.1.2.2.1; omega
+      have ht1Z : a + t < (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by have := hQ0Z.1.2.2.1; wr_omega
+      have ht2Z : a + t + 1 < (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := by have := hQ0Z.1.2.2.1; wr_omega
       have hmv1 : m < (B_Z.layerCycle (4 + i.1)).verts.length := hL0Z.1.2.1 ▸ hm
       have hmv2 : (m + 1) % (B_Z.layerCycle (4 + i.1)).verts.length < (B_Z.layerCycle (4 + i.1)).verts.length :=
         Nat.mod_lt _ hL0Z.1.1
       rw [List.getD_eq_getElem _ _ ht1Z, List.getD_eq_getElem _ _ ht2Z] at hjoinsZ
       rw [List.getD_eq_getElem _ _ hmv1, List.getD_eq_getElem _ _ hmv2] at hjoinsL
-      have hrv_eq := toDeleteVerts_rowSubpathLeft_verts B hdisjZ (by omega : 0 < r) (by omega : r + 1 < h)
-        (by omega : 2 ≤ 2 * (σ + 6) + 1) (by omega : 2 * (σ + 6) + 1 < 2 * h)
+      have hrv_eq := toDeleteVerts_rowSubpathLeft_verts B hdisjZ (by wr_omega : 0 < r) (by wr_omega : r + 1 < h)
+        (by wr_omega : 2 ≤ 2 * (σ + 6) + 1) (by wr_omega : 2 * (σ + 6) + 1 < 2 * h)
       have hv1_in : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t]'(hrv_eq ▸ ht1Z) ∈
           (B.layerCycle (4 + i.1)).verts := by
-        rw [← toDeleteVerts_layerCycle_verts hodd (by omega) B hdisjZ]
+        rw [← toDeleteVerts_layerCycle_verts hodd (by wr_omega) B hdisjZ]
         have h1 : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t]'(hrv_eq ▸ ht1Z) =
             (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t]'ht1Z :=
           (List.getElem_of_eq hrv_eq ht1Z).symm
@@ -646,14 +646,14 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
           first | (rw [← g1, f1]; exact List.getElem_mem _) | (rw [← g2, f2]; exact List.getElem_mem _)
       have hv2_in : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t + 1]'(hrv_eq ▸ ht2Z) ∈
           (B.layerCycle (4 + i.1)).verts := by
-        rw [← toDeleteVerts_layerCycle_verts hodd (by omega) B hdisjZ]
+        rw [← toDeleteVerts_layerCycle_verts hodd (by wr_omega) B hdisjZ]
         have h2 : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t + 1]'(hrv_eq ▸ ht2Z) =
             (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts[a + t + 1]'ht2Z :=
           (List.getElem_of_eq hrv_eq ht2Z).symm
         rw [h2]
         rcases hjoinsZ with ⟨_, g2⟩ | ⟨g1, _⟩ <;> rcases hjoinsL with ⟨f1, f2⟩ | ⟨f1, f2⟩ <;>
           first | (rw [← g2, f2]; exact List.getElem_mem _) | (rw [← g1, f1]; exact List.getElem_mem _)
-      have hsegiB := hposB_seg (4 + i.1) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      have hsegiB := hposB_seg (4 + i.1) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       have hb1 := (hsegiB.1 (a + t) (hrv_eq ▸ ht1Z)).mp hv1_in
       have hb2 := (hsegiB.1 (a + t + 1) (hrv_eq ▸ ht2Z)).mp hv2_in
       have ht_eB : a + t < (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).edges.length := by
@@ -662,28 +662,28 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
         have h2 := hQ0Z.1.2.2.1
         have hvl : (B_Z.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length =
             (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).verts.length := congrArg List.length hrv_eq
-        omega
+        wr_omega
       have heB_in : (B.rowSubpathLeft r (2 * (σ + 6) + 1) 2).edges[a + t]'ht_eB ∈ (B.layerCycle (4 + i.1)).edges :=
-        (hsegiB.2 (a + t) ht_eB).mpr ⟨hb1.1, by omega⟩
+        (hsegiB.2 (a + t) ht_eB).mpr ⟨hb1.1, by wr_omega⟩
       have hSab_sp := pathSlice_spec hQin hab_le hb_lt
-      have hQ_elen : a + t < Q.edges.length := by have := hQin.2.2.1; have := hSab_sp.2.2.1; omega
-      rw [hSab_sp.2.2.2.2.1 t ht, hC_def (4 + i.1) (by omega) (by omega)]
+      have hQ_elen : a + t < Q.edges.length := by have := hQin.2.2.1; have := hSab_sp.2.2.1; wr_omega
+      rw [hSab_sp.2.2.2.2.1 t ht, hC_def (4 + i.1) (by wr_omega) (by wr_omega)]
       change (radialRawEs d gToComp r (2 * σ + 13) 2)[a + t]'hQ_elen ∈ layerRawEs d gToComp (4 + i.1)
       obtain ⟨_, _, hEs_C⟩ := layerRaw_eq_layerCycle hσ W₀ a_cand d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
-        gToComp (le_of_eq hgLen.symm) (by omega : 2 * (4 + i.1) + 2 < h)
+        gToComp (le_of_eq hgLen.symm) (by wr_omega : 2 * (4 + i.1) + 2 < h)
       rw [hEs_C, List.getElem_of_eq hqE_comp hQ_elen, List.getElem_map]
       exact List.mem_map.mpr ⟨_, by simpa only [hjHi_eq] using heB_in, rfl⟩
     have hrad := build_single_working_radial_of_slice hσ B hdisjZ hR_cyl hCyl T C_comp hC_spec
       hlab_3 h3_in_e D T_work hNest k Q hQv hQin hQrow a ha_lt ha_tr ha_max b hb_lt hb_tr hb_min hQ_ring_edge
     have hPk_eq : P_work k = liftPathWork D (pathSlice Q a b) := by
       have hSab_sp := pathSlice_spec hQin hab_le hb_lt
-      have hP_verts_vs : ∀ t (ht : t < b - a + 1), Q.verts[a + t]'(by omega) ∈ D.vs_work := by
+      have hP_verts_vs : ∀ t (ht : t < b - a + 1), Q.verts[a + t]'(by wr_omega) ∈ D.vs_work := by
         intro t ht
         have htP : t < (liftPathWork D (pathSlice Q a b)).verts.length := by
           simp only [liftPathWork, List.length_map, hSab_sp.2.1]; exact ht
         obtain ⟨u, _, hu_vs, heq⟩ := hrad.2.2.2.2.2.2.2.1 _ (List.getElem_mem htP)
-        have hget : (liftPathWork D (pathSlice Q a b)).verts[t]'htP = D.vs_work.idxOf (Q.verts[a + t]'(by omega)) := by
-          simp only [liftPathWork, List.getElem_map, hSab_sp.2.2.2.1 t (by omega)]
+        have hget : (liftPathWork D (pathSlice Q a b)).verts[t]'htP = D.vs_work.idxOf (Q.verts[a + t]'(by wr_omega)) := by
+          simp only [liftPathWork, List.getElem_map, hSab_sp.2.2.2.1 t (by wr_omega)]
         rw [hget] at heq
         exact List.idxOf_lt_length_iff.mp (by rw [heq]; exact List.idxOf_lt_length_iff.mpr hu_vs)
       dsimp only [P_work]; rw [radialTrimmedPath_def]; unfold trimmedRemappedPath liftPathWork; dsimp only
@@ -693,24 +693,24 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
         · intro t ht1 _
           have ht : t < b - a + 1 := by simpa [a, b] using ht1
           simp only [List.getElem_map, List.getElem_range]
-          rw [hSab_sp.2.2.2.1 t (by omega),
-              List.getD_eq_getElem (radialRawVs d r (2 * σ + 13) 2) 0 (by change a + t < Q.verts.length; omega)]
+          rw [hSab_sp.2.2.2.1 t (by wr_omega),
+              List.getD_eq_getElem (radialRawVs d r (2 * σ + 13) 2) 0 (by change a + t < Q.verts.length; wr_omega)]
           exact hvTW _ (hP_verts_vs t ht)
       · apply List.ext_getElem
         · simp [hSab_sp.2.2.1]; rfl
         · intro t ht1 _
           have ht : t < b - a := by simpa [a, b] using ht1
           simp only [List.getElem_map, List.getElem_range]
-          rw [hSab_sp.2.2.2.2.1 t (by omega)]
+          rw [hSab_sp.2.2.2.2.1 t (by wr_omega)]
           have ht_eB : a + t < (B.rowSubpathLeft r (2 * σ + 13) 2).edges.length := by
             have := hQ0B.1.2.2.1; have hqvl : Q.verts.length = (B.rowSubpathLeft r (2 * σ + 13) 2).verts.length :=
-              congrArg List.length hqV_eq; omega
+              congrArg List.length hqV_eq; wr_omega
           obtain ⟨j, hj, _, hje_G⟩ := hQ_edge_bij ⟨a + t, ht_eB⟩
-          have hQe_get : Q.edges[a + t]'(by have := hQin.2.2.1; omega) = j.1 := by
+          have hQe_get : Q.edges[a + t]'(by have := hQin.2.2.1; wr_omega) = j.1 := by
             change (radialRawEs d gToComp r (2 * σ + 13) 2)[a + t]'_ = j.1
             rw [List.getElem_of_eq hqE_comp _, List.getElem_map]; exact hj
-          have hlt_m : Q.edges[a + t]'(by have := hQin.2.2.1; omega) < B_Z.compassGraph.m := hQe_get ▸ j.2
-          have hfin : (⟨Q.edges[a + t]'(by have := hQin.2.2.1; omega), hlt_m⟩ : Fin B_Z.compassGraph.m) = j :=
+          have hlt_m : Q.edges[a + t]'(by have := hQin.2.2.1; wr_omega) < B_Z.compassGraph.m := hQe_get ▸ j.2
+          have hfin : (⟨Q.edges[a + t]'(by have := hQin.2.2.1; wr_omega), hlt_m⟩ : Fin B_Z.compassGraph.m) = j :=
             Fin.ext hQe_get
           rw [dite_eq_left hlt_m, hfin, hDam j, ← hctg_eq j, hje_G]
           have hget_id : (radialRawEs d (List.range G.m) r (2 * σ + 13) 2).getD (a + t) 0 =
@@ -725,12 +725,12 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
             rw [Graph.m, D.hS_work_edges, List.length_map]
           have hget_lw : (liftPathWork D (pathSlice Q a b)).edges[t]'ht_lw =
               (D.edges_work.map Fin.val).idxOf ((B.rowSubpathLeft r (2 * σ + 13) 2).edges[a + t]'ht_eB) := by
-            simp only [liftPathWork, List.getElem_map, hSab_sp.2.2.2.2.1 t (by omega)]
+            simp only [liftPathWork, List.getElem_map, hSab_sp.2.2.2.2.1 t (by wr_omega)]
             rw [dite_eq_left hlt_m, hfin, hDam j, ← hctg_eq j, hje_G]
           rw [hget_lw, hm_work] at het_lt
           rcases List.mem_map.mp (List.idxOf_lt_length_iff.mp (by simpa using het_lt)) with ⟨e', he'_mem, he'_eq⟩
           rw [← he'_eq]; exact heTW e' he'_mem
-    have hb_le : b ≤ (radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length := by omega
+    have hb_le : b ≤ (radialRawEs d (List.range G.m) r (2 * σ + 13) 2).length := by wr_omega
     refine ⟨⟨hRV, hqV_len, hqE_lt_n, hab_le, hb_le, hqV_lt, hqE_lt⟩, Q.verts[a]'ha_lt, ?_⟩
     have htr : ∀ P' : Path, P' = liftPathWork D (pathSlice Q a b) →
         P'.IsPathIn D.S_work.graph {v | v < D.S_work.graph.n} {e | e < D.S_work.graph.m} ∧
@@ -753,7 +753,7 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
   · intro a1 b1 hab; rw [Set.disjoint_left]; intro v hva hvb
     obtain ⟨ua, hua_row, hua_vs, rfl⟩ := (hper_k a1).2.choose_spec.2.2.2.2.2.2.2.1 v hva
     obtain ⟨ub, hub_row, hub_vs, heq⟩ := (hper_k b1).2.choose_spec.2.2.2.2.2.2.2.1 _ hvb
-    exact Set.disjoint_left.mp (wall_rowVerts_disjoint' B_Z (by omega) (by omega) (fun h => hab (Fin.ext (by omega))))
+    exact Set.disjoint_left.mp (wall_rowVerts_disjoint' B_Z (by wr_omega) (by wr_omega) (fun h => hab (Fin.ext (by wr_omega))))
       hua_row ((hrel_inj hua_vs hub_vs heq) ▸ hub_row)
   · intro arcChoice k; have hPk := (hper_k k).2.choose_spec
     refine ⟨⟨hPk.1, hPk.2.2.2.2.1, ?_, hPk.2.2.2.2.2.2.1⟩, fun i => let ⟨a₀, a₁, horth, _⟩ := hPk.2.2.2.2.2.2.2.2; ⟨a₀ i, a₁ i, horth i⟩⟩
@@ -767,9 +767,9 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
   · intro a1 b1 hab
     obtain ⟨ua, _, hPa_f, hPa_Ω, hPa_ep, _⟩ := (hper_k a1).2
     obtain ⟨ub, _, hPb_f, hPb_Ω, hPb_ep, _⟩ := (hper_k b1).2
-    have hmono_L := layerCycle_left_row_idxOf_mono hodd (by omega : 2 * (σ + 5) + 2 < h)
-      (by omega) (by omega) (by omega) B_Z hPa_ep hPb_ep
-    have hΩ_eq_cn : D.Ω_work = Rendition.cycleNodes R_cyl (C_comp (σ + 5) (by omega) (by omega)) := by
+    have hmono_L := layerCycle_left_row_idxOf_mono hodd (by wr_omega : 2 * (σ + 5) + 2 < h)
+      (by wr_omega) (by wr_omega) (by wr_omega) B_Z hPa_ep hPb_ep
+    have hΩ_eq_cn : D.Ω_work = Rendition.cycleNodes R_cyl (C_comp (σ + 5) (by wr_omega) (by wr_omega)) := by
       have hfm : ∀ (l : List (Fin T.map.F)) (vs : List ℕ), l.map T.map.lab = vs.map some → l.filterMap T.map.lab = vs := by
         intro l; induction l with
         | nil => intro vs h; cases vs <;> simp at h ⊢
@@ -779,7 +779,7 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
           | cons v vs' => simp only [List.map_cons, List.cons.injEq] at h; simp only [List.filterMap_cons, h.1]; exact congrArg (v :: ·) (ih vs' h.2)
       rw [D.hΩ_work_T]; exact hfm _ _ (T.fullTrace_labs hR_cyl hGw hAvw).1
     have hΩ_sub : D.Ω_work.Sublist (B_Z.layerCycle (σ + 5)).verts := by
-      rw [hΩ_eq_cn, ← (hC_spec (σ + 5) (by omega) (by omega)).1]; exact Rendition.cycleNodes_sublist_verts R_cyl _
+      rw [hΩ_eq_cn, ← (hC_spec (σ + 5) (by wr_omega) (by wr_omega)).1]; exact Rendition.cycleNodes_sublist_verts R_cyl _
     have hΩ_vs : ∀ u ∈ D.Ω_work, u ∈ D.vs_work := fun u hu => by
       rcases T_work.outer_appears with ⟨f0, _, idx, _, _, hstep⟩
       rcases List.mem_iff_getElem.mp (D.hS_work_sites.symm ▸ List.mem_map.mpr ⟨u, hu, rfl⟩) with ⟨m, hm, hm_eq⟩
@@ -795,6 +795,6 @@ public theorem concrete_radials_satisfy_lemma131 {G : Graph} (hG : G.IsValid) {p
         · have hne : D.vs_work.idxOf y ≠ D.vs_work.idxOf x := fun h => hxy (hrel_inj (hl y (List.mem_cons_self ..)) (hl x hx) h)
           simp [hne, hxy, ih (fun u hu => hl u (List.mem_cons_of_mem _ hu)) ((List.mem_cons.mp hx).resolve_left (Ne.symm hxy))]
     rw [hPa_f, hPb_f, D.hS_work_sites, hmap_idxOf D.Ω_work ua hΩ_vs hPa_Ω, hmap_idxOf D.Ω_work ub hΩ_vs hPb_Ω]
-    exact idxOf_sublist_mono hΩ_sub (B_Z.layerCycle_spec hodd (by omega)).1.2.2.1 hPa_Ω hPb_Ω hmono_L.2.2
+    exact idxOf_sublist_mono hΩ_sub (B_Z.layerCycle_spec hodd (by wr_omega)).1.2.2.1 hPa_Ω hPb_Ω hmono_L.2.2
 
 end MinorDecomp.Wall

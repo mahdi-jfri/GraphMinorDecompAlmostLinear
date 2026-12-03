@@ -51,13 +51,13 @@ def leanRefinePotConst (M k c : ℕ) : ℕ :=
 lemma one_le_leanRefinePotConst (M k c : ℕ) : 1 ≤ leanRefinePotConst M k c := by
   unfold leanRefinePotConst
   have h1 : 1 ≤ gFun (leanDynWidth k) (leanDynWidth k + 1) := gFun_pos _ _
-  have h2 : 1 ≤ 52 * (leanDynWidth k + 4) := by omega
+  have h2 : 1 ≤ 52 * (leanDynWidth k + 4) := by wr_omega
   have h3 : 1 ≤ 14 * M * (2 ^ (leanDynWidth k + 2) + 1) * (leanDynWidth k + 3 + 2 * c) *
       ((48 * (Nat.log 2 (M * (leanDynWidth k + 3 + 2 * c)) + 2) + leanDynWidth k + 52) +
        (2 * (Nat.log 2 (2 * (leanDynWidth k + 3 + 2 * c) + 2) + 4) + 6)) +
       (c + leanDynWidth k + 3) ^ (2 * k + 2) *
       (48 * (Nat.log 2 (M * (leanDynWidth k + 3 + 2 * c)) + 2) + leanDynWidth k + 52) +
-      52 * (leanDynWidth k + 4) := by omega
+      52 * (leanDynWidth k + 4) := by wr_omega
   exact Nat.mul_pos h1 h3
 
 end LeanRefinementPotential

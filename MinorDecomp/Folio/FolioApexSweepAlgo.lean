@@ -127,7 +127,7 @@ theorem folioApexColoredGraph_tw_mono {c k : ℕ} {G G' : ColoredGraph c}
   intro e he
   have hne : e.1 ≠ e.2 := by
     simp only [folioApexGraphOfColored, List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
-    obtain ⟨a, _, b, _, h⟩ := he; split_ifs at h with hc; simp at h; subst h; omega
+    obtain ⟨a, _, b, _, h⟩ := he; split_ifs at h with hc; simp at h; subst h; wr_omega
   have hG'_adj : G'.adj.Adj e.1 e.2 := by
     rw [← folioApexGraphOfColored_adj]; exact ⟨hne, e, he, Or.inl ⟨rfl, rfl⟩⟩
   have hG_adj : G₀.adj.Adj e.1 e.2 := by
@@ -159,7 +159,7 @@ theorem folioApexAddVertexAll_width {D : TreeDecomp} {k : ℕ} (v : ℕ)
       List.toFinset_cons]
   rw [hbag]
   have hcard : (D.bag t.1).card ≤ k + 1 := hw ⟨t.1, by rw [← hk]; exact t.2⟩
-  exact (Finset.card_insert_le v (D.bag t.1)).trans (by omega)
+  exact (Finset.card_insert_le v (D.bag t.1)).trans (by wr_omega)
 
 /-- Adding any subset of edges incident to a single vertex `v` increases `HasTreewidthAtMost` by at
 most `1`. -/
@@ -178,15 +178,15 @@ theorem folioApexColoredGraph_tw_add_star {c k : ℕ} {s s' : ColoredGraph c} {v
   refine ⟨folioApexGraphOfColored s', folioApexAddVertexAll D v, rfl, folioApexGraphOfColored_adj _, ?_,
     folioApexAddVertexAll_width v hw⟩
   refine ⟨fun e he => by simpa [hk] using hD.1 e he, hD.2.1, isTree_of_iso iso hD.2.2.1,
-    fun h0 => by rw [hk]; exact hD.2.2.2.1 (by simp [folioApexGraphOfColored] at h0; omega), ?_, ?_, ?_, ?_⟩
+    fun h0 => by rw [hk]; exact hD.2.2.2.1 (by simp [folioApexGraphOfColored] at h0; wr_omega), ?_, ?_, ?_, ?_⟩
   · intro t u hu
     have ht : t.1 < D.k := by rw [← hk]; exact t.2
     rw [hbag t.1 ht, Finset.mem_insert] at hu
     rcases hu with rfl | hu
-    · simp [folioApexGraphOfColored]; omega
-    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hu; simp [folioApexGraphOfColored]; omega
+    · simp [folioApexGraphOfColored]; wr_omega
+    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hu; simp [folioApexGraphOfColored]; wr_omega
   · intro u hu
-    obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by simp [folioApexGraphOfColored] at hu; omega)
+    obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by simp [folioApexGraphOfColored] at hu; wr_omega)
     exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht⟩
   · intro e he
     simp only [folioApexGraphOfColored, List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
@@ -196,13 +196,13 @@ theorem folioApexColoredGraph_tw_add_star {c k : ℕ} {s s' : ColoredGraph c} {v
     rcases hsub s(a, b) hc.2 with hvmem | hsmem
     · simp only [Sym2.mem_iff] at hvmem
       rcases hvmem with rfl | rfl
-      · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 b (by omega)
+      · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 b (by wr_omega)
         exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2]; exact Finset.mem_insert_self ..,
           by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht⟩
-      · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 a (by omega)
+      · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 a (by wr_omega)
         exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht,
           by rw [hbag t.1 t.2]; exact Finset.mem_insert_self ..⟩
-    · have hadj : G₀.adj.Adj a b := by rw [hadj₀]; exact ⟨by omega, hsmem⟩
+    · have hadj : G₀.adj.Adj a b := by rw [hadj₀]; exact ⟨by wr_omega, hsmem⟩
       obtain ⟨_, e', he', hJ⟩ := hadj
       obtain ⟨t, ht1, ht2⟩ := hD.2.2.2.2.2.2.1 e' he'
       refine ⟨⟨t.1, by rw [hk]; exact t.2⟩, ?_, ?_⟩
@@ -232,7 +232,7 @@ theorem folioApexColoredGraph_tw_add_star {c k : ℕ} {s s' : ColoredGraph c} {v
           fun h => h⟩
       exact ⟨(p.map f).copy (Subtype.ext rfl) (Subtype.ext rfl)⟩
     · refine induce_conn_of_iso iso (T := {t : Fin D.k | u ∈ D.bag t.1}) (fun t => ?_)
-        (hD.2.2.2.2.2.2.2 u (by simp [folioApexGraphOfColored] at hu; omega))
+        (hD.2.2.2.2.2.2.2 u (by simp [folioApexGraphOfColored] at hu; wr_omega))
       change u ∈ (folioApexAddVertexAll D v).bag t.1 ↔ u ∈ D.bag t.1
       rw [hbag t.1 (by rw [← hk]; exact t.2), Finset.mem_insert]
       exact ⟨fun h => h.resolve_left huv, Or.inr⟩
@@ -249,24 +249,24 @@ private lemma starTreeDecomp_isTree (bags : List (List ℕ)) (m : ℕ) (hlen : b
     simp only [TreeDecomp.tree, D, Joins, List.mem_map, List.mem_range]
     constructor
     · rintro ⟨_, e, ⟨i, _, rfl⟩, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
-      · left; exact ⟨h1.symm, by dsimp at h2; omega⟩
-      · right; exact ⟨h1.symm, by dsimp at h2; omega⟩
+      · left; exact ⟨h1.symm, by dsimp at h2; wr_omega⟩
+      · right; exact ⟨h1.symm, by dsimp at h2; wr_omega⟩
     · rintro (⟨ha, hb⟩ | ⟨hb, ha⟩)
-      · refine ⟨fun h => hb (by rw [← h, ha]), (0, b.1), ⟨b.1 - 1, by omega, by ext <;> simp; omega⟩,
+      · refine ⟨fun h => hb (by rw [← h, ha]), (0, b.1), ⟨b.1 - 1, by wr_omega, by ext <;> simp; wr_omega⟩,
           Or.inl ⟨ha.symm, rfl⟩⟩
-      · refine ⟨fun h => ha (by rw [h, hb]), (0, a.1), ⟨a.1 - 1, by omega, by ext <;> simp; omega⟩,
+      · refine ⟨fun h => ha (by rw [h, hb]), (0, a.1), ⟨a.1 - 1, by wr_omega, by ext <;> simp; wr_omega⟩,
           Or.inr ⟨hb.symm, rfl⟩⟩
   have hnd : (D.treeEdges.map fun e => s(e.1, e.2)).Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro i j hij
     simp only [D, List.getElem_map, List.getElem_range] at hij
     rcases Sym2.eq_iff.mp hij with ⟨_, h⟩ | ⟨h, _⟩
-    · exact Fin.ext (by omega)
-    · omega
+    · exact Fin.ext (by wr_omega)
+    · wr_omega
   refine ⟨hnd, ?_⟩
-  have : Nonempty (Fin D.k) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin D.k) := ⟨⟨0, by wr_omega⟩⟩
   refine ⟨⟨fun a b => ?_⟩, ?_⟩
-  · let z : Fin D.k := ⟨0, by omega⟩
+  · let z : Fin D.k := ⟨0, by wr_omega⟩
     have hreach : ∀ x : Fin D.k, D.tree.Reachable z x := fun x => by
       by_cases hx : x.1 = 0
       · have : z = x := Fin.ext hx.symm; rw [this]
@@ -325,54 +325,54 @@ theorem folioApexColoredGraph_tw_of_edges_in_finset {c k : ℕ} {G : ColoredGrap
     simp
   obtain ⟨hnd, htree⟩ := starTreeDecomp_isTree bags G.n (by simp [bags])
   have htree_adj0 : ∀ v (hv : v < G.n),
-      D.tree.Adj ⟨0, by omega⟩ ⟨v + 1, by omega⟩ := fun v hv => by
+      D.tree.Adj ⟨0, by wr_omega⟩ ⟨v + 1, by wr_omega⟩ := fun v hv => by
     refine ⟨by intro h; simp [Fin.ext_iff] at h, (0, v + 1), ?_, Or.inl ⟨rfl, rfl⟩⟩
     exact List.mem_map.mpr ⟨v, List.mem_range.mpr hv, rfl⟩
   refine ⟨folioApexGraphOfColored G, D, rfl, folioApexGraphOfColored_adj G, ?_, ?_⟩
-  · refine ⟨fun e he => ?_, hnd, htree, fun h0 => by simp [folioApexGraphOfColored] at h0; omega,
+  · refine ⟨fun e he => ?_, hnd, htree, fun h0 => by simp [folioApexGraphOfColored] at h0; wr_omega,
       ?_, ?_, ?_, ?_⟩
     · simp only [D, List.mem_map, List.mem_range] at he
-      obtain ⟨i, hi, rfl⟩ := he; omega
+      obtain ⟨i, hi, rfl⟩ := he; wr_omega
     · intro t u hu
       rcases t with ⟨t, ht⟩
       cases t with
       | zero => rw [hbag0] at hu; exact Finset.mem_range.mp (hS_sub hu)
       | succ v =>
-        have hv : v < G.n := by omega
+        have hv : v < G.n := by wr_omega
         rw [hbagS v hv, Finset.mem_singleton] at hu; subst hu; exact hv
     · intro u hu
       have hu' : u < G.n := by simpa [folioApexGraphOfColored] using hu
-      exact ⟨⟨u + 1, by omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩
+      exact ⟨⟨u + 1, by wr_omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩
     · intro e he
       simp only [folioApexGraphOfColored, List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
       obtain ⟨a, _, b, _, h⟩ := he
       split_ifs at h with hc
       simp only [Option.some.injEq] at h; subst h
-      exact ⟨⟨0, by omega⟩, by rw [hbag0]; exact hE s(a, b) hc.2 a (by simp),
+      exact ⟨⟨0, by wr_omega⟩, by rw [hbag0]; exact hE s(a, b) hc.2 a (by simp),
         by rw [hbag0]; exact hE s(a, b) hc.2 b (by simp)⟩
     · intro u hu
       have hu' : u < G.n := by simpa [folioApexGraphOfColored] using hu
-      refine { nonempty := ⟨⟨⟨u + 1, by omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩⟩,
+      refine { nonempty := ⟨⟨⟨u + 1, by wr_omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩⟩,
                preconnected := fun a b => ?_ }
       have hmem : ∀ t : Fin D.k, u ∈ D.bag t.1 → t.1 = 0 ∨ t.1 = u + 1 := fun t ht => by
         rcases t with ⟨t, hlt⟩
         cases t with
         | zero => left; rfl
         | succ v =>
-          have hv : v < G.n := by rw [hDk] at hlt; omega
+          have hv : v < G.n := by rw [hDk] at hlt; wr_omega
           change u ∈ D.bag (v + 1) at ht
-          rw [hbagS v hv, Finset.mem_singleton] at ht; right; dsimp; omega
+          rw [hbagS v hv, Finset.mem_singleton] at ht; right; dsimp; wr_omega
       have hreach_u : ∀ x : {t : Fin D.k | u ∈ D.bag t.1},
-          (D.tree.induce {t : Fin D.k | u ∈ D.bag t.1}).Reachable x ⟨⟨u + 1, by omega⟩,
+          (D.tree.induce {t : Fin D.k | u ∈ D.bag t.1}).Reachable x ⟨⟨u + 1, by wr_omega⟩,
             by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩ := fun x => by
         rcases hmem x.1 x.2 with h0 | hu1
-        · have hx0 : x.1 = ⟨0, by omega⟩ := Fin.ext h0
+        · have hx0 : x.1 = ⟨0, by wr_omega⟩ := Fin.ext h0
           have hadj : (D.tree.induce {t : Fin D.k | u ∈ D.bag t.1}).Adj x
-              ⟨⟨u + 1, by omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩ := by
-            change D.tree.Adj x.1 ⟨u + 1, by omega⟩
+              ⟨⟨u + 1, by wr_omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩ := by
+            change D.tree.Adj x.1 ⟨u + 1, by wr_omega⟩
             rw [hx0]; exact htree_adj0 u hu'
           exact hadj.reachable
-        · have hx1 : x = ⟨⟨u + 1, by omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩ :=
+        · have hx1 : x = ⟨⟨u + 1, by wr_omega⟩, by change u ∈ D.bag (u + 1); rw [hbagS u hu']; exact Finset.mem_singleton_self u⟩ :=
             Subtype.ext (Fin.ext hu1)
           rw [hx1]
       exact (hreach_u a).trans (hreach_u b).symm
@@ -381,8 +381,8 @@ theorem folioApexColoredGraph_tw_of_edges_in_finset {c k : ℕ} {G : ColoredGrap
     cases t with
     | zero => rw [hbag0]; exact hS_card
     | succ v =>
-      have hv : v < G.n := by omega
-      rw [hbagS v hv, Finset.card_singleton]; omega
+      have hv : v < G.n := by wr_omega
+      rw [hbagS v hv, Finset.card_singleton]; wr_omega
 
 /-- Adding a finset `S` of vertices back into a tree decomposition of `Q - S` of width `≤ W`
 produces a tree decomposition of `Q` of width `≤ W + S.card`. -/
@@ -396,7 +396,7 @@ theorem folioApexColoredGraph_tw_of_delete_finset {c W : ℕ} {s : ColoredGraph 
   let R := Finset.range s.n \ S
   by_cases hR : R = ∅
   · have hsub : Finset.range s.n ⊆ S := Finset.sdiff_eq_empty_iff_subset.mp hR
-    refine folioApexColoredGraph_tw_of_edges_in_finset hn hS_sub (by omega) fun ed hed v hv => ?_
+    refine folioApexColoredGraph_tw_of_edges_in_finset hn hS_sub (by wr_omega) fun ed hed v hv => ?_
     exact hsub (Finset.mem_range.mpr ((s.edges_valid ed hed).2 v hv))
   · obtain ⟨D, hDT, hDw⟩ := hD
     let origV := inducedOrigV Q R
@@ -418,7 +418,7 @@ theorem folioApexColoredGraph_tw_of_delete_finset {c W : ℕ} {s : ColoredGraph 
     let iso : D'.tree ≃g D.tree := treeIsoSameEdges hk rfl
     refine ⟨Q, D', rfl, folioApexGraphOfColored_adj s, ?_, ?_⟩
     · refine ⟨fun e he => by simpa [hk] using hDT.1 e he, hDT.2.1, isTree_of_iso iso hDT.2.2.1,
-        fun h0 => by exfalso; omega, ?_, ?_, ?_, ?_⟩
+        fun h0 => by exfalso; wr_omega, ?_, ?_, ?_, ?_⟩
       · intro t u hu
         have ht : t.1 < D.k := by rw [← hk]; exact t.2
         rw [hbag t.1 ht, Finset.mem_union] at hu
@@ -521,7 +521,7 @@ theorem folioApexColoredGraph_tw_of_delete_finset {c W : ℕ} {s : ColoredGraph 
           ≤ S.card + ((D.bag t.1).image (fun j => origV.getD j 0)).card := Finset.card_union_le _ _
         _ ≤ S.card + (D.bag t.1).card := Nat.add_le_add_left Finset.card_image_le _
         _ ≤ S.card + (W + 1) := Nat.add_le_add_left (hDw ⟨t.1, ht⟩) _
-        _ = (W + S.card) + 1 := by omega
+        _ = (W + S.card) + 1 := by wr_omega
 
 /-- At completion of the single-component sweep (`t = c - 1`, `U_{c-1} = {y_seed}`), any
 treewidth-`≤ k` bound on the final suffix quotient transfers to any simple graph `F_comp`
@@ -551,16 +551,16 @@ theorem folioApexCompRes_tw_of_final_sweep {c k : ℕ} {H F_comp : Graph} {s : C
       back (if u = y_seed then H.n else u) = some i := fun i hi => by
     intro u
     have hu_mem : u ∈ compOrigV := by
-      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega)
+      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega)
     have hu_lt : u < H.n := Finset.mem_range.mp (hU_sub ((hOrig_set u).mpr hu_mem))
     have hidx : compOrigV.idxOf u = i := by
-      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.Nodup.idxOf_getElem hOrig_nd i (by omega)
+      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.Nodup.idxOf_getElem hOrig_nd i (by wr_omega)
     by_cases huy : u = y_seed
     · have hy_mem' : y_seed ∈ compOrigV := huy ▸ hu_mem
       have hidx' : compOrigV.idxOf y_seed = i := huy ▸ hidx
       simp only [back, huy, ↓reduceIte, hy_mem', ↓reduceDIte, hidx']
-    · simp only [back, huy, ↓reduceIte, show u ≠ H.n by omega, hu_mem, ↓reduceDIte, hidx]
+    · simp only [back, huy, ↓reduceIte, show u ≠ H.n by wr_omega, hu_mem, ↓reduceDIte, hidx]
   have hback_inj : ∀ x i, back x = some i →
       i < F_comp.n ∧ x = (if compOrigV.getD i 0 = y_seed then H.n else compOrigV.getD i 0) := by
     intro x i hbx
@@ -572,14 +572,14 @@ theorem folioApexCompRes_tw_of_final_sweep {c k : ℕ} {H F_comp : Graph} {s : C
         have hlt : compOrigV.idxOf y_seed < F_comp.n := by
           rw [← hOrig_len]; exact List.idxOf_lt_length_of_mem h2
         have hget : compOrigV.getD (compOrigV.idxOf y_seed) 0 = y_seed := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_idxOf (by omega)
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_idxOf (by wr_omega)
         exact ⟨hlt, by rw [hget]; simp⟩
       · simp [h2] at hbx
     · simp only [h1, ↓reduceIte] at hbx
       by_cases h2 : x = y_seed
       · subst h2; simp only [↓reduceIte] at hbx
         by_cases h3 : H.n ∈ compOrigV
-        · have := Finset.mem_range.mp (hU_sub ((hOrig_set H.n).mpr h3)); omega
+        · have := Finset.mem_range.mp (hU_sub ((hOrig_set H.n).mpr h3)); wr_omega
         · simp [h3] at hbx
       · simp only [h2, ↓reduceIte] at hbx
         by_cases h3 : x ∈ compOrigV
@@ -587,7 +587,7 @@ theorem folioApexCompRes_tw_of_final_sweep {c k : ℕ} {H F_comp : Graph} {s : C
           have hlt : compOrigV.idxOf x < F_comp.n := by
             rw [← hOrig_len]; exact List.idxOf_lt_length_of_mem h3
           have hget : compOrigV.getD (compOrigV.idxOf x) 0 = x := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_idxOf (by omega)
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_idxOf (by wr_omega)
           exact ⟨hlt, by rw [hget]; simp [h2]⟩
         · simp [h3] at hbx
   let mapBag (b : List ℕ) : List ℕ := b.filterMap back
@@ -609,34 +609,34 @@ theorem folioApexCompRes_tw_of_final_sweep {c k : ℕ} {H F_comp : Graph} {s : C
   let iso : D'.tree ≃g D.tree := treeIsoSameEdges hk rfl
   have hFn_pos : 0 < F_comp.n := by
     have : y_seed ∈ compOrigV := (hOrig_set y_seed).mp hy_mem
-    have := List.length_pos_of_mem this; omega
+    have := List.length_pos_of_mem this; wr_omega
   refine ⟨D', ⟨fun e he => by simpa [hk] using hD.1 e he, hD.2.1, isTree_of_iso iso hD.2.2.1,
-    fun h0 => by exfalso; omega, ?_, ?_, ?_, ?_⟩, ?_⟩
+    fun h0 => by exfalso; wr_omega, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro t i hi
     exact ((hbag_iff t.1 (by rw [← hk]; exact t.2) i).mp hi).1
   · intro i hi
     have hu_mem : compOrigV.getD i 0 ∈ U_comp :=
-      (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+      (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
     have hq_lt : (if compOrigV.getD i 0 = y_seed then H.n else compOrigV.getD i 0) < G₀.n := by
-      have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> omega
+      have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> wr_omega
     obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 _ hq_lt
     exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 i).mpr ⟨hi, ht⟩⟩
   · intro e he
     have hev := hF_val e he
     by_cases heq : e.1 = e.2
     · have hu_mem : compOrigV.getD e.1 0 ∈ U_comp :=
-        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
       have hq_lt : (if compOrigV.getD e.1 0 = y_seed then H.n else compOrigV.getD e.1 0) < G₀.n := by
-        have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> omega
+        have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> wr_omega
       obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 _ hq_lt
       exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 e.1).mpr ⟨hev.1, ht⟩,
         heq ▸ (hbag_iff t.1 t.2 e.1).mpr ⟨hev.1, ht⟩⟩
     · have hFadj : F_comp.adj.Adj e.1 e.2 := ⟨heq, e, he, Or.inl ⟨rfl, rfl⟩⟩
       have hHadj := (hF_adj e.1 hev.1 e.2 hev.2).mp hFadj
       have hu1 : compOrigV.getD e.1 0 ∈ U_comp :=
-        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
       have hu2 : compOrigV.getD e.2 0 ∈ U_comp :=
-        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+        (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
       have hG0adj : G₀.adj.Adj (if compOrigV.getD e.1 0 = y_seed then H.n else compOrigV.getD e.1 0)
           (if compOrigV.getD e.2 0 = y_seed then H.n else compOrigV.getD e.2 0) := by
         rw [hG₀adj]; exact hs_adj _ hu1 _ hu2 hHadj
@@ -648,9 +648,9 @@ theorem folioApexCompRes_tw_of_final_sweep {c k : ℕ} {H F_comp : Graph} {s : C
       · rcases hJ with ⟨_, h2⟩ | ⟨h1, _⟩; exact h2 ▸ ht2; exact h1 ▸ ht1
   · intro i hi
     have hu_mem : compOrigV.getD i 0 ∈ U_comp :=
-      (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+      (hOrig_set _).mpr (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
     have hq_lt : (if compOrigV.getD i 0 = y_seed then H.n else compOrigV.getD i 0) < G₀.n := by
-      have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> omega
+      have := Finset.mem_range.mp (hU_sub hu_mem); split_ifs <;> wr_omega
     refine induce_conn_of_iso iso
       (T := {t : Fin D.k | (if compOrigV.getD i 0 = y_seed then H.n else compOrigV.getD i 0) ∈ D.bag t.1})
       (fun t => ?_) (hD.2.2.2.2.2.2.2 _ hq_lt)
@@ -718,7 +718,7 @@ lemma xSet_eq_xLocal (ctx : FolioApexCompCtx) : ctx.xSet = ctx.xLocal.toFinset :
   ext v; simp only [xSet, mem_inXSet, List.mem_toFinset, ctx.hXLoc_iff, ctx.hInX_len]
   constructor
   · rintro ⟨hv, hne⟩; exact ⟨hv, (ctx.hInX_bin v hv).resolve_left hne⟩
-  · rintro ⟨hv, h1⟩; exact ⟨hv, by omega⟩
+  · rintro ⟨hv, h1⟩; exact ⟨hv, by wr_omega⟩
 
 lemma xSet_card (ctx : FolioApexCompCtx) : ctx.xSet.card = ctx.a := by
   rw [ctx.xSet_eq_xLocal, List.toFinset_card_of_nodup ctx.hXLoc_nd]; rfl
@@ -753,7 +753,7 @@ lemma suffixSet_last (ctx : FolioApexCompCtx) :
   have hc : 0 < ctx.disc.length := ctx.c_pos
   unfold suffixSet expOrd mkExpOrd
   rw [List.drop_reverse, List.toFinset_reverse]
-  have hsub : ctx.disc.length - (ctx.c - 1) = 1 := by change ctx.disc.length - (ctx.disc.length - 1) = 1; omega
+  have hsub : ctx.disc.length - (ctx.c - 1) = 1 := by change ctx.disc.length - (ctx.disc.length - 1) = 1; wr_omega
   rw [hsub]
   have htake : ctx.disc.take 1 = [ctx.y_seed] := by
     cases hd : ctx.disc with
@@ -794,16 +794,16 @@ lemma lastNbr1_eq_succ_iff (ctx : FolioApexCompCtx) {u t : ℕ} (hu : u < ctx.n�
   constructor
   · rintro ⟨hadj, hnot⟩
     have hgt : t < ctx.lastNbr1.getD u 0 := hm1.mp ⟨ctx.expOrd.getD t 0, hss ▸ Finset.mem_insert_self .., hadj⟩
-    exact ⟨hgt, by omega⟩
+    exact ⟨hgt, by wr_omega⟩
   · rintro ⟨hgt, heq⟩
-    refine ⟨?_, by omega⟩
+    refine ⟨?_, by wr_omega⟩
     obtain ⟨w, hwS, hadj⟩ := hm1.mpr hgt
     change w ∈ suffixSet ctx.expOrd t at hwS
     rw [hss, Finset.mem_insert] at hwS
     rcases hwS with rfl | hw2
     · exact hadj
     · have hlt2 : t + 1 < ctx.lastNbr1.getD u 0 := hm2.mp ⟨w, hw2, hadj⟩
-      omega
+      wr_omega
 
 end FolioApexCompCtx
 
@@ -869,7 +869,7 @@ private lemma sum_incNbrList_sub_le (H : Graph) (hV : H.IsValid) (S : Finset ℕ
     induction k with
     | zero => simp [start]
     | succ k ih => rw [Finset.sum_range_succ, ih, start_succ]
-  rw [h2 H.n, start_incNbrList_eq hV] at h1; omega
+  rw [h2 H.n, start_incNbrList_eq hV] at h1; wr_omega
 
 theorem folioApexDegPot_le (ctx : FolioApexCompCtx) (t : ℕ) (alive : List ℕ) :
     folioApexDegPot ctx t alive ≤ 4 * ctx.m₀ := by
@@ -880,7 +880,7 @@ theorem folioApexDegPot_le (ctx : FolioApexCompCtx) (t : ℕ) (alive : List ℕ)
     Finset.mem_range.mpr (ctx.hExpPos.2.2.1 v (List.mem_of_mem_drop (List.mem_toFinset.mp hv)))
   have := sum_incNbrList_sub_le ctx.H ctx.hValid _ h1
   have := sum_incNbrList_sub_le ctx.H ctx.hValid _ h2
-  dsimp only [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; omega
+  dsimp only [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; wr_omega
 
 private lemma sym2_eq_of_mem' {a b : ℕ} {ed : Sym2 ℕ} (hab : a ≠ b) (ha : a ∈ ed) (hb : b ∈ ed) :
     ed = s(a, b) := by
@@ -928,13 +928,13 @@ private lemma folioApexSweepInv_formula_hyps {ctx : FolioApexCompCtx} {t : ℕ} 
     obtain ⟨hvr, hve⟩ := Finset.mem_filter.mp hv
     exact ((hI.exposed_iff v (Finset.mem_range.mp hvr)).mp hve).1
   refine ⟨folioApexGraphOfColored_isValid s, Finset.filter_subset _ _, hXU, hU_sub, ctx.xSet_card,
-    rfl, hQadj.symm, hI.s_colX, ?_, hI.s_colY, by omega, ?_, ?_, ?_, ?_, ?_⟩
+    rfl, hQadj.symm, hI.s_colX, ?_, hI.s_colY, by wr_omega, ?_, ?_, ?_, ?_, ?_⟩
   · intro v
     rw [ctx.xSet_eq_xLocal, List.mem_toFinset, List.mem_iff_getElem]
     exact ⟨fun ⟨i, hi, heq⟩ => ⟨⟨i, hi⟩, by rwa [List.getD_eq_getElem _ _ hi]⟩,
       fun ⟨i, heq⟩ => ⟨i.1, i.2, by rwa [List.getD_eq_getElem _ _ i.2] at heq⟩⟩
-  · intro hm; have := Finset.mem_range.mp (Finset.mem_filter.mp hm).1; omega
-  · intro v hv; exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (Finset.mem_filter.mp hv).1; omega)
+  · intro hm; have := Finset.mem_range.mp (Finset.mem_filter.mp hm).1; wr_omega
+  · intro v hv; exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (Finset.mem_filter.mp hv).1; wr_omega)
   · intro u hu v hv
     obtain ⟨hur, hue⟩ := Finset.mem_filter.mp hu
     obtain ⟨hvr, hve⟩ := Finset.mem_filter.mp hv
@@ -944,8 +944,8 @@ private lemma folioApexSweepInv_formula_hyps {ctx : FolioApexCompCtx} {t : ℕ} 
     constructor
     · rintro (⟨_, _, _, _, hadj⟩ | ⟨_, hne, _⟩ | ⟨_, hne, _⟩)
       · exact hadj
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
     · intro hadj; exact Or.inl ⟨hu_lt, hv_lt, hue, hve, hadj⟩
   · intro u v huv
     rw [hQadj, hI.s_adj] at huv
@@ -1006,7 +1006,7 @@ theorem d4_hitX_sound {ctx : FolioApexCompCtx} {t x : ℕ} {alive exposed hasY :
       hyps.2.2.2.2.2.2.2.2.2.2.2.2.1 hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 hsat with
     ⟨hxn, _⟩ | ⟨hxUX, _, hfol⟩
-  · omega
+  · wr_omega
   · obtain ⟨hxU, hxNotX⟩ := Finset.mem_sdiff.mp hxUX
     exact ⟨(Finset.mem_filter.mp hxU).2, hxNotX, hfol.trans hI.folio_eq⟩
 
@@ -1024,7 +1024,7 @@ theorem d4_miss_tw {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed hasY : List
     hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.1 hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     hyps.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hnoApex : ¬ HasApexGridMinorOff (folioApexGraphOfColored s) ctx.xSet ctx.p := fun hA =>
-    hmiss ctx.n₀ (by rw [hI.s_n]; omega) (hApexC hA)
+    hmiss ctx.n₀ (by rw [hI.s_n]; wr_omega) (hApexC hA)
   have hnotGt : ¬ (inducedSubgraph (folioApexGraphOfColored s)
       (Finset.range s.n \ insert ctx.n₀ ctx.xSet)).TreewidthGt
       (planarForcingBound ((2 * claim13AHeight (ctx.p * ctx.p + 1)
@@ -1038,18 +1038,18 @@ theorem d4_miss_tw {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed hasY : List
     intro v hv
     rw [Finset.mem_insert] at hv
     rcases hv with rfl | hvX
-    · exact Finset.mem_range.mpr (by rw [hI.s_n]; omega)
-    · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hvX); rw [hI.s_n]; omega)
-  have htw_add := folioApexColoredGraph_tw_of_delete_finset (by rw [hI.s_n]; omega) hS_sub hnotGt
+    · exact Finset.mem_range.mpr (by rw [hI.s_n]; wr_omega)
+    · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hvX); rw [hI.s_n]; wr_omega)
+  have htw_add := folioApexColoredGraph_tw_of_delete_finset (by rw [hI.s_n]; wr_omega) hS_sub hnotGt
   have hcard : (insert ctx.n₀ ctx.xSet).card = ctx.a + 1 := by
-    rw [Finset.card_insert_of_notMem (fun hm => by have := Finset.mem_range.mp (ctx.xSet_sub hm); omega),
+    rw [Finset.card_insert_of_notMem (fun hm => by have := Finset.mem_range.mp (ctx.xSet_sub hm); wr_omega),
       ctx.xSet_card]
   have hEq : planarForcingBound ((2 * claim13AHeight (ctx.p * ctx.p + 1)
       (ctx.p * (folioApexCompassWallH ctx.p ctx.a ctx.d + 4) + 4)) ^ 2) +
       (insert ctx.n₀ ctx.xSet).card = ctx.kDyn - 1 := by
     rw [hcard]
     unfold FolioApexCompCtx.kDyn folioApexWidth folioApexBigWallH folioApexFlatWallH
-    omega
+    wr_omega
   rwa [hEq] at htw_add
 
 /-! ### Pure models for `folioApexSweepInit`, `folioApexSweepDelete`, and `folioApexSweepExpose` -/
@@ -1083,12 +1083,12 @@ private lemma flipXPrefix_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ctx.
   | zero => intro _; simp [flipXPrefix, hs0_n, hs0_e, hs0_c]
   | succ k ih =>
     intro hk
-    obtain ⟨hn, he, hcol⟩ := ih (by omega)
+    obtain ⟨hn, he, hcol⟩ := ih (by wr_omega)
     have hlt : ctx.xLocal.getD k 0 < ctx.n₀ := by
       have hm : ctx.xLocal.getD k 0 ∈ ctx.xLocal := by
         rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
       exact (ctx.hXLoc_iff _).mp hm |>.1
-    have hcond : k < ctx.a ∧ ctx.xLocal.getD k 0 < (flipXPrefix ctx s0 k).n := ⟨hk, by omega⟩
+    have hcond : k < ctx.a ∧ ctx.xLocal.getD k 0 < (flipXPrefix ctx s0 k).n := ⟨hk, by wr_omega⟩
     rw [flipXPrefix_succ_pos ctx s0 k hcond]
     refine ⟨by simpa [ColoredGraph.flipColor] using hn, by simpa [ColoredGraph.flipColor] using he, fun i => ?_⟩
     by_cases hik : i.1 = k
@@ -1098,8 +1098,8 @@ private lemma flipXPrefix_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ctx.
     · have hi_ne : i ≠ ⟨k, Nat.lt_succ_of_lt hk⟩ := fun h => hik (congrArg Fin.val h)
       simp only [ColoredGraph.flipColor, hi_ne, ↓reduceIte, hcol i]
       by_cases hlt' : i.1 < k
-      · rw [ite_eq_left hlt', ite_eq_left (by omega)]
-      · rw [ite_eq_right hlt', ite_eq_right (by omega)]
+      · rw [ite_eq_left hlt', ite_eq_left (by wr_omega)]
+      · rw [ite_eq_right hlt', ite_eq_right (by wr_omega)]
 
 /-- Add `X`-internal edges incident to `u = xLocal[i]` from `nbrs.take j` with `u < v ∧ inX[v] = 1`. -/
 noncomputable def initXEdgeLoop (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx.a + 1)) (u : ℕ)
@@ -1109,7 +1109,7 @@ noncomputable def initXEdgeLoop (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx.
     let (sj, oj) := initXEdgeLoop ctx s u nbrs j
     let v := nbrs.getD j 0
     if h : u < v ∧ ctx.inX.getD v 0 = 1 ∧ u < sj.n ∧ v < sj.n then
-      (sj.addEdge h.2.2.1 h.2.2.2 (by omega), oj + 1)
+      (sj.addEdge h.2.2.1 h.2.2.2 (by wr_omega), oj + 1)
     else (sj, oj)
 
 private lemma initXEdgeLoop_succ_pos (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx.a + 1)) (u : ℕ)
@@ -1117,12 +1117,12 @@ private lemma initXEdgeLoop_succ_pos (ctx : FolioApexCompCtx) (s : ColoredGraph 
     (h : u < nbrs.getD j 0 ∧ ctx.inX.getD (nbrs.getD j 0) 0 = 1 ∧
       u < (initXEdgeLoop ctx s u nbrs j).1.n ∧ nbrs.getD j 0 < (initXEdgeLoop ctx s u nbrs j).1.n) :
     initXEdgeLoop ctx s u nbrs (j + 1) =
-      ((initXEdgeLoop ctx s u nbrs j).1.addEdge h.2.2.1 h.2.2.2 (by omega),
+      ((initXEdgeLoop ctx s u nbrs j).1.addEdge h.2.2.1 h.2.2.2 (by wr_omega),
        (initXEdgeLoop ctx s u nbrs j).2 + 1) := by
   change (match ((initXEdgeLoop ctx s u nbrs j).1, (initXEdgeLoop ctx s u nbrs j).2) with
     | (sj, oj) => let v := nbrs.getD j 0;
       if h' : u < v ∧ ctx.inX.getD v 0 = 1 ∧ u < sj.n ∧ v < sj.n then
-        (sj.addEdge h'.2.2.1 h'.2.2.2 (by omega), oj + 1) else (sj, oj)) = _
+        (sj.addEdge h'.2.2.1 h'.2.2.2 (by wr_omega), oj + 1) else (sj, oj)) = _
   dsimp only; rw [dite_eq_left h]
 
 private lemma initXEdgeLoop_succ_neg (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx.a + 1)) (u : ℕ)
@@ -1133,7 +1133,7 @@ private lemma initXEdgeLoop_succ_neg (ctx : FolioApexCompCtx) (s : ColoredGraph 
   change (match ((initXEdgeLoop ctx s u nbrs j).1, (initXEdgeLoop ctx s u nbrs j).2) with
     | (sj, oj) => let v := nbrs.getD j 0;
       if h' : u < v ∧ ctx.inX.getD v 0 = 1 ∧ u < sj.n ∧ v < sj.n then
-        (sj.addEdge h'.2.2.1 h'.2.2.2 (by omega), oj + 1) else (sj, oj)) = _
+        (sj.addEdge h'.2.2.1 h'.2.2.2 (by wr_omega), oj + 1) else (sj, oj)) = _
   dsimp only; rw [dite_eq_right h]
 
 /-- Add `X`-internal edges for `xLocal[0 .. k - 1]`. -/
@@ -1221,7 +1221,7 @@ private lemma incNbrList_nodup_of_simple {H : Graph} (hS : H.IsSimple) (u : ℕ)
         have hj := hneq j (List.mem_cons_self ..)
         have ih' := ih (fun k hk => hneq k (List.mem_cons_of_mem _ hk))
         simp only [List.flatMap_cons, List.filter_append, List.map_append, List.filterMap_cons, ih']
-        set e := H.edges.getD j (0, 0)
+        wr_set e := H.edges.getD j (0, 0)
         by_cases h1 : e.1 = u
         · have h2 : e.2 ≠ u := fun h => hj (h1.trans h.symm)
           simp only [List.filter_cons, List.filter_nil, h1, h2, decide_true, decide_false,
@@ -1297,23 +1297,23 @@ private lemma initXEdgeLoop_spec (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx
     exact ⟨hs_n, rfl, hE_in, fun ed => by simp [initXEdgeLoop], le_rfl⟩
   | succ j ih =>
     intro hj
-    obtain ⟨hn, hcol, hEin, hed, hops⟩ := ih (by omega)
-    have hj_lt : j < nbrs.length := by omega
-    set v := nbrs.getD j 0
+    obtain ⟨hn, hcol, hEin, hed, hops⟩ := ih (by wr_omega)
+    have hj_lt : j < nbrs.length := by wr_omega
+    wr_set v := nbrs.getD j 0
     have hv_mem : v ∈ incNbrList ctx.H u := by
       dsimp only [v, nbrs]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hv_lt : v < ctx.n₀ := incNbrList_lt ctx.hValid hv_mem
     simp only [initXEdgeLoop]
     split_ifs with hcond
     · refine ⟨by simpa [ColoredGraph.addEdge] using hn, by simpa [ColoredGraph.addEdge] using hcol,
-        ?_, ?_, by omega⟩
+        ?_, ?_, by wr_omega⟩
       · intro ed hed' w hw
         simp only [ColoredGraph.addEdge, Finset.mem_insert] at hed'
         rcases hed' with rfl | hed'
         · simp only [Sym2.mem_iff] at hw
           rcases hw with rfl | rfl
           · exact hu_X
-          · exact mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hv_lt, by omega⟩
+          · exact mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hv_lt, by wr_omega⟩
         · exact hEin ed hed' w hw
       · intro ed
         simp only [ColoredGraph.addEdge, Finset.mem_insert, hed ed]
@@ -1327,7 +1327,7 @@ private lemma initXEdgeLoop_spec (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx
           · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
             · exact Or.inr (Or.inr ⟨i, hlt, h1, h2, rfl⟩)
             · exact Or.inl rfl
-    · refine ⟨hn, hcol, hEin, fun ed => ?_, by omega⟩
+    · refine ⟨hn, hcol, hEin, fun ed => ?_, by wr_omega⟩
       rw [hed ed]
       constructor
       · rintro (hs' | ⟨i, hi, h1, h2, rfl⟩)
@@ -1338,7 +1338,7 @@ private lemma initXEdgeLoop_spec (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
           · exact Or.inr ⟨i, hlt, h1, h2, rfl⟩
           · have hjn := hn
-            exact absurd ⟨h1, h2, by omega, by omega⟩ hcond
+            exact absurd ⟨h1, h2, by wr_omega, by wr_omega⟩ hcond
 
 private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ctx.a + 1))
     (hs0_n : s0.n = ctx.n₀ + 1) (hs0_e : s0.edges = ∅) :
@@ -1356,21 +1356,21 @@ private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ct
   | zero => intro _; simp [initXEdgesAll, hs0_n, hs0_e]
   | succ k ih =>
     intro hk
-    obtain ⟨hn, hcol, hEin, hed, hops⟩ := ih (by omega)
-    set u := ctx.xLocal.getD k 0
+    obtain ⟨hn, hcol, hEin, hed, hops⟩ := ih (by wr_omega)
+    wr_set u := ctx.xLocal.getD k 0
     have hu_mem : u ∈ ctx.xLocal := by
       dsimp only [u]; rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
     obtain ⟨hu_lt, hu_inX⟩ := (ctx.hXLoc_iff u).mp hu_mem
-    have hu_X : u ∈ ctx.xSet := mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hu_lt, by omega⟩
+    have hu_X : u ∈ ctx.xSet := mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hu_lt, by wr_omega⟩
     have hno_u : ∀ v, u < v → s(u, v) ∉ (initXEdgesAll ctx s0 k).1.edges := fun v huv hm => by
       obtain ⟨i, hi, w, _, hui, _, _, heq⟩ := (hed _).mp hm
       rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, h2⟩
       · have hnd := ctx.hXLoc_nd
         have hlen_x : ctx.xLocal.length = ctx.a := rfl
-        have h1' : ctx.xLocal[k]'hk = ctx.xLocal[i]'(by omega) := by
-          dsimp only [u] at h1; rwa [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ (by omega)] at h1
-        have := (List.Nodup.getElem_inj_iff hnd).mp h1'; omega
-      · omega
+        have h1' : ctx.xLocal[k]'hk = ctx.xLocal[i]'(by wr_omega) := by
+          dsimp only [u] at h1; rwa [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ (by wr_omega)] at h1
+        have := (List.Nodup.getElem_inj_iff hnd).mp h1'; wr_omega
+      · wr_omega
     have hloop := initXEdgeLoop_spec ctx (initXEdgesAll ctx s0 k).1 u hn hu_lt hu_X hEin hno_u
       (incNbrList ctx.H u).length le_rfl
     -- Exact edge-count equality: each added edge was genuinely new
@@ -1383,9 +1383,9 @@ private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ct
       | zero => intro _; simp [initXEdgeLoop]
       | succ j ihj =>
         intro hj
-        have hstep := ihj (by omega)
-        have hj_lt : j < (incNbrList ctx.H u).length := by omega
-        have hspec_j := initXEdgeLoop_spec ctx (initXEdgesAll ctx s0 k).1 u hn hu_lt hu_X hEin hno_u j (by omega)
+        have hstep := ihj (by wr_omega)
+        have hj_lt : j < (incNbrList ctx.H u).length := by wr_omega
+        have hspec_j := initXEdgeLoop_spec ctx (initXEdgesAll ctx s0 k).1 u hn hu_lt hu_X hEin hno_u j (by wr_omega)
         simp only [initXEdgeLoop]
         split_ifs with hcond
         · have hnot_mem : s(u, (incNbrList ctx.H u).getD j 0) ∉
@@ -1393,14 +1393,14 @@ private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ct
             intro hm
             rcases (hspec_j.2.2.2.1 _).mp hm with hs' | ⟨i, hi, _, _, heq⟩
             · exact hno_u _ hcond.1 hs'
-            · have heq' : (incNbrList ctx.H u)[j]'hj_lt = (incNbrList ctx.H u)[i]'(by omega) := by
+            · have heq' : (incNbrList ctx.H u)[j]'hj_lt = (incNbrList ctx.H u)[i]'(by wr_omega) := by
                 rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩
-                · rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h2
-                · omega
+                · rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h2
+                · wr_omega
               have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple u)).mp heq'
-              omega
+              wr_omega
           simp only [ColoredGraph.addEdge, Finset.card_insert_of_notMem hnot_mem]
-          omega
+          wr_omega
         · exact hstep
     simp only [initXEdgesAll]
     have hcard_fin : (initXEdgeLoop ctx (initXEdgesAll ctx s0 k).1 u (incNbrList ctx.H u)
@@ -1416,7 +1416,7 @@ private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ct
             rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
           have hv_lt := incNbrList_lt ctx.hValid hv_mem
           have hadj : ctx.H.adj.Adj u ((incNbrList ctx.H u).getD j 0) :=
-            (adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨by omega, hv_mem⟩
+            (adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨by wr_omega, hv_mem⟩
           exact ⟨k, Nat.lt_succ_self k, _, hv_lt, huv, hvx, hadj, rfl⟩
       · rintro ⟨i, hi, v, hv, huv, hvx, hadj, rfl⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
@@ -1427,7 +1427,7 @@ private lemma initXEdgesAll_spec (ctx : FolioApexCompCtx) (s0 : ColoredGraph (ct
             by rwa [List.getD_eq_getElem _ _ hj, hjv], by rw [List.getD_eq_getElem _ _ hj, hjv]⟩
     · have hops' : (initXEdgesAll ctx s0 k).2 = (initXEdgesAll ctx s0 k).1.edges.card := hops
       dsimp only [u] at hcard_fin
-      omega
+      wr_omega
 
 private lemma initYEdgesLoop_spec (ctx : FolioApexCompCtx) (s1 : ColoredGraph (ctx.a + 1))
     (hs1_n : s1.n = ctx.n₀ + 1)
@@ -1454,13 +1454,13 @@ private lemma initYEdgesLoop_spec (ctx : FolioApexCompCtx) (s1 : ColoredGraph (c
       fun ed => by simp [initYEdgesLoop], le_rfl⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hn, hcol, hlen, hbin, hiff, hEin, hed, hops⟩ := ih (by omega)
+    obtain ⟨hn, hcol, hlen, hbin, hiff, hEin, hed, hops⟩ := ih (by wr_omega)
     simp only [initYEdgesLoop]
-    set rk := initYEdgesLoop ctx s1 (List.replicate ctx.n₀ 0) k
+    wr_set rk := initYEdgesLoop ctx s1 (List.replicate ctx.n₀ 0) k
     have hn' : rk.1.n = ctx.n₀ + 1 := hn
     have hlen' : rk.2.1.length = ctx.n₀ := hlen
     have hops' : rk.2.2 ≤ k := hops
-    set u := ctx.xLocal.getD k 0
+    wr_set u := ctx.xLocal.getD k 0
     have hu_mem : u ∈ ctx.xLocal := by
       dsimp only [u]; rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
     obtain ⟨hu_lt, _⟩ := (ctx.hXLoc_iff u).mp hu_mem
@@ -1533,7 +1533,7 @@ noncomputable def folioApexInitOut (ctx : FolioApexCompCtx) : ColoredGraph (ctx.
   let s_colX := flipXPrefix ctx s_emp ctx.a
   let s_col := s_colX.flipColor (u := ctx.n₀) (by
     have h : s_colX.n = ctx.n₀ + 1 := (flipXPrefix_spec ctx s_emp rfl rfl (fun _ => rfl) ctx.a le_rfl).1
-    omega)
+    wr_omega)
     ⟨ctx.a, Nat.lt_succ_self ctx.a⟩
   let rX := initXEdgesAll ctx s_col ctx.a
   let rY := initYEdgesLoop ctx rX.1 (List.replicate ctx.n₀ 0) ctx.a
@@ -1548,18 +1548,18 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
     folioApexDegPot ctx 0 (List.replicate ctx.n₀ 1) ≤ 4 * ctx.m₀ ∧
     r.2.2 ≤ ctx.m₀ + 2 * ctx.n₀ + 1 := by
   intro r
-  set s_emp := ColoredGraph.empty (ctx.a + 1) (ctx.n₀ + 1)
+  wr_set s_emp := ColoredGraph.empty (ctx.a + 1) (ctx.n₀ + 1)
   have hfc := flipXPrefix_spec ctx s_emp rfl rfl (fun _ => rfl) ctx.a le_rfl
-  set s_colX := flipXPrefix ctx s_emp ctx.a
+  wr_set s_colX := flipXPrefix ctx s_emp ctx.a
   have hsx_n : s_colX.n = ctx.n₀ + 1 := hfc.1
-  set s_col := s_colX.flipColor (u := ctx.n₀) (by omega) ⟨ctx.a, Nat.lt_succ_self ctx.a⟩
+  wr_set s_col := s_colX.flipColor (u := ctx.n₀) (by wr_omega) ⟨ctx.a, Nat.lt_succ_self ctx.a⟩
   have hsc_n : s_col.n = ctx.n₀ + 1 := by simpa [s_col, ColoredGraph.flipColor] using hsx_n
   have hsc_e : s_col.edges = ∅ := by simpa [s_col, ColoredGraph.flipColor] using hfc.2.1
   have hX := initXEdgesAll_spec ctx s_col hsc_n hsc_e ctx.a le_rfl
   have hY := initYEdgesLoop_spec ctx (initXEdgesAll ctx s_col ctx.a).1 hX.1 hX.2.2.1 ctx.a le_rfl
   have halive_eq : folioApexAliveSet (List.replicate ctx.n₀ 1) ctx.n₀ = Finset.range ctx.n₀ := by
     ext v; simp only [folioApexAliveSet, Finset.mem_filter, Finset.mem_range, and_iff_left_iff_imp]
-    intro hv; rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]; omega
+    intro hv; rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]; wr_omega
   have hX_edges_le : (initXEdgesAll ctx s_col ctx.a).1.edges.card ≤ ctx.m₀ := by
     have hsub : (initXEdgesAll ctx s_col ctx.a).1.edges ⊆
         (ctx.H.edges.map fun e => s(e.1, e.2)).toFinset := by
@@ -1577,7 +1577,7 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
       intro ed hed
       obtain ⟨hed1, hmem⟩ := Finset.mem_filter.mp hed
       rcases (hY.2.2.2.2.2.2.1 ed).mp hed1 with h1 | ⟨i, hi, _, rfl⟩
-      · have := Finset.mem_range.mp (ctx.xSet_sub (hX.2.2.1 ed h1 ctx.n₀ hmem)); omega
+      · have := Finset.mem_range.mp (ctx.xSet_sub (hX.2.2.1 ed h1 ctx.n₀ hmem)); wr_omega
       · refine Finset.mem_image.mpr ⟨ctx.xLocal.getD i 0, ?_, rfl⟩
         rw [ctx.xSet_eq_xLocal, List.mem_toFinset, List.getD_eq_getElem _ _ hi]
         exact List.getElem_mem hi
@@ -1607,7 +1607,7 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
           rw [halive_eq, ctx.suffixSet_zero]
           simp only [Finset.mem_range, Finset.mem_sdiff, hv, true_and, not_not]
           constructor
-          · intro h1; exact mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hv, by omega⟩
+          · intro h1; exact mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hv, by wr_omega⟩
           · intro hx; exact (ctx.hInX_bin v hv).resolve_left (mem_inXSet.mp hx).2
         hasY_iff := fun v hv => by
           rw [hr21, hY.2.2.2.2.1 v hv]
@@ -1624,7 +1624,7 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
         s_colX := fun i => by
           rw [hr1, hY.2.1, hX.2.1]
           have hne : (⟨i.1, Nat.lt_succ_of_lt i.2⟩ : Fin (ctx.a + 1)) ≠ ⟨ctx.a, Nat.lt_succ_self ctx.a⟩ :=
-            fun h => by have := congrArg Fin.val h; dsimp at this; omega
+            fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega
           simp only [s_col, ColoredGraph.flipColor, hne, ↓reduceIte, hfc.2.2, i.2]
         s_colY := by
           rw [hr1, hY.2.1, hX.2.1]
@@ -1660,24 +1660,24 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
                   by rw [List.getD_eq_getElem _ _ hi]; exact hadj.symm,
                   by rw [List.getD_eq_getElem _ _ hi, Sym2.eq_swap]⟩
             · obtain ⟨i, hi, h1, h2⟩ := (hY.2.2.2.2.1 u hu).mp hyu
-              exact ⟨by omega, Or.inr ⟨i, hi, h1 ▸ h2, by rw [h1]⟩⟩
+              exact ⟨by wr_omega, Or.inr ⟨i, hi, h1 ▸ h2, by rw [h1]⟩⟩
             · obtain ⟨i, hi, h1, h2⟩ := (hY.2.2.2.2.1 v hv).mp hyv
-              exact ⟨by omega, Or.inr ⟨i, hi, h1 ▸ h2, by rw [h1, Sym2.eq_swap]⟩⟩
+              exact ⟨by wr_omega, Or.inr ⟨i, hi, h1 ▸ h2, by rw [h1, Sym2.eq_swap]⟩⟩
         folio_eq := by rw [halive_eq]
         s_tw := by
           rw [hr1]
           have hr1_n : (initYEdgesLoop ctx (initXEdgesAll ctx s_col ctx.a).1 (List.replicate ctx.n₀ 0) ctx.a).1.n = ctx.n₀ + 1 := hY.1
           refine folioApexColoredGraph_tw_of_edges_in_finset (S := insert ctx.n₀ ctx.xSet)
-            (by omega) ?_ ?_ hY.2.2.2.2.2.1
+            (by wr_omega) ?_ ?_ hY.2.2.2.2.2.1
           · intro v hv
             rw [Finset.mem_insert] at hv
             rcases hv with rfl | hvX
-            · exact Finset.mem_range.mpr (by omega)
-            · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hvX); omega)
+            · exact Finset.mem_range.mpr (by wr_omega)
+            · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hvX); wr_omega)
           · have hcard : (insert ctx.n₀ ctx.xSet).card ≤ ctx.a + 1 :=
               (Finset.card_insert_le _ _).trans (by rw [ctx.xSet_card])
-            have hk : ctx.a ≤ ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; omega
-            omega }
+            have hk : ctx.a ≤ ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega
+            wr_omega }
   refine ⟨hInv, ?_, folioApexDegPot_le ctx 0 _, ?_⟩
   · unfold folioApexOpPot
     have h1 : (ctx.H.edges.filter fun e => e.1 ∈ suffixSet ctx.expOrd 0 ∨ e.2 ∈ suffixSet ctx.expOrd 0).length ≤ ctx.m₀ :=
@@ -1686,13 +1686,13 @@ theorem folioApexInitOut_spec (ctx : FolioApexCompCtx) :
       rw [halive_eq]; exact (Finset.card_le_card Finset.sdiff_subset).trans (by simp)
     have ha := ctx.a_le_n0
     have hc := ctx.c_le_n0
-    omega
+    wr_omega
   · have ha := ctx.a_le_n0
     have hrx : (initXEdgesAll ctx s_col ctx.a).2 ≤ ctx.m₀ := by rw [hX.2.2.2.2]; exact hX_edges_le
     have hry : r.2.2 = ctx.a + 1 + (initXEdgesAll ctx s_col ctx.a).2 +
         (initYEdgesLoop ctx (initXEdgesAll ctx s_col ctx.a).1 (List.replicate ctx.n₀ 0) ctx.a).2.2 := rfl
     have hry2 := hY.2.2.2.2.2.2.2
-    omega
+    wr_omega
 
 /-- Pure model of the `for` loop in `folioApexSweepDelete`. -/
 noncomputable def folioApexDelLoop {numColors : ℕ} (s : ColoredGraph numColors) (x : ℕ)
@@ -1713,8 +1713,8 @@ theorem folioApexDelLoop_spec {numColors : ℕ} (s : ColoredGraph numColors) (x 
       r.2 = ((nbrs.take j).filter fun u => exposed.getD u 0 ≠ 0).length
   | 0, _ => by simp [folioApexDelLoop]
   | j + 1, hj => by
-    obtain ⟨hn, hcol, hsub, hed, hops⟩ := folioApexDelLoop_spec s x exposed nbrs j (by omega)
-    have hj_lt : j < nbrs.length := by omega
+    obtain ⟨hn, hcol, hsub, hed, hops⟩ := folioApexDelLoop_spec s x exposed nbrs j (by wr_omega)
+    have hj_lt : j < nbrs.length := by wr_omega
     simp only [folioApexDelLoop]
     split_ifs with heu
     · refine ⟨by simpa [ColoredGraph.delEdge] using hn, by simpa [ColoredGraph.delEdge] using hcol,
@@ -1789,8 +1789,8 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
         List.getElem_set_ne (Ne.symm hvx), ← List.getD_eq_getElem _ _ (by rw [hl]; exact hv)]
   have hset_eq : ∀ (l : List ℕ), l.length = ctx.n₀ → (l.set x 0).getD x 0 = 0 := fun l hl => by
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hl]; exact hx_lt), List.getElem_set_self]
-  set s1 := if hasY.getD x 0 ≠ 0 then s.delEdge x ctx.n₀ else s
-  set o1 := if hasY.getD x 0 ≠ 0 then 1 else 0
+  wr_set s1 := if hasY.getD x 0 ≠ 0 then s.delEdge x ctx.n₀ else s
+  wr_set o1 := if hasY.getD x 0 ≠ 0 then 1 else 0
   have hs1_n : s1.n = ctx.n₀ + 1 := by
     dsimp only [s1]; split_ifs <;> simp [ColoredGraph.delEdge, hI.s_n]
   have hs1_col : s1.color = s.color := by
@@ -1824,12 +1824,12 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
           obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hw_mem
           have hne_xw : (nbrs[i]'hi) ≠ x := Ne.symm hHadj.ne
           have hne0 : exposed'.getD (nbrs.getD i 0) 0 ≠ 0 := by
-            rw [List.getD_eq_getElem _ _ hi, hset_ne exposed _ hI.exposed_len hw_lt hne_xw]; omega
+            rw [List.getD_eq_getElem _ _ hi, hset_ne exposed _ hI.exposed_len hw_lt hne_xw]; wr_omega
           exact hno i hi hne0 (by rw [List.getD_eq_getElem _ _ hi])
         · dsimp only [s1] at hes1
-          rw [ite_eq_left (by omega : hasY.getD x 0 ≠ 0)] at hes1
+          rw [ite_eq_left (by wr_omega : hasY.getD x 0 ≠ 0)] at hes1
           exact (Finset.mem_erase.mp hes1).1 rfl
-        · omega
+        · wr_omega
     · rintro ⟨hes, hx_not⟩
       refine ⟨?_, fun i _ _ heq => hx_not (heq ▸ Sym2.mem_mk_left x _)⟩
       dsimp only [s1]; split_ifs
@@ -1881,20 +1881,20 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
             · exact Or.inr (Or.inl ⟨hu, rfl, by rwa [hset_ne hasY u hI.hasY_len hu (Ne.symm hux)]⟩)
             · exact Or.inr (Or.inr ⟨hv, rfl, by rwa [hset_ne hasY v hI.hasY_len hv (Ne.symm hvx)]⟩)
           · rintro (⟨hu, hv, heu, hev, hadj⟩ | ⟨hu, rfl, hyu⟩ | ⟨hv, rfl, hyv⟩)
-            · have hux : u ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at heu; omega
-              have hvx : v ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at hev; omega
+            · have hux : u ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at heu; wr_omega
+              have hvx : v ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at hev; wr_omega
               rw [hset_ne exposed u hI.exposed_len hu hux] at heu
               rw [hset_ne exposed v hI.exposed_len hv hvx] at hev
               obtain ⟨hne, hed⟩ := hbase.mpr (Or.inl ⟨hu, hv, heu, hev, hadj⟩)
               exact ⟨hne, hed, Ne.symm hux, Ne.symm hvx⟩
-            · have hux : u ≠ x := fun h => by subst h; rw [hset_eq hasY hI.hasY_len] at hyu; omega
+            · have hux : u ≠ x := fun h => by subst h; rw [hset_eq hasY hI.hasY_len] at hyu; wr_omega
               rw [hset_ne hasY u hI.hasY_len hu hux] at hyu
               obtain ⟨hne, hed⟩ := hbase.mpr (Or.inr (Or.inl ⟨hu, rfl, hyu⟩))
-              exact ⟨hne, hed, Ne.symm hux, by omega⟩
-            · have hvx : v ≠ x := fun h => by subst h; rw [hset_eq hasY hI.hasY_len] at hyv; omega
+              exact ⟨hne, hed, Ne.symm hux, by wr_omega⟩
+            · have hvx : v ≠ x := fun h => by subst h; rw [hset_eq hasY hI.hasY_len] at hyv; wr_omega
               rw [hset_ne hasY v hI.hasY_len hv hvx] at hyv
               obtain ⟨hne, hed⟩ := hbase.mpr (Or.inr (Or.inr ⟨hv, rfl, hyv⟩))
-              exact ⟨hne, hed, by omega, Ne.symm hvx⟩
+              exact ⟨hne, hed, by wr_omega, Ne.symm hvx⟩
         folio_eq := by rw [halive'_eq]; exact hfol
         s_tw := folioApexColoredGraph_tw_mono hI.s_tw (by dsimp only [out, folioApexDelOut]; rw [hloop.1, hs1_n, hI.s_n])
           (hloop.2.2.1.trans hs1_sub) }
@@ -1916,20 +1916,20 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
         · rintro ⟨⟨hes, hx_not⟩, hn_in⟩
           exact ⟨fun h => hx_not (h ▸ Sym2.mem_mk_left x _), hes, hn_in⟩
         · rintro ⟨hne, hes, hn_in⟩
-          exact ⟨⟨hes, fun hx_in => hne (sym2_eq_of_mem' (by omega) hx_in hn_in)⟩, hn_in⟩
+          exact ⟨⟨hes, fun hx_in => hne (sym2_eq_of_mem' (by wr_omega) hx_in hn_in)⟩, hn_in⟩
       rw [heq, Finset.card_erase_of_mem hmem]
       have hpos : 0 < (s.edges.filter fun ed => ctx.n₀ ∈ ed).card := Finset.card_pos.mpr ⟨_, hmem⟩
-      dsimp only [o1]; rw [ite_eq_left hyx]; omega
+      dsimp only [o1]; rw [ite_eq_left hyx]; wr_omega
     · have heq : (out.1.edges.filter fun ed => ctx.n₀ ∈ ed) = (s.edges.filter fun ed => ctx.n₀ ∈ ed) := by
         ext ed; simp only [Finset.mem_filter, hout_edges]
         refine ⟨fun ⟨⟨h1, _⟩, h2⟩ => ⟨h1, h2⟩, fun ⟨hes, hn_in⟩ => ⟨⟨hes, fun hx_in => ?_⟩, hn_in⟩⟩
-        have heq := sym2_eq_of_mem' (by omega) hx_in hn_in
+        have heq := sym2_eq_of_mem' (by wr_omega) hx_in hn_in
         rw [heq] at hes
-        rcases (hI.s_adj x ctx.n₀).mp ⟨by omega, hes⟩ with ⟨_, hlt, _, _, _⟩ | ⟨_, _, hyx1⟩ | ⟨hlt, _, _⟩
-        · omega
-        · exact absurd (by omega : hasY.getD x 0 = 1) (fun h => hyx (by omega))
-        · omega
-      rw [heq]; dsimp only [o1]; rw [ite_eq_right hyx]; omega
+        rcases (hI.s_adj x ctx.n₀).mp ⟨by wr_omega, hes⟩ with ⟨_, hlt, _, _, _⟩ | ⟨_, _, hyx1⟩ | ⟨hlt, _, _⟩
+        · wr_omega
+        · exact absurd (by wr_omega : hasY.getD x 0 = 1) (fun h => hyx (by wr_omega))
+        · wr_omega
+      rw [heq]; dsimp only [o1]; rw [ite_eq_right hyx]; wr_omega
   have hNonY_drop : (out.1.edges.filter fun ed => ctx.n₀ ∉ ed).card +
       (nbrs.filter fun u => exposed'.getD u 0 ≠ 0).length =
       (s.edges.filter fun ed => ctx.n₀ ∉ ed).card := by
@@ -1946,7 +1946,7 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
       · rintro (⟨⟨hes, _⟩, hn⟩ | ⟨u, ⟨hu_n, hue'⟩, rfl⟩)
         · exact ⟨hes, hn⟩
         · have hu_lt := incNbrList_lt ctx.hValid hu_n
-          have hux : u ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at hue'; omega
+          have hux : u ≠ x := fun h => by subst h; rw [hset_eq exposed hI.exposed_len] at hue'; wr_omega
           rw [hset_ne exposed u hI.exposed_len hu_lt hux] at hue'
           have hue1 : exposed.getD u 0 = 1 := (hI.exposed_bin u hu_lt).resolve_left hue'
           have hHadj : ctx.H.adj.Adj x u := (adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨Ne.symm hux, hu_n⟩
@@ -1966,9 +1966,9 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
             rw [heq] at hn
             rcases (hI.s_adj x w).mp hadj with ⟨_, hw_lt, _, hwe, hHadj⟩ | ⟨_, rfl, _⟩ | ⟨_, hxn, _⟩
             · refine ⟨w, ⟨((adj_iff_mem_incNbrList (G := ctx.H)).mp hHadj).2, ?_⟩, heq.symm⟩
-              rw [hset_ne exposed w hI.exposed_len hw_lt (Ne.symm hHadj.ne)]; omega
+              rw [hset_ne exposed w hI.exposed_len hw_lt (Ne.symm hHadj.ne)]; wr_omega
             · exact absurd (Sym2.mem_mk_right x ctx.n₀) hn
-            · omega
+            · wr_omega
         · exact Or.inl ⟨⟨hes, hx_in⟩, hn⟩
     have hcard_del : delSet.card = (nbrs.filter fun u => exposed'.getD u 0 ≠ 0).length := by
       have hinj : Set.InjOn (fun u => s(x, u)) ((nbrs.filter fun u => exposed'.getD u 0 ≠ 0).toFinset : Set ℕ) := by
@@ -1985,12 +1985,12 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
     have heq : folioApexAliveSet alive' ctx.n₀ \ ctx.xSet = (folioApexAliveSet alive ctx.n₀ \ ctx.xSet).erase x := by
       rw [halive'_eq]; ext v; simp only [Finset.mem_sdiff, Finset.mem_erase]; tauto
     rw [heq, Finset.card_erase_of_mem hmem]
-    have := Finset.card_pos.mpr ⟨x, hmem⟩; omega
+    have := Finset.card_pos.mpr ⟨x, hmem⟩; wr_omega
   have hop_drop : folioApexOpPot ctx t alive' out.1 + out.2 + 1 ≤ folioApexOpPot ctx t alive s := by
     have hout2 : out.2 = o1 + (nbrs.filter fun u => exposed'.getD u 0 ≠ 0).length := by
       dsimp only [out, folioApexDelOut]
       rw [hloop.2.2.2.2, List.take_length]
-    unfold folioApexOpPot; omega
+    unfold folioApexOpPot; wr_omega
   have hdeg_drop : folioApexDegPot ctx t alive' + nbrs.length = folioApexDegPot ctx t alive := by
     have hmem : x ∈ folioApexAliveSet alive ctx.n₀ \ ctx.xSet := Finset.mem_sdiff.mpr ⟨hx_V, hx_notX⟩
     have heq : folioApexAliveSet alive' ctx.n₀ \ ctx.xSet = (folioApexAliveSet alive ctx.n₀ \ ctx.xSet).erase x := by
@@ -1999,7 +1999,7 @@ theorem folioApexDelOut_preserves {ctx : FolioApexCompCtx} {t x : ℕ} {alive ex
     rw [heq]
     have hsum := Finset.add_sum_erase (folioApexAliveSet alive ctx.n₀ \ ctx.xSet)
       (fun v => (incNbrList ctx.H v).length) hmem
-    dsimp only [nbrs]; omega
+    dsimp only [nbrs]; wr_omega
   exact ⟨hInv', hop_drop, hdeg_drop⟩
 
 /-- Pure model of the `for` loop in `folioApexSweepExpose`: for each `u` in `nbrs.take j` with
@@ -2086,7 +2086,7 @@ private lemma folioApexExpLoop_succ_ops_pos (ctx : FolioApexCompCtx) (s : Colore
       (folioApexExpLoop ctx s t v exposed hasY nbrs (j + 1)).2.2 := by
   by_cases h2 : (folioApexExpLoop ctx s t v exposed hasY nbrs j).2.1.getD (nbrs.getD j 0) 0 ≠ 0 ∧
       ctx.lastNbr1.getD (nbrs.getD j 0) 0 = t + 1
-  · rw [folioApexExpLoop_succ_hit2 ctx s t v exposed hasY nbrs j h1 h2]; dsimp only; omega
+  · rw [folioApexExpLoop_succ_hit2 ctx s t v exposed hasY nbrs j h1 h2]; dsimp only; wr_omega
   · rw [folioApexExpLoop_succ_hit1 ctx s t v exposed hasY nbrs j h1 h2]
 
 theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed hasY : List ℕ}
@@ -2111,8 +2111,8 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
                 ctx.lastNbr1.getD u 0 = t + 1).length := by
   intro v nbrs j
   have hc_pos := ctx.c_pos
-  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by omega)).1
-  have hv_inS : v ∈ suffixSet ctx.expOrd t := (ctx.suffixSet_succ (t := t) (by omega)).1 ▸ Finset.mem_insert_self ..
+  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by wr_omega)).1
+  have hv_inS : v ∈ suffixSet ctx.expOrd t := (ctx.suffixSet_succ (t := t) (by wr_omega)).1 ▸ Finset.mem_insert_self ..
   have hv_exp0 : exposed.getD v 0 = 0 := by
     rcases hI.exposed_bin v hv_lt with h0 | h1
     · exact h0
@@ -2124,28 +2124,28 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
       fun ed hed => Or.inr hed, fun ed => by simp [folioApexExpLoop], by simp [folioApexExpLoop]⟩
   | succ j ih =>
     intro hj
-    obtain ⟨hn, hcol, hlen, hbin, hhy, hstar, hed, hops⟩ := ih (by omega)
-    have hj_lt : j < nbrs.length := by omega
-    set u := nbrs.getD j 0
+    obtain ⟨hn, hcol, hlen, hbin, hhy, hstar, hed, hops⟩ := ih (by wr_omega)
+    have hj_lt : j < nbrs.length := by wr_omega
+    wr_set u := nbrs.getD j 0
     have hu_mem : u ∈ incNbrList ctx.H v := by
       dsimp only [u, nbrs]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hu_lt : u < ctx.n₀ := incNbrList_lt ctx.hValid hu_mem
     have hne_uv : u ≠ v := incNbrList_ne_self_of_simple ctx.hSimple hu_mem
     have hu_fresh : ∀ i < j, nbrs.getD i 0 ≠ u := fun i hi heq => by
-      have heq' : nbrs[i]'(by omega) = nbrs[j]'hj_lt := by
-        dsimp only [u] at heq; rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj_lt] at heq
-      have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; omega
+      have heq' : nbrs[i]'(by wr_omega) = nbrs[j]'hj_lt := by
+        dsimp only [u] at heq; rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj_lt] at heq
+      have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; wr_omega
     have hhy_u_eq : (folioApexExpLoop ctx s t v exposed hasY nbrs j).2.1.getD u 0 = hasY.getD u 0 := by
       rcases hI.hasY_bin u hu_lt with h0 | h1
       · rcases hbin u hu_lt with h0' | h1'
         · exact h0'.trans h0.symm
-        · have := ((hhy u hu_lt).mp h1').1; omega
+        · have := ((hhy u hu_lt).mp h1').1; wr_omega
       · rw [h1]; exact (hhy u hu_lt).mpr ⟨h1, fun i hi heq => absurd heq (hu_fresh i hi)⟩
     have hget_j : nbrs[j]'hj_lt = u := (List.getD_eq_getElem _ _ hj_lt).symm
     dsimp only [folioApexExpLoop]
     by_cases heu : exposed.getD u 0 ≠ 0
     · have hcond : exposed.getD u 0 ≠ 0 ∧ u < (folioApexExpLoop ctx s t v exposed hasY nbrs j).1.n ∧
-          v < (folioApexExpLoop ctx s t v exposed hasY nbrs j).1.n ∧ u ≠ v := ⟨heu, by omega, by omega, hne_uv⟩
+          v < (folioApexExpLoop ctx s t v exposed hasY nbrs j).1.n ∧ u ≠ v := ⟨heu, by wr_omega, by wr_omega, hne_uv⟩
       rw [dite_eq_left hcond]
       by_cases hdrop : (folioApexExpLoop ctx s t v exposed hasY nbrs j).2.1.getD u 0 ≠ 0 ∧ ctx.lastNbr1.getD u 0 = t + 1
       · have hdrop_orig : hasY.getD u 0 ≠ 0 ∧ ctx.lastNbr1.getD u 0 = t + 1 := by
@@ -2163,7 +2163,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
           by_cases hwu : w = u
           · subst hwu
             rw [List.getD_eq_getElem _ _ (by simp [hlen, hw]), List.getElem_set_self]
-            exact ⟨fun h => by omega, fun ⟨_, hall⟩ => absurd ⟨heu, hdrop.2⟩ (hall j (Nat.lt_succ_self j) rfl)⟩
+            exact ⟨fun h => by wr_omega, fun ⟨_, hall⟩ => absurd ⟨heu, hdrop.2⟩ (hall j (Nat.lt_succ_self j) rfl)⟩
           · rw [List.getD_eq_getElem _ _ (by simp [hlen, hw]), List.getElem_set_ne (Ne.symm hwu),
               ← List.getD_eq_getElem _ _ (by rw [hlen]; exact hw), hhy w hw]
             constructor
@@ -2180,7 +2180,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
         · intro ed
           simp only [ColoredGraph.delEdge, ColoredGraph.addEdge, Finset.mem_erase, Finset.mem_insert, hed ed]
           have hne_ed : s(u, v) ≠ s(u, ctx.n₀) := fun h => by
-            rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+            rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
           constructor
           · rintro ⟨hne, rfl | ⟨hes, hall⟩ | ⟨i, hi, heui, rfl⟩⟩
             · exact Or.inr ⟨j, Nat.lt_succ_self j, heu, rfl⟩
@@ -2195,10 +2195,10 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
             · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
               · have hne2 : s(nbrs.getD i 0, v) ≠ s(u, ctx.n₀) := fun h => by
                   rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨_, h2⟩
-                  · omega
+                  · wr_omega
                   · have hi_mem : nbrs.getD i 0 ∈ incNbrList ctx.H v := by
-                      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega)
-                    have := incNbrList_lt ctx.hValid hi_mem; omega
+                      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega)
+                    have := incNbrList_lt ctx.hValid hi_mem; wr_omega
                 exact ⟨hne2, Or.inr (Or.inr ⟨i, hlt, heui, rfl⟩)⟩
               · exact ⟨hne_ed, Or.inl rfl⟩
         · rw [List.take_succ_eq_append_getElem hj_lt, List.filter_append, List.filter_append,
@@ -2206,7 +2206,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
           rw [List.filter_cons, decide_eq_true heu, List.filter_cons,
             decide_eq_true ⟨heu, hdrop_orig.1, hdrop_orig.2⟩]
           simp only [List.filter_nil, ↓reduceIte, List.length_singleton]
-          rw [hops]; omega
+          rw [hops]; wr_omega
       · have hdrop_orig : ¬ (hasY.getD u 0 ≠ 0 ∧ ctx.lastNbr1.getD u 0 = t + 1) := by
           rwa [← hhy_u_eq]
         rw [ite_eq_right hdrop]
@@ -2217,7 +2217,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
           · rintro ⟨hy, hall⟩; refine ⟨hy, fun i hi heq => ?_⟩
             rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
             · exact hall i hlt heq
-            · change u = w at heq; subst heq; rintro ⟨_, hl⟩; exact hdrop_orig ⟨by omega, hl⟩
+            · change u = w at heq; subst heq; rintro ⟨_, hl⟩; exact hdrop_orig ⟨by wr_omega, hl⟩
           · rintro ⟨hy, hall⟩; exact ⟨hy, fun i hi => hall i (Nat.lt_succ_of_lt hi)⟩
         · intro ed hed'
           simp only [ColoredGraph.addEdge, Finset.mem_insert] at hed'
@@ -2244,7 +2244,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
             fun h => hdrop_orig h.2
           rw [List.filter_cons, decide_eq_true heu, List.filter_cons, decide_eq_false hnot_all]
           simp only [List.filter_nil, Bool.false_eq_true, ↓reduceIte, List.length_singleton, List.length_nil]
-          rw [hops]; omega
+          rw [hops]; wr_omega
     · have hcond : ¬ (exposed.getD u 0 ≠ 0 ∧ u < (folioApexExpLoop ctx s t v exposed hasY nbrs j).1.n ∧
           v < (folioApexExpLoop ctx s t v exposed hasY nbrs j).1.n ∧ u ≠ v) := fun h => heu h.1
       rw [dite_eq_right hcond]
@@ -2273,7 +2273,7 @@ theorem folioApexExpLoop_spec {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
           List.length_append, List.length_append, hget_j]
         simp only [List.filter_cons, List.filter_nil, decide_eq_true_eq, heu, false_and,
           ↓reduceIte, List.length_nil]
-        omega
+        wr_omega
 
 /-- Total pure output of `folioApexSweepExpose`. -/
 noncomputable def folioApexExpOut (ctx : FolioApexCompCtx) (s : ColoredGraph (ctx.a + 1)) (t v : ℕ)
@@ -2297,8 +2297,8 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
     folioApexOpPot ctx (t + 1) alive out.1 + out.2.2 + 1 ≤ folioApexOpPot ctx t alive s ∧
     folioApexDegPot ctx (t + 1) alive + nbrs.length = folioApexDegPot ctx t alive := by
   intro v nbrs out exposed'
-  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by omega)).1
-  have hss := ctx.suffixSet_succ (by omega : t < ctx.c)
+  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by wr_omega)).1
+  have hss := ctx.suffixSet_succ (by wr_omega : t < ctx.c)
   have hv_inS : v ∈ suffixSet ctx.expOrd t := hss.1 ▸ Finset.mem_insert_self ..
   have hv_notS1 : v ∉ suffixSet ctx.expOrd (t + 1) := hss.2
   have hv_alive : v ∈ folioApexAliveSet alive ctx.n₀ := hI.suffix_sub hv_inS
@@ -2309,9 +2309,9 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
   have hv_hy0 : hasY.getD v 0 = 0 := by
     rcases hI.hasY_bin v hv_lt with h0 | h1
     · exact h0
-    · have := ((hI.hasY_iff v hv_lt).mp h1).1; omega
+    · have := ((hI.hasY_iff v hv_lt).mp h1).1; wr_omega
   have hloop := folioApexExpLoop_spec hI ht nbrs.length le_rfl
-  set r := folioApexExpLoop ctx s t v exposed hasY nbrs nbrs.length
+  wr_set r := folioApexExpLoop ctx s t v exposed hasY nbrs nbrs.length
   have hr_n : r.1.n = ctx.n₀ + 1 := hloop.1
   have hr_col : r.1.color = s.color := hloop.2.1
   have hr_len : r.2.1.length = ctx.n₀ := hloop.2.2.1
@@ -2354,14 +2354,14 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
         rw [hset_eq r.2.1 1 hr_len]
         exact ⟨fun _ => ⟨rfl, hcond.1⟩, fun _ => rfl⟩
       · have hnot : ¬ (t + 1 < ctx.lastNbr1.getD v 0) := fun hgt =>
-          hcond ⟨hgt, by change v < r.1.n; omega, by change ctx.n₀ < r.1.n; omega, by omega⟩
+          hcond ⟨hgt, by change v < r.1.n; wr_omega, by change ctx.n₀ < r.1.n; wr_omega, by wr_omega⟩
         have hr0 : r.2.1.getD v 0 = 0 := by
           rcases hloop.2.2.2.1 v hv_lt with h0 | h1
           · exact h0
-          · have := ((hloop.2.2.2.2.1 v hv_lt).mp h1).1; omega
+          · have := ((hloop.2.2.2.2.1 v hv_lt).mp h1).1; wr_omega
         change r.2.1.getD v 0 = 1 ↔ _
         rw [hr0]
-        exact ⟨fun h => by omega, fun h => absurd h.2 hnot⟩
+        exact ⟨fun h => by wr_omega, fun h => absurd h.2 hnot⟩
     · have hout_w : out.2.1.getD w 0 = r.2.1.getD w 0 := by
         dsimp only [out, folioApexExpOut]; split_ifs
         · exact hset_ne r.2.1 w 1 hr_len hw hwv
@@ -2371,17 +2371,17 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
       · rintro ⟨⟨hew, hgt⟩, hall⟩
         refine ⟨hew, ?_⟩
         by_contra hnot
-        have heq_t1 : ctx.lastNbr1.getD w 0 = t + 1 := by omega
-        have hadj : ctx.H.adj.Adj w v := ((ctx.lastNbr1_eq_succ_iff hw (by omega)).mpr ⟨hgt, heq_t1⟩).1
+        have heq_t1 : ctx.lastNbr1.getD w 0 = t + 1 := by wr_omega
+        have hadj : ctx.H.adj.Adj w v := ((ctx.lastNbr1_eq_succ_iff hw (by wr_omega)).mpr ⟨hgt, heq_t1⟩).1
         have hw_mem : w ∈ nbrs := ((adj_iff_mem_incNbrList (G := ctx.H)).mp hadj.symm).2
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hw_mem
-        exact hall i hi (List.getD_eq_getElem _ _ hi) ⟨by omega, heq_t1⟩
+        exact hall i hi (List.getD_eq_getElem _ _ hi) ⟨by wr_omega, heq_t1⟩
       · rintro ⟨hew, hgt⟩
-        exact ⟨⟨hew, by omega⟩, fun _ _ _ ⟨_, hl⟩ => by omega⟩
+        exact ⟨⟨hew, by wr_omega⟩, fun _ _ _ ⟨_, hl⟩ => by wr_omega⟩
   have htw_out : out.1.HasTreewidthAtMost ctx.kDyn := by
-    have hk1 : (ctx.kDyn - 1) + 1 = ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; omega
+    have hk1 : (ctx.kDyn - 1) + 1 = ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega
     rw [← hk1]
-    exact folioApexColoredGraph_tw_add_star htw_miss (by rw [hout_n, hI.s_n]) (by rw [hI.s_n]; omega) hstar_out
+    exact folioApexColoredGraph_tw_add_star htw_miss (by rw [hout_n, hI.s_n]) (by rw [hI.s_n]; wr_omega) hstar_out
   have hInv' : FolioApexSweepInv ctx (t + 1) alive exposed' out.2.1 out.1 := by
     refine
       { alive_len := hI.alive_len
@@ -2398,7 +2398,7 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
             · subst hwv; right; exact hset_eq r.2.1 1 hr_len
             · rw [hset_ne r.2.1 w 1 hr_len hw hwv]; exact hloop.2.2.2.1 w hw
           · exact hloop.2.2.2.1 w hw
-        t_le := by omega
+        t_le := by wr_omega
         x_sub := hI.x_sub
         suffix_sub := fun w hw => hI.suffix_sub (hss.1 ▸ Finset.mem_insert_of_mem hw)
         exposed_iff := fun w hw => by
@@ -2417,18 +2417,18 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
             dsimp only [out, folioApexExpOut]; split_ifs with hcond
             · simp only [ColoredGraph.addEdge, Finset.mem_insert, hcond.1, true_and]; exact or_comm
             · have hnot : ¬ (t + 1 < ctx.lastNbr1.getD v 0) := fun h =>
-                hcond ⟨h, by change v < r.1.n; omega, by change ctx.n₀ < r.1.n; omega, by omega⟩
+                hcond ⟨h, by change v < r.1.n; wr_omega, by change ctx.n₀ < r.1.n; wr_omega, by wr_omega⟩
               change ed ∈ r.1.edges ↔ _
               exact ⟨fun h => Or.inl h, fun h => h.elim id (fun h2 => absurd h2.1 hnot)⟩
           simp only [ColoredGraph.adj, hout_ed, hloop.2.2.2.2.2.2.1]
           constructor
           · rintro ⟨hne, (⟨hes, hall⟩ | ⟨i, hi, heui, heq⟩) | ⟨hgt, heq⟩⟩
             · rcases (hI.s_adj a b).mp ⟨hne, hes⟩ with ⟨ha, hb, hea, heb, hadj⟩ | ⟨ha, rfl, hya⟩ | ⟨hb, rfl, hyb⟩
-              · have hav : a ≠ v := fun h => by subst h; omega
-                have hbv : b ≠ v := fun h => by subst h; omega
+              · have hav : a ≠ v := fun h => by subst h; wr_omega
+                have hbv : b ≠ v := fun h => by subst h; wr_omega
                 exact Or.inl ⟨ha, hb, by rwa [hset_ne exposed a 1 hI.exposed_len ha hav],
                   by rwa [hset_ne exposed b 1 hI.exposed_len hb hbv], hadj⟩
-              · have hav : a ≠ v := fun h => by subst h; omega
+              · have hav : a ≠ v := fun h => by subst h; wr_omega
                 have hya' : out.2.1.getD a 0 = 1 := by
                   have h1 : out.2.1.getD a 0 = r.2.1.getD a 0 := by
                     dsimp only [out, folioApexExpOut]; split_ifs
@@ -2436,9 +2436,9 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
                     · rfl
                   rw [h1, hloop.2.2.2.2.1 a ha]
                   exact ⟨hya, fun i hi heqa ⟨he1, hl⟩ =>
-                    hall i hi (by rwa [heqa]) (by rw [heqa]; omega) (by rw [heqa]; exact hl) (by rw [heqa])⟩
+                    hall i hi (by rwa [heqa]) (by rw [heqa]; wr_omega) (by rw [heqa]; exact hl) (by rw [heqa])⟩
                 exact Or.inr (Or.inl ⟨ha, rfl, hya'⟩)
-              · have hbv : b ≠ v := fun h => by subst h; omega
+              · have hbv : b ≠ v := fun h => by subst h; wr_omega
                 have hyb' : out.2.1.getD b 0 = 1 := by
                   have h1 : out.2.1.getD b 0 = r.2.1.getD b 0 := by
                     dsimp only [out, folioApexExpOut]; split_ifs
@@ -2446,13 +2446,13 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
                     · rfl
                   rw [h1, hloop.2.2.2.2.1 b hb]
                   exact ⟨hyb, fun i hi heqb ⟨he1, hl⟩ =>
-                    hall i hi (by rwa [heqb]) (by rw [heqb]; omega) (by rw [heqb]; exact hl) (by rw [heqb, Sym2.eq_swap])⟩
+                    hall i hi (by rwa [heqb]) (by rw [heqb]; wr_omega) (by rw [heqb]; exact hl) (by rw [heqb, Sym2.eq_swap])⟩
                 exact Or.inr (Or.inr ⟨hb, rfl, hyb'⟩)
             · have hu_mem : nbrs.getD i 0 ∈ incNbrList ctx.H v := by
                 rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
               have hu_lt := incNbrList_lt ctx.hValid hu_mem
               have heu1 : exposed.getD (nbrs.getD i 0) 0 = 1 := (hI.exposed_bin _ hu_lt).resolve_left heui
-              have hne_uv : nbrs.getD i 0 ≠ v := fun h => by rw [h] at heu1; omega
+              have hne_uv : nbrs.getD i 0 ≠ v := fun h => by rw [h] at heu1; wr_omega
               have hHadj : ctx.H.adj.Adj (nbrs.getD i 0) v :=
                 ((adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨Ne.symm hne_uv, hu_mem⟩).symm
               left
@@ -2472,40 +2472,40 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
                 rw [hset_ne exposed b 1 hI.exposed_len hb hbv] at heb
                 have hb_mem : b ∈ nbrs := ((adj_iff_mem_incNbrList (G := ctx.H)).mp hadj).2
                 obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hb_mem
-                exact Or.inr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi]; omega,
+                exact Or.inr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi]; wr_omega,
                   by rw [List.getD_eq_getElem _ _ hi, Sym2.eq_swap]⟩
               · by_cases hbv : b = v
                 · subst hbv
                   rw [hset_ne exposed a 1 hI.exposed_len ha hav] at hea
                   have ha_mem : a ∈ nbrs := ((adj_iff_mem_incNbrList (G := ctx.H)).mp hadj.symm).2
                   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp ha_mem
-                  exact Or.inr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi]; omega,
+                  exact Or.inr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi]; wr_omega,
                     by rw [List.getD_eq_getElem _ _ hi]⟩
                 · rw [hset_ne exposed a 1 hI.exposed_len ha hav] at hea
                   rw [hset_ne exposed b 1 hI.exposed_len hb hbv] at heb
                   refine Or.inl ⟨((hI.s_adj a b).mpr (Or.inl ⟨ha, hb, hea, heb, hadj⟩)).2,
                     fun i _ _ _ _ heq => ?_⟩
-                  rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+                  rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
             · obtain ⟨hea, hgt⟩ := (hout_hy_iff a ha).mp hya
               by_cases hav : a = v
-              · subst hav; exact ⟨by omega, Or.inr ⟨hgt, rfl⟩⟩
+              · subst hav; exact ⟨by wr_omega, Or.inr ⟨hgt, rfl⟩⟩
               · rw [hset_ne exposed a 1 hI.exposed_len ha hav] at hea
-                have hya0 : hasY.getD a 0 = 1 := (hI.hasY_iff a ha).mpr ⟨hea, by omega⟩
-                refine ⟨by omega, Or.inl (Or.inl ⟨((hI.s_adj a ctx.n₀).mpr (Or.inr (Or.inl ⟨ha, rfl, hya0⟩))).2,
+                have hya0 : hasY.getD a 0 = 1 := (hI.hasY_iff a ha).mpr ⟨hea, by wr_omega⟩
+                refine ⟨by wr_omega, Or.inl (Or.inl ⟨((hI.s_adj a ctx.n₀).mpr (Or.inr (Or.inl ⟨ha, rfl, hya0⟩))).2,
                   fun i _ _ _ hl heq => ?_⟩)⟩
                 rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩
-                · rw [← h1] at hl; omega
-                · omega
+                · rw [← h1] at hl; wr_omega
+                · wr_omega
             · obtain ⟨heb, hgt⟩ := (hout_hy_iff b hb).mp hyb
               by_cases hbv : b = v
-              · subst hbv; exact ⟨by omega, Or.inr ⟨hgt, Sym2.eq_swap⟩⟩
+              · subst hbv; exact ⟨by wr_omega, Or.inr ⟨hgt, Sym2.eq_swap⟩⟩
               · rw [hset_ne exposed b 1 hI.exposed_len hb hbv] at heb
-                have hyb0 : hasY.getD b 0 = 1 := (hI.hasY_iff b hb).mpr ⟨heb, by omega⟩
-                refine ⟨by omega, Or.inl (Or.inl ⟨((hI.s_adj ctx.n₀ b).mpr (Or.inr (Or.inr ⟨hb, rfl, hyb0⟩))).2,
+                have hyb0 : hasY.getD b 0 = 1 := (hI.hasY_iff b hb).mpr ⟨heb, by wr_omega⟩
+                refine ⟨by wr_omega, Or.inl (Or.inl ⟨((hI.s_adj ctx.n₀ b).mpr (Or.inr (Or.inr ⟨hb, rfl, hyb0⟩))).2,
                   fun i _ _ _ hl heq => ?_⟩)⟩
                 rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩
-                · omega
-                · rw [← h2] at hl; omega
+                · wr_omega
+                · rw [← h2] at hl; wr_omega
         folio_eq := hI.folio_eq
         s_tw := htw_out }
   -- 2. Potential drop
@@ -2519,10 +2519,10 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
     dsimp only [out, folioApexExpOut, addY]
     by_cases hgt : t + 1 < ctx.lastNbr1.getD v 0
     · have hc : t + 1 < ctx.lastNbr1.getD v 0 ∧ v < r.1.n ∧ ctx.n₀ < r.1.n ∧ v ≠ ctx.n₀ :=
-        ⟨hgt, by omega, by omega, by omega⟩
-      rw [dite_eq_left hc, ite_eq_left hgt]; change r.2.2 + 1 = _; omega
+        ⟨hgt, by wr_omega, by wr_omega, by wr_omega⟩
+      rw [dite_eq_left hc, ite_eq_left hgt]; change r.2.2 + 1 = _; wr_omega
     · have hc : ¬ (t + 1 < ctx.lastNbr1.getD v 0 ∧ v < r.1.n ∧ ctx.n₀ < r.1.n ∧ v ≠ ctx.n₀) := fun h => hgt h.1
-      rw [dite_eq_right hc, ite_eq_right hgt]; change r.2.2 = _; omega
+      rw [dite_eq_right hc, ite_eq_right hgt]; change r.2.2 = _; wr_omega
   -- Hidden H-edges drop by at least `addList.length`
   have hHidden_drop :
       (ctx.H.edges.filter fun e => e.1 ∈ suffixSet ctx.expOrd (t + 1) ∨ e.2 ∈ suffixSet ctx.expOrd (t + 1)).length +
@@ -2609,7 +2609,7 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
             decide_eq_true heui⟩), rfl⟩)
     have hcardA : Aset.card ≤ addList.length :=
       Finset.card_image_le.trans (List.toFinset_card_le _)
-    exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by omega))
+    exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by wr_omega))
   -- y-edges change by `addY - delYList.length`
   have hY_change : (out.1.edges.filter fun ed => ctx.n₀ ∈ ed).card + delYList.length ≤
       (s.edges.filter fun ed => ctx.n₀ ∈ ed).card + addY := by
@@ -2638,7 +2638,7 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
           rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
         have hu_lt := incNbrList_lt ctx.hValid hu_mem
         dsimp only [nbrs, v, FolioApexCompCtx.n₀] at hu_lt hv_lt hn
-        simp only [Sym2.mem_iff] at hn; omega
+        simp only [Sym2.mem_iff] at hn; wr_omega
     have hcardD : Dset.card = delYList.length := by
       have hinj : Set.InjOn (fun u => s(u, ctx.n₀)) (delYList.toFinset : Set ℕ) := by
         intro a _ b _ heq
@@ -2649,13 +2649,13 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
         (s.edges.filter fun ed => ctx.n₀ ∈ ed).card := by
       have h1 := Finset.card_le_card hrY_sub
       rw [Finset.card_sdiff_of_subset hD_sub, hcardD] at h1
-      have h2 := Finset.card_le_card hD_sub; rw [hcardD] at h2; omega
+      have h2 := Finset.card_le_card hD_sub; rw [hcardD] at h2; wr_omega
     have hout_le : (out.1.edges.filter fun ed => ctx.n₀ ∈ ed).card ≤
         (r.1.edges.filter fun ed => ctx.n₀ ∈ ed).card + addY := by
       dsimp only [out, folioApexExpOut, addY]
       by_cases hgt : t + 1 < ctx.lastNbr1.getD v 0
       · have hc : t + 1 < ctx.lastNbr1.getD v 0 ∧ v < r.1.n ∧ ctx.n₀ < r.1.n ∧ v ≠ ctx.n₀ :=
-          ⟨hgt, by omega, by omega, by omega⟩
+          ⟨hgt, by wr_omega, by wr_omega, by wr_omega⟩
         rw [dite_eq_left hc, ite_eq_left hgt]
         have hsub : ((r.1.addEdge hc.2.1 hc.2.2.1 hc.2.2.2).edges.filter fun ed => ctx.n₀ ∈ ed) ⊆
             insert s(v, ctx.n₀) (r.1.edges.filter fun ed => ctx.n₀ ∈ ed) := by
@@ -2668,15 +2668,15 @@ theorem folioApexExpOut_preserves {ctx : FolioApexCompCtx} {t : ℕ} {alive expo
         exact (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
       · have hc : ¬ (t + 1 < ctx.lastNbr1.getD v 0 ∧ v < r.1.n ∧ ctx.n₀ < r.1.n ∧ v ≠ ctx.n₀) := fun h => hgt h.1
         rw [dite_eq_right hc, ite_eq_right hgt]; exact Nat.le_add_right _ _
-    omega
+    wr_omega
   have hop_drop : folioApexOpPot ctx (t + 1) alive out.1 + out.2.2 + 1 ≤ folioApexOpPot ctx t alive s := by
-    have haddY_le : addY ≤ 1 := by dsimp [addY]; split_ifs <;> omega
+    have haddY_le : addY ≤ 1 := by dsimp [addY]; split_ifs <;> wr_omega
     unfold folioApexOpPot
-    omega
+    wr_omega
   have hdeg_drop : folioApexDegPot ctx (t + 1) alive + nbrs.length = folioApexDegPot ctx t alive := by
     unfold folioApexDegPot
     rw [hss.1, Finset.sum_insert hss.2]
-    dsimp only [nbrs, v]; omega
+    dsimp only [nbrs, v]; wr_omega
   exact ⟨hInv', hop_drop, hdeg_drop⟩
 
 /-! ## Section 3: Word-RAM procedures of the single-component sweep (`folioApexSweepMod`) -/
@@ -3057,15 +3057,15 @@ theorem folioApexInitXEdgesVert_meets {w : ℕ} {prog : Program} {f fAdd : ℕ}
     (hAdd : Meets w prog fAdd (dynAddEdgeSpec ctx.kDyn (ctx.a + 1) c₀ Rep)) :
     Meets w prog f (folioApexInitXEdgesVertSpec w ctx c₀ Rep) := by
   sep_enter arg with h10 hu_lt hu_X hs_n hEin hno_u hrem hoS hnbS hinXP
-  set nbrs := incNbrList ctx.H arg.u
-  set lo0 := start (incNbrList ctx.H) arg.u
+  wr_set nbrs := incNbrList ctx.H arg.u
+  wr_set lo0 := start (incNbrList ctx.H) arg.u
   sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H)).symm
   have hlo_len := length_offsets ctx.n₀ (incNbrList ctx.H)
   have hnb_len := length_targets ctx.n₀ (incNbrList ctx.H)
-  have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.u]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.u + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.u]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.u + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step -- lo := mem[oS + u]
   sep_step -- hi := mem[oS + u + 1]
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
@@ -3074,7 +3074,7 @@ theorem folioApexInitXEdgesVert_meets {w : ℕ} {prog : Program} {f fAdd : ℕ}
       (initXEdgeLoop ctx arg.state arg.u nbrs nbrs.length).2 := by
     have hstep : ∀ k, (initXEdgeLoop ctx arg.state arg.u nbrs k).2 ≤
         (initXEdgeLoop ctx arg.state arg.u nbrs (k + 1)).2 := fun k => by
-      simp only [initXEdgeLoop]; split_ifs <;> dsimp <;> omega
+      simp only [initXEdgeLoop]; split_ifs <;> dsimp <;> wr_omega
     have hle : ∀ a b, a ≤ b →
         (initXEdgeLoop ctx arg.state arg.u nbrs a).2 ≤
         (initXEdgeLoop ctx arg.state arg.u nbrs b).2 := fun a b hab => by
@@ -3093,21 +3093,21 @@ theorem folioApexInitXEdgesVert_meets {w : ℕ} {prog : Program} {f fAdd : ℕ}
        Assn.list inXP ctx.inX,
        Rep arg.hp arg.cap arg.handle rj.1 (arg.remOps - rj.2)]⟩)
     with ⟨v_t, iv_t, z_t⟩
-  · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by omega⟩
-    have hj_lt : j < nbrs.length := by omega
+  · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by wr_omega⟩
+    have hj_lt : j < nbrs.length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show lo0 + j + 1 - lo0 = j + 1 by omega]
+    rw [show lo0 + j + 1 - lo0 = j + 1 by wr_omega]
     have hnbrs_len : nbrs.length = (incNbrList ctx.H arg.u).length := rfl
-    have hspec := initXEdgeLoop_spec ctx arg.state arg.u hs_n hu_lt hu_X hEin hno_u j (by omega)
-    have hspec1 := initXEdgeLoop_spec ctx arg.state arg.u hs_n hu_lt hu_X hEin hno_u (j + 1) (by omega)
-    have hmono1 := htot_mono (j + 1) (by omega)
+    have hspec := initXEdgeLoop_spec ctx arg.state arg.u hs_n hu_lt hu_X hEin hno_u j (by wr_omega)
+    have hspec1 := initXEdgeLoop_spec ctx arg.state arg.u hs_n hu_lt hu_X hEin hno_u (j + 1) (by wr_omega)
+    have hmono1 := htot_mono (j + 1) (by wr_omega)
     have hsu := start_succ (incNbrList ctx.H) arg.u
-    have hsn := start_mono (incNbrList ctx.H) (show arg.u + 1 ≤ ctx.n₀ by omega)
+    have hsn := start_mono (incNbrList ctx.H) (show arg.u + 1 ≤ ctx.n₀ by wr_omega)
     have hlo_j_lt : lo0 + j < (targets ctx.n₀ (incNbrList ctx.H)).length := by
-      rw [hnb_len]; dsimp only [lo0, nbrs] at *; omega
+      rw [hnb_len]; dsimp only [lo0, nbrs] at *; wr_omega
     have hNB : (targets ctx.n₀ (incNbrList ctx.H))[lo0 + j]'hlo_j_lt = nbrs.getD j 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu_lt hj_lt]
-    set v0 := nbrs.getD j 0
+    wr_set v0 := nbrs.getD j 0
     have hv_mem : v0 ∈ nbrs := by dsimp only [v0]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hv_lt : v0 < ctx.n₀ := incNbrList_lt ctx.hValid hv_mem
     sep_step -- v := mem[nbS + idx]
@@ -3124,31 +3124,31 @@ theorem folioApexInitXEdgesVert_meets {w : ℕ} {prog : Program} {f fAdd : ℕ}
         have hsj_n : (initXEdgeLoop ctx arg.state arg.u nbrs j).1.n = ctx.n₀ + 1 := hspec.1
         have hcond_d : arg.u < v0 ∧ ctx.inX.getD v0 0 = 1 ∧
             arg.u < (initXEdgeLoop ctx arg.state arg.u nbrs j).1.n ∧
-            v0 < (initXEdgeLoop ctx arg.state arg.u nbrs j).1.n := ⟨hcond, hiv1, by omega, by omega⟩
+            v0 < (initXEdgeLoop ctx arg.state arg.u nbrs j).1.n := ⟨hcond, hiv1, by wr_omega, by wr_omega⟩
         have hstep_eq : initXEdgeLoop ctx arg.state arg.u nbrs (j + 1) =
-            ((initXEdgeLoop ctx arg.state arg.u nbrs j).1.addEdge hcond_d.2.2.1 hcond_d.2.2.2 (by omega),
+            ((initXEdgeLoop ctx arg.state arg.u nbrs j).1.addEdge hcond_d.2.2.1 hcond_d.2.2.2 (by wr_omega),
              (initXEdgeLoop ctx arg.state arg.u nbrs j).2 + 1) :=
           initXEdgeLoop_succ_pos ctx arg.state arg.u nbrs j hcond_d
         have hnot_mem : s(arg.u, v0) ∉ (initXEdgeLoop ctx arg.state arg.u nbrs j).1.edges := by
           intro hm
           rcases (hspec.2.2.2.1 _).mp hm with hs' | ⟨i, hi, _, _, heq⟩
           · exact hno_u v0 hcond hs'
-          · have heq' : nbrs[j]'hj_lt = nbrs[i]'(by omega) := by
+          · have heq' : nbrs[j]'hj_lt = nbrs[i]'(by wr_omega) := by
               rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩
-              · dsimp only [v0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h2
-              · omega
-            have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.u)).mp heq'; omega
+              · dsimp only [v0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h2
+              · wr_omega
+            have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.u)).mp heq'; wr_omega
         have htw_cur : (initXEdgeLoop ctx arg.state arg.u nbrs j).1.HasTreewidthAtMost ctx.kDyn := by
-          refine folioApexColoredGraph_tw_of_edges_in_finset (S := ctx.xSet) (by omega)
-            (fun x hx => Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hx); omega))
-            (by rw [ctx.xSet_card]; unfold FolioApexCompCtx.kDyn folioApexWidth; omega) hspec.2.2.1
-        have htw_next : ((initXEdgeLoop ctx arg.state arg.u nbrs j).1.addEdge hcond_d.2.2.1 hcond_d.2.2.2 (by omega)).HasTreewidthAtMost ctx.kDyn := by
+          refine folioApexColoredGraph_tw_of_edges_in_finset (S := ctx.xSet) (by wr_omega)
+            (fun x hx => Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hx); wr_omega))
+            (by rw [ctx.xSet_card]; unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega) hspec.2.2.1
+        have htw_next : ((initXEdgeLoop ctx arg.state arg.u nbrs j).1.addEdge hcond_d.2.2.1 hcond_d.2.2.2 (by wr_omega)).HasTreewidthAtMost ctx.kDyn := by
           have hEin1 := hspec1.2.2.1; rw [hstep_eq] at hEin1
-          refine folioApexColoredGraph_tw_of_edges_in_finset (S := ctx.xSet) (by simp [ColoredGraph.addEdge]; omega)
-            (fun x hx => Finset.mem_range.mpr (by simp [ColoredGraph.addEdge]; have := Finset.mem_range.mp (ctx.xSet_sub hx); omega))
-            (by rw [ctx.xSet_card]; unfold FolioApexCompCtx.kDyn folioApexWidth; omega) hEin1
+          refine folioApexColoredGraph_tw_of_edges_in_finset (S := ctx.xSet) (by simp [ColoredGraph.addEdge]; wr_omega)
+            (fun x hx => Finset.mem_range.mpr (by simp [ColoredGraph.addEdge]; have := Finset.mem_range.mp (ctx.xSet_sub hx); wr_omega))
+            (by rw [ctx.xSet_card]; unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega) hEin1
         have hrem_pos : 0 < arg.remOps - (initXEdgeLoop ctx arg.state arg.u nbrs j).2 := by
-          rw [hstep_eq] at hmono1; dsimp at hmono1; omega
+          rw [hstep_eq] at hmono1; dsimp at hmono1; wr_omega
         have hmul : ((initXEdgeLoop ctx arg.state arg.u nbrs nbrs.length).2 -
             (initXEdgeLoop ctx arg.state arg.u nbrs j).2) * dynAmortizedCost c₀ (ctx.n₀ + 1) =
           dynAmortizedCost c₀ (ctx.n₀ + 1) +
@@ -3158,25 +3158,25 @@ theorem folioApexInitXEdgesVert_meets {w : ℕ} {prog : Program} {f fAdd : ℕ}
           have : (initXEdgeLoop ctx arg.state arg.u nbrs nbrs.length).2 -
               (initXEdgeLoop ctx arg.state arg.u nbrs j).2 =
             1 + ((initXEdgeLoop ctx arg.state arg.u nbrs nbrs.length).2 -
-              ((initXEdgeLoop ctx arg.state arg.u nbrs j).2 + 1)) := by omega
+              ((initXEdgeLoop ctx arg.state arg.u nbrs j).2 + 1)) := by wr_omega
           rw [this, Nat.add_mul, Nat.one_mul]
         have hcost_n : dynAmortizedCost c₀ (initXEdgeLoop ctx arg.state arg.u nbrs j).1.n =
             dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hsj_n]
         rw [hstep_eq]
         have hsub_eq : arg.remOps - ((initXEdgeLoop ctx arg.state arg.u nbrs j).2 + 1) =
-            (arg.remOps - (initXEdgeLoop ctx arg.state arg.u nbrs j).2) - 1 := by omega
+            (arg.remOps - (initXEdgeLoop ctx arg.state arg.u nbrs j).2) - 1 := by wr_omega
         sep_step from (⟨arg.hp, arg.cap, arg.handle, (initXEdgeLoop ctx arg.state arg.u nbrs j).1,
             arg.remOps - (initXEdgeLoop ctx arg.state arg.u nbrs j).2, arg.u, v0,
-            hcond_d.2.2.1, hcond_d.2.2.2, by omega⟩ : Dyn.DynAddArg (ctx.a + 1))
+            hcond_d.2.2.1, hcond_d.2.2.2, by wr_omega⟩ : Dyn.DynAddArg (ctx.a + 1))
         dsimp only; rw [hsub_eq]; sep_run
-        rw [hcost_n]; push_cast; ring_nf; omega
+        rw [hcost_n]; push_cast; ring_nf; wr_omega
       · have hstep_eq : initXEdgeLoop ctx arg.state arg.u nbrs (j + 1) =
             initXEdgeLoop ctx arg.state arg.u nbrs j :=
-          initXEdgeLoop_succ_neg ctx arg.state arg.u nbrs j (fun h => by dsimp only [v0] at hcond_1; omega)
+          initXEdgeLoop_succ_neg ctx arg.state arg.u nbrs j (fun h => by dsimp only [v0] at hcond_1; wr_omega)
         rw [hstep_eq]; sep_run
     · have hstep_eq : initXEdgeLoop ctx arg.state arg.u nbrs (j + 1) =
           initXEdgeLoop ctx arg.state arg.u nbrs j :=
-        initXEdgeLoop_succ_neg ctx arg.state arg.u nbrs j (fun h => by dsimp only [v0] at hcond; omega)
+        initXEdgeLoop_succ_neg ctx arg.state arg.u nbrs j (fun h => by dsimp only [v0] at hcond; wr_omega)
       rw [hstep_eq]; sep_run
   · rw [Nat.add_sub_cancel_left]
     sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H))
@@ -3195,13 +3195,13 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
     (hXVert : Meets w prog fXVert (folioApexInitXEdgesVertSpec w ctx c₀ Rep)) :
     Meets w prog f (folioApexSweepInitSpec w ctx c₀ Rep) := by
   sep_enter r with h10 hoS hnbS hinXP hxLocP hlnP hphiP hh
-  set maxOps := folioApexSweepMaxOps ctx.n₀ ctx.m₀
-  set dynSp := 1 + dynTotalSpace c₀ (ctx.n₀ + 1) maxOps
+  wr_set maxOps := folioApexSweepMaxOps ctx.n₀ ctx.m₀
+  wr_set dynSp := 1 + dynTotalSpace c₀ (ctx.n₀ + 1) maxOps
   have hsp_eq : folioApexSweepSpace c₀ ctx.n₀ ctx.m₀ = 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + dynSp := by
-    unfold folioApexSweepSpace dynSp maxOps; omega
+    unfold folioApexSweepSpace dynSp maxOps; wr_omega
   rw [hsp_eq]
   have hsp_split : 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + dynSp + r =
-      2 + (ctx.n₀ + (ctx.n₀ + (ctx.n₀ + (dynSp + r)))) := by omega
+      2 + (ctx.n₀ + (ctx.n₀ + (ctx.n₀ + (dynSp + r)))) := by wr_omega
   rw [hsp_split]
   sep_apply (Assn.free_add' h 2 _)
   sep_apply (Assn.free_add' (h + 2) ctx.n₀ _)
@@ -3220,11 +3220,11 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
   sep_apply (show Assn.free (h + 2) ctx.n₀ = Assn.list (h + 2) (alSt 0) by simp [alSt, Assn.free])
   sep_apply (show Assn.free (h + 2 + ctx.n₀) ctx.n₀ = Assn.list (h + 2 + ctx.n₀) (exSt 0) by simp [exSt, Assn.free])
   sep_apply (show Assn.free (h + 2 + ctx.n₀ + ctx.n₀) ctx.n₀ = Assn.list (h + 2 + ctx.n₀ + ctx.n₀) (List.replicate ctx.n₀ 0) by rfl)
-  set initR := folioApexInitOut ctx
+  wr_set initR := folioApexInitOut ctx
   have hinit_spec := folioApexInitOut_spec ctx
   have hinX_len : ctx.inX.length = ctx.n₀ := ctx.hInX_len
-  have ha1_lt : ctx.a + 1 < 2 ^ w := by have := ctx.a_le_n0; omega
-  have halive_ptr : h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ = h + 2 + 3 * ctx.n₀ := by omega
+  have ha1_lt : ctx.a + 1 < 2 ^ w := by have := ctx.a_le_n0; wr_omega
+  have halive_ptr : h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ = h + 2 + 3 * ctx.n₀ := by wr_omega
   sep_for (fun i (ix_t : ℕ) =>
     ⟨[oS, nbS, inXP, xLocP, lnP, ctx.n₀, ctx.a, ctx.kDyn, phiAddr, (folioApexFormula ctx.p ctx.a ctx.d).encode.length,
       h, h + 2, h + 2 + ctx.n₀, h + 2 + ctx.n₀ + ctx.n₀, h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀, i, ix_t,
@@ -3243,8 +3243,8 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
        Assn.list (h + 2 + ctx.n₀ + ctx.n₀) (List.replicate ctx.n₀ 0),
        Assn.free (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀) (dynSp + r)]⟩)
     with ix_t
-  · have hal_len : (alSt i).length = ctx.n₀ := by simp [alSt]; omega
-    have hex_len : (exSt i).length = ctx.n₀ := by simp [exSt, hinX_len]; omega
+  · have hal_len : (alSt i).length = ctx.n₀ := by simp [alSt]; wr_omega
+    have hex_len : (exSt i).length = ctx.n₀ := by simp [exSt, hinX_len]; wr_omega
     have hhy_len : (List.replicate ctx.n₀ 0).length = ctx.n₀ := by simp
     sep_step -- mem[alive + i] := 1
     sep_step -- ix := mem[inX + i]
@@ -3252,13 +3252,13 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
     sep_step -- mem[exposed + i] := ix
     have h1 : (alSt i).set i 1 = alSt (i + 1) := by
       unfold alSt
-      rw [List.set_append, List.length_replicate, show ctx.n₀ - i = (ctx.n₀ - (i + 1)) + 1 by omega,
+      rw [List.set_append, List.length_replicate, show ctx.n₀ - i = (ctx.n₀ - (i + 1)) + 1 by wr_omega,
         List.replicate_succ (n := ctx.n₀ - (i + 1)), List.replicate_succ' (n := i)]; simp
     have h2 : (exSt i).set i (ctx.inX[i]'(by rw [hinX_len]; exact hhi)) = exSt (i + 1) := by
       unfold exSt
-      have htl : (ctx.inX.take i).length = i := by simp [hinX_len]; omega
+      have htl : (ctx.inX.take i).length = i := by simp [hinX_len]; wr_omega
       rw [List.set_append, htl, ite_eq_right (Nat.lt_irrefl i), Nat.sub_self,
-        show ctx.n₀ - i = (ctx.n₀ - (i + 1)) + 1 by omega,
+        show ctx.n₀ - i = (ctx.n₀ - (i + 1)) + 1 by wr_omega,
         List.replicate_succ (n := ctx.n₀ - (i + 1)), List.set_cons_zero,
         List.take_add_one, List.getElem?_eq_getElem (by rw [hinX_len]; exact hhi),
         Option.toList_some, List.append_assoc, List.cons_append, List.nil_append]
@@ -3271,29 +3271,29 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
     have hmaxOps_def : maxOps = 4 * ctx.m₀ + 9 * ctx.n₀ + 2 := rfl
     have hmaxOps_le_dyn : maxOps ≤ dynTotalSpace c₀ (ctx.n₀ + 1) maxOps := by
       unfold dynTotalSpace
-      have : 1 ≤ dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 1 := by omega
-      nlinarith
+      have : 1 ≤ dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 1 := by wr_omega
+      wr_nlinarith
     have hmaxOps_lt : maxOps < 2 ^ w := by
       have : dynSp = 1 + dynTotalSpace c₀ (ctx.n₀ + 1) maxOps := rfl
-      omega
+      wr_omega
     have htwoM_eq : start (incNbrList ctx.H) ctx.n₀ = 2 * ctx.m₀ := by
-      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; omega
+      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; wr_omega
     sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H)).symm
     have hlo_len := length_offsets ctx.n₀ (incNbrList ctx.H)
-    have hO_end : (offsets ctx.n₀ (incNbrList ctx.H))[ctx.n₀]'(by omega) = 2 * ctx.m₀ := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), htwoM_eq]
+    have hO_end : (offsets ctx.n₀ (incNbrList ctx.H))[ctx.n₀]'(by wr_omega) = 2 * ctx.m₀ := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), htwoM_eq]
     sep_step -- twoM := mem[oS + n0]
     rw [hO_end] at htwoM; subst htwoM
     sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H))
     sep_step -- mOps := 2 * twoM + 9 * n0 + 2
-    rw [show 2 * (2 * ctx.m₀) + 9 * ctx.n₀ + 2 = maxOps by omega] at hmOps; subst hmOps
+    rw [show 2 * (2 * ctx.m₀) + 9 * ctx.n₀ + 2 = maxOps by wr_omega] at hmOps; subst hmOps
     sep_step from (ctx.n₀ + 1, maxOps, r)
     sep_step -- b := mem[dynHp]
-    set s_emp := ColoredGraph.empty (ctx.a + 1) (ctx.n₀ + 1)
+    wr_set s_emp := ColoredGraph.empty (ctx.a + 1) (ctx.n₀ + 1)
     have hfc_all := flipXPrefix_spec ctx s_emp rfl rfl (fun _ => rfl)
     have ha_le : ctx.a ≤ ctx.n₀ := ctx.a_le_n0
     have hrem_ge : initR.2.2 ≤ maxOps := by
-      have := hinit_spec.2.2.2; unfold maxOps folioApexSweepMaxOps; dsimp only [initR]; omega
+      have := hinit_spec.2.2.2; unfold maxOps folioApexSweepMaxOps; dsimp only [initR]; wr_omega
     -- 3. Flip colors `0 .. a - 1` on `xLocal`
     sep_for (fun i (t : ℕ × ℕ) =>
       let si := flipXPrefix ctx s_emp i
@@ -3317,44 +3317,44 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
          Rep (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1) (dynEnd - (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1)) b si (maxOps - i),
          Assn.free dynEnd r]⟩)
       with ⟨u_t, z_t⟩
-    · have hfi := hfc_all i (by omega)
+    · have hfi := hfc_all i (by wr_omega)
       have hget : ctx.xLocal[i]'hhi = ctx.xLocal.getD i 0 := (List.getD_eq_getElem _ _ hhi).symm
       have hu_lt : ctx.xLocal.getD i 0 < ctx.n₀ :=
         ((ctx.hXLoc_iff _).mp (by rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi)).1
-      have hcond_f : i < ctx.a ∧ ctx.xLocal.getD i 0 < (flipXPrefix ctx s_emp i).n := ⟨hhi, by omega⟩
+      have hcond_f : i < ctx.a ∧ ctx.xLocal.getD i 0 < (flipXPrefix ctx s_emp i).n := ⟨hhi, by wr_omega⟩
       have hstep_f : flipXPrefix ctx s_emp (i + 1) =
           (flipXPrefix ctx s_emp i).flipColor hcond_f.2 ⟨i, Nat.lt_succ_of_lt hhi⟩ :=
         flipXPrefix_succ_pos ctx s_emp i hcond_f
       have htw_i : (flipXPrefix ctx s_emp i).HasTreewidthAtMost ctx.kDyn :=
-        folioApexColoredGraph_tw_of_edges_in_finset (S := ∅) (by omega) (Finset.empty_subset _) (by simp)
+        folioApexColoredGraph_tw_of_edges_in_finset (S := ∅) (by wr_omega) (Finset.empty_subset _) (by simp)
           (fun ed hed => by simp [hfi.2.1] at hed)
-      have hinit_ge : i + 1 ≤ initR.2.2 := by dsimp [initR, folioApexInitOut]; omega
+      have hinit_ge : i + 1 ≤ initR.2.2 := by dsimp [initR, folioApexInitOut]; wr_omega
       have hcost_n : dynAmortizedCost c₀ (flipXPrefix ctx s_emp i).n =
           dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hfi.1]
       sep_step -- u := mem[xLoc + i]
-      rw [hget] at hu; subst hu
-      rw [hstep_f, show maxOps - (i + 1) = (maxOps - i) - 1 by omega]
+      have hu' : u = ctx.xLocal.getD i 0 := hu.trans hget; subst hu'
+      rw [hstep_f, show maxOps - (i + 1) = (maxOps - i) - 1 by wr_omega]
       sep_step from (⟨h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1, dynEnd - (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1),
           b, flipXPrefix ctx s_emp i, maxOps - i, ctx.xLocal.getD i 0, hcond_f.2, ⟨i, Nat.lt_succ_of_lt hhi⟩⟩ :
           Dyn.DynFlipArg (ctx.a + 1))
-      all_goals (try rw [hcost_n]; try push_cast; try ring_nf; try omega)
+      all_goals (try rw [hcost_n]; try push_cast; try ring_nf; try wr_omega)
     · -- 4. Flip color `a` on marker `n₀`
       have hfa := hfc_all ctx.a le_rfl
       have htw_a : (flipXPrefix ctx s_emp ctx.a).HasTreewidthAtMost ctx.kDyn :=
-        folioApexColoredGraph_tw_of_edges_in_finset (S := ∅) (by omega) (Finset.empty_subset _) (by simp)
+        folioApexColoredGraph_tw_of_edges_in_finset (S := ∅) (by wr_omega) (Finset.empty_subset _) (by simp)
           (fun ed hed => by simp [hfa.2.1] at hed)
-      have hn0_lt : ctx.n₀ < (flipXPrefix ctx s_emp ctx.a).n := by omega
-      set s_col := (flipXPrefix ctx s_emp ctx.a).flipColor hn0_lt ⟨ctx.a, Nat.lt_succ_self ctx.a⟩
+      have hn0_lt : ctx.n₀ < (flipXPrefix ctx s_emp ctx.a).n := by wr_omega
+      wr_set s_col := (flipXPrefix ctx s_emp ctx.a).flipColor hn0_lt ⟨ctx.a, Nat.lt_succ_self ctx.a⟩
       have hsc_n : s_col.n = ctx.n₀ + 1 := by simpa [s_col, ColoredGraph.flipColor] using hfa.1
       have hsc_e : s_col.edges = ∅ := by simpa [s_col, ColoredGraph.flipColor] using hfa.2.1
-      have hinit_a1 : ctx.a + 1 ≤ initR.2.2 := by dsimp [initR, folioApexInitOut]; omega
+      have hinit_a1 : ctx.a + 1 ≤ initR.2.2 := by dsimp [initR, folioApexInitOut]; wr_omega
       have hcost_n : dynAmortizedCost c₀ (flipXPrefix ctx s_emp ctx.a).n =
           dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hfa.1]
       sep_step from (⟨h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1, dynEnd - (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1),
           b, flipXPrefix ctx s_emp ctx.a, maxOps - ctx.a, ctx.n₀, hn0_lt, ⟨ctx.a, Nat.lt_succ_self ctx.a⟩⟩ :
           Dyn.DynFlipArg (ctx.a + 1))
       -- 5. Add `X`-internal edges via `folioApexInitXEdgesVert`
-      rw [show maxOps - ctx.a - 1 = maxOps - (ctx.a + 1) by omega]
+      rw [show maxOps - ctx.a - 1 = maxOps - (ctx.a + 1) by wr_omega]
       have hX_all := initXEdgesAll_spec ctx s_col hsc_n hsc_e
       let remDeg (k : ℕ) : ℕ :=
         ((ctx.xLocal.drop k).map fun u => (incNbrList ctx.H u).length).sum
@@ -3365,11 +3365,11 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
         rw [hsum, ← ctx.xSet_eq_xLocal]
         have h1 := sum_incNbrList_sub_le ctx.H ctx.hValid ctx.xSet ctx.xSet_sub
         have hst : start (incNbrList ctx.H) ctx.n₀ = 2 * ctx.H.m := by
-          have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀] at *; omega
-        omega
+          have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀] at *; wr_omega
+        wr_omega
       have hX_mono : ∀ k ≤ ctx.a, (initXEdgesAll ctx s_col k).2 ≤ (initXEdgesAll ctx s_col ctx.a).2 := by
         have hstep : ∀ m, (initXEdgesAll ctx s_col m).2 ≤ (initXEdgesAll ctx s_col (m + 1)).2 := fun m => by
-          simp only [initXEdgesAll]; omega
+          simp only [initXEdgesAll]; wr_omega
         have hle : ∀ a b, a ≤ b → (initXEdgesAll ctx s_col a).2 ≤ (initXEdgesAll ctx s_col b).2 := fun a b hab => by
           induction hab with
           | refl => exact le_rfl
@@ -3398,44 +3398,45 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
              rXi.1 (maxOps - (ctx.a + 1 + rXi.2)),
            Assn.free dynEnd r]⟩)
         with ⟨u_t, z_t⟩
-      · have hXi := hX_all i (by omega)
+      · have hXi := hX_all i (by wr_omega)
         have hlen_x : ctx.xLocal.length = ctx.a := rfl
         have hget : ctx.xLocal[i]'hhi = ctx.xLocal.getD i 0 := (List.getD_eq_getElem _ _ hhi).symm
-        set u0 := ctx.xLocal.getD i 0
+        wr_set u0 := ctx.xLocal.getD i 0
         have hu_mem : u0 ∈ ctx.xLocal := by dsimp only [u0]; rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
         obtain ⟨hu_lt, _⟩ := (ctx.hXLoc_iff u0).mp hu_mem
         have hu_X : u0 ∈ ctx.xSet := by rw [ctx.xSet_eq_xLocal]; exact List.mem_toFinset.mpr hu_mem
         have hno_u : ∀ v, u0 < v → s(u0, v) ∉ (initXEdgesAll ctx s_col i).1.edges := fun v huv hm => by
           obtain ⟨k, hk, w, _, hkw, _, _, heq⟩ := (hXi.2.2.2.1 _).mp hm
           rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, _⟩
-          · have h1' : ctx.xLocal[i]'hhi = ctx.xLocal[k]'(by omega) := by
-              dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by omega)] at h1
-            have := (List.Nodup.getElem_inj_iff ctx.hXLoc_nd).mp h1'; omega
-          · omega
+          · have h1' : ctx.xLocal[i]'hhi = ctx.xLocal[k]'(by wr_omega) := by
+              dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by wr_omega)] at h1
+            have := (List.Nodup.getElem_inj_iff ctx.hXLoc_nd).mp h1'; wr_omega
+          · wr_omega
         have hdeg_step : remDeg i = (incNbrList ctx.H u0).length + remDeg (i + 1) := by
           unfold remDeg
           rw [List.drop_eq_getElem_cons hhi, List.map_cons, List.sum_cons, hget]
-        have hm1 := hX_mono (i + 1) (by omega)
+        have hm1 := hX_mono (i + 1) (by wr_omega)
         have hinit_x : ctx.a + 1 + (initXEdgesAll ctx s_col ctx.a).2 ≤ initR.2.2 := by
-          dsimp only [initR, folioApexInitOut, s_col, s_emp]; omega
+          dsimp only [initR, folioApexInitOut, s_col, s_emp]; wr_omega
         sep_step -- u := mem[xLoc + i]
-        rw [hget] at hu; subst hu
+        have hu' : u = ctx.xLocal.getD i 0 := hu.trans hget; subst hu'
         simp only [initXEdgesAll]
         rw [show maxOps - (ctx.a + 1 + ((initXEdgesAll ctx s_col i).2 +
             (initXEdgeLoop ctx (initXEdgesAll ctx s_col i).1 u0 (incNbrList ctx.H u0) (incNbrList ctx.H u0).length).2)) =
           (maxOps - (ctx.a + 1 + (initXEdgesAll ctx s_col i).2)) -
-            (initXEdgeLoop ctx (initXEdgesAll ctx s_col i).1 u0 (incNbrList ctx.H u0) (incNbrList ctx.H u0).length).2 by omega]
+            (initXEdgeLoop ctx (initXEdgesAll ctx s_col i).1 u0 (incNbrList ctx.H u0) (incNbrList ctx.H u0).length).2 by wr_omega]
         rw [hdeg_step]
         have hrem_xvert : (initXEdgeLoop ctx (initXEdgesAll ctx s_col i).1 u0 (incNbrList ctx.H u0)
             (incNbrList ctx.H u0).length).2 ≤ maxOps - (ctx.a + 1 + (initXEdgesAll ctx s_col i).2) := by
-          simp only [initXEdgesAll] at hm1; dsimp only [u0] at *; omega
+          simp only [initXEdgesAll] at hm1; dsimp only [u0] at *; wr_omega
+        have hXi_edges := hXi.2.2.1
         sep_step from (⟨h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1,
             dynEnd - (h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1), b,
             (initXEdgesAll ctx s_col i).1, maxOps - (ctx.a + 1 + (initXEdgesAll ctx s_col i).2), u0⟩ :
             FolioApexInitXVertArg ctx)
-        all_goals (dsimp only [u0] at *; push_cast; ring_nf; omega)
+        all_goals (dsimp only [u0] at *; try push_cast; try ring_nf; wr_omega)
       · -- 6. Add initial `(u, n₀)` edges for `u ∈ xLocal`
-        set rXa := initXEdgesAll ctx s_col ctx.a
+        wr_set rXa := initXEdgesAll ctx s_col ctx.a
         have hXa := hX_all ctx.a le_rfl
         have hY_all := initYEdgesLoop_spec ctx rXa.1 hXa.1 hXa.2.2.1
         have hY_mono : ∀ k ≤ ctx.a,
@@ -3479,24 +3480,24 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
                rYi.1 (maxOps - (ctx.a + 1 + rXa.2 + rYi.2.2)),
              Assn.free dynEnd r]⟩)
           with ⟨u_t, z_t, lnu_t⟩
-        · have hYi := hY_all i (by omega)
-          have hYi1 := hY_all (i + 1) (by omega)
+        · have hYi := hY_all i (by wr_omega)
+          have hYi1 := hY_all (i + 1) (by wr_omega)
           have hlen_x : ctx.xLocal.length = ctx.a := rfl
           have hget : ctx.xLocal[i]'hhi = ctx.xLocal.getD i 0 := (List.getD_eq_getElem _ _ hhi).symm
-          set u0 := ctx.xLocal.getD i 0
+          wr_set u0 := ctx.xLocal.getD i 0
           have hu_mem : u0 ∈ ctx.xLocal := by dsimp only [u0]; rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
           obtain ⟨hu_lt, _⟩ := (ctx.hXLoc_iff u0).mp hu_mem
           have hu_ln : u0 < ctx.lastNbr1.length := by rw [ctx.lastNbr1_len]; exact hu_lt
           have hln_get : ctx.lastNbr1[u0]'hu_ln = ctx.lastNbr1.getD u0 0 :=
             (List.getD_eq_getElem _ _ _).symm
           sep_step -- u := mem[xLoc + i]
-          rw [hget] at hu; subst hu
+          have hu' : u = ctx.xLocal.getD i 0 := hu.trans hget; subst hu'
           sep_step -- lnu := mem[lastNbr1 + u]
           rw [hln_get] at hlnu; subst hlnu
           sep_step -- if 0 < lnu
           · have hcond_y : 0 < ctx.lastNbr1.getD u0 0 ∧ u0 < (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.n ∧
                 ctx.n₀ < (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.n ∧ u0 ≠ ctx.n₀ :=
-              ⟨hcond, by omega, by omega, by omega⟩
+              ⟨hcond, by wr_omega, by wr_omega, by wr_omega⟩
             have hstep_y : initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) (i + 1) =
                 ((initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.addEdge hcond_y.2.1 hcond_y.2.2.1 hcond_y.2.2.2,
                  (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.1.set u0 1,
@@ -3505,35 +3506,35 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
             have hnot_mem : s(u0, ctx.n₀) ∉ (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.edges := by
               intro hm
               rcases (hYi.2.2.2.2.2.2.1 _).mp hm with h1 | ⟨k, hk, _, heq⟩
-              · have := Finset.mem_range.mp (ctx.xSet_sub (hXa.2.2.1 _ h1 ctx.n₀ (by simp))); omega
+              · have := Finset.mem_range.mp (ctx.xSet_sub (hXa.2.2.1 _ h1 ctx.n₀ (by simp))); wr_omega
               · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩
-                · have h1' : ctx.xLocal[i]'hhi = ctx.xLocal[k]'(by omega) := by
-                    dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by omega)] at h1
-                  have := (List.Nodup.getElem_inj_iff ctx.hXLoc_nd).mp h1'; omega
-                · omega
+                · have h1' : ctx.xLocal[i]'hhi = ctx.xLocal[k]'(by wr_omega) := by
+                    dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ (by wr_omega)] at h1
+                  have := (List.Nodup.getElem_inj_iff ctx.hXLoc_nd).mp h1'; wr_omega
+                · wr_omega
             have hS_sub : insert ctx.n₀ ctx.xSet ⊆ Finset.range (ctx.n₀ + 1) := by
               intro x hx; rw [Finset.mem_insert] at hx
               rcases hx with rfl | hxX
-              · exact Finset.mem_range.mpr (by omega)
-              · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hxX); omega)
+              · exact Finset.mem_range.mpr (by wr_omega)
+              · exact Finset.mem_range.mpr (by have := Finset.mem_range.mp (ctx.xSet_sub hxX); wr_omega)
             have hS_card : (insert ctx.n₀ ctx.xSet).card ≤ ctx.kDyn + 1 := by
               have h1 := (Finset.card_insert_le ctx.n₀ ctx.xSet).trans (by rw [ctx.xSet_card])
-              unfold FolioApexCompCtx.kDyn folioApexWidth; omega
+              unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega
             have htw_cur : (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.HasTreewidthAtMost ctx.kDyn :=
-              folioApexColoredGraph_tw_of_edges_in_finset (by omega) (by rwa [hYi.1]) hS_card hYi.2.2.2.2.2.1
+              folioApexColoredGraph_tw_of_edges_in_finset (by wr_omega) (by rwa [hYi.1]) hS_card hYi.2.2.2.2.2.1
             have htw_next : ((initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.addEdge
                 hcond_y.2.1 hcond_y.2.2.1 hcond_y.2.2.2).HasTreewidthAtMost ctx.kDyn := by
               have hEin1 := hYi1.2.2.2.2.2.1; rw [hstep_y] at hEin1
-              exact folioApexColoredGraph_tw_of_edges_in_finset (by simp [ColoredGraph.addEdge]; omega)
+              exact folioApexColoredGraph_tw_of_edges_in_finset (by simp [ColoredGraph.addEdge]; wr_omega)
                 (by simpa [ColoredGraph.addEdge, hYi.1] using hS_sub) hS_card hEin1
-            have hm1 := hY_mono (i + 1) (by omega)
+            have hm1 := hY_mono (i + 1) (by wr_omega)
             have hcost_n : dynAmortizedCost c₀ (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).1.n =
                 dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hYi.1]
             have hhy_i_len : (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.1.length = ctx.n₀ := hYi.2.2.1
             rw [hstep_y] at hm1 ⊢
             dsimp only at hm1
             have hrem_pos : 0 < maxOps - (ctx.a + 1 + rXa.2 + (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.2) := by
-              omega
+              wr_omega
             sep_step -- seq_assoc
             sep_step -- mem[hasY + u] := 1
             sep_step from (⟨h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ + 1,
@@ -3543,15 +3544,15 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
                 u0, ctx.n₀, hcond_y.2.1, hcond_y.2.2.1, hcond_y.2.2.2⟩ : Dyn.DynAddArg (ctx.a + 1))
             dsimp only
             rw [show maxOps - (ctx.a + 1 + rXa.2 + ((initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.2 + 1)) =
-              (maxOps - (ctx.a + 1 + rXa.2 + (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.2)) - 1 by omega]
+              (maxOps - (ctx.a + 1 + rXa.2 + (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i).2.2)) - 1 by wr_omega]
             sep_run
-            all_goals (try rw [hcost_n]; try push_cast; try ring_nf; try omega)
+            all_goals (try rw [hcost_n]; try push_cast; try ring_nf; try wr_omega)
           · have hstep_y : initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) (i + 1) =
                 initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) i :=
-              initYEdgesLoop_succ_neg ctx rXa.1 (List.replicate ctx.n₀ 0) i (fun h => by dsimp only [u0] at hcond; omega)
+              initYEdgesLoop_succ_neg ctx rXa.1 (List.replicate ctx.n₀ 0) i (fun h => by dsimp only [u0] at hcond; wr_omega)
             rw [hstep_y]; sep_run
-        · have h2n : h + 2 + ctx.n₀ + ctx.n₀ = h + 2 + 2 * ctx.n₀ := by omega
-          have h3n : h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ = h + 2 + 3 * ctx.n₀ := by omega
+        · have h2n : h + 2 + ctx.n₀ + ctx.n₀ = h + 2 + 2 * ctx.n₀ := by wr_omega
+          have h3n : h + 2 + ctx.n₀ + ctx.n₀ + ctx.n₀ = h + 2 + 3 * ctx.n₀ := by wr_omega
           rw [h3n, h2n]
           unfold folioApexSweepInitSpec; dsimp only
           rw [← hinit_eq]
@@ -3559,7 +3560,7 @@ theorem folioApexSweepInit_meets {w : ℕ} {prog : Program} {f fInit fFlip fAdd 
           have hrep_eq : (initYEdgesLoop ctx rXa.1 (List.replicate ctx.n₀ 0) ctx.a).1 = (folioApexInitOut ctx).1 := rfl
           have hmax_eq : maxOps - initR.2.2 = folioApexSweepMaxOps ctx.n₀ ctx.m₀ - (folioApexInitOut ctx).2.2 := rfl
           rw [hrep_eq, hmax_eq, mul_comm]
-          exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by rw [hinit_eq]; push_cast; omega))
+          exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by rw [hinit_eq]; push_cast; wr_omega))
         · simp only [initYEdgesLoop, Nat.add_zero]; sep_entail
       · simp only [initXEdgesAll, Nat.add_zero]
         rw [hcost_n]
@@ -3574,12 +3575,12 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
     (hDel : Meets w prog fDel (dynDelEdgeSpec ctx.kDyn (ctx.a + 1) c₀ Rep)) :
     Meets w prog f (folioApexSweepDeleteSpec w ctx c₀ Rep) := by
   sep_enter arg with h10 hI hx_lt hx_exp hx_notX hrem hoS hnbS haP heP hyP
-  set nbrs := incNbrList ctx.H arg.x
-  set lo0 := start (incNbrList ctx.H) arg.x
-  set exposed' := arg.exposed.set arg.x 0
-  set hasY' := arg.hasY.set arg.x 0
-  set s1 := if arg.hasY.getD arg.x 0 ≠ 0 then arg.state.delEdge arg.x ctx.n₀ else arg.state
-  set o1 := if arg.hasY.getD arg.x 0 ≠ 0 then 1 else 0
+  wr_set nbrs := incNbrList ctx.H arg.x
+  wr_set lo0 := start (incNbrList ctx.H) arg.x
+  wr_set exposed' := arg.exposed.set arg.x 0
+  wr_set hasY' := arg.hasY.set arg.x 0
+  wr_set s1 := if arg.hasY.getD arg.x 0 ≠ 0 then arg.state.delEdge arg.x ctx.n₀ else arg.state
+  wr_set o1 := if arg.hasY.getD arg.x 0 ≠ 0 then 1 else 0
   have hal_len : arg.alive.length = ctx.n₀ := hI.alive_len
   have hex_len : arg.exposed.length = ctx.n₀ := hI.exposed_len
   have hex'_len : exposed'.length = ctx.n₀ := by simp [exposed', hex_len]
@@ -3617,7 +3618,7 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
       ((hI.s_adj arg.x u).mpr (Or.inl ⟨hx_lt, hu, hx_exp, hue1, hadj⟩)).2
     dsimp only [s1]; split_ifs
     · refine Finset.mem_erase.mpr ⟨fun heq => ?_, hs_in⟩
-      rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+      rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
     · exact hs_in
   have hhy_set0 : arg.hasY.getD arg.x 0 = 0 → arg.hasY = hasY' := fun h0 => by
     apply List.ext_getElem (by simp [hasY'])
@@ -3628,7 +3629,7 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
   have htot_mono : ∀ j ≤ nbrs.length,
       (folioApexDelLoop s1 arg.x exposed' nbrs j).2 ≤ (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2 := by
     have hstep : ∀ k, (folioApexDelLoop s1 arg.x exposed' nbrs k).2 ≤ (folioApexDelLoop s1 arg.x exposed' nbrs (k + 1)).2 := fun k => by
-      simp only [folioApexDelLoop]; split_ifs <;> dsimp <;> omega
+      simp only [folioApexDelLoop]; split_ifs <;> dsimp <;> wr_omega
     have hle : ∀ a b, a ≤ b →
         (folioApexDelLoop s1 arg.x exposed' nbrs a).2 ≤ (folioApexDelLoop s1 arg.x exposed' nbrs b).2 := fun a b hab => by
       induction hab with
@@ -3645,9 +3646,9 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
     have hrem_pos : 0 < arg.remOps := by
       have : (folioApexDelOut arg.state ctx.n₀ arg.x arg.exposed arg.hasY nbrs).2 =
           o1 + (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2 := rfl
-      omega
+      wr_omega
     have hcost_n : dynAmortizedCost c₀ arg.state.n = dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hI.s_n]
-    have hn0_lt_s : ctx.n₀ < arg.state.n := by rw [hI.s_n]; omega
+    have hn0_lt_s : ctx.n₀ < arg.state.n := by rw [hI.s_n]; wr_omega
     have hout2 : (folioApexDelOut arg.state ctx.n₀ arg.x arg.exposed arg.hasY nbrs).2 =
         1 + (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2 := by
       dsimp only [folioApexDelOut, s1]; rw [ite_eq_left hcond]
@@ -3660,10 +3661,10 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
     sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H)).symm
     have hlo_len := length_offsets ctx.n₀ (incNbrList ctx.H)
     have hnb_len := length_targets ctx.n₀ (incNbrList ctx.H)
-    have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x]'(by omega) = lo0 := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x + 1]'(by omega) = lo0 + nbrs.length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+    have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x]'(by wr_omega) = lo0 := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x + 1]'(by wr_omega) = lo0 + nbrs.length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
     sep_step -- lo := mem[oS + x]
     sep_step -- hi := mem[oS + x + 1]
     rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
@@ -3681,18 +3682,18 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
          Assn.list yP hasY',
          Rep arg.hp arg.cap arg.handle rj.1 (arg.remOps - 1 - rj.2)]⟩)
       with ⟨z_t, u_t, eu_t⟩
-    · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by omega⟩
-      have hj_lt : j < nbrs.length := by omega
-      rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by omega]
-      have hspec := folioApexDelLoop_spec s1 arg.x exposed' nbrs j (by omega)
-      have hm1 := htot_mono (j + 1) (by omega)
+    · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by wr_omega⟩
+      have hj_lt : j < nbrs.length := by wr_omega
+      rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by wr_omega]
+      have hspec := folioApexDelLoop_spec s1 arg.x exposed' nbrs j (by wr_omega)
+      have hm1 := htot_mono (j + 1) (by wr_omega)
       have hsu := start_succ (incNbrList ctx.H) arg.x
-      have hsn := start_mono (incNbrList ctx.H) (show arg.x + 1 ≤ ctx.n₀ by omega)
+      have hsn := start_mono (incNbrList ctx.H) (show arg.x + 1 ≤ ctx.n₀ by wr_omega)
       have hlo_j_lt : lo0 + j < (targets ctx.n₀ (incNbrList ctx.H)).length := by
-        rw [hnb_len]; dsimp only [lo0, nbrs] at *; omega
+        rw [hnb_len]; dsimp only [lo0, nbrs] at *; wr_omega
       have hNB : (targets ctx.n₀ (incNbrList ctx.H))[lo0 + j]'hlo_j_lt = nbrs.getD j 0 := by
         rw [← List.getD_eq_getElem _ 0, targets_getD hx_lt hj_lt]
-      set u0 := nbrs.getD j 0
+      wr_set u0 := nbrs.getD j 0
       have hu_mem : u0 ∈ nbrs := by dsimp only [u0]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
       have hu_lt : u0 < ctx.n₀ := incNbrList_lt ctx.hValid hu_mem
       have hex_get : exposed'[u0]'(by simp [exposed', hI.exposed_len, hu_lt]) = exposed'.getD u0 0 :=
@@ -3712,16 +3713,16 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
           rw [h] at hcond_1
           have : exposed'.getD arg.x 0 = 0 := by
             rw [List.getD_eq_getElem _ _ (by simp [exposed', hI.exposed_len, hx_lt]), List.getElem_set_self]
-          omega
+          wr_omega
         have hadj : ctx.H.adj.Adj arg.x u0 := (adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨Ne.symm hux, hu_mem⟩
         have hed_in : s(arg.x, u0) ∈ (folioApexDelLoop s1 arg.x exposed' nbrs j).1.edges := by
           rw [hspec.2.2.2.1]
           refine ⟨hs1_edge u0 hu_lt hcond_1 hadj, fun i hi _ heq => ?_⟩
-          have heq' : nbrs[j]'hj_lt = nbrs[i]'(by omega) := by
+          have heq' : nbrs[j]'hj_lt = nbrs[i]'(by wr_omega) := by
             rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨_, h2⟩
-            · dsimp only [u0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h2
+            · dsimp only [u0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h2
             · exact absurd h2 hux
-          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.x)).mp heq'; omega
+          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.x)).mp heq'; wr_omega
         have htw_j := folioApexColoredGraph_tw_mono hs1_tw hspec.1 hspec.2.2.1
         have hcost_j : dynAmortizedCost c₀ (folioApexDelLoop s1 arg.x exposed' nbrs j).1.n =
             dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hspec.1, hs1_n]
@@ -3731,13 +3732,13 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
             Dyn.DynDelArg (ctx.a + 1))
         dsimp only
         rw [show arg.remOps - 1 - ((folioApexDelLoop s1 arg.x exposed' nbrs j).2 + 1) =
-            (arg.remOps - 1 - (folioApexDelLoop s1 arg.x exposed' nbrs j).2) - 1 by omega]
+            (arg.remOps - 1 - (folioApexDelLoop s1 arg.x exposed' nbrs j).2) - 1 by wr_omega]
         sep_run
-        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try omega)
+        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try wr_omega)
       · have hstep_d : folioApexDelLoop s1 arg.x exposed' nbrs (j + 1) = folioApexDelLoop s1 arg.x exposed' nbrs j := by
           change (match ((folioApexDelLoop s1 arg.x exposed' nbrs j).1, (folioApexDelLoop s1 arg.x exposed' nbrs j).2) with
             | (sj, oj) => if exposed'.getD u0 0 ≠ 0 then (sj.delEdge arg.x u0, oj + 1) else (sj, oj)) = _
-          dsimp only; rw [ite_eq_right (by omega : ¬ exposed'.getD u0 0 ≠ 0)]
+          dsimp only; rw [ite_eq_right (by wr_omega : ¬ exposed'.getD u0 0 ≠ 0)]
         rw [hstep_d]; sep_run
     · rw [Nat.add_sub_cancel_left]
       have hout_eq : folioApexDelOut arg.state ctx.n₀ arg.x arg.exposed arg.hasY nbrs =
@@ -3746,16 +3747,16 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
         dsimp only [folioApexDelOut, s1, exposed']; simp only [ite_eq_left hcond]
       unfold folioApexSweepDeleteSpec; dsimp only
       rw [hout_eq, show arg.remOps - (1 + (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2) =
-          arg.remOps - 1 - (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2 by omega]
+          arg.remOps - 1 - (folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).2 by wr_omega]
       sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H))
       sep_run
     · simp only [Nat.sub_self, folioApexDelLoop, Nat.sub_zero]
       sep_entail
-      rw [hout2, hcost_n]; push_cast; ring_nf; omega
+      rw [hout2, hcost_n]; push_cast; ring_nf; wr_omega
     · exact hI.s_tw
   · -- Branch `hasY[x] = 0`: skip `(x, n₀)` deletion
-    have h0 : arg.hasY.getD arg.x 0 = 0 := by omega
-    have hnot0 : ¬ arg.hasY.getD arg.x 0 ≠ 0 := by omega
+    have h0 : arg.hasY.getD arg.x 0 = 0 := by wr_omega
+    have hnot0 : ¬ arg.hasY.getD arg.x 0 ≠ 0 := by wr_omega
     have hs1_eq : s1 = arg.state := by dsimp only [s1]; rw [ite_eq_right hnot0]
     have hout_eq : folioApexDelOut arg.state ctx.n₀ arg.x arg.exposed arg.hasY nbrs =
         ((folioApexDelLoop s1 arg.x exposed' nbrs nbrs.length).1,
@@ -3768,10 +3769,10 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
     sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H)).symm
     have hlo_len := length_offsets ctx.n₀ (incNbrList ctx.H)
     have hnb_len := length_targets ctx.n₀ (incNbrList ctx.H)
-    have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x]'(by omega) = lo0 := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x + 1]'(by omega) = lo0 + nbrs.length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+    have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x]'(by wr_omega) = lo0 := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[arg.x + 1]'(by wr_omega) = lo0 + nbrs.length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
     sep_step -- skip
     sep_step -- lo := mem[oS + x]
     sep_step -- hi := mem[oS + x + 1]
@@ -3791,18 +3792,18 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
          Assn.list yP hasY',
          Rep arg.hp arg.cap arg.handle rj.1 (arg.remOps - rj.2)]⟩)
       with ⟨z_t, u_t, eu_t⟩
-    · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by omega⟩
-      have hj_lt : j < nbrs.length := by omega
-      rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by omega]
-      have hspec := folioApexDelLoop_spec s1 arg.x exposed' nbrs j (by omega)
-      have hm1 := htot_mono (j + 1) (by omega)
+    · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by wr_omega⟩
+      have hj_lt : j < nbrs.length := by wr_omega
+      rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by wr_omega]
+      have hspec := folioApexDelLoop_spec s1 arg.x exposed' nbrs j (by wr_omega)
+      have hm1 := htot_mono (j + 1) (by wr_omega)
       have hsu := start_succ (incNbrList ctx.H) arg.x
-      have hsn := start_mono (incNbrList ctx.H) (show arg.x + 1 ≤ ctx.n₀ by omega)
+      have hsn := start_mono (incNbrList ctx.H) (show arg.x + 1 ≤ ctx.n₀ by wr_omega)
       have hlo_j_lt : lo0 + j < (targets ctx.n₀ (incNbrList ctx.H)).length := by
-        rw [hnb_len]; dsimp only [lo0, nbrs] at *; omega
+        rw [hnb_len]; dsimp only [lo0, nbrs] at *; wr_omega
       have hNB : (targets ctx.n₀ (incNbrList ctx.H))[lo0 + j]'hlo_j_lt = nbrs.getD j 0 := by
         rw [← List.getD_eq_getElem _ 0, targets_getD hx_lt hj_lt]
-      set u0 := nbrs.getD j 0
+      wr_set u0 := nbrs.getD j 0
       have hu_mem : u0 ∈ nbrs := by dsimp only [u0]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
       have hu_lt : u0 < ctx.n₀ := incNbrList_lt ctx.hValid hu_mem
       have hex_get : exposed'[u0]'(by simp [exposed', hI.exposed_len, hu_lt]) = exposed'.getD u0 0 :=
@@ -3822,16 +3823,16 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
           rw [h] at hcond_1
           have : exposed'.getD arg.x 0 = 0 := by
             rw [List.getD_eq_getElem _ _ (by simp [exposed', hI.exposed_len, hx_lt]), List.getElem_set_self]
-          omega
+          wr_omega
         have hadj : ctx.H.adj.Adj arg.x u0 := (adj_iff_mem_incNbrList (G := ctx.H)).mpr ⟨Ne.symm hux, hu_mem⟩
         have hed_in : s(arg.x, u0) ∈ (folioApexDelLoop s1 arg.x exposed' nbrs j).1.edges := by
           rw [hspec.2.2.2.1]
           refine ⟨hs1_edge u0 hu_lt hcond_1 hadj, fun i hi _ heq => ?_⟩
-          have heq' : nbrs[j]'hj_lt = nbrs[i]'(by omega) := by
+          have heq' : nbrs[j]'hj_lt = nbrs[i]'(by wr_omega) := by
             rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨_, h2⟩
-            · dsimp only [u0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h2
+            · dsimp only [u0] at h2; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h2
             · exact absurd h2 hux
-          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.x)).mp heq'; omega
+          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple arg.x)).mp heq'; wr_omega
         have htw_j := folioApexColoredGraph_tw_mono hs1_tw hspec.1 hspec.2.2.1
         have hcost_j : dynAmortizedCost c₀ (folioApexDelLoop s1 arg.x exposed' nbrs j).1.n =
             dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hspec.1, hs1_n]
@@ -3843,13 +3844,13 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
             Dyn.DynDelArg (ctx.a + 1))
         dsimp only
         rw [show arg.remOps - ((folioApexDelLoop s1 arg.x exposed' nbrs j).2 + 1) =
-            (arg.remOps - (folioApexDelLoop s1 arg.x exposed' nbrs j).2) - 1 by omega]
+            (arg.remOps - (folioApexDelLoop s1 arg.x exposed' nbrs j).2) - 1 by wr_omega]
         sep_run
-        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try omega)
+        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try wr_omega)
       · have hstep_d : folioApexDelLoop s1 arg.x exposed' nbrs (j + 1) = folioApexDelLoop s1 arg.x exposed' nbrs j := by
           change (match ((folioApexDelLoop s1 arg.x exposed' nbrs j).1, (folioApexDelLoop s1 arg.x exposed' nbrs j).2) with
             | (sj, oj) => if exposed'.getD u0 0 ≠ 0 then (sj.delEdge arg.x u0, oj + 1) else (sj, oj)) = _
-          dsimp only; rw [ite_eq_right (by omega : ¬ exposed'.getD u0 0 ≠ 0)]
+          dsimp only; rw [ite_eq_right (by wr_omega : ¬ exposed'.getD u0 0 ≠ 0)]
         rw [hstep_d]; sep_run
     · rw [Nat.add_sub_cancel_left]
       unfold folioApexSweepDeleteSpec; dsimp only
@@ -3858,7 +3859,7 @@ theorem folioApexSweepDelete_meets {w : ℕ} {prog : Program} {f fDel : ℕ}
       sep_run
     · simp only [Nat.sub_self, folioApexDelLoop, Nat.sub_zero]
       sep_entail
-      rw [hrem_b2]; push_cast; ring_nf; omega
+      rw [hrem_b2]; push_cast; ring_nf; wr_omega
     · rw [← hhy_set0 h0]
 
 set_option maxHeartbeats 800000 in
@@ -3869,11 +3870,11 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
     (hDel : Meets w prog fDel (dynDelEdgeSpec ctx.kDyn (ctx.a + 1) c₀ Rep)) :
     Meets w prog f (folioApexSweepExposeSpec w ctx c₀ Rep) := by
   sep_enter arg with h10 hI ht htw_miss hrem hoS hnbS heP hyP hlnP
-  set v := ctx.expOrd.getD arg.t 0
-  set nbrs := incNbrList ctx.H v
-  set lo0 := start (incNbrList ctx.H) v
-  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by omega)).1
-  have hv_inS : v ∈ suffixSet ctx.expOrd arg.t := (ctx.suffixSet_succ (t := arg.t) (by omega)).1 ▸ Finset.mem_insert_self ..
+  wr_set v := ctx.expOrd.getD arg.t 0
+  wr_set nbrs := incNbrList ctx.H v
+  wr_set lo0 := start (incNbrList ctx.H) v
+  have hv_lt : v < ctx.n₀ := (ctx.expOrd_getD_lt_notX (by wr_omega)).1
+  have hv_inS : v ∈ suffixSet ctx.expOrd arg.t := (ctx.suffixSet_succ (t := arg.t) (by wr_omega)).1 ▸ Finset.mem_insert_self ..
   have hv_exp0 : arg.exposed.getD v 0 = 0 := by
     rcases hI.exposed_bin v hv_lt with h0 | h1
     · exact h0
@@ -3881,23 +3882,23 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
   have hv_hy0 : arg.hasY.getD v 0 = 0 := by
     rcases hI.hasY_bin v hv_lt with h0 | h1
     · exact h0
-    · have := ((hI.hasY_iff v hv_lt).mp h1).1; omega
-  have hk1 : (ctx.kDyn - 1) + 1 = ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; omega
+    · have := ((hI.hasY_iff v hv_lt).mp h1).1; wr_omega
+  have hk1 : (ctx.kDyn - 1) + 1 = ctx.kDyn := by unfold FolioApexCompCtx.kDyn folioApexWidth; wr_omega
   sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H)).symm
   have hlo_len := length_offsets ctx.n₀ (incNbrList ctx.H)
   have hnb_len := length_targets ctx.n₀ (incNbrList ctx.H)
-  have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[v]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[v + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets ctx.n₀ (incNbrList ctx.H))[v]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets ctx.n₀ (incNbrList ctx.H))[v + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   have hln_len : ctx.lastNbr1.length = ctx.n₀ := ctx.lastNbr1_len
   have hex_len : arg.exposed.length = ctx.n₀ := hI.exposed_len
-  have ht1_lt : arg.t + 1 < 2 ^ w := by have := ctx.c_le_n0; omega
+  have ht1_lt : arg.t + 1 < 2 ^ w := by have := ctx.c_le_n0; wr_omega
   sep_step -- lo := mem[oS + v]
   sep_step -- hi := mem[oS + v + 1]
   sep_step -- t1 := t + 1
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi ht1
-  set out := folioApexExpOut ctx arg.state arg.t v arg.exposed arg.hasY nbrs
+  wr_set out := folioApexExpOut ctx arg.state arg.t v arg.exposed arg.hasY nbrs
   have hloop_mono : ∀ j ≤ nbrs.length,
       (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 ≤ out.2.2 := by
     have hstep : ∀ k, (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs k).2.2 ≤
@@ -3930,19 +3931,19 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
        Assn.list lnP ctx.lastNbr1,
        Rep arg.hp arg.cap arg.handle rj.1 (arg.remOps - rj.2.2)]⟩)
     with ⟨u_t, eu_t, z_t, hyu_t, lnu_t⟩
-  · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by omega⟩
-    have hj_lt : j < nbrs.length := by omega
-    rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by omega]
+  · obtain ⟨j, rfl⟩ : ∃ j, idx = lo0 + j := ⟨idx - lo0, by wr_omega⟩
+    have hj_lt : j < nbrs.length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show lo0 + j + 1 - lo0 = j + 1 by wr_omega]
     have hnbrs_len : nbrs.length = (incNbrList ctx.H (ctx.expOrd.getD arg.t 0)).length := rfl
-    have hspec := folioApexExpLoop_spec hI ht j (by omega)
-    have hm1 := hloop_mono (j + 1) (by omega)
+    have hspec := folioApexExpLoop_spec hI ht j (by wr_omega)
+    have hm1 := hloop_mono (j + 1) (by wr_omega)
     have hsu := start_succ (incNbrList ctx.H) v
-    have hsn := start_mono (incNbrList ctx.H) (show v + 1 ≤ ctx.n₀ by omega)
+    have hsn := start_mono (incNbrList ctx.H) (show v + 1 ≤ ctx.n₀ by wr_omega)
     have hlo_j_lt : lo0 + j < (targets ctx.n₀ (incNbrList ctx.H)).length := by
-      rw [hnb_len]; dsimp only [lo0, nbrs] at *; omega
+      rw [hnb_len]; dsimp only [lo0, nbrs] at *; wr_omega
     have hNB : (targets ctx.n₀ (incNbrList ctx.H))[lo0 + j]'hlo_j_lt = nbrs.getD j 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hv_lt hj_lt]
-    set u0 := nbrs.getD j 0
+    wr_set u0 := nbrs.getD j 0
     have hu_mem : u0 ∈ nbrs := by dsimp only [u0]; rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hu_lt : u0 < ctx.n₀ := incNbrList_lt ctx.hValid hu_mem
     have hex_get : arg.exposed[u0]'(by rw [hI.exposed_len]; exact hu_lt) = arg.exposed.getD u0 0 :=
@@ -3952,26 +3953,26 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
     sep_step -- eu := mem[exposed + u]
     rw [hex_get] at heu; subst heu
     sep_step -- if eu
-    · have huv : u0 ≠ v := fun h => by rw [h] at hcond; omega
+    · have huv : u0 ≠ v := fun h => by rw [h] at hcond; wr_omega
       have hsj_n : (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.n = ctx.n₀ + 1 := hspec.1
       have hsj_len : (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.1.length = ctx.n₀ := hspec.2.2.1
       have hcond_e : arg.exposed.getD u0 0 ≠ 0 ∧
           u0 < (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.n ∧
           v < (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.n ∧ u0 ≠ v :=
-        ⟨hcond, by omega, by omega, huv⟩
+        ⟨hcond, by wr_omega, by wr_omega, huv⟩
       have hnot_mem : s(u0, v) ∉ (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.edges := by
         intro hm
         rcases (hspec.2.2.2.2.2.2.1 _).mp hm with ⟨hes, _⟩ | ⟨i, hi, _, heq⟩
-        · rcases (hI.s_adj u0 v).mp ⟨huv, hes⟩ with ⟨_, _, _, hev, _⟩ | ⟨_, hvn, _⟩ | ⟨_, hun, _⟩ <;> omega
-        · have heq' : nbrs[j]'hj_lt = nbrs[i]'(by omega) := by
+        · rcases (hI.s_adj u0 v).mp ⟨huv, hes⟩ with ⟨_, _, _, hev, _⟩ | ⟨_, hvn, _⟩ | ⟨_, hun, _⟩ <;> wr_omega
+        · have heq' : nbrs[j]'hj_lt = nbrs[i]'(by wr_omega) := by
             rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩
-            · dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h1
+            · dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h1
             · exact absurd h1 huv
-          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; omega
+          have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; wr_omega
       have htw_cur : (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.HasTreewidthAtMost ctx.kDyn := by
         rw [← hk1]
         exact folioApexColoredGraph_tw_add_star htw_miss (by rw [hsj_n, hI.s_n]) (by rw [hI.s_n]; exact Nat.lt_succ_of_lt hv_lt) hspec.2.2.2.2.2.1
-      set s_added := (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.addEdge hcond_e.2.1 hcond_e.2.2.1 huv
+      wr_set s_added := (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.addEdge hcond_e.2.1 hcond_e.2.2.1 huv
       have htw_added : s_added.HasTreewidthAtMost ctx.kDyn := by
         rw [← hk1]
         refine folioApexColoredGraph_tw_add_star htw_miss (by simp [s_added, ColoredGraph.addEdge, hsj_n, hI.s_n])
@@ -3982,7 +3983,7 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
         · exact hspec.2.2.2.2.2.1 ed hprev
       have hrem1 : (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1 ≤ out.2.2 := by
         have hstep1 := folioApexExpLoop_succ_ops_pos ctx arg.state arg.t v arg.exposed arg.hasY nbrs j hcond_e
-        omega
+        wr_omega
       have hcost_j : dynAmortizedCost c₀ (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).1.n =
           dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hsj_n]
       have hmul_1 : (out.2.2 - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2) *
@@ -3991,7 +3992,7 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
         (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1)) *
           dynAmortizedCost c₀ (ctx.n₀ + 1) := by
         rw [show out.2.2 - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 =
-          1 + (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1)) by omega,
+          1 + (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1)) by wr_omega,
           Nat.add_mul, Nat.one_mul]
       sep_step -- seq_assoc
       sep_step from (⟨arg.hp, arg.cap, arg.handle,
@@ -4026,15 +4027,15 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
             left
             refine ⟨((hI.s_adj u0 ctx.n₀).mpr (Or.inr (Or.inl ⟨hu_lt, rfl, hhyu_orig⟩))).2,
               fun i hi _ _ _ heq => ?_⟩
-            have heq' : nbrs[j]'hj_lt = nbrs[i]'(by omega) := by
+            have heq' : nbrs[j]'hj_lt = nbrs[i]'(by wr_omega) := by
               rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩
-              · dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at h1
-              · omega
-            have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; omega
+              · dsimp only [u0] at h1; rwa [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at h1
+              · wr_omega
+            have := (List.Nodup.getElem_inj_iff (incNbrList_nodup_of_simple ctx.hSimple v)).mp heq'; wr_omega
           have hcost_a : dynAmortizedCost c₀ s_added.n = dynAmortizedCost c₀ (ctx.n₀ + 1) := by
             simp only [s_added, ColoredGraph.addEdge, hsj_n]
           have hn0_lt_sa : ctx.n₀ < s_added.n := by
-            simp only [s_added, ColoredGraph.addEdge, hsj_n]; omega
+            simp only [s_added, ColoredGraph.addEdge, hsj_n]; wr_omega
           rw [hstep_2] at hm1 ⊢
           dsimp only at hm1
           have hmul_2 : (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1)) *
@@ -4043,7 +4044,7 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
             (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 2)) *
               dynAmortizedCost c₀ (ctx.n₀ + 1) := by
             rw [show out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1) =
-              1 + (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 2)) by omega,
+              1 + (out.2.2 - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 2)) by wr_omega,
               Nat.add_mul, Nat.one_mul]
           sep_step -- seq_assoc
           sep_step -- mem[hasY + u] := 0
@@ -4052,34 +4053,34 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
               Dyn.DynDelArg (ctx.a + 1))
           dsimp only
           rw [show arg.remOps - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 2) =
-              (arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1) - 1 by omega]
+              (arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1) - 1 by wr_omega]
           sep_run
-          all_goals (try rw [hcost_j]; try rw [hcost_a]; try push_cast; try ring_nf; try omega)
+          all_goals (try rw [hcost_j]; try rw [hcost_a]; try push_cast; try ring_nf; try wr_omega)
         · have hstep_1 : folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs (j + 1) =
               (s_added, (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.1,
                (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1) :=
             folioApexExpLoop_succ_hit1 ctx arg.state arg.t v arg.exposed arg.hasY nbrs j hcond_e (fun h => hcond_2 h.2)
           rw [hstep_1]; dsimp only
           rw [show arg.remOps - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1) =
-              arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1 by omega]
+              arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1 by wr_omega]
           sep_run
-          all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try omega)
+          all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try wr_omega)
       · have hstep_1 : folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs (j + 1) =
             (s_added, (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.1,
              (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1) :=
           folioApexExpLoop_succ_hit1 ctx arg.state arg.t v arg.exposed arg.hasY nbrs j hcond_e (fun h => h.1 hcond_1)
         rw [hstep_1]; dsimp only
         rw [show arg.remOps - ((folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 + 1) =
-            arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1 by omega]
+            arg.remOps - (folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j).2.2 - 1 by wr_omega]
         sep_run
-        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try omega)
+        all_goals (try rw [hcost_j]; try push_cast; try ring_nf; try wr_omega)
     · have hstep_0 : folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs (j + 1) =
           folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs j :=
         folioApexExpLoop_succ_miss ctx arg.state arg.t v arg.exposed arg.hasY nbrs j (fun h => h.1 hcond)
       rw [hstep_0]; sep_run
   · -- Post-loop: optionally add `(v, n₀)` and set `exposed[v] := 1`
     rw [Nat.add_sub_cancel_left]
-    set r := folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs nbrs.length
+    wr_set r := folioApexExpLoop ctx arg.state arg.t v arg.exposed arg.hasY nbrs nbrs.length
     have hrend := folioApexExpLoop_spec hI ht nbrs.length le_rfl
     have hr_n : r.1.n = ctx.n₀ + 1 := hrend.1
     have hr_len : r.2.1.length = ctx.n₀ := hrend.2.2.1
@@ -4089,17 +4090,17 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
     rw [hln_get] at hlnv; subst hlnv
     sep_step -- if t1 < lnv
     · have hcond_y : arg.t + 1 < ctx.lastNbr1.getD v 0 ∧ v < r.1.n ∧ ctx.n₀ < r.1.n ∧ v ≠ ctx.n₀ :=
-        ⟨hcond, by omega, by omega, by omega⟩
+        ⟨hcond, by wr_omega, by wr_omega, by wr_omega⟩
       have hout_eq : out = (r.1.addEdge hcond_y.2.1 hcond_y.2.2.1 hcond_y.2.2.2, r.2.1.set v 1, r.2.2 + 1) := by
         dsimp only [out, folioApexExpOut, r]; rw [dite_eq_left hcond_y]
       have hnot_mem : s(v, ctx.n₀) ∉ r.1.edges := by
         intro hm
         rcases (hrend.2.2.2.2.2.2.1 _).mp hm with ⟨hes, _⟩ | ⟨i, hi, _, heq⟩
-        · rcases (hI.s_adj v ctx.n₀).mp ⟨by omega, hes⟩ with ⟨_, hlt, _, _, _⟩ | ⟨_, _, hyv⟩ | ⟨hlt, _, _⟩ <;> omega
+        · rcases (hI.s_adj v ctx.n₀).mp ⟨by wr_omega, hes⟩ with ⟨_, hlt, _, _, _⟩ | ⟨_, _, hyv⟩ | ⟨hlt, _, _⟩ <;> wr_omega
         · have hu_mem : (incNbrList ctx.H (ctx.expOrd.getD arg.t 0)).getD i 0 ∈ incNbrList ctx.H v := by
             rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
           have hu_lt : (incNbrList ctx.H (ctx.expOrd.getD arg.t 0)).getD i 0 < ctx.n₀ := incNbrList_lt ctx.hValid hu_mem
-          rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+          rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
       have htw_r : r.1.HasTreewidthAtMost ctx.kDyn := by
         rw [← hk1]
         exact folioApexColoredGraph_tw_add_star htw_miss (by rw [hr_n, hI.s_n]) (by rw [hI.s_n]; exact Nat.lt_succ_of_lt hv_lt) hrend.2.2.2.2.2.1
@@ -4119,7 +4120,7 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
       rw [hout_eq] at hrem
       rw [hout_eq']
       dsimp only at hrem ⊢
-      have hrem_pos : 0 < arg.remOps - r.2.2 := by omega
+      have hrem_pos : 0 < arg.remOps - r.2.2 := by wr_omega
       have hout_r : out.2.2 = r.2.2 + 1 := by rw [hout_eq]
       sep_step -- seq_assoc
       sep_step -- mem[hasY + v] := 1
@@ -4127,12 +4128,12 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
           hcond_y.2.1, hcond_y.2.2.1, hcond_y.2.2.2⟩ : Dyn.DynAddArg (ctx.a + 1))
       sep_step -- mem[exposed + v] := 1
       sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H))
-      rw [show arg.remOps - (r.2.2 + 1) = arg.remOps - r.2.2 - 1 by omega]
+      rw [show arg.remOps - (r.2.2 + 1) = arg.remOps - r.2.2 - 1 by wr_omega]
       sep_run
-      all_goals (try rw [hcost_r, hout_r]; try push_cast; try ring_nf; try omega)
+      all_goals (try rw [hcost_r, hout_r]; try push_cast; try ring_nf; try wr_omega)
     · have hout_eq' : folioApexExpOut ctx arg.state arg.t (ctx.expOrd.getD arg.t 0) arg.exposed arg.hasY
           (incNbrList ctx.H (ctx.expOrd.getD arg.t 0)) = (r.1, r.2.1, r.2.2) := by
-        dsimp only [folioApexExpOut, r]; rw [dite_eq_right (fun h => by dsimp only [v] at hcond; omega)]
+        dsimp only [folioApexExpOut, r]; rw [dite_eq_right (fun h => by dsimp only [v] at hcond; wr_omega)]
       have hout_r : out.2.2 = r.2.2 := by dsimp only [out]; rw [hout_eq']
       unfold folioApexSweepExposeSpec; dsimp only
       rw [hout_eq']
@@ -4140,7 +4141,7 @@ theorem folioApexSweepExpose_meets {w : ℕ} {prog : Program} {f fAdd fDel : ℕ
       sep_step -- mem[exposed + v] := 1
       sep_apply (adj_eq oS nbS ctx.n₀ (incNbrList ctx.H))
       sep_run
-      rw [hout_r]; push_cast; ring_nf; omega
+      rw [hout_r]; push_cast; ring_nf; wr_omega
   all_goals
     simp only [Nat.sub_self, folioApexExpLoop, Nat.sub_zero]
     try sep_entail
@@ -4156,14 +4157,14 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
     (hExpStep : Meets w prog fExpStep (folioApexSweepExposeSpec w ctx c₀ Rep)) :
     Meets w prog f (folioApexSweepLoopSpec w ctx c₀) := by
   sep_enter r with h10 hoS hnbS hinXP hxLocP hexpOrdP hlnP hphiP hh
-  set maxOps := folioApexSweepMaxOps ctx.n₀ ctx.m₀
-  set initR := folioApexInitOut ctx
+  wr_set maxOps := folioApexSweepMaxOps ctx.n₀ ctx.m₀
+  wr_set initR := folioApexInitOut ctx
   have hinit := folioApexInitOut_spec ctx
   have ha_le : ctx.a ≤ ctx.n₀ := ctx.a_le_n0
   have hstart_eq : start (incNbrList ctx.H) ctx.n₀ = 2 * ctx.m₀ := by
-    have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; omega
+    have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.m₀, FolioApexCompCtx.n₀] at *; wr_omega
   have hinit_le_max : initR.2.2 + (folioApexOpPot ctx 0 (List.replicate ctx.n₀ 1) initR.1 + 1) ≤ maxOps := by
-    have h1 := hinit.2.1; have h2 := hinit.2.2.2; unfold maxOps folioApexSweepMaxOps; dsimp only [initR]; omega
+    have h1 := hinit.2.1; have h2 := hinit.2.2.2; unfold maxOps folioApexSweepMaxOps; dsimp only [initR]; wr_omega
   let stepUnit := dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 150
   have hcost_init :
       c₀ * (ctx.n₀ + 2) + initR.2.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) +
@@ -4175,12 +4176,12 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
     have hmul1 : initR.2.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) +
         (folioApexOpPot ctx 0 (List.replicate ctx.n₀ 1) initR.1 + 1) * stepUnit ≤
         maxOps * stepUnit := by
-      have hstep_ge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; omega
+      have hstep_ge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; wr_omega
       calc _ ≤ initR.2.2 * stepUnit + (folioApexOpPot ctx 0 (List.replicate ctx.n₀ 1) initR.1 + 1) * stepUnit :=
             Nat.add_le_add_right (Nat.mul_le_mul_left _ hstep_ge) _
         _ = (initR.2.2 + (folioApexOpPot ctx 0 (List.replicate ctx.n₀ 1) initR.1 + 1)) * stepUnit := by ring
         _ ≤ maxOps * stepUnit := Nat.mul_le_mul_right _ hinit_le_max
-    unfold folioApexSweepCost; dsimp only [stepUnit, maxOps, initR] at hmul1 ⊢; omega
+    unfold folioApexSweepCost; dsimp only [stepUnit, maxOps, initR] at hmul1 ⊢; wr_omega
   sep_step from r
   sep_step -- alive := h + 2
   sep_step -- exposed := alive + n0
@@ -4190,8 +4191,8 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
   sep_step -- lim := c - 1
   sep_step -- hitY := 0
   subst hexposed hhasY hlim
-  set dynHp := h + 2 + 3 * ctx.n₀
-  have h2n : h + 2 + ctx.n₀ + ctx.n₀ = h + 2 + 2 * ctx.n₀ := by omega
+  wr_set dynHp := h + 2 + 3 * ctx.n₀
+  have h2n : h + 2 + ctx.n₀ + ctx.n₀ = h + 2 + 2 * ctx.n₀ := by wr_omega
   rw [h2n]
   sep_while (fun (st : ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ × ColoredGraph (ctx.a + 1) × ℕ × ℕ × ℕ × ℕ) =>
     let (t, lim, hitY, alive, exposed, hasY, s, remOps, x_t, z_t, v_t) := st
@@ -4224,14 +4225,14 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
   · -- Loop body (`t < lim`, hence `hitY = 0 ∧ lim = c - 1 ∧ t < c - 1`)
     rcases hinv_1 with ⟨rfl, rfl, hrem_pot⟩ | ⟨rfl, rfl, _, _⟩
     · simp only [↓reduceIte]
-      have hrem_pos : 0 < remOps := by omega
+      have hrem_pos : 0 < remOps := by wr_omega
       have htw_s : s.HasTreewidthAtMost ctx.kDyn := hinv.s_tw
       have hcost_q : dynAmortizedCost c₀ s.n = dynAmortizedCost c₀ (ctx.n₀ + 1) := by rw [hinv.s_n]
       sep_step from (⟨dynHp + 1, dynEnd - (dynHp + 1), b, s, remOps⟩ : Dyn.DynQueryArg (ctx.a + 1))
         with hx_le hsat hmiss_q
       sep_step -- if x == n0
       · -- Marker hit!
-        have hx_lt_sn : x < s.n := by rw [hinv.s_n]; omega
+        have hx_lt_sn : x < s.n := by rw [hinv.s_n]; wr_omega
         have hApex := d4_hitY_apex hinv (by have h1 := hsat hx_lt_sn; rwa [hcond_1] at h1)
         sep_step -- seq_assoc
         sep_step -- hitY := 1
@@ -4240,57 +4241,57 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
         exact Or.inr ⟨rfl, rfl, hcond, hApex⟩
       · sep_step -- if x < n0
         · -- Irrelevant exposed vertex hit!
-          have hx_lt_sn : x < s.n := by rw [hinv.s_n]; omega
+          have hx_lt_sn : x < s.n := by rw [hinv.s_n]; wr_omega
           obtain ⟨hx_exp, hx_notX, hfol⟩ := d4_hitX_sound hinv hcond_2 (hsat hx_lt_sn)
           obtain ⟨hdelInv, hdelOp, hdelDeg⟩ := folioApexDelOut_preserves hinv hcond_2 hx_exp hx_notX hfol
-          set nbrs := incNbrList ctx.H x
-          set out := folioApexDelOut s ctx.n₀ x exposed hasY nbrs
-          have hout_rem : out.2 ≤ remOps - 1 := by dsimp only [out, nbrs] at *; omega
+          wr_set nbrs := incNbrList ctx.H x
+          wr_set out := folioApexDelOut s ctx.n₀ x exposed hasY nbrs
+          have hout_rem : out.2 ≤ remOps - 1 := by dsimp only [out, nbrs] at *; wr_omega
           have hpot_mul : (folioApexOpPot ctx t (alive.set x 0) out.1 + 1) * stepUnit +
               out.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 150 ≤
               (folioApexOpPot ctx t alive s + 1) * stepUnit := by
             have h1 : (folioApexOpPot ctx t (alive.set x 0) out.1 + 1 + (out.2 + 1)) * stepUnit ≤
-                (folioApexOpPot ctx t alive s + 1) * stepUnit := Nat.mul_le_mul_right _ (by dsimp only [out, nbrs] at *; omega)
+                (folioApexOpPot ctx t alive s + 1) * stepUnit := Nat.mul_le_mul_right _ (by dsimp only [out, nbrs] at *; wr_omega)
             have h2 : out.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 150 ≤ (out.2 + 1) * stepUnit := by
-              have hge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; omega
+              have hge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; wr_omega
               have h3 : out.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ out.2 * stepUnit := Nat.mul_le_mul_left _ hge
-              have h4 : c₀ + 150 ≤ stepUnit := by dsimp [stepUnit]; omega
-              rw [Nat.add_mul, Nat.one_mul]; omega
-            rw [Nat.add_mul] at h1; omega
+              have h4 : c₀ + 150 ≤ stepUnit := by dsimp [stepUnit]; wr_omega
+              rw [Nat.add_mul, Nat.one_mul]; wr_omega
+            rw [Nat.add_mul] at h1; wr_omega
           sep_step from (⟨dynHp + 1, dynEnd - (dynHp + 1), b, t, alive, exposed, hasY, s, remOps - 1, x⟩ :
               FolioApexDelArg ctx)
           sep_step -- skip
-          · simp only [↓reduceIte]; dsimp only [out, nbrs] at hpot_mul hdelDeg ⊢; omega
-          · simp only [↓reduceIte]; dsimp only [out, nbrs] at hdelOp ⊢; omega
-          · exact Or.inl ⟨rfl, rfl, by dsimp only [out, nbrs] at hdelOp ⊢; omega⟩
+          · simp only [↓reduceIte]; dsimp only [out, nbrs] at hpot_mul hdelDeg ⊢; wr_omega
+          · simp only [↓reduceIte]; dsimp only [out, nbrs] at hdelOp ⊢; wr_omega
+          · exact Or.inl ⟨rfl, rfl, by dsimp only [out, nbrs] at hdelOp ⊢; wr_omega⟩
         · -- Query miss: expose `v = expOrd[t]`
           have hs_n := hinv.s_n
-          have hx_eq : x = s.n := by omega
+          have hx_eq : x = s.n := by wr_omega
           have hmiss : ∀ z < s.n, ¬ (folioApexFormula ctx.p ctx.a ctx.d).HoldsOne s z := hmiss_q hx_eq
           have htw_miss := d4_miss_tw hinv hmiss
           obtain ⟨hexpInv, hexpOp, hexpDeg⟩ := folioApexExpOut_preserves hinv hcond htw_miss
-          set v := ctx.expOrd.getD t 0
-          set nbrs := incNbrList ctx.H v
-          set out := folioApexExpOut ctx s t v exposed hasY nbrs
-          have hout_rem : out.2.2 ≤ remOps - 1 := by dsimp only [out, nbrs, v] at *; omega
+          wr_set v := ctx.expOrd.getD t 0
+          wr_set nbrs := incNbrList ctx.H v
+          wr_set out := folioApexExpOut ctx s t v exposed hasY nbrs
+          have hout_rem : out.2.2 ≤ remOps - 1 := by dsimp only [out, nbrs, v] at *; wr_omega
           have hpad_len : (padList ctx.n₀ ctx.expOrd).length = ctx.n₀ :=
             length_padList (by rw [ctx.expOrd_len]; exact ctx.c_le_n0)
-          have ht_n0 : t < ctx.n₀ := by have := ctx.c_le_n0; omega
+          have ht_n0 : t < ctx.n₀ := by have := ctx.c_le_n0; wr_omega
           have hpad_get : (padList ctx.n₀ ctx.expOrd)[t]'(by rw [hpad_len]; exact ht_n0) = v := by
-            have ht_c : t < ctx.expOrd.length := by rw [ctx.expOrd_len]; omega
+            have ht_c : t < ctx.expOrd.length := by rw [ctx.expOrd_len]; wr_omega
             unfold padList
             rw [List.getElem_append_left ht_c, ← List.getD_eq_getElem _ _ ht_c]
           have hpot_mul : (folioApexOpPot ctx (t + 1) alive out.1 + 1) * stepUnit +
               out.2.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 150 ≤
               (folioApexOpPot ctx t alive s + 1) * stepUnit := by
             have h1 : (folioApexOpPot ctx (t + 1) alive out.1 + 1 + (out.2.2 + 1)) * stepUnit ≤
-                (folioApexOpPot ctx t alive s + 1) * stepUnit := Nat.mul_le_mul_right _ (by dsimp only [out, nbrs, v] at *; omega)
+                (folioApexOpPot ctx t alive s + 1) * stepUnit := Nat.mul_le_mul_right _ (by dsimp only [out, nbrs, v] at *; wr_omega)
             have h2 : out.2.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) + c₀ + 150 ≤ (out.2.2 + 1) * stepUnit := by
-              have hge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; omega
+              have hge : dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ stepUnit := by dsimp [stepUnit]; wr_omega
               have h3 : out.2.2 * dynAmortizedCost c₀ (ctx.n₀ + 1) ≤ out.2.2 * stepUnit := Nat.mul_le_mul_left _ hge
-              have h4 : c₀ + 150 ≤ stepUnit := by dsimp [stepUnit]; omega
-              rw [Nat.add_mul, Nat.one_mul]; omega
-            rw [Nat.add_mul] at h1; omega
+              have h4 : c₀ + 150 ≤ stepUnit := by dsimp [stepUnit]; wr_omega
+              rw [Nat.add_mul, Nat.one_mul]; wr_omega
+            rw [Nat.add_mul] at h1; wr_omega
           sep_step -- seq_assoc
           sep_step -- v := mem[expOrd + t]
           sep_step -- seq_assoc
@@ -4298,10 +4299,10 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
               FolioApexExpArg ctx)
           sep_step -- t := t + 1
           sep_step -- skip
-          · simp only [↓reduceIte]; dsimp only [out, nbrs, v] at hpot_mul hexpDeg ⊢; omega
-          · simp only [↓reduceIte]; dsimp only [out, nbrs, v] at hexpOp ⊢; omega
-          · exact Or.inl ⟨rfl, rfl, by dsimp only [out, nbrs, v] at hexpOp ⊢; omega⟩
-    · omega
+          · simp only [↓reduceIte]; dsimp only [out, nbrs, v] at hpot_mul hexpDeg ⊢; wr_omega
+          · simp only [↓reduceIte]; dsimp only [out, nbrs, v] at hexpOp ⊢; wr_omega
+          · exact Or.inl ⟨rfl, rfl, by dsimp only [out, nbrs, v] at hexpOp ⊢; wr_omega⟩
+    · wr_omega
   · -- Loop exit (`¬ t < lim`): write `(hitY, t)` at `(h, h + 1)` and fold `Rep` into `Assn.block`
     sep_apply (Assn.free_add h 1 1)
     sep_step -- mem[h] := hitY
@@ -4312,7 +4313,7 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
         (hitY = 1 ∧ t < ctx.c - 1 ∧ HasApexGridMinorOff (folioApexGraphOfColored s) ctx.xSet ctx.p) ∨
         (hitY = 0 ∧ t = ctx.c - 1) := by
       rcases hinv_1 with ⟨rfl, rfl, _⟩ | ⟨rfl, rfl, htlt, hApex⟩
-      · right; exact ⟨rfl, by have := hinv.t_le; omega⟩
+      · right; exact ⟨rfl, by have := hinv.t_le; wr_omega⟩
       · left; exact ⟨rfl, htlt, hApex⟩
     sep_apply hpt_blk
     sep_run
@@ -4323,14 +4324,14 @@ theorem folioApexSweepLoop_meets {w : ℕ} {prog : Program} {f fInitStep fQuery 
             Assn.mul_le_mul_of_le le_rfl (hRepBlk _ _ _ _ _)
         _ = (Assn.block dynHp 1 * Assn.block (dynHp + 1) (dynEnd - (dynHp + 1))) * Assn.gc := by ac_rfl
         _ = Assn.block dynHp (dynEnd - dynHp) * Assn.gc := by
-            rw [← Assn.block_add, show 1 + (dynEnd - (dynHp + 1)) = dynEnd - dynHp by omega]
+            rw [← Assn.block_add, show 1 + (dynEnd - (dynHp + 1)) = dynEnd - dynHp by wr_omega]
     have hpt1 : Assn.list h ((List.replicate 1 0).set 0 hitY) = (h ↦ hitY) := by simp [Assn.list]
     have hpt2 : Assn.list (h + 1) ((List.replicate 1 0).set 0 t) = (h + 1 ↦ t) := by simp [Assn.list]
     rw [hpt1, hpt2]
     sep_entail
-    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) hblk_comb)
+    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) hblk_comb)
       (by rw [mul_comm, Assn.mul_gc_mul_gc])
-  · simp only [↓reduceIte]; dsimp only [initR] at hcost_init ⊢; omega
+  · simp only [↓reduceIte]; dsimp only [initR] at hcost_init ⊢; wr_omega
   · exact hinit.1
 
 /-- Deterministic linkable module exporting the apex-or-folio single-component suffix-quotient sweep

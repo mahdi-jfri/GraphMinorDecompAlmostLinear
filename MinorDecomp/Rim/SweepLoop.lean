@@ -81,7 +81,7 @@ theorem TreeDecomp.addVertexAll_width {D : TreeDecomp} {k : ℕ} (v : ℕ)
       List.toFinset_cons]
   rw [hbag]
   have hcard : (D.bag t.1).card ≤ k + 1 := hw ⟨t.1, by rw [← hk]; exact t.2⟩
-  exact (Finset.card_insert_le v (D.bag t.1)).trans (by omega)
+  exact (Finset.card_insert_le v (D.bag t.1)).trans (by wr_omega)
 
 /-- Inserting `v` into every bag of `D` turns a tree decomposition of `G` into a tree decomposition
 of any graph `G'` on the same vertex count whose edges are either incident to `v` or already
@@ -98,26 +98,26 @@ theorem TreeDecomp.addVertexAll_isTreeDecomp {G G' : Graph} {D : TreeDecomp} {v 
       List.toFinset_cons]
   let iso : (D.addVertexAll v).tree ≃g D.tree := treeIsoOfSameEdges hk rfl
   refine ⟨fun e he => by simpa [hk] using hD.1 e he, hD.2.1, isTree_of_iso iso hD.2.2.1,
-    fun h0 => by rw [hk]; exact hD.2.2.2.1 (by omega), ?_, ?_, ?_, ?_⟩
+    fun h0 => by rw [hk]; exact hD.2.2.2.1 (by wr_omega), ?_, ?_, ?_, ?_⟩
   · intro t u hu
     have ht : t.1 < D.k := by rw [← hk]; exact t.2
     rw [hbag t.1 ht, Finset.mem_insert] at hu
     rcases hu with rfl | hu
-    · omega
-    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hu; omega
+    · wr_omega
+    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hu; wr_omega
   · intro u hu
-    obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by omega)
+    obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by wr_omega)
     refine ⟨⟨t.1, by rw [hk]; exact t.2⟩, ?_⟩
     rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht
   · intro e he
     rcases hedge e he with (h1 | h2) | heq | hadj
-    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.2 (by have := (hG' e he).2; omega)
+    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.2 (by have := (hG' e he).2; wr_omega)
       exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2, h1]; exact Finset.mem_insert_self ..,
         by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht⟩
-    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by have := (hG' e he).1; omega)
+    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by have := (hG' e he).1; wr_omega)
       exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht,
         by rw [hbag t.1 t.2, h2]; exact Finset.mem_insert_self ..⟩
-    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by have := (hG' e he).1; omega)
+    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by have := (hG' e he).1; wr_omega)
       exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, by rw [hbag t.1 t.2]; exact Finset.mem_insert_of_mem ht,
         by rw [hbag t.1 t.2, ← heq]; exact Finset.mem_insert_of_mem ht⟩
     · obtain ⟨_, e', he', hJ⟩ := hadj
@@ -150,7 +150,7 @@ theorem TreeDecomp.addVertexAll_isTreeDecomp {G G' : Graph} {D : TreeDecomp} {v 
           fun h => h⟩
       exact ⟨(p.map f).copy (Subtype.ext rfl) (Subtype.ext rfl)⟩
     · refine induce_connected_of_iso iso (T := {t : Fin D.k | u ∈ D.bag t.1}) (fun t => ?_)
-        (hD.2.2.2.2.2.2.2 u (by omega))
+        (hD.2.2.2.2.2.2.2 u (by wr_omega))
       have ht : t.1 < D.k := by rw [← hk]; exact t.2
       change u ∈ (D.addVertexAll v).bag t.1 ↔ u ∈ D.bag t.1
       rw [hbag t.1 ht, Finset.mem_insert]
@@ -203,7 +203,7 @@ theorem coloredGraph_tw_mono {c k : ℕ} {G G' : ColoredGraph c}
   intro e he
   have hne : e.1 ≠ e.2 := by
     simp only [graphOfColored, List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
-    obtain ⟨a, _, b, _, h⟩ := he; split_ifs at h with hc; simp at h; subst h; omega
+    obtain ⟨a, _, b, _, h⟩ := he; split_ifs at h with hc; simp at h; subst h; wr_omega
   have hG'_adj : G'.adj.Adj e.1 e.2 := by
     rw [← graphOfColored_adj]; exact ⟨hne, e, he, Or.inl ⟨rfl, rfl⟩⟩
   have hG_adj : G₀.adj.Adj e.1 e.2 := by
@@ -224,14 +224,14 @@ theorem coloredGraph_tw_add_star {c k : ℕ} {s s' : ColoredGraph c} {v : ℕ}
   refine ⟨graphOfColored s', D.addVertexAll v, rfl, graphOfColored_adj _, ?_,
     D.addVertexAll_width v hw⟩
   refine D.addVertexAll_isTreeDecomp hD (graphOfColored_isValid s') (by simp [graphOfColored, hn, hn₀])
-    (by omega) fun e he => ?_
+    (by wr_omega) fun e he => ?_
   simp only [graphOfColored, List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
   obtain ⟨a, _, b, _, h⟩ := he
   split_ifs at h with hc
   simp only [Option.some.injEq] at h; subst h
   rcases hsub s(a, b) hc.2 with hvmem | hsmem
   · left; simpa [Sym2.mem_iff, eq_comm] using hvmem
-  · right; right; rw [hadj₀]; exact ⟨by omega, hsmem⟩
+  · right; right; rw [hadj₀]; exact ⟨by wr_omega, hsmem⟩
 
 /-- At the end of the clearing sweep (`U = {s}`, with `s ∈ V_F`), any tree decomposition of width
 `≤ k` of `suffixQuotient F {s}` transfers to any simple shadow `F_simp` of `F`: remove isolated
@@ -266,24 +266,24 @@ theorem suffixQuotient_singleton_tw {F F_simp : Graph} {s k : ℕ}
       · subst hxn; exact Or.inl ⟨hux.symm, hx⟩
       · subst hux; exact Or.inr ⟨hxs, hxn, hx⟩
     · rintro (⟨rfl, hmem⟩ | ⟨hns, hnn, hmem⟩)
-      · exact ⟨F.n, ⟨hmem, by omega⟩, by simp⟩
+      · exact ⟨F.n, ⟨hmem, by wr_omega⟩, by simp⟩
       · exact ⟨u, ⟨hmem, hns⟩, by simp [hnn]⟩
   refine ⟨D', ⟨fun e he => by simpa [hk] using hD.1 e he, hD.2.1, isTree_of_iso iso hD.2.2.1,
-    fun h0 => by exfalso; omega, ?_, ?_, ?_, ?_⟩, ?_⟩
+    fun h0 => by exfalso; wr_omega, ?_, ?_, ?_, ?_⟩, ?_⟩
   · -- bags ⊆ range F_simp.n
     intro t u hu
     have ht : t.1 < D.k := by rw [← hk]; exact t.2
     rcases (hbag_iff t.1 ht u).mp hu with ⟨rfl, _⟩ | ⟨_, hnn, hmem⟩
-    · omega
-    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hmem; simp [suffixQuotient] at this; omega
+    · wr_omega
+    · have := hD.2.2.2.2.1 ⟨t.1, ht⟩ u hmem; simp [suffixQuotient] at this; wr_omega
   · -- every vertex covered
     intro u hu
     by_cases hus : u = s
     · subst hus
       obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 F.n (by simp [suffixQuotient])
       exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 u).mpr (Or.inl ⟨rfl, ht⟩)⟩
-    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by simp [suffixQuotient]; omega)
-      exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 u).mpr (Or.inr ⟨hus, by omega, ht⟩)⟩
+    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 u (by simp [suffixQuotient]; wr_omega)
+      exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 u).mpr (Or.inr ⟨hus, by wr_omega, ht⟩)⟩
   · -- every edge covered
     intro e he
     have hev := hSimp_val e he
@@ -292,8 +292,8 @@ theorem suffixQuotient_singleton_tw {F F_simp : Graph} {s k : ℕ}
         by_cases h1s : e.1 = s
         · subst h1s; obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 F.n (by simp [suffixQuotient])
           exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 e.1).mpr (Or.inl ⟨rfl, ht⟩)⟩
-        · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by simp [suffixQuotient]; omega)
-          exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 e.1).mpr (Or.inr ⟨h1s, by omega, ht⟩)⟩
+        · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by simp [suffixQuotient]; wr_omega)
+          exact ⟨⟨t.1, by rw [hk]; exact t.2⟩, (hbag_iff t.1 t.2 e.1).mpr (Or.inr ⟨h1s, by wr_omega, ht⟩)⟩
         : ∃ t : Fin D'.k, e.1 ∈ D'.bag t.1)
       exact ⟨t, ht, heq ▸ ht⟩
     · have hFadj : F.adj.Adj e.1 e.2 := by rw [← hSimp_adj]; exact ⟨heq, e, he, Or.inl ⟨rfl, rfl⟩⟩
@@ -304,13 +304,13 @@ theorem suffixQuotient_singleton_tw {F F_simp : Graph} {s k : ℕ}
         by_cases h1 : e.1 = s <;> by_cases h2 : e.2 = s
         · exfalso; exact heq (h1.trans h2.symm)
         · simp only [a', b', h1, h2, ↓reduceIte]
-          exact Or.inr (Or.inr ⟨by omega, by simp [h2], by simp, s, Finset.mem_singleton_self s,
+          exact Or.inr (Or.inr ⟨by wr_omega, by simp [h2], by simp, s, Finset.mem_singleton_self s,
             h1 ▸ hFadj.symm⟩)
         · simp only [a', b', h1, h2, ↓reduceIte]
-          exact Or.inr (Or.inl ⟨by omega, by simp [h1], by simp, s, Finset.mem_singleton_self s,
+          exact Or.inr (Or.inl ⟨by wr_omega, by simp [h1], by simp, s, Finset.mem_singleton_self s,
             h2 ▸ hFadj⟩)
         · simp only [a', b', h1, h2, ↓reduceIte]
-          exact Or.inl ⟨by omega, by omega, by simp [h1], by simp [h2], hFadj⟩
+          exact Or.inl ⟨by wr_omega, by wr_omega, by simp [h1], by simp [h2], hFadj⟩
       obtain ⟨_, e', he', hJ⟩ := hQadj
       obtain ⟨t, ht1, ht2⟩ := hD.2.2.2.2.2.2.1 e' he'
       have ha_bag : a' ∈ D.bag t.1 := by rcases hJ with ⟨h1, _⟩ | ⟨_, h2⟩; exact h1 ▸ ht1; exact h2 ▸ ht2
@@ -319,11 +319,11 @@ theorem suffixQuotient_singleton_tw {F F_simp : Graph} {s k : ℕ}
       · rw [hbag_iff t.1 t.2 e.1]
         by_cases h1 : e.1 = s
         · exact Or.inl ⟨h1, by simpa [a', h1] using ha_bag⟩
-        · exact Or.inr ⟨h1, by omega, by simpa [a', h1] using ha_bag⟩
+        · exact Or.inr ⟨h1, by wr_omega, by simpa [a', h1] using ha_bag⟩
       · rw [hbag_iff t.1 t.2 e.2]
         by_cases h2 : e.2 = s
         · exact Or.inl ⟨h2, by simpa [b', h2] using hb_bag⟩
-        · exact Or.inr ⟨h2, by omega, by simpa [b', h2] using hb_bag⟩
+        · exact Or.inr ⟨h2, by wr_omega, by simpa [b', h2] using hb_bag⟩
   · -- running intersection
     intro u hu
     by_cases hus : u = s
@@ -335,11 +335,11 @@ theorem suffixQuotient_singleton_tw {F F_simp : Graph} {s k : ℕ}
       rw [hbag_iff t.1 ht u]
       exact ⟨fun h => (h.resolve_right fun h' => h'.1 rfl).2, fun h => Or.inl ⟨rfl, h⟩⟩
     · refine induce_connected_of_iso iso (T := {t : Fin D.k | u ∈ D.bag t.1}) (fun t => ?_)
-        (hD.2.2.2.2.2.2.2 u (by simp [suffixQuotient]; omega))
+        (hD.2.2.2.2.2.2.2 u (by simp [suffixQuotient]; wr_omega))
       have ht : t.1 < D.k := by rw [← hk]; exact t.2
       change u ∈ D'.bag t.1 ↔ u ∈ D.bag t.1
       rw [hbag_iff t.1 ht u]
-      exact ⟨fun h => (h.resolve_left fun h' => hus h'.1).2.2, fun h => Or.inr ⟨hus, by omega, h⟩⟩
+      exact ⟨fun h => (h.resolve_left fun h' => hus h'.1).2.2, fun h => Or.inr ⟨hus, by wr_omega, h⟩⟩
   · -- width ≤ k
     intro t
     have ht : t.1 < D.k := by rw [← hk]; exact t.2
@@ -418,18 +418,18 @@ theorem hit_mem_exposed {F : Graph} {U : Finset ℕ} {p x : ℕ}
     have := hhit.hB_sub (hhit.hB_center x hhit.hx_center)
     exact Finset.mem_range.mp this
   have hx_ne : x ≠ F.n := fun h => hhit.hno_y.1 (h ▸ hhit.hB_center x hhit.hx_center)
-  have hx_F : x < F.n := by omega
+  have hx_F : x < F.n := by wr_omega
   -- `x` belongs to the centre branch of a `grid h h` minor model (`h ≥ 5`), which has an adjacent branch.
   have hh5 : 5 ≤ hParam p := hParam_ge_five p
   have hh_eq : hParam p = 8 * (p * p) + 2 * p + 5 := by simp [hParam]; ring
   have hc_eq : gridCenterRow p = 4 * (p * p) + p + 2 := by simp [gridCenterRow]; ring
-  have hc_lt : gridCenterRow p < hParam p := by omega
-  have hc1_lt : gridCenterRow p + 1 < hParam p := by omega
+  have hc_lt : gridCenterRow p < hParam p := by wr_omega
+  have hc1_lt : gridCenterRow p + 1 < hParam p := by wr_omega
   let cIdx := gridVertex (hParam p) (gridCenterRow p) (gridCenterRow p)
   let nIdx := gridVertex (hParam p) (gridCenterRow p) (gridCenterRow p + 1)
   have hcedge : (cIdx, nIdx) ∈ (grid (hParam p) (hParam p)).edges := by
     rw [mem_grid_edges_iff]
-    exact Or.inl ⟨gridCenterRow p, hc_lt, gridCenterRow p, by omega, rfl⟩
+    exact Or.inl ⟨gridCenterRow p, hc_lt, gridCenterRow p, by wr_omega, rfl⟩
   have hM := hhit.hM
   obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.mp hcedge
   obtain ⟨he_lt, u, hu, v, hv, hJ⟩ := hM.2.2.2.2.2 ⟨j, hj⟩
@@ -458,7 +458,7 @@ theorem hit_mem_exposed {F : Graph} {U : Finset ℕ} {p x : ℕ}
     rcases hxw with ⟨_, _, h1, _, _⟩ | ⟨_, h1, _, _⟩ | ⟨_, _, h1, _⟩
     · exact h1
     · exact h1
-    · omega
+    · wr_omega
   exact ⟨hx_F, hx_notU, w, hxw⟩
 
 /-- Helper: under `SweepInv`, `s(u, v) ∈ s.edges` for `u, v < n₀` iff `exposed[u] = 1`, `exposed[v] = 1`,
@@ -479,30 +479,30 @@ theorem SweepInv.mem_edges_iff_inner {J : Graph} {Ω : List ℕ} {d b : ℕ} {F�
     rcases hadj with ⟨_, _, huU, hvU, hradj⟩ | ⟨_, _, hvn, _⟩ | ⟨_, _, hun, _⟩
     · rw [residualGraph_adj_iff] at hradj
       have huP : pos.getD u 0 < t := by
-        by_contra hge; exact huU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, by omega⟩)
+        by_contra hge; exact huU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, by wr_omega⟩)
       have hvP : pos.getD v 0 < t := by
-        by_contra hge; exact hvU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv, by omega⟩)
+        by_contra hge; exact hvU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv, by wr_omega⟩)
       exact ⟨(hI.exposed_iff u hu).mpr ⟨hradj.1, huP⟩, (hI.exposed_iff v hv).mpr ⟨hradj.2.1, hvP⟩,
         hSh_adj ▸ hradj.2.2⟩
     · have : (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n = F₀_simp.n := by
         simp [residualGraph, hSh_n]
-      omega
+      wr_omega
     · have : (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n = F₀_simp.n := by
         simp [residualGraph, hSh_n]
-      omega
+      wr_omega
   · rintro ⟨heu, hev, hadj⟩
     have ⟨huV, huP⟩ := (hI.exposed_iff u hu).mp heu
     have ⟨hvV, hvP⟩ := (hI.exposed_iff v hv).mp hev
     have huU : u ∉ suffixFinset pos F₀_simp.n t := by
-      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; omega
+      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; wr_omega
     have hvU : v ∉ suffixFinset pos F₀_simp.n t := by
-      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; omega
+      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; wr_omega
     have hQadj : (suffixQuotient (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n))
         (suffixFinset pos F₀_simp.n t)).adj.Adj u v := by
       have hres_n : (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n = F₀_simp.n := by
         simp [residualGraph, hSh_n]
       rw [suffixQuotient_adj_iff]
-      refine Or.inl ⟨by omega, by omega, huU, hvU, ?_⟩
+      refine Or.inl ⟨by wr_omega, by wr_omega, huU, hvU, ?_⟩
       exact residualGraph_adj_iff.mpr ⟨huV, hvV, hSh_adj ▸ hadj⟩
     rw [← hI.s_adj] at hQadj
     exact hQadj.2
@@ -516,35 +516,35 @@ theorem SweepInv.mem_edges_iff_hub {J : Graph} {Ω : List ℕ} {d b : ℕ} {F₀
     (hI : SweepInv J Ω d b F₀_simp ord pos lastPos k_miss t alive exposed hasY s)
     {u : ℕ} (hu : u < F₀_simp.n) :
     s(u, F₀_simp.n) ∈ s.edges ↔ hasY.getD u 0 = 1 := by
-  have ht_lt : t < F₀_simp.n := by have := hI.t_le; omega
+  have ht_lt : t < F₀_simp.n := by have := hI.t_le; wr_omega
   have hres_n : (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n = F₀_simp.n := by
     simp [residualGraph, hSh_n]
   rw [hI.hasY_iff u hu]
   constructor
   · intro hed
-    have hadj : s.adj.Adj u F₀_simp.n := ⟨by omega, hed⟩
+    have hadj : s.adj.Adj u F₀_simp.n := ⟨by wr_omega, hed⟩
     rw [hI.s_adj, suffixQuotient_adj_iff] at hadj
     rcases hadj with ⟨_, hlt, _⟩ | ⟨_, huU, _, w, hwU, hradj⟩ | ⟨_, _, hun, _⟩
-    · omega
+    · wr_omega
     · rw [residualGraph_adj_iff] at hradj
       have huP : pos.getD u 0 < t := by
-        by_contra hge; exact huU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, by omega⟩)
+        by_contra hge; exact huU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu, by wr_omega⟩)
       have hwF : w < F₀_simp.n := Finset.mem_range.mp (Finset.mem_filter.mp hwU).1
       have hwP : t ≤ pos.getD w 0 := (Finset.mem_filter.mp hwU).2
       have hlp : t ≤ lastPos.getD u 0 :=
         (hO.lastPos_iff t ht_lt u hu huP).mp ⟨w, hwF, hwP, hSh_adj ▸ hradj.2.2⟩
       exact ⟨hradj.1, huP, hlp⟩
-    · omega
+    · wr_omega
   · rintro ⟨huV, huP, hlp⟩
     obtain ⟨w, hwF, hwP, hadj⟩ := (hO.lastPos_iff t ht_lt u hu huP).mpr hlp
     have hwU : w ∈ suffixFinset pos F₀_simp.n t := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hwF, hwP⟩
     have hwV : w ∈ aliveFinset alive F₀_simp.n := hI.suffix_sub hwU
     have huU : u ∉ suffixFinset pos F₀_simp.n t := by
-      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; omega
+      simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; wr_omega
     have hQadj : (suffixQuotient (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n))
         (suffixFinset pos F₀_simp.n t)).adj.Adj u F₀_simp.n := by
       rw [suffixQuotient_adj_iff]
-      exact Or.inr (Or.inl ⟨by omega, huU, hres_n.symm,
+      exact Or.inr (Or.inl ⟨by wr_omega, huU, hres_n.symm,
         w, hwU, residualGraph_adj_iff.mpr ⟨huV, hwV, hSh_adj ▸ hadj⟩⟩)
     rw [← hI.s_adj] at hQadj
     exact hQadj.2
@@ -577,10 +577,10 @@ theorem incNbrList_nodup_of_isSimple {G : Graph} (hS : G.IsSimple) (u : ℕ) :
     induction k with
     | zero => simp
     | succ k ih =>
-      have hk_lt : k < G.m := by omega
+      have hk_lt : k < G.m := by wr_omega
       have hne : (G.edges.getD k (0, 0)).1 ≠ (G.edges.getD k (0, 0)).2 := by
         rw [List.getD_eq_getElem _ _ hk_lt]; exact hS.2.1 _ (List.getElem_mem hk_lt)
-      have hprev_nodup := ih (by omega)
+      have hprev_nodup := ih (by wr_omega)
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton,
         List.filter_append, List.map_append]
       -- Helper: if `(G.edges.getD k (0, 0))` joins `u` and `v`, then `v` did not appear for `j < k`.
@@ -592,7 +592,7 @@ theorem incNbrList_nodup_of_isSimple {G : Graph} (hS : G.IsSimple) (u : ℕ) :
         simp only [List.mem_map, List.mem_filter, List.mem_flatMap, List.mem_range,
           decide_eq_true_eq] at hmem
         obtain ⟨t, ⟨⟨j, hj, ht⟩, htu⟩, htv⟩ := hmem
-        have hj_lt : j < G.m := by omega
+        have hj_lt : j < G.m := by wr_omega
         have hJj : Joins (G.edges.getD j (0, 0)) u v := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
           rcases ht with rfl | rfl
@@ -612,10 +612,10 @@ theorem incNbrList_nodup_of_isSimple {G : Graph} (hS : G.IsSimple) (u : ℕ) :
             ⟨k, by simp [Graph.m] at hk_lt; simp [hk_lt]⟩ :=
           hnd (by simp only [List.getElem_map]; exact hsym_eq)
         have hjk : j = k := congrArg Fin.val hidx
-        omega
+        wr_omega
       simp only [List.filter_cons, List.filter_nil, decide_eq_true_eq]
       by_cases h1 : (G.edges.getD k (0, 0)).1 = u
-      · have h2 : ¬ (G.edges.getD k (0, 0)).2 = u := by omega
+      · have h2 : ¬ (G.edges.getD k (0, 0)).2 = u := by wr_omega
         simp only [h1, h2, ↓reduceIte, List.map_cons, List.map_nil]
         rw [List.nodup_append]
         refine ⟨hprev_nodup, List.nodup_singleton _, fun x hx y hy => ?_⟩
@@ -643,7 +643,7 @@ theorem sum_incNbrList_length {G : Graph} (hV : G.IsValid) :
     | succ k ih => rw [Finset.sum_range_succ, ih, start_succ]
   rw [h1 G.n]
   have htot := start_incNbrList_eq hV
-  omega
+  wr_omega
 
 /-- Any edgeless `ColoredGraph numColors` on `n > 0` vertices has treewidth `0` (and hence `≤ k`). -/
 theorem coloredGraph_tw_of_edges_empty {numColors k : ℕ} (G : ColoredGraph numColors)
@@ -660,13 +660,13 @@ theorem coloredGraph_tw_of_edges_empty {numColors k : ℕ} (G : ColoredGraph num
     simp only [TreeDecomp.tree, D, Joins, List.mem_ofFn]
     constructor
     · rintro ⟨hne, e, ⟨i, rfl⟩, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
-      · left; exact ⟨h1.symm, by dsimp at h2; omega⟩
-      · right; exact ⟨h1.symm, by dsimp at h2; omega⟩
+      · left; exact ⟨h1.symm, by dsimp at h2; wr_omega⟩
+      · right; exact ⟨h1.symm, by dsimp at h2; wr_omega⟩
     · rintro (⟨ha, hb⟩ | ⟨hb, ha⟩)
-      · refine ⟨fun h => hb (by rw [← h, ha]), (0, b.1), ⟨⟨b.1 - 1, by have := b.2; simp [D, TreeDecomp.k] at this; omega⟩, ?_⟩, Or.inl ⟨ha.symm, rfl⟩⟩
-        ext <;> simp; omega
-      · refine ⟨fun h => ha (by rw [h, hb]), (0, a.1), ⟨⟨a.1 - 1, by have := a.2; simp [D, TreeDecomp.k] at this; omega⟩, ?_⟩, Or.inr ⟨hb.symm, rfl⟩⟩
-        ext <;> simp; omega
+      · refine ⟨fun h => hb (by rw [← h, ha]), (0, b.1), ⟨⟨b.1 - 1, by have := b.2; simp [D, TreeDecomp.k] at this; wr_omega⟩, ?_⟩, Or.inl ⟨ha.symm, rfl⟩⟩
+        ext <;> simp; wr_omega
+      · refine ⟨fun h => ha (by rw [h, hb]), (0, a.1), ⟨⟨a.1 - 1, by have := a.2; simp [D, TreeDecomp.k] at this; wr_omega⟩, ?_⟩, Or.inr ⟨hb.symm, rfl⟩⟩
+        ext <;> simp; wr_omega
   have htree : D.tree.IsTree := by
     have : Nonempty (Fin D.k) := ⟨⟨0, by rw [hDk]; exact hn⟩⟩
     refine ⟨⟨fun a b => ?_⟩, ?_⟩
@@ -718,12 +718,12 @@ theorem coloredGraph_tw_of_edges_empty {numColors k : ℕ} (G : ColoredGraph num
     intro i j hij
     simp only [D, List.getElem_map, List.getElem_ofFn] at hij
     rcases Sym2.eq_iff.mp hij with ⟨_, h⟩ | ⟨h, _⟩
-    · exact Fin.ext (by omega)
-    · omega
+    · exact Fin.ext (by wr_omega)
+    · wr_omega
   refine ⟨graphOfColored G, D, rfl, graphOfColored_adj G, ⟨fun e he => by
     simp only [D, List.mem_ofFn] at he; obtain ⟨i, rfl⟩ := he
-    simp [hDk]; omega,
-    hed_nodup, htree, fun h0 => by exfalso; simp [graphOfColored] at h0; omega,
+    simp [hDk]; wr_omega,
+    hed_nodup, htree, fun h0 => by exfalso; simp [graphOfColored] at h0; wr_omega,
     fun t u hu => by
       have ht : t.1 < G.n := by rw [← hDk]; exact t.2
       rw [hbag t.1 ht, Finset.mem_singleton] at hu; subst hu; simp [graphOfColored, ht],
@@ -744,7 +744,7 @@ theorem coloredGraph_tw_of_edges_empty {numColors k : ℕ} (G : ColoredGraph num
       rw [Subtype.ext (Fin.ext (ha.trans hb.symm))]⟩,
     fun t => by
       have ht : t.1 < G.n := by rw [← hDk]; exact t.2
-      rw [hbag t.1 ht, Finset.card_singleton]; omega⟩
+      rw [hbag t.1 ht, Finset.card_singleton]; wr_omega⟩
 
 /-- Initial `SweepInv` at `t = 0` with `alive = [1, …, 1]`, `exposed = hasY = [0, …, 0]`,
 and `s = (ColoredGraph.empty 1 (n₀ + 1)).flipColor n₀ 0`. -/
@@ -757,7 +757,7 @@ theorem sweepInv_init {J : Graph} {Ω : List ℕ} {d b k_miss : ℕ} {F₀_simp 
     SweepInv J Ω d b F₀_simp ord pos lastPos k_miss 0
       (List.replicate n₀ 1) (List.replicate n₀ 0) (List.replicate n₀ 0) s₀ := by
   intro n₀ s₀
-  have hn0 : 0 < n₀ := by rw [show n₀ = F₀_simp.n from rfl, hSh_n, rimAugGraph_n]; omega
+  have hn0 : 0 < n₀ := by rw [show n₀ = F₀_simp.n from rfl, hSh_n, rimAugGraph_n]; wr_omega
   have halive_eq : aliveFinset (List.replicate n₀ 1) n₀ = Finset.range n₀ := by
     ext v; simp only [aliveFinset, Finset.mem_filter, Finset.mem_range, and_iff_left_iff_imp]
     intro hv; rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact hv), List.getElem_replicate]
@@ -788,9 +788,9 @@ theorem sweepInv_init {J : Graph} {Ω : List ℕ} {d b k_miss : ℕ} {F₀_simp 
     simp only [ColoredGraph.adj, s₀, ColoredGraph.flipColor, ColoredGraph.empty,
       Finset.notMem_empty, and_false, false_iff, not_or]
     refine ⟨?_, ?_, ?_⟩
-    · rintro ⟨hu, _, huU, _⟩; exact huU (Finset.mem_range.mpr (by omega))
-    · rintro ⟨hu, huU, _⟩; exact huU (Finset.mem_range.mpr (by omega))
-    · rintro ⟨hv, hvU, _⟩; exact hvU (Finset.mem_range.mpr (by omega))
+    · rintro ⟨hu, _, huU, _⟩; exact huU (Finset.mem_range.mpr (by wr_omega))
+    · rintro ⟨hu, huU, _⟩; exact huU (Finset.mem_range.mpr (by wr_omega))
+    · rintro ⟨hv, hvU, _⟩; exact hvU (Finset.mem_range.mpr (by wr_omega))
   · exact coloredGraph_tw_of_edges_empty s₀ (by simp [s₀, ColoredGraph.flipColor, ColoredGraph.empty]) rfl
 
 /-- Initial potential bounds at `t = 0`: `sweepOpPot ≤ 2 * F₀_simp.m + 4 * n₀` and
@@ -812,10 +812,10 @@ theorem sweep_init_pots {F₀_simp : Graph} {pos : List ℕ} (hV : F₀_simp.IsV
     have h2 : s₀.edges = ∅ := rfl
     rw [h2, halive, Finset.card_range]
     simp only [Finset.filter_empty, Finset.card_empty]
-    omega
+    wr_omega
   · unfold sweepDegPot; dsimp only
     rw [halive, hsuff, sum_incNbrList_length hV]
-    omega
+    wr_omega
 
 /-- At the end of the sweep (`t = n₀ - 1`), `outerHub J ∈ V_F` and `residualGraph F₀ V_F` has
 treewidth at most `k_miss + 1` (and so does any simple shadow of it). -/
@@ -830,7 +830,7 @@ theorem sweep_end_residual {J : Graph} {Ω : List ℕ} {d b k_miss : ℕ} {F₀_
       F_simp.adj = (residualGraph (rimAugGraph J Ω) V_F).adj →
       ∃ D : TreeDecomp, D.IsTreeDecomposition F_simp ∧ D.WidthAtMost (k_miss + 1)) := by
   intro V_F
-  have hn0 : 0 < F₀_simp.n := by rw [hSh_n, rimAugGraph_n]; omega
+  have hn0 : 0 < F₀_simp.n := by rw [hSh_n, rimAugGraph_n]; wr_omega
   have hU_last : suffixFinset pos F₀_simp.n (F₀_simp.n - 1) = {outerHub J} :=
     suffixFinset_last hO hn0
   have hhub_in : outerHub J ∈ V_F := by
@@ -849,13 +849,13 @@ theorem sweep_end_residual {J : Graph} {Ω : List ℕ} {d b k_miss : ℕ} {F₀_
     have hQn : (suffixQuotient (residualGraph (rimAugGraph J Ω) V_F) {outerHub J}).n = s.n := by
       simp [suffixQuotient, residualGraph, hI.s_n, hSh_n]
     have hQval := (suffixQuotient_isSimple (residualGraph (rimAugGraph J Ω) V_F) {outerHub J}).1
-    refine ⟨hD.1, hD.2.1, hD.2.2.1, fun h0 => hD.2.2.2.1 (by omega),
-      fun t u hu => by have := hD.2.2.2.2.1 t u hu; omega,
-      fun u hu => hD.2.2.2.2.2.1 u (by omega),
-      fun e he => ?_, fun u hu => hD.2.2.2.2.2.2.2 u (by omega)⟩
+    refine ⟨hD.1, hD.2.1, hD.2.2.1, fun h0 => hD.2.2.2.1 (by wr_omega),
+      fun t u hu => by have := hD.2.2.2.2.1 t u hu; wr_omega,
+      fun u hu => hD.2.2.2.2.2.1 u (by wr_omega),
+      fun e he => ?_, fun u hu => hD.2.2.2.2.2.2.2 u (by wr_omega)⟩
     have hev := hQval e he
     by_cases heq : e.1 = e.2
-    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by omega)
+    · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e.1 (by wr_omega)
       exact ⟨t, ht, heq ▸ ht⟩
     · have hQadj : (suffixQuotient (residualGraph (rimAugGraph J Ω) V_F) {outerHub J}).adj.Adj e.1 e.2 :=
         ⟨heq, e, he, Or.inl ⟨rfl, rfl⟩⟩
@@ -979,8 +979,8 @@ theorem delLoopModel_spec (s : ColoredGraph 1) (x : ℕ) (exposed nbrs : List �
       r.2 = ((nbrs.take j).filter fun u => exposed.getD u 0 ≠ 0).length
   | 0, _ => by simp [delLoopModel]
   | j + 1, hj => by
-    obtain ⟨hn, hcol, hsub, hed, hops⟩ := delLoopModel_spec s x exposed nbrs j (by omega)
-    have hj_lt : j < nbrs.length := by omega
+    obtain ⟨hn, hcol, hsub, hed, hops⟩ := delLoopModel_spec s x exposed nbrs j (by wr_omega)
+    have hj_lt : j < nbrs.length := by wr_omega
     simp only [delLoopModel]
     split_ifs with heu
     · refine ⟨by simpa [ColoredGraph.delEdge] using hn, by simpa [ColoredGraph.delEdge] using hcol,
@@ -1068,8 +1068,8 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
         by_cases hv : v < n₀
         · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hI.alive_len]; exact hv),
               List.getElem_set_ne (Ne.symm hvx), List.getD_eq_getElem _ _ (by rw [hI.alive_len]; exact hv)]
-        · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [List.length_set, hI.alive_len]; omega),
-              List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hI.alive_len]; omega)]
+        · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [List.length_set, hI.alive_len]; wr_omega),
+              List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hI.alive_len]; wr_omega)]
       rw [this]
   have hget_set_ne : ∀ (l : List ℕ) (v : ℕ), l.length = n₀ → v < n₀ → v ≠ x →
       (l.set x 0).getD v 0 = l.getD v 0 := fun l v hl hv hvx => by
@@ -1101,10 +1101,10 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
       have hvalid := s.edges_valid s(x, w) hes
       have hxw_ne : x ≠ w := by simpa [Sym2.mk_isDiag_iff] using hvalid.1
       have hw_lt : w < n₀ + 1 := by
-        have := hvalid.2 w (Sym2.mem_mk_right x w); have := hI.s_n; omega
+        have := hvalid.2 w (Sym2.mem_mk_right x w); have := hI.s_n; wr_omega
       by_cases hwn : w = n₀
       · subst hwn; exact hnen0 rfl
-      · have hw_n0 : w < n₀ := by omega
+      · have hw_n0 : w < n₀ := by wr_omega
         have ⟨_, hew, hadj⟩ := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hw_n0).mp hes
         have hw_mem : w ∈ nbrs := by
           obtain ⟨_, e, he, hJ⟩ := hadj
@@ -1165,7 +1165,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
           rw [hget_set_ne exposed u hI.exposed_len hu_lt hux] at hue
           rcases hI.exposed_bin u hu_lt with h0 | h1; exact absurd h0 hue; exact h1
         exact ⟨(hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hu_lt).mpr ⟨hx_exp, heu1, hadj⟩,
-          Sym2.mem_mk_left x u, by simp [Sym2.mem_iff]; omega⟩
+          Sym2.mem_mk_left x u, by simp [Sym2.mem_iff]; wr_omega⟩
       · rintro ⟨hes, hxmem, hn0not⟩
         obtain ⟨u, rfl⟩ := Sym2.mem_iff_exists.mp hxmem
         have hvalid := s.edges_valid s(x, u) hes
@@ -1174,7 +1174,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
           have := hvalid.2 u (Sym2.mem_mk_right x u)
           have := hI.s_n
           have hne_n0 : u ≠ n₀ := fun h => hn0not (h ▸ Sym2.mem_mk_right x u)
-          omega
+          wr_omega
         have ⟨_, heu, hadj⟩ := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hu_lt).mp hes
         have hu_nbr : u ∈ nbrs := by
           obtain ⟨_, e, he, hJ⟩ := hadj
@@ -1204,14 +1204,14 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
           simp only [Finset.mem_singleton]
           constructor
           · rintro ⟨_, hx1, hn1⟩
-            exact sym2_eq_of_mem (by omega) hx1 hn1
+            exact sym2_eq_of_mem (by wr_omega) hx1 hn1
           · rintro rfl; exact ⟨hmem, Sym2.mem_mk_left x n₀, Sym2.mem_mk_right x n₀⟩
         · simp only [Finset.notMem_empty, iff_false]
           rintro ⟨hes, hx1, hn1⟩
-          have heq : ed = s(x, n₀) := sym2_eq_of_mem (by omega) hx1 hn1
+          have heq : ed = s(x, n₀) := sym2_eq_of_mem (by wr_omega) hx1 hn1
           subst heq
           have hhy1 := (hI.mem_edges_iff_hub hS hSh_n hSh_adj hO hx_lt).mp hes
-          exact hhy (by omega)
+          exact hhy (by wr_omega)
       rw [hset]; simp only [o1]; split_ifs <;> simp
     have hsplit_card : (s.edges.filter fun ed => x ∈ ed).card =
         (s.edges.filter fun ed => x ∈ ed ∧ n₀ ∈ ed).card +
@@ -1242,7 +1242,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
       rw [halive'_eq]; intro v hv
       refine Finset.mem_erase.mpr ⟨?_, hI.suffix_sub hv⟩
       intro hvx; subst hvx
-      have := (Finset.mem_filter.mp hv).2; omega
+      have := (Finset.mem_filter.mp hv).2; wr_omega
     · -- `exposed_iff`
       intro v hv; rw [halive'_eq, Finset.mem_erase]
       by_cases hvx : v = x
@@ -1268,7 +1268,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
       rw [hlhs, hs_iff, suffixQuotient_adj_iff, suffixQuotient_adj_iff]
       simp only [residualGraph_adj_iff, halive'_eq, Finset.mem_erase, n₀]
       have hx_notU : x ∉ suffixFinset pos n₀ t := by
-        simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; omega
+        simp only [suffixFinset, Finset.mem_filter, Finset.mem_range, not_and]; intro _; wr_omega
       constructor
       · rintro ⟨(⟨hu, hv, huU, hvU, huV, hvV, hadj⟩ | ⟨hu, huU, hvn, w, hwU, huV, hwV, hadj⟩ |
             ⟨hv, hvU, hun, w, hwU, hvV, hwV, hadj⟩), hux, hvx⟩
@@ -1284,11 +1284,11 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
         · exact ⟨Or.inr (Or.inl ⟨hu, huU, hvn, w, hwU, huV, hwV, hadj⟩), Ne.symm hux, by
             have hres_n : (residualGraph (rimAugGraph J Ω) ((aliveFinset alive F₀_simp.n).erase x)).n = F₀_simp.n := by
               simp [residualGraph, hSh_n]
-            omega⟩
+            wr_omega⟩
         · exact ⟨Or.inr (Or.inr ⟨hv, hvU, hun, w, hwU, hvV, hwV, hadj⟩), by
             have hres_n : (residualGraph (rimAugGraph J Ω) ((aliveFinset alive F₀_simp.n).erase x)).n = F₀_simp.n := by
               simp [residualGraph, hSh_n]
-            omega, Ne.symm hvx⟩
+            wr_omega, Ne.symm hvx⟩
     · -- `s_tw`
       exact coloredGraph_tw_mono hI.s_tw (by change (delLoopModel s1 x exposed' nbrs nbrs.length).1.n = s.n; rw [hn1, hs1_n, hI.s_n])
         (fun e he => ((hout_edges e).mp he).1)
@@ -1312,7 +1312,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
       simpa [add_comm] using Finset.card_filter_add_card_filter_not
         (s := s.edges.filter fun ed => x ∉ ed) (p := fun ed => n₀ ∈ ed)
     have hx_pos_card : 0 < (aliveFinset alive n₀).card := Finset.card_pos.mpr ⟨x, hx_V'⟩
-    omega
+    wr_omega
   · -- `sweepDegPot` exact drop
     unfold sweepDegPot; dsimp only
     have hx_V' : x ∈ aliveFinset alive n₀ := hx_V
@@ -1322,7 +1322,7 @@ theorem delStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t x : ℕ}
       (suffixFinset pos n₀ t).sum (fun v => (incNbrList F₀_simp v).length)
     rw [halive'_eq]
     have hsum := Finset.add_sum_erase (aliveFinset alive n₀) (fun v => (incNbrList F₀_simp v).length) hx_V'
-    dsimp only [nbrs]; omega
+    dsimp only [nbrs]; wr_omega
 
 /-- Named argument bundle for `sweepDeleteSpec`. -/
 structure SweepDelArg where
@@ -1391,8 +1391,8 @@ private lemma se_mono_credits {w : ℕ} {p : Program} {names : List String} {l :
   unfold SE at h ⊢
   refine Tri.conseq h (fun ρ => ?_) (fun _ _ => Assn.le_mul_gc _)
   have hcr : $ c₁ ≤ $ c₂ * Assn.gc := by
-    rw [show c₁ = c₂ + (c₁ - c₂) by omega, Assn.credits_add]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+    rw [show c₁ = c₂ + (c₁ - c₂) by wr_omega, Assn.credits_add]
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
   calc ⌜ρ = argRegs l⌝ * $ c₁ * Hs.prod
       ≤ ⌜ρ = argRegs l⌝ * ($ c₂ * Assn.gc) * Hs.prod :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hcr) le_rfl
@@ -1405,23 +1405,23 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
     (hDel : Meets w P pDel (dynDelEdgeSpec (k_miss + 1) 1 c₀ Rep)) :
     Meets w P f (sweepDeleteSpec w k_miss c₀ Rep) := by
   sep_enter a with hk_eq hS hSh_s hSh_n hSh_adj hO hI hx_lt hx_exp hrem_le hoF hnbF haF heF hyF hnF hmF hw1
-  set n₀ := a.F₀_simp.n
-  set nbrs := incNbrList a.F₀_simp a.x
-  set out := delStepOut a.s n₀ a.x a.exposed a.hasY nbrs
-  set alive' := a.alive.set a.x 0
-  set exposed' := a.exposed.set a.x 0
-  set hasY' := a.hasY.set a.x 0
+  wr_set n₀ := a.F₀_simp.n
+  wr_set nbrs := incNbrList a.F₀_simp a.x
+  wr_set out := delStepOut a.s n₀ a.x a.exposed a.hasY nbrs
+  wr_set alive' := a.alive.set a.x 0
+  wr_set exposed' := a.exposed.set a.x 0
+  wr_set hasY' := a.hasY.set a.x 0
   have hlo_eq : (offsets n₀ (incNbrList a.F₀_simp)).getD a.x 0 = start (incNbrList a.F₀_simp) a.x :=
-    offsets_getD (incNbrList a.F₀_simp) (by omega)
+    offsets_getD (incNbrList a.F₀_simp) (by wr_omega)
   have hhi_eq : (offsets n₀ (incNbrList a.F₀_simp)).getD (a.x + 1) 0 =
       start (incNbrList a.F₀_simp) (a.x + 1) :=
-    offsets_getD (incNbrList a.F₀_simp) (by omega)
+    offsets_getD (incNbrList a.F₀_simp) (by wr_omega)
   have hhi_succ : start (incNbrList a.F₀_simp) (a.x + 1) =
       start (incNbrList a.F₀_simp) a.x + nbrs.length := start_succ (incNbrList a.F₀_simp) a.x
   have htot : start (incNbrList a.F₀_simp) n₀ = 2 * a.F₀_simp.m := by
     simpa [n₀, Nat.two_mul] using start_incNbrList_eq hSh_s.1
   have hhi_le : start (incNbrList a.F₀_simp) (a.x + 1) ≤ 2 * a.F₀_simp.m := by
-    rw [← htot]; exact start_mono (incNbrList a.F₀_simp) (by omega)
+    rw [← htot]; exact start_mono (incNbrList a.F₀_simp) (by wr_omega)
   have hal_len : a.alive.length = n₀ := hI.alive_len
   have hex_len : a.exposed.length = n₀ := hI.exposed_len
   have hhy_len : a.hasY.length = n₀ := hI.hasY_len
@@ -1469,13 +1469,13 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
     have hs1_tw : s1.HasTreewidthAtMost (k_miss + 1) :=
       coloredGraph_tw_mono hI.s_tw (by rw [hs1_n, hI.s_n]) hs1_sub
     sep_step; sep_step
-    have hlo_val : (offsets n₀ (incNbrList a.F₀_simp))[a.x]'(by omega) = start (incNbrList a.F₀_simp) a.x := by
+    have hlo_val : (offsets n₀ (incNbrList a.F₀_simp))[a.x]'(by wr_omega) = start (incNbrList a.F₀_simp) a.x := by
       rw [← List.getD_eq_getElem _ 0, hlo_eq]
-    have hhi_val : (offsets n₀ (incNbrList a.F₀_simp))[a.x + 1]'(by omega) =
+    have hhi_val : (offsets n₀ (incNbrList a.F₀_simp))[a.x + 1]'(by wr_omega) =
         start (incNbrList a.F₀_simp) a.x + nbrs.length := by
       rw [← List.getD_eq_getElem _ 0, hhi_eq, hhi_succ]
-    set lo0 := start (incNbrList a.F₀_simp) a.x
-    set hi0 := lo0 + nbrs.length
+    wr_set lo0 := start (incNbrList a.F₀_simp) a.x
+    wr_set hi0 := lo0 + nbrs.length
     have hlo0_eq : lo = lo0 := by rw [hlo, hlo_val]
     have hhi0_eq : hi = hi0 := by rw [hhi, hhi_val]
     subst hlo0_eq; subst hhi0_eq
@@ -1497,11 +1497,11 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
          Assn.list a.aliveA alive', Assn.list a.exposedA exposed', Assn.list a.hasYA hasY',
          Rep a.hp a.cap a.handle rj.1 (a.remOps - o1 - rj.2)]⟩ : SInv))
       with ⟨zv', uv', euv'⟩
-    · set j := idx - lo0
-      have hj_lt : j < nbrs.length := by omega
-      have hidx_eq : idx = lo0 + j := by omega
-      have hj1 : idx + 1 - lo0 = j + 1 := by omega
-      have hget_nb : (targets n₀ (incNbrList a.F₀_simp))[idx]'(by omega) = nbrs.getD j 0 := by
+    · wr_set j := idx - lo0
+      have hj_lt : j < nbrs.length := by wr_omega
+      have hidx_eq : idx = lo0 + j := by wr_omega
+      have hj1 : idx + 1 - lo0 = j + 1 := by wr_omega
+      have hget_nb : (targets n₀ (incNbrList a.F₀_simp))[idx]'(by wr_omega) = nbrs.getD j 0 := by
         rw [← List.getD_eq_getElem _ 0, hidx_eq]
         exact targets_getD (n := n₀) (G := incNbrList a.F₀_simp) hx_lt hj_lt
       have hu_nbr : nbrs.getD j 0 ∈ nbrs := by
@@ -1517,15 +1517,15 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
         rcases ht with rfl | rfl <;>
           (simp only [Prod.mk.injEq] at hwj; subst hwu; rw [← hwj.1]; first | exact hv.2 | exact hv.1)
       have hu_lt : nbrs.getD j 0 < n₀ := hnbr_lt _ hu_nbr
-      obtain ⟨hnj, hcolj, hsubj, hedj, hopsj⟩ := delLoopModel_spec s1 a.x exposed' nbrs j (by omega)
-      obtain ⟨_, _, _, _, hopsj1⟩ := delLoopModel_spec s1 a.x exposed' nbrs (j + 1) (by omega)
+      obtain ⟨hnj, hcolj, hsubj, hedj, hopsj⟩ := delLoopModel_spec s1 a.x exposed' nbrs j (by wr_omega)
+      obtain ⟨_, _, _, _, hopsj1⟩ := delLoopModel_spec s1 a.x exposed' nbrs (j + 1) (by wr_omega)
       have hops_le : (delLoopModel s1 a.x exposed' nbrs (j + 1)).2 ≤
           (delLoopModel s1 a.x exposed' nbrs nbrs.length).2 := by
         rw [hopsj1, hloop_ops]
         have : nbrs.take (j + 1) <+: nbrs := List.take_prefix _ _
         obtain ⟨tl, htl⟩ := this
         conv_rhs => rw [← htl]
-        rw [List.filter_append, List.length_append]; omega
+        rw [List.filter_append, List.length_append]; wr_omega
       sep_step
       have hu_eq : u = nbrs.getD j 0 := by rw [hu, hget_nb]
       have hu_exp_lt : u < exposed'.length := by rw [hu_eq, List.length_set, hex_len]; exact hu_lt
@@ -1570,7 +1570,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
             (hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hu_lt).mpr ⟨hx_exp, heu1, hadj_xu⟩
           have hin_s1 : s(a.x, nbrs.getD j 0) ∈ s1.edges := by
             simp only [s1]; split_ifs
-            · exact Finset.mem_erase.mpr ⟨by intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> omega, hin_s⟩
+            · exact Finset.mem_erase.mpr ⟨by intro heq; rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> wr_omega, hin_s⟩
             · exact hin_s
           refine ⟨hin_s1, fun i hi _ heq => ?_⟩
           have hnd := List.nodup_iff_injective_getElem.mp (incNbrList_nodup_of_isSimple hSh_s a.x)
@@ -1578,19 +1578,19 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
             rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨_, h2⟩
             · exact h
             · exact absurd h2 hux
-          rw [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by omega)] at hvu
-          have : (⟨j, hj_lt⟩ : Fin nbrs.length) = ⟨i, by omega⟩ := hnd hvu
+          rw [List.getD_eq_getElem _ _ hj_lt, List.getD_eq_getElem _ _ (by wr_omega)] at hvu
+          have : (⟨j, hj_lt⟩ : Fin nbrs.length) = ⟨i, by wr_omega⟩ := hnd hvu
           have hji : j = i := congrArg Fin.val this
-          omega
+          wr_omega
         have htw_j : (delLoopModel s1 a.x exposed' nbrs j).1.HasTreewidthAtMost (k_miss + 1) :=
           coloredGraph_tw_mono hs1_tw hnj hsubj
         have hops_inc : (delLoopModel s1 a.x exposed' nbrs (j + 1)).2 =
             (delLoopModel s1 a.x exposed' nbrs j).2 + 1 := by simp only [hstep_r]
         have hj1_ops : (delLoopModel s1 a.x exposed' nbrs (idx + 1 - lo0)).2 =
             (delLoopModel s1 a.x exposed' nbrs (j + 1)).2 := by rw [hj1]
-        have hrem_pos : 0 < a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs j).2 := by omega
+        have hrem_pos : 0 < a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs j).2 := by wr_omega
         have hrem_step : a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs j).2 - 1 =
-            a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs (j + 1)).2 := by omega
+            a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs (j + 1)).2 := by wr_omega
         have hsn_j : (delLoopModel s1 a.x exposed' nbrs j).1.n = n₀ + 1 := by rw [hnj, hs1_n]
         have hcr_step : ((delLoopModel s1 a.x exposed' nbrs nbrs.length).2 -
             (delLoopModel s1 a.x exposed' nbrs j).2) * dynAmortizedCost c₀ (n₀ + 1) =
@@ -1600,7 +1600,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
           rw [hj1_ops, show (delLoopModel s1 a.x exposed' nbrs nbrs.length).2 -
               (delLoopModel s1 a.x exposed' nbrs j).2 =
               ((delLoopModel s1 a.x exposed' nbrs nbrs.length).2 -
-                (delLoopModel s1 a.x exposed' nbrs (j + 1)).2) + 1 by omega, Nat.succ_mul]
+                (delLoopModel s1 a.x exposed' nbrs (j + 1)).2) + 1 by wr_omega, Nat.succ_mul]
         have hcr_stepZ : (((delLoopModel s1 a.x exposed' nbrs nbrs.length).2 -
             (delLoopModel s1 a.x exposed' nbrs j).2 : ℕ) : ℤ) * (dynAmortizedCost c₀ (n₀ + 1) : ℤ) =
             (((delLoopModel s1 a.x exposed' nbrs nbrs.length).2 -
@@ -1616,7 +1616,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
           rw [hj1, hrem_step, hstep_r]
         rw [hrep_eq]
         sep_step
-        rw [hsn_j]; omega
+        rw [hsn_j]; wr_omega
       · -- `eu = 0` -> skip
         have heu_z : exposed'.getD (nbrs.getD j 0) 0 = 0 := by
           rw [← hu_eq, List.getD_eq_getElem _ _ hu_exp_lt]; exact hcond
@@ -1635,11 +1635,11 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
           rw [hj1, hstep_r]
         rw [hrep_eq]
         sep_step
-        rw [hj1_ops]; omega
+        rw [hj1_ops]; wr_omega
     · -- Loop exit (`idx = hi0`, so `j = nbrs.length`)
-      have hsub_len : hi0 - lo0 = nbrs.length := by omega
+      have hsub_len : hi0 - lo0 = nbrs.length := by wr_omega
       have hrem_fin : a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs nbrs.length).2 =
-          a.remOps - out.2 := by omega
+          a.remOps - out.2 := by wr_omega
       have hrep_fin : Rep a.hp a.cap a.handle (delLoopModel s1 a.x exposed' nbrs (hi0 - lo0)).1
           (a.remOps - o1 - (delLoopModel s1 a.x exposed' nbrs (hi0 - lo0)).2) =
           Rep a.hp a.cap a.handle out.1 (a.remOps - out.2) := by
@@ -1658,7 +1658,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
     have hhy_ne' : a.hasY[a.x]?.getD 0 ≠ 0 := by rwa [← List.getD_eq_getElem?_getD]
     have hs1_eq : s1 = a.s.delEdge a.x n₀ := by simp [s1, List.getD_eq_getElem?_getD, hhy_ne']
     have ho1_eq : o1 = 1 := by simp [o1, List.getD_eq_getElem?_getD, hhy_ne']
-    have hrem_pos : 0 < a.remOps := by omega
+    have hrem_pos : 0 < a.remOps := by wr_omega
     have hcr_split : out.2 * dynAmortizedCost c₀ (n₀ + 1) =
         (delLoopModel s1 a.x exposed' nbrs nbrs.length).2 * dynAmortizedCost c₀ (n₀ + 1) +
         dynAmortizedCost c₀ (n₀ + 1) := by
@@ -1673,7 +1673,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
     have hrep1 : Rep a.hp a.cap a.handle (a.s.delEdge a.x n₀) (a.remOps - 1) =
         Rep a.hp a.cap a.handle s1 (a.remOps - o1) := by rw [hs1_eq, ho1_eq]
     rw [hrep1]
-    exact se_mono_credits (by rw [hsn_n0]; push_cast; omega) (hcont hy z)
+    exact se_mono_credits (by rw [hsn_n0]; push_cast; wr_omega) (hcont hy z)
   · -- `hy = 0` -> `hasY' = hasY`, `s1 = s`, `o1 = 0`
     have hhy_z : a.hasY.getD a.x 0 = 0 := by rw [← hhy_eq]; exact hcond
     have hhy_z' : a.hasY[a.x]?.getD 0 = 0 := by rwa [← List.getD_eq_getElem?_getD]
@@ -1690,7 +1690,7 @@ theorem sweepDelete_meets {w k_miss c₀ : ℕ}
     have hrep1 : Rep a.hp a.cap a.handle a.s a.remOps =
         Rep a.hp a.cap a.handle s1 (a.remOps - o1) := by rw [hs1_eq, ho1_eq, Nat.sub_zero]
     rw [hrep1, hhasY_eq]
-    exact se_mono_credits (by rw [hout_ops_split, ho1_eq, Nat.zero_add]; push_cast; omega)
+    exact se_mono_credits (by rw [hout_ops_split, ho1_eq, Nat.zero_add]; push_cast; wr_omega)
       (hcont hy 0)
 
 /-! ## Functional model and verified spec for `sweepExpose` -/
@@ -1771,28 +1771,28 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
     simp [expLoopModel, hs_n, hhy_len]
   | j + 1, hj => by
     obtain ⟨hn, hcol, hlen, hhy, hed, hops⟩ :=
-      expLoopModel_spec s v t n₀ exposed hasY lastPos nbrs hs_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd j (by omega)
-    have hj_lt : j < nbrs.length := by omega
-    set r := expLoopModel s v t n₀ exposed hasY lastPos nbrs j
-    set u := nbrs.getD j 0
+      expLoopModel_spec s v t n₀ exposed hasY lastPos nbrs hs_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd j (by wr_omega)
+    have hj_lt : j < nbrs.length := by wr_omega
+    wr_set r := expLoopModel s v t n₀ exposed hasY lastPos nbrs j
+    wr_set u := nbrs.getD j 0
     have hu_mem : u ∈ nbrs := by rw [show u = nbrs[j]'hj_lt from List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hu_lt : u < n₀ := hnbr_lt u hu_mem
     have huv : u ≠ v := fun h => hnbr_ne (h ▸ hu_mem)
     have hu_fresh : ∀ i < j, nbrs.getD i 0 ≠ u := fun i hi heq => by
-      have hi_lt : i < nbrs.length := by omega
+      have hi_lt : i < nbrs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ hi_lt] at heq
       have hu_eq : u = nbrs[j]'hj_lt := List.getD_eq_getElem _ _ hj_lt
       rw [hu_eq] at heq
       have hinj := List.nodup_iff_injective_getElem.mp hnbr_nd
       have : (⟨i, hi_lt⟩ : Fin nbrs.length) = ⟨j, hj_lt⟩ := hinj heq
       have hji : i = j := congrArg Fin.val this
-      omega
+      wr_omega
     have hru_hy : r.2.1.getD u 0 = hasY.getD u 0 := by
       rw [hhy u hu_lt, ite_eq_right]
       rintro ⟨i, hi, hiu, _⟩
       exact hu_fresh i hi hiu
-    have hu_sn : u < r.1.n := by omega
-    have hv_sn : v < r.1.n := by omega
+    have hu_sn : u < r.1.n := by wr_omega
+    have hv_sn : v < r.1.n := by wr_omega
     have hadd_eq : r.1.addEdgeOrSame u v = r.1.addEdge hu_sn hv_sn huv :=
       Dyn.ColoredGraph.addEdgeOrSame_eq r.1 hu_sn hv_sn huv
     have htake_eq : nbrs.take (j + 1) = nbrs.take j ++ [u] := by
@@ -1829,7 +1829,7 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
         · intro ed
           simp only [ColoredGraph.delEdge, ColoredGraph.addEdge, Finset.mem_erase, Finset.mem_insert, hed ed]
           have hne_uv_un0 : s(u, v) ≠ s(u, n₀) := by
-            intro h; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+            intro h; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
           constructor
           · rintro ⟨hne_un0, rfl | (⟨hes, hall⟩ | ⟨i, hi, hiu, rfl⟩)⟩
             · exact Or.inr ⟨j, Nat.lt_succ_self j, heu, rfl⟩
@@ -1843,9 +1843,9 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
                 Or.inr (Or.inl ⟨hes, fun i hi => hall i (Nat.lt_succ_of_lt hi)⟩)⟩
             · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
               · have hni_lt : nbrs.getD i 0 < n₀ := by
-                  rw [List.getD_eq_getElem _ _ (by omega)]; exact hnbr_lt _ (List.getElem_mem _)
+                  rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hnbr_lt _ (List.getElem_mem _)
                 have hne_iv : s(nbrs.getD i 0, v) ≠ s(u, n₀) := by
-                  intro h; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+                  intro h; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
                 exact ⟨hne_iv, Or.inr (Or.inr ⟨i, hlt, hiu, rfl⟩)⟩
               · exact ⟨hne_uv_un0, Or.inl rfl⟩
         · rw [htake_eq, List.filter_append, List.filter_append, List.length_append, List.length_append, hops]
@@ -1853,7 +1853,7 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
             rw [List.filter_cons, List.filter_nil, decide_eq_true heu]; rfl
           have h2 : ([u].filter fun x => decide (exposed.getD x 0 ≠ 0 ∧ hasY.getD x 0 ≠ 0 ∧ lastPos.getD x 0 = t)).length = 1 := by
             rw [List.filter_cons, List.filter_nil, decide_eq_true ⟨heu, hdel.1, hdel.2⟩]; rfl
-          dsimp only; omega
+          dsimp only; wr_omega
       · rw [ite_eq_right hdel]
         refine ⟨by simpa [ColoredGraph.addEdge] using hn,
           by simpa [ColoredGraph.addEdge] using hcol, hlen, ?_, ?_, ?_⟩
@@ -1885,7 +1885,7 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
             rw [List.filter_cons, List.filter_nil, decide_eq_true heu]; rfl
           have h2 : ([u].filter fun x => decide (exposed.getD x 0 ≠ 0 ∧ hasY.getD x 0 ≠ 0 ∧ lastPos.getD x 0 = t)).length = 0 := by
             rw [List.filter_cons, List.filter_nil, decide_eq_false (fun h => hdel h.2)]; rfl
-          dsimp only; omega
+          dsimp only; wr_omega
     · rw [ite_eq_right heu]
       refine ⟨hn, hcol, hlen, ?_, ?_, ?_⟩
       · intro w hw
@@ -1915,7 +1915,7 @@ theorem expLoopModel_spec (s : ColoredGraph 1) (v t n₀ : ℕ)
           rw [List.filter_cons, List.filter_nil, decide_eq_false heu]; rfl
         have h2 : ([u].filter fun x => decide (exposed.getD x 0 ≠ 0 ∧ hasY.getD x 0 ≠ 0 ∧ lastPos.getD x 0 = t)).length = 0 := by
           rw [List.filter_cons, List.filter_nil, decide_eq_false (fun h => heu h.1)]; rfl
-        omega
+        wr_omega
 
 /-- Total output `(s', exposed', hasY', opCount)` of `sweepExpose` on `(s, exposed, hasY, t, v)`. -/
 noncomputable def expStepOut (s : ColoredGraph 1) (v t n₀ : ℕ)
@@ -1944,19 +1944,19 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
     sweepOpPot F₀_simp pos (t + 1) alive out.1 + out.2.2.2 + 1 ≤ sweepOpPot F₀_simp pos t alive s ∧
     sweepDegPot F₀_simp pos (t + 1) alive + nbrs.length = sweepDegPot F₀_simp pos t alive := by
   intro n₀ nbrs out
-  have ht_n0 : t < n₀ := by omega
+  have ht_n0 : t < n₀ := by wr_omega
   have hv_lt : v < n₀ := by rw [hv_eq]; exact hO.ord_lt t ht_n0
   have hpos_v : pos.getD v 0 = t := by rw [hv_eq]; exact hO.pos_ord t ht_n0
-  have hv_U : v ∈ suffixFinset pos n₀ t := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv_lt, by omega⟩
+  have hv_U : v ∈ suffixFinset pos n₀ t := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hv_lt, by wr_omega⟩
   have hv_V : v ∈ aliveFinset alive n₀ := hI.suffix_sub hv_U
   have hv_exp0 : exposed.getD v 0 = 0 := by
     rcases hI.exposed_bin v hv_lt with h0 | h1
     · exact h0
-    · have := (hI.exposed_iff v hv_lt).mp h1; omega
+    · have := (hI.exposed_iff v hv_lt).mp h1; wr_omega
   have hv_hasY0 : hasY.getD v 0 = 0 := by
     rcases hI.hasY_bin v hv_lt with h0 | h1
     · exact h0
-    · have := (hI.hasY_iff v hv_lt).mp h1; omega
+    · have := (hI.hasY_iff v hv_lt).mp h1; wr_omega
   have hnbr_lt : ∀ u ∈ nbrs, u < n₀ := fun u hu => by
     have hadj := (mem_incNbrList_iff_adj_simple hSh_s).mp hu
     obtain ⟨_, e, he, hJ⟩ := hadj
@@ -1964,16 +1964,16 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
     rcases hJ with ⟨_, rfl⟩ | ⟨rfl, _⟩ <;> [exact hlt.2; exact hlt.1]
   have hnbr_ne : v ∉ nbrs := not_mem_incNbrList_self_of_isSimple hSh_s v
   have hnbr_nd : nbrs.Nodup := incNbrList_nodup_of_isSimple hSh_s v
-  set r := expLoopModel s v t n₀ exposed hasY lastPos nbrs nbrs.length
+  wr_set r := expLoopModel s v t n₀ exposed hasY lastPos nbrs nbrs.length
   obtain ⟨hr_n, hr_col, hr_len, hr_hy, hr_ed, hr_ops⟩ :=
     expLoopModel_spec s v t n₀ exposed hasY lastPos nbrs hI.s_n hI.hasY_len hv_lt hnbr_lt hnbr_ne hnbr_nd nbrs.length le_rfl
   rw [List.take_length] at hr_ops
   have hr_def : expLoopModel s v t n₀ exposed hasY lastPos nbrs nbrs.length = r := rfl
   rw [hr_def] at hr_n hr_col hr_len hr_hy hr_ed hr_ops
   have hr_n' : r.1.n = n₀ + 1 := hr_n
-  have hv_rn : v < r.1.n := by omega
-  have hn0_rn : n₀ < r.1.n := by omega
-  have hvn0_ne : v ≠ n₀ := by omega
+  have hv_rn : v < r.1.n := by wr_omega
+  have hn0_rn : n₀ < r.1.n := by wr_omega
+  have hvn0_ne : v ≠ n₀ := by wr_omega
   have hadd_v_eq : r.1.addEdgeOrSame v n₀ = r.1.addEdge hv_rn hn0_rn hvn0_ne :=
     Dyn.ColoredGraph.addEdgeOrSame_eq r.1 hv_rn hn0_rn hvn0_ne
   have hout_n : out.1.n = n₀ + 1 := by
@@ -1987,12 +1987,12 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
     intro w hw hhyw hlpw
     have hhy1 : hasY.getD w 0 = 1 := (hI.hasY_bin w hw).resolve_left hhyw
     obtain ⟨_, hpw, _⟩ := (hI.hasY_iff w hw).mp hhy1
-    obtain ⟨u, hu_lt, hpu, hadj⟩ := (hO.lastPos_iff t ht_n0 w hw hpw).mpr (by omega)
+    obtain ⟨u, hu_lt, hpu, hadj⟩ := (hO.lastPos_iff t ht_n0 w hw hpw).mpr (by wr_omega)
     have hpu_eq : pos.getD u 0 = t := by
       by_contra hne
-      have hge : t + 1 ≤ pos.getD u 0 := by omega
-      have hge_lp := (hO.lastPos_iff (t + 1) (by omega) w hw (by omega)).mp ⟨u, hu_lt, hge, hadj⟩
-      omega
+      have hge : t + 1 ≤ pos.getD u 0 := by wr_omega
+      have hge_lp := (hO.lastPos_iff (t + 1) (by wr_omega) w hw (by wr_omega)).mp ⟨u, hu_lt, hge, hadj⟩
+      wr_omega
     have huv : u = v := by
       have := hO.ord_pos u hu_lt
       rw [hpu_eq, ← hv_eq] at this; exact this.symm
@@ -2014,9 +2014,9 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
       by_cases htlp : t < lastPos.getD v 0
       · rw [ite_eq_left htlp, List.getD_eq_getElem _ _ (by rw [List.length_set, hr_len]; exact hv_lt),
             List.getElem_set_self]
-        exact ⟨fun _ => ⟨hv_V, by omega, by omega⟩, fun _ => rfl⟩
+        exact ⟨fun _ => ⟨hv_V, by wr_omega, by wr_omega⟩, fun _ => rfl⟩
       · rw [ite_eq_right htlp, hrv0]
-        exact ⟨fun h => absurd h (by decide), fun ⟨_, _, h⟩ => absurd (by omega) htlp⟩
+        exact ⟨fun h => absurd h (by decide), fun ⟨_, _, h⟩ => absurd (by wr_omega) htlp⟩
     · have hget_r : (if t < lastPos.getD v 0 then r.2.1.set v 1 else r.2.1).getD w 0 = r.2.1.getD w 0 := by
         split_ifs
         · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hr_len]; exact hw),
@@ -2027,20 +2027,20 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         have := hO.ord_pos w hw; rw [h, ← hv_eq] at this; exact this.symm)
       split_ifs with hclr
       · obtain ⟨_, _, _, _, _, hlpw⟩ := hclr
-        exact ⟨fun h => absurd h (by decide), fun ⟨_, _, h⟩ => by omega⟩
+        exact ⟨fun h => absurd h (by decide), fun ⟨_, _, h⟩ => by wr_omega⟩
       · rw [hI.hasY_iff w hw]
         constructor
         · rintro ⟨hwV, hpw, hlpw⟩
-          refine ⟨hwV, by omega, ?_⟩
+          refine ⟨hwV, by wr_omega, ?_⟩
           by_contra hlt
-          have hlp_eq : lastPos.getD w 0 = t := by omega
+          have hlp_eq : lastPos.getD w 0 = t := by wr_omega
           have hhy1 : hasY.getD w 0 = 1 := (hI.hasY_iff w hw).mpr ⟨hwV, hpw, hlpw⟩
           have hexp1 : exposed.getD w 0 = 1 := (hI.exposed_iff w hw).mpr ⟨hwV, hpw⟩
-          have hwn : w ∈ nbrs := hlast_in_nbrs w hw (by omega) hlp_eq
+          have hwn : w ∈ nbrs := hlast_in_nbrs w hw (by wr_omega) hlp_eq
           obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hwn
-          exact hclr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi, hget], by omega, by omega, hlp_eq⟩
+          exact hclr ⟨i, hi, by rw [List.getD_eq_getElem _ _ hi, hget], by wr_omega, by wr_omega, hlp_eq⟩
         · rintro ⟨hwV, hpw, hlpw⟩
-          exact ⟨hwV, by omega, by omega⟩
+          exact ⟨hwV, by wr_omega, by wr_omega⟩
   have hhy'_bin : ∀ w < n₀, out.2.2.1.getD w 0 = 0 ∨ out.2.2.1.getD w 0 = 1 := by
     intro w hw
     change (if t < lastPos.getD v 0 then r.2.1.set v 1 else r.2.1).getD w 0 = 0 ∨
@@ -2092,20 +2092,20 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
     obtain ⟨w, rfl⟩ := Sym2.mem_iff_exists.mp hv_in
     have hval := s.edges_valid s(v, w) hed
     have hvw : v ≠ w := by simpa [Sym2.mk_isDiag_iff] using hval.1
-    have hw_lt : w < n₀ + 1 := by have := hval.2 w (Sym2.mem_mk_right v w); have := hI.s_n; omega
+    have hw_lt : w < n₀ + 1 := by have := hval.2 w (Sym2.mem_mk_right v w); have := hI.s_n; wr_omega
     by_cases hwn : w = n₀
     · subst hwn
       have := (hI.mem_edges_iff_hub hS hSh_n hSh_adj hO hv_lt).mp hed
-      omega
-    · have := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hv_lt (by omega)).mp hed
-      omega
+      wr_omega
+    · have := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hv_lt (by wr_omega)).mp hed
+      wr_omega
   -- Now prove the 3 conclusions!
   refine ⟨?_, ?_, ?_⟩
   · -- 1. `SweepInv` at `t + 1`
     have hU_succ : suffixFinset pos n₀ (t + 1) = (suffixFinset pos n₀ t).erase v := by
       rw [hv_eq]; exact suffixFinset_succ hO ht_n0
     refine ⟨hI.alive_len, by simp [out, expStepOut, hI.exposed_len], hhy'_len,
-      hI.alive_bin, ?_, hhy'_bin, by omega, ?_, ?_, hhy'_iff, hI.clearing, hout_n, hout_col, ?_, ?_⟩
+      hI.alive_bin, ?_, hhy'_bin, by wr_omega, ?_, ?_, hhy'_iff, hI.clearing, hout_n, hout_col, ?_, ?_⟩
     · -- `exposed'_bin`
       intro w hw
       change (exposed.set v 1).getD w 0 = 0 ∨ (exposed.set v 1).getD w 0 = 1
@@ -2123,13 +2123,13 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
       by_cases hwv : w = v
       · subst w
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hI.exposed_len]; exact hv_lt), List.getElem_set_self]
-        exact ⟨fun _ => ⟨hv_V, by omega⟩, fun _ => rfl⟩
+        exact ⟨fun _ => ⟨hv_V, by wr_omega⟩, fun _ => rfl⟩
       · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hI.exposed_len]; exact hw),
             List.getElem_set_ne (Ne.symm hwv), ← List.getD_eq_getElem _ 0 (by rw [hI.exposed_len]; exact hw),
             hI.exposed_iff w hw]
         have hpw_ne : pos.getD w 0 ≠ t := fun h => hwv (by
           have := hO.ord_pos w hw; rw [h, ← hv_eq] at this; exact this.symm)
-        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by omega⟩
+        constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by wr_omega⟩
     · -- `s_adj` at `t + 1`
       ext x y
       change (x ≠ y ∧ s(x, y) ∈ out.1.edges) ↔ _
@@ -2145,36 +2145,36 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
           · rintro (⟨hes, _⟩ | ⟨u, hu, _, heq⟩ | ⟨htlp, _⟩)
             · exact absurd (Sym2.mem_mk_left v n₀) (hs_no_v _ hes)
             · have := hnbr_lt u hu
-              rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> omega
-            · exact (hhy'_iff v hv_lt).mpr ⟨hv_V, by omega, by omega⟩
+              rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> wr_omega
+            · exact (hhy'_iff v hv_lt).mpr ⟨hv_V, by wr_omega, by wr_omega⟩
           · intro h1
             have ⟨_, _, hlp⟩ := (hhy'_iff v hv_lt).mp h1
-            exact Or.inr (Or.inr ⟨by omega, rfl⟩)
+            exact Or.inr (Or.inr ⟨by wr_omega, rfl⟩)
         · have hne_vn0 : s(a, n₀) ≠ s(v, n₀) := by
-            intro h; rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+            intro h; rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
           have hne_uv : ∀ u ∈ nbrs, s(a, n₀) ≠ s(u, v) := fun u hu h => by
-            have := hnbr_lt u hu; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+            have := hnbr_lt u hu; rcases Sym2.eq_iff.mp h with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
           rw [hI.mem_edges_iff_hub hS hSh_n hSh_adj hO ha, hhy'_iff a ha, hI.hasY_iff a ha]
           have hpa_ne : pos.getD a 0 ≠ t := fun h => hav (by
             have := hO.ord_pos a ha; rw [h, ← hv_eq] at this; exact this.symm)
           constructor
           · rintro (⟨⟨haV, hpa, hlpa⟩, hall⟩ | ⟨u, hu, _, heq⟩ | ⟨_, heq⟩)
-            · refine ⟨haV, by omega, ?_⟩
+            · refine ⟨haV, by wr_omega, ?_⟩
               by_contra hlt
-              have hlp_eq : lastPos.getD a 0 = t := by omega
+              have hlp_eq : lastPos.getD a 0 = t := by wr_omega
               have hhy1 : hasY.getD a 0 = 1 := (hI.hasY_iff a ha).mpr ⟨haV, hpa, hlpa⟩
               have hexp1 : exposed.getD a 0 = 1 := (hI.exposed_iff a ha).mpr ⟨haV, hpa⟩
-              exact hall a (hlast_in_nbrs a ha (by omega) hlp_eq) (by omega) (by omega) hlp_eq rfl
+              exact hall a (hlast_in_nbrs a ha (by wr_omega) hlp_eq) (by wr_omega) (by wr_omega) hlp_eq rfl
             · exact absurd heq (hne_uv u hu)
             · exact absurd heq hne_vn0
           · rintro ⟨haV, hpa, hlpa⟩
-            refine Or.inl ⟨⟨haV, by omega, by omega⟩, fun u hu _ _ hlpu heq => ?_⟩
+            refine Or.inl ⟨⟨haV, by wr_omega, by wr_omega⟩, fun u hu _ _ hlpu heq => ?_⟩
             have hau : a = u := by
               have := hnbr_lt u hu
               rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩
               · exact h1
-              · omega
-            subst hau; omega
+              · wr_omega
+            subst hau; wr_omega
       have hhub_rhs : ∀ a < n₀, out.2.2.1.getD a 0 = 1 ↔
           (a < (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n ∧
            a ∉ suffixFinset pos F₀_simp.n (t + 1) ∧
@@ -2183,25 +2183,25 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         rw [hhy'_iff a ha]
         constructor
         · rintro ⟨haV, hpa, hlpa⟩
-          obtain ⟨w, hw_lt, hpw, hadj⟩ := (hO.lastPos_iff (t + 1) (by omega) a ha hpa).mpr hlpa
+          obtain ⟨w, hw_lt, hpw, hadj⟩ := (hO.lastPos_iff (t + 1) (by wr_omega) a ha hpa).mpr hlpa
           have hwU : w ∈ suffixFinset pos F₀_simp.n (t + 1) :=
             Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hw_lt, hpw⟩
           have hwV : w ∈ aliveFinset alive F₀_simp.n := by
-            have := hI.suffix_sub (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hw_lt, by omega⟩); exact this
-          refine ⟨by omega, fun h => by have := (Finset.mem_filter.mp h).2; omega, w, hwU,
+            have := hI.suffix_sub (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hw_lt, by wr_omega⟩); exact this
+          refine ⟨by wr_omega, fun h => by have := (Finset.mem_filter.mp h).2; wr_omega, w, hwU,
             residualGraph_adj_iff.mpr ⟨haV, hwV, hSh_adj ▸ hadj⟩⟩
         · rintro ⟨_, haU, w, hwU, hradj⟩
           rw [residualGraph_adj_iff] at hradj
           have hpa : pos.getD a 0 < t + 1 := by
-            by_contra hge; exact haU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ha, by omega⟩)
+            by_contra hge; exact haU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ha, by wr_omega⟩)
           have hw_lt : w < n₀ := Finset.mem_range.mp (Finset.mem_filter.mp hwU).1
           have hpw : t + 1 ≤ pos.getD w 0 := (Finset.mem_filter.mp hwU).2
-          exact ⟨hradj.1, hpa, (hO.lastPos_iff (t + 1) (by omega) a ha hpa).mp ⟨w, hw_lt, hpw, hSh_adj ▸ hradj.2.2⟩⟩
+          exact ⟨hradj.1, hpa, (hO.lastPos_iff (t + 1) (by wr_omega) a ha hpa).mp ⟨w, hw_lt, hpw, hSh_adj ▸ hradj.2.2⟩⟩
       by_cases hx_lt : x < n₀
       · by_cases hy_lt : y < n₀
         · -- Both `x, y < n₀`
-          simp only [show ¬(y = (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n) by omega,
-            show ¬(x = (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n) by omega,
+          simp only [show ¬(y = (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n) by wr_omega,
+            show ¬(x = (residualGraph (rimAugGraph J Ω) (aliveFinset alive F₀_simp.n)).n) by wr_omega,
             false_and, and_false, or_false, residualGraph_adj_iff]
           by_cases hxv : x = v
           · subst x
@@ -2219,17 +2219,17 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
                   have heu1 : exposed.getD u 0 = 1 := (hI.exposed_bin u hy_lt).resolve_left heu
                   obtain ⟨huV, hpu⟩ := (hI.exposed_iff u hy_lt).mp heu1
                   have hadj := (mem_incNbrList_iff_adj_simple hSh_s).mp hu
-                  exact ⟨by omega, by omega, fun h => by have := (Finset.mem_filter.mp h).2; omega,
-                    fun h => by have := (Finset.mem_filter.mp h).2; omega, hv_V, huV, hSh_adj ▸ hadj⟩
-                · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+                  exact ⟨by wr_omega, by wr_omega, fun h => by have := (Finset.mem_filter.mp h).2; wr_omega,
+                    fun h => by have := (Finset.mem_filter.mp h).2; wr_omega, hv_V, huV, hSh_adj ▸ hadj⟩
+                · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
               · rintro ⟨_, _, _, hyU, _, hyV, hadj⟩
                 have hpy : pos.getD y 0 < t + 1 := by
-                  by_contra hge; exact hyU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hy_lt, by omega⟩)
+                  by_contra hge; exact hyU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hy_lt, by wr_omega⟩)
                 have hpy_ne : pos.getD y 0 ≠ t := fun h => hyv (by
                   have := hO.ord_pos y hy_lt; rw [h, ← hv_eq] at this; exact this.symm)
-                have hy_exp : exposed.getD y 0 = 1 := (hI.exposed_iff y hy_lt).mpr ⟨hyV, by omega⟩
+                have hy_exp : exposed.getD y 0 = 1 := (hI.exposed_iff y hy_lt).mpr ⟨hyV, by wr_omega⟩
                 have hy_nbr : y ∈ nbrs := (mem_incNbrList_iff_adj_simple hSh_s).mpr (hSh_adj.symm ▸ hadj)
-                exact ⟨Ne.symm hyv, Or.inr (Or.inl ⟨y, hy_nbr, by omega, Sym2.eq_swap⟩)⟩
+                exact ⟨Ne.symm hyv, Or.inr (Or.inl ⟨y, hy_nbr, by wr_omega, Sym2.eq_swap⟩)⟩
           · by_cases hyv : y = v
             · subst y
               rw [hout_ed_iff s(x, v)]
@@ -2244,17 +2244,17 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
                   have heu1 : exposed.getD u 0 = 1 := (hI.exposed_bin u hx_lt).resolve_left heu
                   obtain ⟨huV, hpu⟩ := (hI.exposed_iff u hx_lt).mp heu1
                   have hadj := (mem_incNbrList_iff_adj_simple hSh_s).mp hu
-                  exact ⟨by omega, by omega, fun h => by have := (Finset.mem_filter.mp h).2; omega,
-                    fun h => by have := (Finset.mem_filter.mp h).2; omega, huV, hv_V, hSh_adj ▸ hadj.symm⟩
-                · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+                  exact ⟨by wr_omega, by wr_omega, fun h => by have := (Finset.mem_filter.mp h).2; wr_omega,
+                    fun h => by have := (Finset.mem_filter.mp h).2; wr_omega, huV, hv_V, hSh_adj ▸ hadj.symm⟩
+                · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
               · rintro ⟨_, _, hxU, _, hxV, _, hadj⟩
                 have hpx : pos.getD x 0 < t + 1 := by
-                  by_contra hge; exact hxU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx_lt, by omega⟩)
+                  by_contra hge; exact hxU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx_lt, by wr_omega⟩)
                 have hpx_ne : pos.getD x 0 ≠ t := fun h => hxv (by
                   have := hO.ord_pos x hx_lt; rw [h, ← hv_eq] at this; exact this.symm)
-                have hx_exp : exposed.getD x 0 = 1 := (hI.exposed_iff x hx_lt).mpr ⟨hxV, by omega⟩
+                have hx_exp : exposed.getD x 0 = 1 := (hI.exposed_iff x hx_lt).mpr ⟨hxV, by wr_omega⟩
                 have hx_nbr : x ∈ nbrs := (mem_incNbrList_iff_adj_simple hSh_s).mpr (hSh_adj.symm ▸ hadj.symm)
-                exact ⟨hxv, Or.inr (Or.inl ⟨x, hx_nbr, by omega, rfl⟩)⟩
+                exact ⟨hxv, Or.inr (Or.inl ⟨x, hx_nbr, by wr_omega, rfl⟩)⟩
             · -- Neither `x` nor `y` is `v` (nor `n₀`)
               have hxy_iff : s(x, y) ∈ out.1.edges ↔ s(x, y) ∈ s.edges := by
                 rw [hout_ed_iff s(x, y)]
@@ -2264,10 +2264,10 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
                   · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩
                     · exact absurd h2 hyv
                     · exact absurd h1 hxv
-                  · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+                  · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
                 · intro h
                   refine Or.inl ⟨h, fun u _ _ _ _ heq => ?_⟩
-                  rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+                  rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
               rw [hxy_iff]
               have hpx_ne : pos.getD x 0 ≠ t := fun h => hxv (by
                 have := hO.ord_pos x hx_lt; rw [h, ← hv_eq] at this; exact this.symm)
@@ -2278,16 +2278,16 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
                 obtain ⟨hx_e, hy_e, hadj⟩ := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hy_lt).mp hed
                 obtain ⟨hxV, hpx⟩ := (hI.exposed_iff x hx_lt).mp hx_e
                 obtain ⟨hyV, hpy⟩ := (hI.exposed_iff y hy_lt).mp hy_e
-                exact ⟨by omega, by omega, fun h => by have := (Finset.mem_filter.mp h).2; omega,
-                  fun h => by have := (Finset.mem_filter.mp h).2; omega, hxV, hyV, hSh_adj ▸ hadj⟩
+                exact ⟨by wr_omega, by wr_omega, fun h => by have := (Finset.mem_filter.mp h).2; wr_omega,
+                  fun h => by have := (Finset.mem_filter.mp h).2; wr_omega, hxV, hyV, hSh_adj ▸ hadj⟩
               · rintro ⟨_, _, hxU, hyU, hxV, hyV, hadj⟩
                 have hpx : pos.getD x 0 < t := by
                   by_contra hge
-                  have : t + 1 ≤ pos.getD x 0 := by omega
+                  have : t + 1 ≤ pos.getD x 0 := by wr_omega
                   exact hxU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx_lt, this⟩)
                 have hpy : pos.getD y 0 < t := by
                   by_contra hge
-                  have : t + 1 ≤ pos.getD y 0 := by omega
+                  have : t + 1 ≤ pos.getD y 0 := by wr_omega
                   exact hyU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hy_lt, this⟩)
                 have hne : x ≠ y := hadj.ne
                 exact ⟨hne, (hI.mem_edges_iff_inner hS hSh_n hSh_adj hx_lt hy_lt).mpr
@@ -2303,13 +2303,13 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
               have ⟨ha1, ha2, w, hw, hadj⟩ := h2.mp (h1.mp hed)
               exact Or.inr (Or.inl ⟨ha1, ha2, hres_n.symm, w, hw, hadj⟩)
             · rintro (⟨_, h, _⟩ | ⟨ha1, ha2, _, w, hw, hadj⟩ | ⟨_, _, h, _⟩)
-              · omega
-              · exact ⟨by omega, h1.mpr (h2.mpr ⟨ha1, ha2, w, hw, hadj⟩)⟩
-              · omega
+              · wr_omega
+              · exact ⟨by wr_omega, h1.mpr (h2.mpr ⟨ha1, ha2, w, hw, hadj⟩)⟩
+              · wr_omega
           · constructor
             · rintro ⟨_, hed⟩; have := out.1.edges_valid s(x, y) hed
-              have := this.2 y (Sym2.mem_mk_right x y); omega
-            · rintro (⟨_, h, _⟩ | ⟨_, _, h, _⟩ | ⟨h, _⟩) <;> omega
+              have := this.2 y (Sym2.mem_mk_right x y); wr_omega
+            · rintro (⟨_, h, _⟩ | ⟨_, _, h, _⟩ | ⟨h, _⟩) <;> wr_omega
       · -- `x ≥ n₀`
         by_cases hxn : x = n₀
         · subst x
@@ -2322,19 +2322,19 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
               have ⟨ha1, ha2, w, hw, hadj⟩ := h2.mp (h1.mp hed)
               exact Or.inr (Or.inr ⟨ha1, ha2, hres_n.symm, w, hw, hadj⟩)
             · rintro (⟨h, _⟩ | ⟨_, _, h, _⟩ | ⟨ha1, ha2, _, w, hw, hadj⟩)
-              · omega
-              · omega
-              · exact ⟨by omega, by rw [Sym2.eq_swap]; exact h1.mpr (h2.mpr ⟨ha1, ha2, w, hw, hadj⟩)⟩
+              · wr_omega
+              · wr_omega
+              · exact ⟨by wr_omega, by rw [Sym2.eq_swap]; exact h1.mpr (h2.mpr ⟨ha1, ha2, w, hw, hadj⟩)⟩
           · constructor
             · rintro ⟨hne, hed⟩; have := out.1.edges_valid s(n₀, y) hed
-              have := this.2 y (Sym2.mem_mk_right n₀ y); omega
-            · rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) <;> omega
+              have := this.2 y (Sym2.mem_mk_right n₀ y); wr_omega
+            · rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) <;> wr_omega
         · constructor
           · rintro ⟨_, hed⟩; have := out.1.edges_valid s(x, y) hed
-            have := this.2 x (Sym2.mem_mk_left x y); omega
-          · rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, h, _⟩) <;> omega
+            have := this.2 x (Sym2.mem_mk_left x y); wr_omega
+          · rintro (⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, h, _⟩) <;> wr_omega
     · -- `s_tw` at `t + 1`: every new edge is incident to `v`, so `tw(out.1) ≤ tw(s) + 1 ≤ k_miss + 1`!
-      refine coloredGraph_tw_add_star htw_miss (by rw [hout_n, hI.s_n]) (v := v) (by rw [hI.s_n]; omega) ?_
+      refine coloredGraph_tw_add_star htw_miss (by rw [hout_n, hI.s_n]) (v := v) (by rw [hI.s_n]; wr_omega) ?_
       intro ed hed
       rcases (hout_ed_iff ed).mp hed with ⟨hes, _⟩ | ⟨u, _, _, rfl⟩ | ⟨_, rfl⟩
       · exact Or.inr hes
@@ -2358,19 +2358,19 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         | cons e tl ih =>
           simp only [List.filter_cons]
           by_cases h1 : t + 1 ≤ max (pos.getD e.1 0) (pos.getD e.2 0)
-          · have h2 : t ≤ max (pos.getD e.1 0) (pos.getD e.2 0) := by omega
-            have h3 : ¬ (max (pos.getD e.1 0) (pos.getD e.2 0) = t) := by omega
+          · have h2 : t ≤ max (pos.getD e.1 0) (pos.getD e.2 0) := by wr_omega
+            have h3 : ¬ (max (pos.getD e.1 0) (pos.getD e.2 0) = t) := by wr_omega
             rw [decide_eq_true h1, decide_eq_true h2, decide_eq_false h3]
-            simp only [ite_true, ite_false, Bool.false_eq_true, List.length_cons]; omega
+            simp only [ite_true, ite_false, Bool.false_eq_true, List.length_cons]; wr_omega
           · by_cases h3 : max (pos.getD e.1 0) (pos.getD e.2 0) = t
-            · have h2 : t ≤ max (pos.getD e.1 0) (pos.getD e.2 0) := by omega
+            · have h2 : t ≤ max (pos.getD e.1 0) (pos.getD e.2 0) := by wr_omega
               rw [decide_eq_false h1, decide_eq_true h2, decide_eq_true h3]
-              simp only [ite_true, ite_false, Bool.false_eq_true, List.length_cons]; omega
-            · have h2 : ¬ (t ≤ max (pos.getD e.1 0) (pos.getD e.2 0)) := by omega
+              simp only [ite_true, ite_false, Bool.false_eq_true, List.length_cons]; wr_omega
+            · have h2 : ¬ (t ≤ max (pos.getD e.1 0) (pos.getD e.2 0)) := by wr_omega
               rw [decide_eq_false h1, decide_eq_false h2, decide_eq_false h3]
-              simp only [ite_false, Bool.false_eq_true]; omega
+              simp only [ite_false, Bool.false_eq_true]; wr_omega
       rw [hsplit_len F₀_simp.edges]
-      suffices hle : nAdd ≤ (F₀_simp.edges.filter fun e => max (pos.getD e.1 0) (pos.getD e.2 0) = t).length by omega
+      suffices hle : nAdd ≤ (F₀_simp.edges.filter fun e => max (pos.getD e.1 0) (pos.getD e.2 0) = t).length by wr_omega
       let filt := (nbrs.filter fun u => exposed.getD u 0 ≠ 0).toFinset
       let eqEd := ((F₀_simp.edges.filter fun e => max (pos.getD e.1 0) (pos.getD e.2 0) = t).map fun e => s(e.1, e.2)).toFinset
       have hcard_filt : nAdd = filt.card :=
@@ -2388,7 +2388,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         obtain ⟨_, e, he, hJ⟩ := hadj
         simp only [eqEd, List.mem_toFinset, List.mem_map, List.mem_filter, decide_eq_true_eq]
         refine ⟨e, ⟨he, ?_⟩, ?_⟩
-        · rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2, hpos_v] <;> omega
+        · rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2, hpos_v] <;> wr_omega
         · rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · rw [h1, h2, Sym2.eq_swap]
           · rw [h1, h2]
@@ -2416,7 +2416,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         · rintro (⟨hes, hn0⟩ | ⟨u, ⟨hu, heu⟩, rfl⟩)
           · refine ⟨Or.inl ⟨hes, fun u _ _ _ _ heq => hn0 (heq ▸ Sym2.mem_mk_right u n₀)⟩, hn0⟩
           · have := hnbr_lt u hu
-            exact ⟨Or.inr (Or.inl ⟨u, hu, heu, rfl⟩), by simp [Sym2.mem_iff]; omega⟩
+            exact ⟨Or.inr (Or.inl ⟨u, hu, heu, rfl⟩), by simp [Sym2.mem_iff]; wr_omega⟩
       have hdisj : Disjoint (s.edges.filter fun ed => n₀ ∉ ed) (filt.image fun u => s(u, v)) := by
         rw [Finset.disjoint_left]; intro ed h1 h2
         obtain ⟨u, _, rfl⟩ := Finset.mem_image.mp h2
@@ -2455,7 +2455,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         · rintro ⟨(⟨hes, hall⟩ | ⟨u, hu, _, rfl⟩ | ⟨htlp, rfl⟩), hn0⟩
           · refine Or.inl ⟨⟨hes, hn0⟩, ?_⟩
             rintro ⟨u, ⟨hu, h1, h2, h3⟩, heq⟩; exact hall u hu h1 h2 h3 heq.symm
-          · have := hnbr_lt u hu; simp [Sym2.mem_iff] at hn0; omega
+          · have := hnbr_lt u hu; simp [Sym2.mem_iff] at hn0; wr_omega
           · exact Or.inr (by dsimp only [addE]; rw [ite_eq_left htlp]; exact Finset.mem_singleton_self _)
         · rintro (⟨⟨hes, hn0⟩, hnot⟩ | hadd)
           · refine ⟨Or.inl ⟨hes, fun u hu h1 h2 h3 heq => hnot ⟨u, ⟨hu, h1, h2, h3⟩, heq.symm⟩⟩, hn0⟩
@@ -2468,7 +2468,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         have hb' := hnbr_lt b (List.mem_filter.mp (List.mem_toFinset.mp hb)).1
         rcases Sym2.eq_iff.mp h with ⟨h1, _⟩ | ⟨h1, _⟩
         · exact h1
-        · omega
+        · wr_omega
       have hcard_del : delE.card = nDelY := by
         rw [Finset.card_image_of_injOn hinj_del]
         dsimp only [delF, nDelY]
@@ -2476,7 +2476,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
       have hcard_add : addE.card = nAddY := by simp only [addE, nAddY]; split_ifs <;> simp
       have hcard_sdiff := Finset.card_sdiff_add_card_eq_card hdel_sub
       rw [hset, Finset.card_union_of_disjoint hdisj_add, hcard_add]
-      omega
+      wr_omega
     unfold sweepOpPot; dsimp only
     change 2 * (F₀_simp.edges.filter fun e => t + 1 ≤ max (pos.getD e.1 0) (pos.getD e.2 0)).length +
         (out.1.edges.filter fun ed => n₀ ∉ ed).card + (out.1.edges.filter fun ed => n₀ ∈ ed).card +
@@ -2484,8 +2484,8 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
       2 * (F₀_simp.edges.filter fun e => t ≤ max (pos.getD e.1 0) (pos.getD e.2 0)).length +
         (s.edges.filter fun ed => n₀ ∉ ed).card + (s.edges.filter fun ed => n₀ ∈ ed).card +
         3 * (n₀ - 1 - t) + (aliveFinset alive n₀).card
-    have hnAddY_le : nAddY ≤ 1 := by simp only [nAddY]; split_ifs <;> omega
-    omega
+    have hnAddY_le : nAddY ≤ 1 := by simp only [nAddY]; split_ifs <;> wr_omega
+    wr_omega
   · -- 3. `sweepDegPot` exact drop
     unfold sweepDegPot; dsimp only
     change (aliveFinset alive n₀).sum (fun u => (incNbrList F₀_simp u).length) +
@@ -2494,7 +2494,7 @@ theorem expStepOut_preserves {J : Graph} {Ω : List ℕ} {d b k_miss t v : ℕ}
         (suffixFinset pos n₀ t).sum (fun u => (incNbrList F₀_simp u).length)
     rw [show suffixFinset pos n₀ (t + 1) = (suffixFinset pos n₀ t).erase v from by rw [hv_eq]; exact suffixFinset_succ hO ht_n0]
     have hsum := Finset.add_sum_erase (suffixFinset pos n₀ t) (fun u => (incNbrList F₀_simp u).length) hv_U
-    dsimp only [nbrs]; omega
+    dsimp only [nbrs]; wr_omega
 
 /-- Named argument bundle for `sweepExposeSpec`. -/
 structure SweepExpArg where
@@ -2564,10 +2564,10 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
     (hDel : Meets w P pDel (dynDelEdgeSpec (k_miss + 1) 1 c₀ Rep)) :
     Meets w P f (sweepExposeSpec w k_miss c₀ Rep) := by
   sep_enter a with hk_eq hS hSh_s hSh_n hSh_adj hO hI ht_lt hv_eq htw_miss hrem_le hoF hnbF heF hyF hlpF hnF hmF hw1
-  set n₀ := a.F₀_simp.n
-  set nbrs := incNbrList a.F₀_simp a.v
-  set out := expStepOut a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs
-  have ht_n0 : a.t < n₀ := by omega
+  wr_set n₀ := a.F₀_simp.n
+  wr_set nbrs := incNbrList a.F₀_simp a.v
+  wr_set out := expStepOut a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs
+  have ht_n0 : a.t < n₀ := by wr_omega
   have hv_lt : a.v < n₀ := by rw [hv_eq]; exact hO.ord_lt a.t ht_n0
   have hpos_v : a.pos.getD a.v 0 = a.t := by rw [hv_eq]; exact hO.pos_ord a.t ht_n0
   have hnbr_lt : ∀ u ∈ nbrs, u < n₀ := fun u hu => by
@@ -2577,49 +2577,49 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
   have hnbr_ne : a.v ∉ nbrs := not_mem_incNbrList_self_of_isSimple hSh_s a.v
   have hnbr_nd : nbrs.Nodup := incNbrList_nodup_of_isSimple hSh_s a.v
   have hlo_eq : (offsets n₀ (incNbrList a.F₀_simp)).getD a.v 0 = start (incNbrList a.F₀_simp) a.v :=
-    offsets_getD (incNbrList a.F₀_simp) (by omega)
+    offsets_getD (incNbrList a.F₀_simp) (by wr_omega)
   have hhi_eq : (offsets n₀ (incNbrList a.F₀_simp)).getD (a.v + 1) 0 =
       start (incNbrList a.F₀_simp) (a.v + 1) :=
-    offsets_getD (incNbrList a.F₀_simp) (by omega)
+    offsets_getD (incNbrList a.F₀_simp) (by wr_omega)
   have hhi_succ : start (incNbrList a.F₀_simp) (a.v + 1) =
       start (incNbrList a.F₀_simp) a.v + nbrs.length := start_succ (incNbrList a.F₀_simp) a.v
   have htot : start (incNbrList a.F₀_simp) n₀ = 2 * a.F₀_simp.m := by
     simpa [n₀, Nat.two_mul] using start_incNbrList_eq hSh_s.1
   have hhi_le : start (incNbrList a.F₀_simp) (a.v + 1) ≤ 2 * a.F₀_simp.m := by
-    rw [← htot]; exact start_mono (incNbrList a.F₀_simp) (by omega)
+    rw [← htot]; exact start_mono (incNbrList a.F₀_simp) (by wr_omega)
   have hex_len : a.exposed.length = n₀ := hI.exposed_len
   have hhy_len : a.hasY.length = n₀ := hI.hasY_len
   have hlp_len : a.lastPos.length = n₀ := hO.lastPos_len
   have hoffs_len : (offsets n₀ (incNbrList a.F₀_simp)).length = n₀ + 1 := length_offsets ..
   have htargs_len : (targets n₀ (incNbrList a.F₀_simp)).length = 2 * a.F₀_simp.m := by
     rw [length_targets, htot]
-  set rFin := expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs nbrs.length
+  wr_set rFin := expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs nbrs.length
   let o2 := if a.t < a.lastPos.getD a.v 0 then 1 else 0
   have hout_ops_split : out.2.2.2 = rFin.2.2 + o2 := rfl
   -- Helper: any intermediate graph `s'` whose edges lie in `a.s.edges ∪ {ed | a.v ∈ ed}` has `tw ≤ k_miss + 1`!
   have htw_star : ∀ s' : ColoredGraph 1, s'.n = n₀ + 1 →
       (∀ ed ∈ s'.edges, ed ∈ a.s.edges ∨ a.v ∈ ed) → s'.HasTreewidthAtMost (k_miss + 1) :=
     fun s' hn' hed' => coloredGraph_tw_add_star htw_miss (by rw [hn', hI.s_n]) (v := a.v)
-      (by rw [hI.s_n]; omega) (fun ed hed => (hed' ed hed).symm)
+      (by rw [hI.s_n]; wr_omega) (fun ed hed => (hed' ed hed).symm)
   have hs_no_v : ∀ ed ∈ a.s.edges, a.v ∉ ed := by
     intro ed hed hv_in
     obtain ⟨w, rfl⟩ := Sym2.mem_iff_exists.mp hv_in
     have hval := a.s.edges_valid s(a.v, w) hed
-    have hw_lt : w < n₀ + 1 := by have := hval.2 w (Sym2.mem_mk_right a.v w); have := hI.s_n; omega
+    have hw_lt : w < n₀ + 1 := by have := hval.2 w (Sym2.mem_mk_right a.v w); have := hI.s_n; wr_omega
     by_cases hwn : w = n₀
     · subst hwn; have := (hI.mem_edges_iff_hub hS hSh_n hSh_adj hO hv_lt).mp hed
-      have := (hI.hasY_iff a.v hv_lt).mp this; omega
-    · have := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hv_lt (by omega)).mp hed
-      have := (hI.exposed_iff a.v hv_lt).mp this.1; omega
+      have := (hI.hasY_iff a.v hv_lt).mp this; wr_omega
+    · have := (hI.mem_edges_iff_inner hS hSh_n hSh_adj hv_lt (by wr_omega)).mp hed
+      have := (hI.exposed_iff a.v hv_lt).mp this.1; wr_omega
   sep_apply (adj_eq a.oS a.nbS n₀ (incNbrList a.F₀_simp)).symm
   sep_step; sep_step
-  have hlo_val : (offsets n₀ (incNbrList a.F₀_simp))[a.v]'(by omega) = start (incNbrList a.F₀_simp) a.v := by
+  have hlo_val : (offsets n₀ (incNbrList a.F₀_simp))[a.v]'(by wr_omega) = start (incNbrList a.F₀_simp) a.v := by
     rw [← List.getD_eq_getElem _ 0, hlo_eq]
-  have hhi_val : (offsets n₀ (incNbrList a.F₀_simp))[a.v + 1]'(by omega) =
+  have hhi_val : (offsets n₀ (incNbrList a.F₀_simp))[a.v + 1]'(by wr_omega) =
       start (incNbrList a.F₀_simp) a.v + nbrs.length := by
     rw [← List.getD_eq_getElem _ 0, hhi_eq, hhi_succ]
-  set lo0 := start (incNbrList a.F₀_simp) a.v
-  set hi0 := lo0 + nbrs.length
+  wr_set lo0 := start (incNbrList a.F₀_simp) a.v
+  wr_set hi0 := lo0 + nbrs.length
   have hlo0_eq : lo = lo0 := by rw [hlo, hlo_val]
   have hhi0_eq : hi = hi0 := by rw [hhi, hhi_val]
   subst hlo0_eq; subst hhi0_eq
@@ -2646,26 +2646,26 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
        Assn.list a.exposedA a.exposed, Assn.list a.hasYA rj.2.1, Assn.list a.lastPosA a.lastPos,
        Rep a.hp a.cap a.handle rj.1 (a.remOps - rj.2.2)]⟩ : SInv))
     with ⟨uv', euv', zv', hyuv', lpuv'⟩
-  · set j := idx - lo0
-    have hj_lt : j < nbrs.length := by omega
-    have hidx_eq : idx = lo0 + j := by omega
-    have hj1 : idx + 1 - lo0 = j + 1 := by omega
-    have hget_nb : (targets n₀ (incNbrList a.F₀_simp))[idx]'(by omega) = nbrs.getD j 0 := by
+  · wr_set j := idx - lo0
+    have hj_lt : j < nbrs.length := by wr_omega
+    have hidx_eq : idx = lo0 + j := by wr_omega
+    have hj1 : idx + 1 - lo0 = j + 1 := by wr_omega
+    have hget_nb : (targets n₀ (incNbrList a.F₀_simp))[idx]'(by wr_omega) = nbrs.getD j 0 := by
       rw [← List.getD_eq_getElem _ 0, hidx_eq]
       exact targets_getD (n := n₀) (G := incNbrList a.F₀_simp) hv_lt hj_lt
-    set u0 := nbrs.getD j 0
+    wr_set u0 := nbrs.getD j 0
     have hu0_mem : u0 ∈ nbrs := by rw [show u0 = nbrs[j]'hj_lt from List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
     have hu0_lt : u0 < n₀ := hnbr_lt u0 hu0_mem
     have hu0_ne : u0 ≠ a.v := fun h => hnbr_ne (h ▸ hu0_mem)
     have hu0_fresh : ∀ i < j, nbrs.getD i 0 ≠ u0 := fun i hi heq => by
-      have hi_lt : i < nbrs.length := by omega
+      have hi_lt : i < nbrs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ hi_lt, show u0 = nbrs[j]'hj_lt from List.getD_eq_getElem _ _ hj_lt] at heq
       have : (⟨i, hi_lt⟩ : Fin nbrs.length) = ⟨j, hj_lt⟩ := (List.nodup_iff_injective_getElem.mp hnbr_nd) heq
-      have hji : i = j := congrArg Fin.val this; omega
+      have hji : i = j := congrArg Fin.val this; wr_omega
     obtain ⟨hnj, hcolj, hlenj, hhyj, hedj, hopsj⟩ :=
-      expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd j (by omega)
+      expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd j (by wr_omega)
     obtain ⟨_, _, _, _, _, hopsj1⟩ :=
-      expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd (j + 1) (by omega)
+      expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd (j + 1) (by wr_omega)
     obtain ⟨_, _, _, _, _, hopsFin⟩ :=
       expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd nbrs.length le_rfl
     have hops_le : (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (j + 1)).2.2 ≤ rFin.2.2 := by
@@ -2675,10 +2675,10 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
       rw [List.take_length]
       have hle_f : ∀ p : ℕ → Bool, (List.filter p (nbrs.take (j + 1))).length ≤ (List.filter p nbrs).length := fun p => by
         conv_rhs => rw [← htl]
-        rw [List.filter_append, List.length_append]; omega
+        rw [List.filter_append, List.length_append]; wr_omega
       have h1 := hle_f (fun u => decide (a.exposed.getD u 0 ≠ 0))
       have h2 := hle_f (fun u => decide (a.exposed.getD u 0 ≠ 0 ∧ a.hasY.getD u 0 ≠ 0 ∧ a.lastPos.getD u 0 = a.t))
-      omega
+      wr_omega
     have htw_j : (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.HasTreewidthAtMost (k_miss + 1) :=
       htw_star _ hnj fun ed hed => by
         rcases (hedj ed).mp hed with ⟨hes, _⟩ | ⟨_, _, _, rfl⟩
@@ -2696,9 +2696,9 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
           a.hasY.getD u0 0 := by
         rw [hhyj u0 hu0_lt, ite_eq_right]
         rintro ⟨i, hi, hiu, _⟩; exact hu0_fresh i hi hiu
-      have hu0_sn : u0 < (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.n := by omega
-      have hv_sn : a.v < (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.n := by omega
-      set s1 := (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.addEdge hu0_sn hv_sn hu0_ne
+      have hu0_sn : u0 < (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.n := by wr_omega
+      have hv_sn : a.v < (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.n := by wr_omega
+      wr_set s1 := (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.addEdge hu0_sn hv_sn hu0_ne
       have hs1_eq : (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.addEdgeOrSame u0 a.v = s1 :=
         Dyn.ColoredGraph.addEdgeOrSame_eq _ hu0_sn hv_sn hu0_ne
       have hnot_ed : s(u0, a.v) ∉ (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1.edges := by
@@ -2737,8 +2737,8 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
                       (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + 1)
               else expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j) = _
             rw [ite_eq_left heu_ne, hs1_eq]
-          rw [this]; split_ifs <;> dsimp only <;> omega
-        omega
+          rw [this]; split_ifs <;> dsimp only <;> wr_omega
+        wr_omega
       sep_step; sep_step; sep_step
       sep_step from (⟨a.hp, a.cap, a.handle, (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).1,
         a.remOps - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2,
@@ -2781,21 +2781,21 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
             right; rw [hedj]; left
             have hhy1 : a.hasY.getD u0 0 = 1 := (hI.hasY_bin u0 hu0_lt).resolve_left hhyu_ne
             refine ⟨(hI.mem_edges_iff_hub hS hSh_n hSh_adj hO hu0_lt).mpr hhy1, fun i hi _ _ _ heq => ?_⟩
-            have hni_lt : nbrs.getD i 0 < n₀ := hnbr_lt _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+            have hni_lt : nbrs.getD i 0 < n₀ := hnbr_lt _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
             rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩
             · exact hu0_fresh i hi h1.symm
-            · omega
-          have hu0_s1 : u0 < s1.n := by omega
-          have hn0_s1 : n₀ < s1.n := by omega
+            · wr_omega
+          have hu0_s1 : u0 < s1.n := by wr_omega
+          have hn0_s1 : n₀ < s1.n := by wr_omega
           have hrem_pos2 : 0 < a.remOps - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 - 1 := by
-            omega
+            wr_omega
           have hcr_step : (rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2) *
               dynAmortizedCost c₀ (n₀ + 1) =
               (rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2) *
                 dynAmortizedCost c₀ (n₀ + 1) + 2 * dynAmortizedCost c₀ (n₀ + 1) := by
             rw [show rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 =
               (rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2) + 2 by
-                omega, Nat.add_mul]
+                wr_omega, Nat.add_mul]
           have hcr_stepZ : (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 : ℕ) : ℤ) *
               (dynAmortizedCost c₀ (n₀ + 1) : ℤ)) =
               (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2 : ℕ) : ℤ) *
@@ -2815,7 +2815,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
             rw [hu_eq, hj1, hstep_r]
           rw [hrep_eq, hhy_eq]
           sep_step
-          rw [hnj, hs1_n]; omega
+          rw [hnj, hs1_n]; wr_omega
         · -- `lpu ≠ t` -> skip
           have hlpu_ne : a.lastPos.getD u0 0 ≠ a.t := by
             rw [← hu_eq, List.getD_eq_getElem _ _ hu_lp_lt, ← hlpu]; exact hcond_2
@@ -2843,7 +2843,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
                 dynAmortizedCost c₀ (n₀ + 1) + dynAmortizedCost c₀ (n₀ + 1) := by
             rw [show rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 =
               (rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2) + 1 by
-                omega, Nat.succ_mul]
+                wr_omega, Nat.succ_mul]
           have hcr_stepZ : (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 : ℕ) : ℤ) *
               (dynAmortizedCost c₀ (n₀ + 1) : ℤ)) =
               (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2 : ℕ) : ℤ) *
@@ -2860,7 +2860,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
             rw [hj1, hstep_r]
           rw [hrep_eq, hhy_eq]
           sep_step
-          rw [hnj]; omega
+          rw [hnj]; wr_omega
       · -- `hyu = 0` -> skip
         have hhyu_z : a.hasY.getD u0 0 = 0 := by
           rw [← hru_hy, ← hu_eq, List.getD_eq_getElem _ _ hu_hy_lt, ← hhyu]; exact hcond_1
@@ -2888,7 +2888,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
               dynAmortizedCost c₀ (n₀ + 1) + dynAmortizedCost c₀ (n₀ + 1) := by
           rw [show rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 =
             (rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2) + 1 by
-              omega, Nat.succ_mul]
+              wr_omega, Nat.succ_mul]
         have hcr_stepZ : (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs j).2.2 + o2 : ℕ) : ℤ) *
             (dynAmortizedCost c₀ (n₀ + 1) : ℤ)) =
             (((rFin.2.2 - (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (idx + 1 - lo0)).2.2 + o2 : ℕ) : ℤ) *
@@ -2905,7 +2905,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
           rw [hj1, hstep_r]
         rw [hrep_eq, hhy_eq]
         sep_step
-        rw [hnj]; omega
+        rw [hnj]; wr_omega
     · -- `eu = 0` -> skip
       have heu_z : a.exposed.getD u0 0 = 0 := by
         rw [← hu_eq, List.getD_eq_getElem _ _ hu_ex_lt, ← heu]; exact hcond
@@ -2927,9 +2927,9 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
         rw [hj1, hstep_r]
       rw [hrep_eq, hhy_eq]
       sep_step
-      rw [hj1_ops]; omega
+      rw [hj1_ops]; wr_omega
   · -- Loop exit (`idx = hi0`, so `hi0 - lo0 = nbrs.length`)
-    have hsub_len : hi0 - lo0 = nbrs.length := by omega
+    have hsub_len : hi0 - lo0 = nbrs.length := by wr_omega
     obtain ⟨hr_n, _, hr_len, _, hr_ed, _⟩ :=
       expLoopModel_spec a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs hI.s_n hhy_len hv_lt hnbr_lt hnbr_ne hnbr_nd nbrs.length le_rfl
     have hrep_fin : Rep a.hp a.cap a.handle (expLoopModel a.s a.v a.t n₀ a.exposed a.hasY a.lastPos nbrs (hi0 - lo0)).1
@@ -2950,9 +2950,9 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
     · -- `t < lpv` -> `mem[hasY + v] := 1; z := pAdd(b, v, n0); mem[exposed + v] := 1; return 0`
       have htlp : a.t < a.lastPos.getD a.v 0 := by rw [← hlpv_eq]; exact hcond
       have ho2_eq : o2 = 1 := ite_eq_left htlp
-      have hv_sn : a.v < rFin.1.n := by rw [show rFin.1.n = n₀ + 1 from hr_n]; omega
-      have hn0_sn : n₀ < rFin.1.n := by rw [show rFin.1.n = n₀ + 1 from hr_n]; omega
-      have hvn0_ne : a.v ≠ n₀ := by omega
+      have hv_sn : a.v < rFin.1.n := by rw [show rFin.1.n = n₀ + 1 from hr_n]; wr_omega
+      have hn0_sn : n₀ < rFin.1.n := by rw [show rFin.1.n = n₀ + 1 from hr_n]; wr_omega
+      have hvn0_ne : a.v ≠ n₀ := by wr_omega
       have hadd_v_eq : rFin.1.addEdgeOrSame a.v n₀ = rFin.1.addEdge hv_sn hn0_sn hvn0_ne :=
         Dyn.ColoredGraph.addEdgeOrSame_eq rFin.1 hv_sn hn0_sn hvn0_ne
       have hr_tw : rFin.1.HasTreewidthAtMost (k_miss + 1) :=
@@ -2975,8 +2975,8 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
         · have hni_mem : nbrs.getD i 0 ∈ nbrs := by
             rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
           have := hnbr_lt _ hni_mem
-          rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
-      have hrem_pos : 0 < a.remOps - rFin.2.2 := by omega
+          rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
+      have hrem_pos : 0 < a.remOps - rFin.2.2 := by wr_omega
       have hcr_one : (0 + o2) * dynAmortizedCost c₀ (n₀ + 1) = dynAmortizedCost c₀ (n₀ + 1) := by
         rw [ho2_eq]; simp
       sep_step; sep_step
@@ -2987,16 +2987,16 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
         have hs_out : out.1 = rFin.1.addEdge hv_sn hn0_sn hvn0_ne := by
           change (if a.t < a.lastPos.getD a.v 0 then rFin.1.addEdgeOrSame a.v n₀ else rFin.1) = _
           rw [ite_eq_left htlp, hadd_v_eq]
-        rw [hs_out]; congr 1; omega
+        rw [hs_out]; congr 1; wr_omega
       have hhy_out : rFin.2.1.set a.v 1 = out.2.2.1 := by
         change _ = if a.t < a.lastPos.getD a.v 0 then rFin.2.1.set a.v 1 else rFin.2.1
         rw [ite_eq_left htlp]
       rw [hrep_out, hhy_out]
       sep_step
       sep_run
-      rw [show rFin.1.n = n₀ + 1 from hr_n, ho2_eq]; omega
+      rw [show rFin.1.n = n₀ + 1 from hr_n, ho2_eq]; wr_omega
     · -- `¬ t < lpv` -> `mem[exposed + v] := 1; return 0`
-      have htlp : ¬ a.t < a.lastPos.getD a.v 0 := by omega
+      have htlp : ¬ a.t < a.lastPos.getD a.v 0 := by wr_omega
       have ho2_eq : o2 = 0 := ite_eq_right htlp
       sep_step
       have hrep_out : Rep a.hp a.cap a.handle rFin.1 (a.remOps - rFin.2.2) =
@@ -3004,7 +3004,7 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
         have hs_out : out.1 = rFin.1 := by
           change (if a.t < a.lastPos.getD a.v 0 then rFin.1.addEdgeOrSame a.v n₀ else rFin.1) = rFin.1
           rw [ite_eq_right htlp]
-        rw [hs_out]; congr 1; omega
+        rw [hs_out]; congr 1; wr_omega
       have hhy_out : Assn.list a.hasYA rFin.2.1 = Assn.list a.hasYA out.2.2.1 := by
         congr 1
         change _ = if a.t < a.lastPos.getD a.v 0 then rFin.2.1.set a.v 1 else rFin.2.1
@@ -3012,11 +3012,11 @@ theorem sweepExpose_meets {w k_miss c₀ : ℕ}
       rw [hrep_out, hhy_out, ho2_eq]
       sep_step
       sep_run
-  · have hsub : hi0 - lo0 = nbrs.length := by omega
+  · have hsub : hi0 - lo0 = nbrs.length := by wr_omega
     rw [hcr0, hout_ops_split, Nat.sub_zero, hsub]
     push_cast
-    rw [show (hi0 : ℤ) - (lo0 : ℤ) = (nbrs.length : ℤ) by omega]
-    linarith
+    rw [show (hi0 : ℤ) - (lo0 : ℤ) = (nbrs.length : ℤ) by wr_omega]
+    wr_linarith
 
 /-! ## Top-level `clearingSweep` specification, proof, and module -/
 
@@ -3121,7 +3121,7 @@ end
 private lemma replicate_set_prefix (n₀ idx : ℕ) (hidx : idx < n₀) :
     (List.replicate idx 1 ++ List.replicate (n₀ - idx) 0).set idx 1 =
       List.replicate (idx + 1) 1 ++ List.replicate (n₀ - (idx + 1)) 0 := by
-  have hsub : n₀ - idx = (n₀ - (idx + 1)) + 1 := by omega
+  have hsub : n₀ - idx = (n₀ - (idx + 1)) + 1 := by wr_omega
   rw [hsub, List.replicate_succ, List.set_append]
   simp [List.replicate_succ']
 
@@ -3144,9 +3144,9 @@ private lemma block_merge_four {a n₀ dynEnd : ℕ} (h : a + n₀ + n₀ + 1 �
   have h1 := Assn.block_add a n₀ n₀
   have h2 := Assn.block_add a (n₀ + n₀) 1
   have h3 := Assn.block_add a (n₀ + n₀ + 1) (dynEnd - (a + n₀ + n₀ + 1))
-  rw [show a + (n₀ + n₀) = a + n₀ + n₀ by omega] at h2
-  rw [show a + (n₀ + n₀ + 1) = a + n₀ + n₀ + 1 by omega] at h3
-  rw [show dynEnd - a = n₀ + n₀ + 1 + (dynEnd - (a + n₀ + n₀ + 1)) by omega, h3, h2, h1]
+  rw [show a + (n₀ + n₀) = a + n₀ + n₀ by wr_omega] at h2
+  rw [show a + (n₀ + n₀ + 1) = a + n₀ + n₀ + 1 by wr_omega] at h3
+  rw [show dynEnd - a = n₀ + n₀ + 1 + (dynEnd - (a + n₀ + n₀ + 1)) by wr_omega, h3, h2, h1]
 
 set_option maxHeartbeats 1600000 in
 /-- Verification of `clearingSweep` (Theorem 9.1 clearing loop), parameterized
@@ -3170,17 +3170,17 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
       (planarForcingBound ((2 * rimParam d b * (hParam (rimParam d b) + 2)) ^ 2)) c₀ Rep)) :
     Meets w P f (clearingSweepSpec w d b c₀) := by
   sep_enter a with hd_eq hb_eq hH hSh_s hSh_n hSh_adj hO hoF hnbF hordF hlpF hphiF hhF hkF hmF hw1
-  set p := rimParam d b
-  set k_miss := planarForcingBound ((2 * p * (hParam p + 2)) ^ 2)
-  set φ := squareGridDynFormula p
-  set n₀ := a.F₀_simp.n
-  set maxOps := sweepMaxOps n₀ a.F₀_simp.m
-  set dynCap := dynTotalSpace c₀ (n₀ + 1) maxOps
-  set dac := dynAmortizedCost c₀ (n₀ + 1)
+  wr_set p := rimParam d b
+  wr_set k_miss := planarForcingBound ((2 * p * (hParam p + 2)) ^ 2)
+  wr_set φ := squareGridDynFormula p
+  wr_set n₀ := a.F₀_simp.n
+  wr_set maxOps := sweepMaxOps n₀ a.F₀_simp.m
+  wr_set dynCap := dynTotalSpace c₀ (n₀ + 1) maxOps
+  wr_set dac := dynAmortizedCost c₀ (n₀ + 1)
   have hS : (Society.mk a.J a.Ω).IsValid := hH.1
-  have hn0_pos : 0 < n₀ := by rw [hSh_n, rimAugGraph_n]; omega
+  have hn0_pos : 0 < n₀ := by rw [hSh_n, rimAugGraph_n]; wr_omega
   have hsp_eq : clearingSweepSpace c₀ n₀ a.F₀_simp.m + a.r = n₀ + (n₀ + (n₀ + (1 + dynCap + a.r))) := by
-    unfold clearingSweepSpace dynCap maxOps; omega
+    unfold clearingSweepSpace dynCap maxOps; wr_omega
   rw [hsp_eq]
   sep_apply Assn.free_add' a.h n₀ (n₀ + (n₀ + (1 + dynCap + a.r)))
   sep_apply Assn.free_add' (a.h + n₀) n₀ (n₀ + (1 + dynCap + a.r))
@@ -3193,7 +3193,7 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
   rw [hfree_al, hfree_ex, hfree_hy]
   -- 1. `for i in 0 .. n0 { mem[h + i] := 1 }`
   have hcost_ge30 : 30 * n₀ + 40 ≤ clearingSweepCost c₀ n₀ a.F₀_simp.m := by
-    unfold clearingSweepCost; omega
+    unfold clearingSweepCost; wr_omega
   sep_for (fun i =>
     (⟨[a.oS, a.nbS, a.ordA, a.lastPosA, n₀, k_miss + 1, a.phiAddr, φ.encode.length, a.h,
        i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -3206,7 +3206,7 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
        Assn.list (a.h + n₀ + n₀) (List.replicate n₀ 0),
        Assn.free (a.h + n₀ + n₀ + n₀) (1 + dynCap + a.r)]⟩ : SInv))
   · have hlen_al : (List.replicate i 1 ++ List.replicate (n₀ - i) 0).length = n₀ := by
-      simp; omega
+      simp; wr_omega
     sep_step
     rw [replicate_set_prefix n₀ i hhi]
   · have hal_fin : List.replicate n₀ 1 ++ List.replicate (n₀ - n₀) 0 = List.replicate n₀ 1 := by simp
@@ -3218,18 +3218,18 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
     have hmaxOps_def : maxOps = 2 * a.F₀_simp.m + 4 * n₀ + 2 := rfl
     have hmaxOps_le_dyn : maxOps ≤ dynCap := by
       dsimp only [dynCap]; unfold dynTotalSpace
-      have : 1 ≤ dynAmortizedCost c₀ (n₀ + 1) + c₀ + 1 := by omega
-      nlinarith
+      have : 1 ≤ dynAmortizedCost c₀ (n₀ + 1) + c₀ + 1 := by wr_omega
+      wr_nlinarith
     have hdyn_fit : a.h + n₀ + n₀ + n₀ + (1 + dynCap) + a.r < 2 ^ w := by
       have : clearingSweepSpace c₀ n₀ a.F₀_simp.m + a.r = n₀ + (n₀ + (n₀ + (1 + dynCap + a.r))) := hsp_eq
-      omega
-    have hmaxOps_lt : maxOps < 2 ^ w := by omega
+      wr_omega
+    have hmaxOps_lt : maxOps < 2 ^ w := by wr_omega
     have htot_eq : start (incNbrList a.F₀_simp) n₀ = 2 * a.F₀_simp.m := by
       simpa [n₀, Nat.two_mul] using start_incNbrList_eq hSh_s.1
     sep_apply (adj_eq a.oS a.nbS n₀ (incNbrList a.F₀_simp)).symm
     have hoffs_len : (offsets n₀ (incNbrList a.F₀_simp)).length = n₀ + 1 := length_offsets ..
-    have hO_end : (offsets n₀ (incNbrList a.F₀_simp))[n₀]'(by omega) = 2 * a.F₀_simp.m := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), htot_eq]
+    have hO_end : (offsets n₀ (incNbrList a.F₀_simp))[n₀]'(by wr_omega) = 2 * a.F₀_simp.m := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), htot_eq]
     sep_step -- twoM := mem[oS + n0]
     rw [hO_end] at htwoM; subst htwoM
     sep_apply (adj_eq a.oS a.nbS n₀ (incNbrList a.F₀_simp))
@@ -3237,17 +3237,17 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
     rw [show 2 * a.F₀_simp.m + 4 * n₀ + 2 = maxOps from hmaxOps_def.symm] at hmOps; subst hmOps
     sep_step from (n₀ + 1, maxOps, a.r)
     sep_step
-    set dynUsed := dynEnd - (a.h + n₀ + n₀ + n₀ + 1)
+    wr_set dynUsed := dynEnd - (a.h + n₀ + n₀ + n₀ + 1)
     -- 4. `z := pFlip(b, n0, 0)`
     have hempty_tw : (ColoredGraph.empty 1 (n₀ + 1)).HasTreewidthAtMost (k_miss + 1) :=
       coloredGraph_tw_of_edges_empty _ (by simp [ColoredGraph.empty]) rfl
-    have hmaxOps_pos : 0 < maxOps := by unfold maxOps sweepMaxOps; omega
+    have hmaxOps_pos : 0 < maxOps := by unfold maxOps sweepMaxOps; wr_omega
     have hn0_empty : n₀ < (ColoredGraph.empty 1 (n₀ + 1)).n := by simp [ColoredGraph.empty]
     sep_step from (⟨a.h + n₀ + n₀ + n₀ + 1, dynUsed, b_1, ColoredGraph.empty 1 (n₀ + 1), maxOps,
       n₀, hn0_empty, ⟨0, Nat.zero_lt_one⟩⟩ : DynFlipArg 1)
     -- 5. `t := 0; lim := n0 - 1`
     sep_step; sep_step
-    set s₀ := (ColoredGraph.empty 1 (n₀ + 1)).flipColor hn0_empty ⟨0, Nat.zero_lt_one⟩
+    wr_set s₀ := (ColoredGraph.empty 1 (n₀ + 1)).flipColor hn0_empty ⟨0, Nat.zero_lt_one⟩
     have hI0 : SweepInv a.J a.Ω d b a.F₀_simp a.ord a.pos a.lastPos k_miss 0
         (List.replicate n₀ 1) (List.replicate n₀ 0) (List.replicate n₀ 0) s₀ :=
       sweepInv_init hS hSh_n hO
@@ -3255,7 +3255,7 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
     change sweepOpPot a.F₀_simp a.pos 0 (List.replicate n₀ 1) s₀ ≤ 2 * a.F₀_simp.m + 4 * n₀ at hPop0
     change sweepDegPot a.F₀_simp a.pos 0 (List.replicate n₀ 1) = 4 * a.F₀_simp.m at hPdeg0
     have hrem0 : sweepOpPot a.F₀_simp a.pos 0 (List.replicate n₀ 1) s₀ ≤ maxOps - 1 := by
-      unfold maxOps sweepMaxOps; omega
+      unfold maxOps sweepMaxOps; wr_omega
     have hcr_init :
         sweepOpPot a.F₀_simp a.pos 0 (List.replicate n₀ 1) s₀ * (dac + c₀ + 260) +
         95 * sweepDegPot a.F₀_simp a.pos 0 (List.replicate n₀ 1) + 40 +
@@ -3268,9 +3268,9 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
           (2 * a.F₀_simp.m + 4 * n₀ + 1) * (dac + c₀ + 260) := by ring
       have hmul3 : (2 * a.F₀_simp.m + 4 * n₀ + 1) * (dac + c₀ + 260) ≤
           (2 * a.F₀_simp.m + 4 * n₀ + 2) * (dac + c₀ + 260) :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       unfold clearingSweepCost
-      linarith
+      wr_linarith
     -- 6. Main clearing loop `while t < lim`
     sep_while (fun (st : ℕ × List ℕ × List ℕ × List ℕ × ColoredGraph 1 × ℕ × ℕ × ℕ × ℕ) =>
       let t_c := st.1
@@ -3300,15 +3300,15 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
       have hI : SweepInv a.J a.Ω d b a.F₀_simp a.ord a.pos a.lastPos k_miss t_c al_c ex_c hy_c s_c := hinv_1
       have hrem_ge : sweepOpPot a.F₀_simp a.pos t_c al_c s_c ≤ rem_c := hinv_1_1
       have hPop_pos : 0 < sweepOpPot a.F₀_simp a.pos t_c al_c s_c := by
-        unfold sweepOpPot; dsimp only; omega
-      have hrem_pos : 0 < rem_c := by omega
+        unfold sweepOpPot; dsimp only; wr_omega
+      have hrem_pos : 0 < rem_c := by wr_omega
       have hs_tw : s_c.HasTreewidthAtMost (k_miss + 1) := hI.s_tw
       -- `x := pQuery(b)`
       sep_step from (⟨a.h + n₀ + n₀ + n₀ + 1, dynUsed, b_1, s_c, rem_c⟩ : DynQueryArg 1)
       -- Setup `squareGridDynFormula_holdsOne_iff` parameters
-      set V_F := aliveFinset al_c n₀
-      set U := suffixFinset a.pos n₀ t_c
-      set F_res := residualGraph (rimAugGraph a.J a.Ω) V_F
+      wr_set V_F := aliveFinset al_c n₀
+      wr_set U := suffixFinset a.pos n₀ t_c
+      wr_set F_res := residualGraph (rimAugGraph a.J a.Ω) V_F
       have hFres_n : F_res.n = n₀ := by simp [F_res, residualGraph, n₀, hSh_n]
       have hQn : s_c.n = (suffixQuotient F_res U).n := by
         simp [suffixQuotient, hFres_n, hI.s_n]; rfl
@@ -3325,16 +3325,16 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
         obtain ⟨hit⟩ := hhit_ne
         have hFres_val : F_res.IsValid := residualGraph_isValid (rimAugGraph_isValid hS) V_F
         obtain ⟨hx_Fn, hx_notU, w_adj, hxw⟩ := hit_mem_exposed hFres_val hit
-        have hx_lt : x < n₀ := by omega
+        have hx_lt : x < n₀ := by wr_omega
         have hx_V : x ∈ V_F := by
           rw [suffixQuotient_adj_iff] at hxw
           rcases hxw with ⟨_, _, _, _, hFadj⟩ | ⟨_, _, _, u_adj, _, hFadj⟩ | ⟨_, _, _, _⟩
           · exact (residualGraph_adj_iff.mp hFadj).1
           · exact (residualGraph_adj_iff.mp hFadj).1
-          · omega
+          · wr_omega
         have hx_pos : a.pos.getD x 0 < t_c := by
           by_contra hge
-          exact hx_notU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx_lt, by omega⟩)
+          exact hx_notU (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hx_lt, by wr_omega⟩)
         have hx_exp : ex_c.getD x 0 = 1 := (hI.exposed_iff x hx_lt).mpr ⟨hx_V, hx_pos⟩
         have hclear : ∃ xs, IsClearingSequence a.J a.Ω d b xs (V_F.erase x) := by
           obtain ⟨xs, hseq⟩ := hI.clearing
@@ -3346,9 +3346,9 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
         have hdel_pres := delStepOut_preserves hS hSh_s hSh_n hSh_adj hO hI hx_lt hx_exp hclear
         dsimp only at hdel_pres
         obtain ⟨hI', hPop_eq, hPdeg_eq⟩ := hdel_pres
-        set nbrs := incNbrList a.F₀_simp x
-        set out := delStepOut s_c n₀ x ex_c hy_c nbrs
-        have hout_rem : out.2 ≤ rem_c - 1 := by omega
+        wr_set nbrs := incNbrList a.F₀_simp x
+        wr_set out := delStepOut s_c n₀ x ex_c hy_c nbrs
+        have hout_rem : out.2 ≤ rem_c - 1 := by wr_omega
         have hcr_drop :
             (out.2 * dac + 60 * nbrs.length + 150) +
             (sweepOpPot a.F₀_simp a.pos t_c (al_c.set x 0) out.1 * (dac + c₀ + 260) +
@@ -3360,11 +3360,11 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
               out.2 * (dac + c₀ + 260) + (dac + c₀ + 260) := by
             rw [← hPop_eq]; ring
           have h2 : out.2 * dac ≤ out.2 * (dac + c₀ + 260) :=
-            Nat.mul_le_mul_left out.2 (by omega)
+            Nat.mul_le_mul_left out.2 (by wr_omega)
           have h3 : 95 * sweepDegPot a.F₀_simp a.pos t_c al_c =
               95 * sweepDegPot a.F₀_simp a.pos t_c (al_c.set x 0) + 95 * nbrs.length := by
             rw [← hPdeg_eq]; ring
-          omega
+          wr_omega
         let delArg : SweepDelArg :=
           { J := a.J, Ω := a.Ω, d := d, b := b, k_miss := k_miss, F₀_simp := a.F₀_simp,
             ord := a.ord, pos := a.pos, lastPos := a.lastPos,
@@ -3372,10 +3372,10 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
             hp := a.h + n₀ + n₀ + n₀ + 1, cap := dynUsed, handle := b_1, remOps := rem_c - 1,
             oS := a.oS, nbS := a.nbS, aliveA := a.h, exposedA := a.h + n₀, hasYA := a.h + n₀ + n₀,
             x := x }
-        have hdel_hF : a.h + n₀ < 2 ^ w := by omega
-        have hdel_eF : a.h + n₀ + n₀ < 2 ^ w := by omega
-        have hdel_yF : a.h + n₀ + n₀ + n₀ < 2 ^ w := by omega
-        have hdel_nF : n₀ + 1 < 2 ^ w := by omega
+        have hdel_hF : a.h + n₀ < 2 ^ w := by wr_omega
+        have hdel_eF : a.h + n₀ + n₀ < 2 ^ w := by wr_omega
+        have hdel_yF : a.h + n₀ + n₀ + n₀ < 2 ^ w := by wr_omega
+        have hdel_nF : n₀ + 1 < 2 ^ w := by wr_omega
         sep_step from delArg
         sep_step
         · dsimp only [delArg]
@@ -3387,13 +3387,13 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
                 95 * (sweepDegPot a.F₀_simp a.pos t_c al_c : ℤ) + 40 := by
             exact_mod_cast hcr_drop
           change 0 ≤ _
-          linarith
+          wr_linarith
         all_goals (
           dsimp only [delArg]
           have hdel_eq : delStepOut s_c a.F₀_simp.n x ex_c hy_c (incNbrList a.F₀_simp x) = out := rfl
-          rw [hdel_eq]; omega)
+          rw [hdel_eq]; wr_omega)
       · -- Miss branch: `x = n₀ + 1`
-        have hx_eq : x = s_c.n := by rw [hI.s_n] at h_2 ⊢; change x = n₀ + 1; omega
+        have hx_eq : x = s_c.n := by rw [hI.s_n] at h_2 ⊢; change x = n₀ + 1; wr_omega
         have hno_holds : ∀ u < s_c.n, ¬ φ.HoldsOne s_c u := h_4 hx_eq
         have hno_hit : ¬ ∃ u : ℕ, Nonempty (SquareGridHit p
             (suffixQuotient F_res U) (rimAugGraph a.J a.Ω).n u) := by
@@ -3402,11 +3402,11 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
           have hFn_eq : (rimAugGraph a.J a.Ω).n = F_res.n := by simp [F_res, residualGraph]
           have hit' : SquareGridHit p (suffixQuotient F_res U) F_res.n u := hFn_eq ▸ hit
           have ⟨hu_Fn, _, _, _⟩ := hit_mem_exposed hFres_val hit'
-          have hu_sn : u < s_c.n := by rw [hI.s_n]; omega
+          have hu_sn : u < s_c.n := by rw [hI.s_n]; wr_omega
           exact hno_holds u hu_sn ((squareGridDynFormula_holdsOne_iff p hQn hQadj hQcol hu_sn).mpr ⟨hit'⟩)
         obtain ⟨xs, hseq⟩ := hI.clearing
         have hU_conn_simp : (residualGraph a.F₀_simp V_F).IsConnectedSet (U : Set ℕ) :=
-          suffixFinset_connected_residual hO (by omega) hI.suffix_sub
+          suffixFinset_connected_residual hO (by wr_omega) hI.suffix_sub
         have hU_conn : F_res.IsConnectedSet (U : Set ℕ) := by
           have hadj_res : (residualGraph a.F₀_simp V_F).adj = F_res.adj := by
             ext u v; simp only [F_res, residualGraph_adj_iff, hSh_adj]
@@ -3415,17 +3415,17 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
           (theorem_9_1_clearing_sequence hH hseq).2.2.2.2.1 U hI.suffix_sub (Or.inr hU_conn) hno_hit
         have htw_miss : s_c.HasTreewidthAtMost k_miss :=
           ⟨suffixQuotient F_res U, D_m, hQn.symm, hQadj.symm, hD_m, hDw_m⟩
-        have ht_ord : t_c < a.ord.length := by rw [hO.ord_len]; omega
+        have ht_ord : t_c < a.ord.length := by rw [hO.ord_len]; wr_omega
         sep_step; sep_step
-        set v0 := a.ord.getD t_c 0
+        wr_set v0 := a.ord.getD t_c 0
         have hv_val : v = v0 := by rw [hv, ← List.getD_eq_getElem _ 0]
         subst hv_val
         have hexp_pres := expStepOut_preserves hS hSh_s hSh_n hSh_adj hO hI hcond rfl htw_miss
         dsimp only at hexp_pres
         obtain ⟨hI', hPop_le, hPdeg_eq⟩ := hexp_pres
-        set nbrs := incNbrList a.F₀_simp v0
-        set out := expStepOut s_c v0 t_c n₀ ex_c hy_c a.lastPos nbrs
-        have hout_rem : out.2.2.2 ≤ rem_c - 1 := by omega
+        wr_set nbrs := incNbrList a.F₀_simp v0
+        wr_set out := expStepOut s_c v0 t_c n₀ ex_c hy_c a.lastPos nbrs
+        have hout_rem : out.2.2.2 ≤ rem_c - 1 := by wr_omega
         have hcr_drop :
             (out.2.2.2 * dac + 95 * nbrs.length + 180) +
             (sweepOpPot a.F₀_simp a.pos (t_c + 1) al_c out.1 * (dac + c₀ + 260) +
@@ -3439,11 +3439,11 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
               sweepOpPot a.F₀_simp a.pos (t_c + 1) al_c out.1 * (dac + c₀ + 260) +
               out.2.2.2 * (dac + c₀ + 260) + (dac + c₀ + 260) := by ring
           have h2 : out.2.2.2 * dac ≤ out.2.2.2 * (dac + c₀ + 260) :=
-            Nat.mul_le_mul_left out.2.2.2 (by omega)
+            Nat.mul_le_mul_left out.2.2.2 (by wr_omega)
           have h3 : 95 * sweepDegPot a.F₀_simp a.pos t_c al_c =
               95 * sweepDegPot a.F₀_simp a.pos (t_c + 1) al_c + 95 * nbrs.length := by
             rw [← hPdeg_eq]; ring
-          omega
+          wr_omega
         let expArg : SweepExpArg :=
           { J := a.J, Ω := a.Ω, d := d, b := b, k_miss := k_miss, F₀_simp := a.F₀_simp,
             ord := a.ord, pos := a.pos, lastPos := a.lastPos,
@@ -3451,9 +3451,9 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
             hp := a.h + n₀ + n₀ + n₀ + 1, cap := dynUsed, handle := b_1, remOps := rem_c - 1,
             oS := a.oS, nbS := a.nbS, exposedA := a.h + n₀, hasYA := a.h + n₀ + n₀,
             lastPosA := a.lastPosA, v := v0 }
-        have hexp_eF : a.h + n₀ + n₀ < 2 ^ w := by omega
-        have hexp_yF : a.h + n₀ + n₀ + n₀ < 2 ^ w := by omega
-        have hexp_nF : n₀ + 1 < 2 ^ w := by omega
+        have hexp_eF : a.h + n₀ + n₀ < 2 ^ w := by wr_omega
+        have hexp_yF : a.h + n₀ + n₀ + n₀ < 2 ^ w := by wr_omega
+        have hexp_nF : n₀ + 1 < 2 ^ w := by wr_omega
         sep_step
         sep_step from expArg
         sep_step; sep_step
@@ -3466,14 +3466,14 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
                 95 * (sweepDegPot a.F₀_simp a.pos t_c al_c : ℤ) + 40 := by
             exact_mod_cast hcr_drop
           change 0 ≤ _
-          linarith
+          wr_linarith
         all_goals (
           dsimp only [expArg]
           have hexp_eq : expStepOut s_c v0 t_c a.F₀_simp.n ex_c hy_c a.lastPos (incNbrList a.F₀_simp v0) = out := rfl
-          rw [hexp_eq]; omega)
+          rw [hexp_eq]; wr_omega)
     · -- Loop exit: `t_c = n₀ - 1`
       have hI : SweepInv a.J a.Ω d b a.F₀_simp a.ord a.pos a.lastPos k_miss t_c al_c ex_c hy_c s_c := hinv_1
-      have ht_eq : t_c = n₀ - 1 := by have := hI.t_le; omega
+      have ht_eq : t_c = n₀ - 1 := by have := hI.t_le; wr_omega
       have hI_end : SweepInv a.J a.Ω d b a.F₀_simp a.ord a.pos a.lastPos k_miss (n₀ - 1) al_c ex_c hy_c s_c :=
         ht_eq ▸ hI
       obtain ⟨hhub_in, htw_end⟩ := sweep_end_residual hS hSh_n hO hI_end
@@ -3487,10 +3487,10 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
       have hpt_blk : (a.h + n₀ + n₀ + n₀ ↦ b_1) ≤ Assn.block (a.h + n₀ + n₀ + n₀) 1 := by
         rw [← Assn.list_singleton]; exact Assn.list_le_block rfl
       sep_apply hpt_blk
-      have hdyn_ge : a.h + n₀ + n₀ + n₀ + 1 ≤ dynEnd := by omega
+      have hdyn_ge : a.h + n₀ + n₀ + n₀ + 1 ≤ dynEnd := by wr_omega
       have hdyn_le : dynEnd ≤ a.h + clearingSweepSpace c₀ n₀ a.F₀_simp.m := by
-        unfold clearingSweepSpace; dsimp only [dynCap, maxOps] at *; omega
-      sep_apply block_merge_four (a := a.h + n₀) (n₀ := n₀) (dynEnd := dynEnd) (by omega)
+        unfold clearingSweepSpace; dsimp only [dynCap, maxOps] at *; wr_omega
+      sep_apply block_merge_four (a := a.h + n₀) (n₀ := n₀) (dynEnd := dynEnd) (by wr_omega)
       sep_run
       all_goals first | exact hI.alive_len | exact hI.alive_bin | exact hI.clearing
     · -- Entry credits for `sep_while`
@@ -3503,7 +3503,7 @@ theorem clearingSweep_meets {w d b c₀ : ℕ}
       have hdac_eq : dynAmortizedCost c₀ (ColoredGraph.empty 1 (n₀ + 1)).n = dac := rfl
       rw [hdac_eq]
       push_cast
-      linarith
+      wr_linarith
 
 @[expose] public section
 

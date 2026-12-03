@@ -117,14 +117,14 @@ theorem bcountList_set {perm key : List ℕ} {K i : ℕ} (hi : i < perm.length)
     (bcountList perm key K i).set (key.getD (perm.getD i 0) 0 + 1)
       ((bcountList perm key K i).getD (key.getD (perm.getD i 0) 0 + 1) 0 + 1) =
     bcountList perm key K (i + 1) := by
-  set k := key.getD (perm.getD i 0) 0
+  wr_set k := key.getD (perm.getD i 0) 0
   apply List.ext_getElem
   · simp [length_bcountList]
   · intro j hj _
     rw [List.length_set, length_bcountList] at hj
     by_cases hjk : j = k + 1
     · subst hjk
-      rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by rw [length_bcountList]; omega)]
+      rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by rw [length_bcountList]; wr_omega)]
       simp only [bcountList, List.getElem_cons_succ, List.getElem_map, List.getElem_range]
       rw [bcnt_succ hi k, show key.getD (perm.getD i 0) 0 = k from rfl]
       simp only [↓reduceIte]
@@ -133,7 +133,7 @@ theorem bcountList_set {perm key : List ℕ} {K i : ℕ} (hi : i < perm.length)
       · simp [bcountList]
       · simp only [bcountList, List.getElem_cons_succ, List.getElem_map, List.getElem_range]
         rw [bcnt_succ hi j, show key.getD (perm.getD i 0) 0 = k from rfl]
-        have hne : k ≠ j := by omega
+        have hne : k ≠ j := by wr_omega
         simp [hne]
 
 /-- The sum of all bucket sizes equals `perm.length` when every key is `< K`. -/
@@ -155,7 +155,7 @@ theorem bstart_K {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.getD 
       intro u
       simp only [bucket, List.filter_cons]
       by_cases h : key.getD a 0 = u
-      · rw [beq_iff_eq.mpr h]; simp only [h, ↓reduceIte, List.length_cons]; omega
+      · rw [beq_iff_eq.mpr h]; simp only [h, ↓reduceIte, List.length_cons]; wr_omega
       · rw [beq_false_of_ne h]; simp only [h, ↓reduceIte, Nat.zero_add]; rfl
     simp only [bstart, start]
     simp_rw [hstep]
@@ -163,24 +163,24 @@ theorem bstart_K {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.getD 
     have hsingle : ((List.range K).map fun u => if key.getD a 0 = u then 1 else 0).sum = 1 := by
       clear * - ha
       induction K with
-      | zero => omega
+      | zero => wr_omega
       | succ K ihK =>
         rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
         rcases Nat.lt_succ_iff_lt_or_eq.mp ha with hlt | heq
-        · rw [ihK hlt, ite_eq_right (by omega)]
+        · rw [ihK hlt, ite_eq_right (by wr_omega)]
         · rw [heq]
           have h0 : ((List.range K).map fun u => if K = u then 1 else 0).sum = 0 := by
             apply List.sum_eq_zero
             intro x hx
             simp only [List.mem_map, List.mem_range] at hx
             obtain ⟨u, hu, rfl⟩ := hx
-            simp [show K ≠ u by omega]
+            simp [show K ≠ u by wr_omega]
           rw [h0]; simp
     rw [hsingle]
     have hih := ih has
     simp only [bstart, start] at hih
     rw [hih, List.length_cons]
-    omega
+    wr_omega
 
 theorem length_btargets {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.getD x 0 < K) :
     (btargets perm key K).length = perm.length := by
@@ -200,7 +200,7 @@ theorem prefixSumList_bcountList (perm key : List ℕ) (K : ℕ) :
         0 :: (List.range j).map (fun k => (bucket perm key k).length) := by
       simp only [bcountList, List.take_succ_cons]
       congr 1
-      rw [← List.map_take, List.take_range, Nat.min_eq_left (by omega)]
+      rw [← List.map_take, List.take_range, Nat.min_eq_left (by wr_omega)]
       apply List.map_congr_left
       intro k _
       exact bcnt_end perm key k
@@ -220,14 +220,14 @@ theorem bposList_set {perm key : List ℕ} {K i : ℕ} (hi : i < perm.length)
     (bposList perm key K i).set (key.getD (perm.getD i 0) 0)
       ((bposList perm key K i).getD (key.getD (perm.getD i 0) 0) 0 + 1) =
     bposList perm key K (i + 1) := by
-  set k := key.getD (perm.getD i 0) 0
+  wr_set k := key.getD (perm.getD i 0) 0
   apply List.ext_getElem
   · simp [length_bposList]
   · intro j hj _
     rw [List.length_set, length_bposList] at hj
     by_cases hjk : j = k
     · subst hjk
-      rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by rw [length_bposList]; omega)]
+      rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by rw [length_bposList]; wr_omega)]
       simp only [bposList, List.getElem_map, List.getElem_range]
       rw [bcnt_succ hi k, show key.getD (perm.getD i 0) 0 = k from rfl]
       simp [Nat.add_assoc]
@@ -251,23 +251,23 @@ theorem bscatter_getElem_of_lt {perm key out0 : List ℕ} {K : ℕ}
     simp [bcnt] at hr
   | succ i ih =>
     intro hi k hk r hr
-    have hi_lt : i < perm.length := by omega
-    set x := perm.getD i 0
-    set kx := key.getD x 0
+    have hi_lt : i < perm.length := by wr_omega
+    wr_set x := perm.getD i 0
+    wr_set kx := key.getD x 0
     have hkx : kx < K := hK x (by show perm.getD i 0 ∈ perm; rw [List.getD_eq_getElem _ _ hi_lt]; exact List.getElem_mem hi_lt)
     have hpos_lt : bstart perm key kx + bcnt perm key i kx < perm.length := by
       have h1 : bcnt perm key i kx < (bucket perm key kx).length := by
         have hlt := bcnt_succ (key := key) hi_lt kx
         rw [show key.getD (perm.getD i 0) 0 = kx from rfl] at hlt
         simp only [↓reduceIte] at hlt
-        have hle := bcnt_mono perm key (show i + 1 ≤ perm.length by omega) kx
+        have hle := bcnt_mono perm key (show i + 1 ≤ perm.length by wr_omega) kx
         rw [bcnt_end] at hle
-        omega
-      have h2 := start_mono (bucket perm key) (show kx + 1 ≤ K by omega)
+        wr_omega
+      have h2 := start_mono (bucket perm key) (show kx + 1 ≤ K by wr_omega)
       rw [start_succ] at h2
       have h3 := bstart_K hK
       simp only [bstart] at h3 ⊢
-      omega
+      wr_omega
     have hlen_i : (bscatter perm key out0 i).length = perm.length := by
       rw [length_bscatter, hout]
     have htake_succ : (perm.take (i + 1)).filter (fun y => key.getD y 0 == k) =
@@ -287,24 +287,24 @@ theorem bscatter_getElem_of_lt {perm key out0 : List ℕ} {K : ℕ}
         by_contra hne
         have hr_lt : r < (bucket perm key k).length := by
           have hle := bcnt_mono perm key hi k
-          rw [bcnt_end] at hle; omega
+          rw [bcnt_end] at hle; wr_omega
         have hbc_lt : bcnt perm key i kx < (bucket perm key kx).length := by
           have hlt := bcnt_succ (key := key) hi_lt kx
           rw [show key.getD (perm.getD i 0) 0 = kx from rfl] at hlt
           simp only [↓reduceIte] at hlt
           have hle := bcnt_mono perm key hi kx
-          rw [bcnt_end] at hle; omega
+          rw [bcnt_end] at hle; wr_omega
         rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-        · have hm := start_mono (bucket perm key) (show k + 1 ≤ kx by omega)
-          rw [start_succ] at hm; simp only [bstart] at heq; omega
-        · have hm := start_mono (bucket perm key) (show kx + 1 ≤ k by omega)
-          rw [start_succ] at hm; simp only [bstart] at heq; omega
+        · have hm := start_mono (bucket perm key) (show k + 1 ≤ kx by wr_omega)
+          rw [start_succ] at hm; simp only [bstart] at heq; wr_omega
+        · have hm := start_mono (bucket perm key) (show kx + 1 ≤ k by wr_omega)
+          rw [start_succ] at hm; simp only [bstart] at heq; wr_omega
       subst hkkx
-      have hr_eq : r = bcnt perm key i kx := by omega
+      have hr_eq : r = bcnt perm key i kx := by wr_omega
       subst hr_eq
       have hset_self : ((bscatter perm key out0 i).set (bstart perm key kx + bcnt perm key i kx) x).getD
           (bstart perm key kx + bcnt perm key i kx) 0 = x := by
-        simp [List.getD_eq_getElem?_getD, show bstart perm key kx + bcnt perm key i kx < (bscatter perm key out0 i).length by omega]
+        simp [List.getD_eq_getElem?_getD, show bstart perm key kx + bcnt perm key i kx < (bscatter perm key out0 i).length by wr_omega]
       rw [hset_self, htake_succ]
       simp only [↓reduceIte]
       rw [List.getD_append_right _ _ _ _ (by simp [bcnt])]
@@ -320,12 +320,12 @@ theorem bscatter_getElem_of_lt {perm key out0 : List ℕ} {K : ℕ}
           rw [show key.getD (perm.getD i 0) 0 = kx from rfl] at hbc
           simp only [↓reduceIte] at hbc
           have hrne : r ≠ bcnt perm key i kx := fun h => heq (by rw [h])
-          omega
+          wr_omega
         · have hbc := bcnt_succ (key := key) hi_lt k
           rw [show key.getD (perm.getD i 0) 0 = kx from rfl] at hbc
           simp only [hkkx, ↓reduceIte, Nat.add_zero] at hbc
-          omega
-      rw [ih (by omega) k hk r hr_lt_i]
+          wr_omega
+      rw [ih (by wr_omega) k hk r hr_lt_i]
       rw [List.getD_append _ _ _ _ hr_lt_i]
 
 /-- After scattering all `perm.length` elements, `bscatter` equals `btargets perm key K`. -/
@@ -345,15 +345,15 @@ theorem bscatter_end {perm key out0 : List ℕ} {K : ℕ}
       | succ K ih =>
         by_cases h : idx < bstart perm key K
         · obtain ⟨k, hk, h1, h2⟩ := ih h
-          exact ⟨k, by omega, h1, h2⟩
-        · exact ⟨K, Nat.lt_succ_self K, by omega, hidx'⟩
+          exact ⟨k, by wr_omega, h1, h2⟩
+        · exact ⟨K, Nat.lt_succ_self K, by wr_omega, hidx'⟩
     obtain ⟨k, hk, hlo, hhi⟩ := hex
-    set r := idx - bstart perm key k
-    have hidx_eq : idx = bstart perm key k + r := by omega
+    wr_set r := idx - bstart perm key k
+    have hidx_eq : idx = bstart perm key k + r := by wr_omega
     have hr_lt : r < (bucket perm key k).length := by
       have hs : bstart perm key (k + 1) = bstart perm key k + (bucket perm key k).length :=
         start_succ (bucket perm key) k
-      omega
+      wr_omega
     have h1 := bscatter_getElem_of_lt hK hout perm.length le_rfl k hk r (by rw [bcnt_end]; exact hr_lt)
     have h2 := targets_getD (n := K) (G := bucket perm key) hk hr_lt
     simp only [List.take_length] at h1
@@ -380,7 +380,7 @@ theorem btargets_perm {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.
           (targets n (bucket (a :: as) key)).Perm (a :: targets n (bucket as key)) := by
         intro n hn
         induction n with
-        | zero => omega
+        | zero => wr_omega
         | succ n ihn =>
           rw [targets_succ, targets_succ]
           by_cases hkn : key.getD a 0 = n
@@ -390,7 +390,7 @@ theorem btargets_perm {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.
               intro u hu
               have hun : u < n := List.mem_range.mp hu
               simp only [bucket, List.filter_cons]
-              have hne : (key.getD a 0 == u) = false := beq_false_of_ne (by omega)
+              have hne : (key.getD a 0 == u) = false := beq_false_of_ne (by wr_omega)
               rw [hne]; rfl
             have hbucket : bucket (a :: as) key n = a :: bucket as key n := by
               simp only [bucket, List.filter_cons]
@@ -402,7 +402,7 @@ theorem btargets_perm {perm key : List ℕ} {K : ℕ} (hK : ∀ x ∈ perm, key.
               have hne : (key.getD a 0 == n) = false := beq_false_of_ne hkn
               rw [hne]; rfl
             rw [hbucket]
-            exact (ihn (by omega)).append_right _
+            exact (ihn (by wr_omega)).append_right _
       exact hsplit K ha
     exact hperm_step.trans ((ih has).cons a)
 
@@ -426,7 +426,7 @@ theorem btargets_pairwise_le (perm key : List ℕ) (K : ℕ) :
     · intro x hx y hy
       simp only [List.mem_flatMap, List.mem_range, bucket, List.mem_filter, beq_iff_eq] at hx hy
       obtain ⟨k, hk, _, hkx⟩ := hx
-      rw [hkx, hy.2]; omega
+      rw [hkx, hy.2]; wr_omega
 
 /-- Stability: every bucket `bucket (btargets perm key K) key2 u` preserves the relative order
 of `btargets perm key K`, hence is sorted by `key`. -/
@@ -505,10 +505,10 @@ theorem bcount_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     have hkx_eq : ks[ps[i]'hhi]'hx_lt = ks.getD (ps.getD i 0) 0 := by
       rw [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ hx_lt]
     have hclen : (bcountList ps ks K i).length = K + 1 := length_bcountList ps ks K i
-    have hc_le : (bcountList ps ks K i)[ks[ps[i]'hhi]'hx_lt + 1]'(by omega) < ps.length := by
+    have hc_le : (bcountList ps ks K i)[ks[ps[i]'hhi]'hx_lt + 1]'(by wr_omega) < ps.length := by
       simp only [bcountList, List.getElem_cons_succ, List.getElem_map, List.getElem_range]
       have := bcnt_le ps ks i (ks[ps[i]'hhi]'hx_lt)
-      omega
+      wr_omega
     sep_run
     rw [hc, ← List.getD_eq_getElem _ 0, hk, hkx_eq]
     exact bcountList_set hhi (by rw [← hkx_eq]; exact hk_lt)
@@ -559,31 +559,31 @@ theorem bscatterProc_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     have hkx_eq : ks[ps[i]'hhi]'hx_lt = ks.getD (ps.getD i 0) 0 := by
       rw [List.getD_eq_getElem _ _ hhi, List.getD_eq_getElem _ _ hx_lt]
     have hplen : (bposList ps ks K i).length = K + 1 := length_bposList ps ks K i
-    have hpos_val : (bposList ps ks K i)[ks[ps[i]'hhi]'hx_lt]'(by omega) =
+    have hpos_val : (bposList ps ks K i)[ks[ps[i]'hhi]'hx_lt]'(by wr_omega) =
         bstart ps ks (ks.getD (ps.getD i 0) 0) + bcnt ps ks i (ks.getD (ps.getD i 0) 0) := by
       simp only [bposList, List.getElem_map, List.getElem_range, hkx_eq]
     have hpos_lt : bstart ps ks (ks.getD (ps.getD i 0) 0) +
         bcnt ps ks i (ks.getD (ps.getD i 0) 0) < ps.length := by
-      set kx := ks.getD (ps.getD i 0) 0
+      wr_set kx := ks.getD (ps.getD i 0) 0
       have hkx_lt : kx < K := by rw [← hkx_eq]; exact hk_lt
       have h1 : bcnt ps ks i kx < (bucket ps ks kx).length := by
         have hsucc := bcnt_succ (key := ks) hhi kx
         have hself : ks.getD (ps.getD i 0) 0 = kx := rfl
         rw [hself] at hsucc
         simp only [↓reduceIte] at hsucc
-        have hle := bcnt_mono ps ks (show i + 1 ≤ ps.length by omega) kx
-        rw [bcnt_end] at hle; omega
-      have h2 := start_mono (bucket ps ks) (show kx + 1 ≤ K by omega)
+        have hle := bcnt_mono ps ks (show i + 1 ≤ ps.length by wr_omega) kx
+        rw [bcnt_end] at hle; wr_omega
+      have h2 := start_mono (bucket ps ks) (show kx + 1 ≤ K by wr_omega)
       rw [start_succ] at h2
       have h3 := bstart_K hK
-      simp only [bstart] at h3 ⊢; omega
+      simp only [bstart] at h3 ⊢; wr_omega
     have hslen : (bscatter ps ks out0 i).length = ps.length := by
       rw [length_bscatter, hout]
     sep_run
     · rw [hp_1, ← List.getD_eq_getElem _ 0, hk, hkx_eq]
       exact bposList_set hhi (by rw [← hkx_eq]; exact hk_lt)
     · simp only [bscatter]
-      rw [hp_1, ← List.getD_eq_getElem _ 0, hk, List.getD_eq_getElem _ _ (by rw [hplen]; omega),
+      rw [hp_1, ← List.getD_eq_getElem _ 0, hk, List.getD_eq_getElem _ _ (by rw [hplen]; wr_omega),
         hpos_val, List.getD_eq_getElem _ _ hhi]
   · rw [bscatter_end hK hout]
     sep_run
@@ -631,8 +631,8 @@ theorem bucketGroup_meets {w : ℕ} {p : Program} {f cntP preP copyP scatP : ℕ
     have hlast : (prefixSumList (bcountList ps ks K ps.length)).getD K 0 =
         (bcountList ps ks K ps.length).sum := by
       have hlen := length_bcountList ps ks K ps.length
-      rw [List.getD_eq_getElem _ _ (by rw [length_prefixSumList, hlen]; omega),
-        getElem_prefixSumList (by rw [length_prefixSumList, hlen]; omega),
+      rw [List.getD_eq_getElem _ _ (by rw [length_prefixSumList, hlen]; wr_omega),
+        getElem_prefixSumList (by rw [length_prefixSumList, hlen]; wr_omega),
         ← hlen, List.take_length]
     rw [← hlast, prefixSumList_bcountList, boffsets, offsets_getD _ le_rfl]
     exact bstart_K (fun x hx => (hkeys x hx).2)
@@ -643,7 +643,7 @@ theorem bucketGroup_meets {w : ℕ} {p : Program} {f cntP preP copyP scatP : ℕ
   sep_step
   sep_run
   simp only [bucketGroupCost, length_bcountList, boffsets, length_offsets]
-  push_cast; omega
+  push_cast; wr_omega
 
 /-- Module of bucket-grouping procedures (`fillRange`, `bcount`, `bscatterProc`, `bucketGroup`).
 `bucketGroup` calls `prefixSums` and `copy` from `arrayMod`. -/

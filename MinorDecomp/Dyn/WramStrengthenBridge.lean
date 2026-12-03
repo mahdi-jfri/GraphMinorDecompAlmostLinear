@@ -141,9 +141,9 @@ theorem strengthen_refDynValid_of_rebuild {numColors m : ℕ} {M k : ℕ} {φ : 
               have hq_x : q ∈ D.tree.subtree x := (D.tree.mem_subtree_iff).mpr
                 (D.tree.ancestor_trans (D.tree.ancestor_of_parent hpz) hanc_zq)
               have hdq := D.tree.depth_le_of_ancestor hanc_zq
-              have : D.tree.depth q - D.tree.depth z + 1 + 1 = D.tree.depth q - D.tree.depth x + 1 := by omega
+              have : D.tree.depth q - D.tree.depth z + 1 + 1 = D.tree.depth q - D.tree.depth x + 1 := by wr_omega
               rw [this]; exact Finset.le_sup (f := fun q => D.tree.depth q - D.tree.depth x + 1) hq_x
-            omega
+            wr_omega
           exact ih _ hhz z rfl
         have hadh_x : (if a.par.getD (nid x) h.cap = h.cap then ∅
             else (annSlotFinGraph D₁ nid (nid x)).verts ∩
@@ -172,8 +172,8 @@ theorem strengthen_refDynValid_of_rebuild {numColors m : ℕ} {M k : ℕ} {φ : 
             rw [← hc1, ← hc2, hr1.1, hr1.2.1, hr1.2.2, hr2.1, hr2.2.1, hr2.2.2,
               hh_eq, hs_eq, hcmp_eq.2.2 c1 c2 hcne hch, hch, Finset.sup_insert, Finset.sup_singleton,
               Finset.sum_pair hcne]
-            exact ⟨rfl, by omega, by omega⟩
-          · obtain ⟨c1, hc1, hch⟩ := hl1 hlx (show a.right.getD (nid x) h.cap = h.cap by omega)
+            exact ⟨rfl, by wr_omega, by wr_omega⟩
+          · obtain ⟨c1, hc1, hch⟩ := hl1 hlx (show a.right.getD (nid x) h.cap = h.cap by wr_omega)
             change nid c1 = a.left.getD (nid x) h.cap at hc1
             have hp1 : D.tree.parent c1 = some x := (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _)
             have hr1 := hrec c1 hp1
@@ -182,9 +182,9 @@ theorem strengthen_refDynValid_of_rebuild {numColors m : ℕ} {M k : ℕ} {φ : 
             simp only [hlx, hrx, ↓reduceIte]
             rw [← hc1, hr1.1, hr1.2.1, hr1.2.2,
               hh_eq, hs_eq, hcmp_eq.2.1 c1 hch, hch, Finset.sup_singleton, Finset.sum_singleton]
-            exact ⟨by omega, by omega, by omega⟩
+            exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
         · by_cases hrx : a.right.getD (nid x) h.cap < h.cap
-          · obtain ⟨c2, hc2, hch⟩ := hl2 (show a.left.getD (nid x) h.cap = h.cap by omega) hrx
+          · obtain ⟨c2, hc2, hch⟩ := hl2 (show a.left.getD (nid x) h.cap = h.cap by wr_omega) hrx
             change nid c2 = a.right.getD (nid x) h.cap at hc2
             have hp2 : D.tree.parent c2 = some x := (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _)
             have hr2 := hrec c2 hp2
@@ -193,13 +193,13 @@ theorem strengthen_refDynValid_of_rebuild {numColors m : ℕ} {M k : ℕ} {φ : 
             simp only [hlx, hrx, ↓reduceIte]
             rw [← hc2, hr2.1, hr2.2.1, hr2.2.2,
               hh_eq, hs_eq, hcmp_eq.2.1 c2 hch, hch, Finset.sup_singleton, Finset.sum_singleton]
-            exact ⟨by omega, by omega, by omega⟩
-          · have hch := hl0 (show a.left.getD (nid x) h.cap = h.cap by omega)
-              (show a.right.getD (nid x) h.cap = h.cap by omega)
+            exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+          · have hch := hl0 (show a.left.getD (nid x) h.cap = h.cap by wr_omega)
+              (show a.right.getD (nid x) h.cap = h.cap by wr_omega)
             have hh_eq := D.tree.height_leaf hch
             simp only [hlx, hrx, ↓reduceIte]
             rw [hh_eq, hs_eq, hcmp_eq.1 hch, hch, Finset.sum_empty]
-            exact ⟨by omega, by omega, by omega⟩
+            exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
       · have hnot : ∀ j < (W_fin.map nid).length, (W_fin.map nid).getD j 0 ≠ nid x := by
           intro j hj heq
           have hj_fin : j < W_fin.length := by simpa using hj
@@ -311,8 +311,8 @@ theorem strengthen_refDynValid_of_rebuild {numColors m : ℕ} {M k : ℕ} {φ : 
       width_all := fun t => by
         have := hv.width_le t
         dsimp only [D₁, strengthenAnnTD, addVertexOnPrefix]; split_ifs
-        · have := Finset.card_insert_le u (D.bag t); unfold dynEllAut; omega
-        · unfold dynEllAut; omega
+        · have := Finset.card_insert_le u (D.bag t); unfold dynEllAut; wr_omega
+        · unfold dynEllAut; wr_omega
       width_out := fun t ht => by
         have ht' : t ∉ pathToRoot D.tree tu ∪ pathToRoot D.tree tv := by rwa [← hW_set]
         rw [(strengthenAnnTD_outside_eq D hv.isAnn hu hv_lt t ht').1]

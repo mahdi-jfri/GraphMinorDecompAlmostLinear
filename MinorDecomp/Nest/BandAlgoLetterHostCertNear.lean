@@ -47,13 +47,13 @@ def _root_.MinorDecomp.LetterCrossChordDet.Matches (pc : LetterCrossChordDet) {M
 theorem lhStart_of_matches {pc : LetterCrossChordDet} {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     {W : LetterChord M f Ω} (h : pc.Matches W) : lhStart pc = W.startLab := by
   unfold lhStart LetterChord.startLab
-  rw [h.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; omega), W.hfirst]
+  rw [h.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; wr_omega), W.hfirst]
 
 theorem lhEnd_of_matches {pc : LetterCrossChordDet} {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     {W : LetterChord M f Ω} (h : pc.Matches W) : lhEnd pc = W.endLab := by
   unfold lhEnd LetterChord.endLab
   rw [h.2.1, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, W.hlen,
-    show W.Φ.length + 1 - 1 = W.Φ.length by omega, List.getElem?_eq_getElem (by rw [W.hlen]; omega),
+    show W.Φ.length + 1 - 1 = W.Φ.length by wr_omega, List.getElem?_eq_getElem (by rw [W.hlen]; wr_omega),
     Option.getD_some, W.hlast]
 
 /-- The triple of a chord that the program reads. -/

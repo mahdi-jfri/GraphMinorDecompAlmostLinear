@@ -73,7 +73,7 @@ theorem cylWrite10_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((cylWrite10Spec w).withCost fun _ _ => 80) := by
   sep_enter vs with hlen hdst hlt hw1
   rcases vs with _ | ⟨v0, _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, _ | ⟨v6, _ | ⟨v7, _ | ⟨v8, _ | ⟨v9, _ | _⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   dsimp only [List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some] at *
   sep_apply (show Assn.free dst 10 =
       (dst ↦ 0) * (dst + 1 ↦ 0) * (dst + 2 ↦ 0) * (dst + 3 ↦ 0) * (dst + 4 ↦ 0) *
@@ -176,22 +176,22 @@ theorem cylCompactOneStep_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
     le_trans (isSimple_m_le_sq hGood.1) (Nat.mul_le_mul hHn_le hHn_le)
   have hmap_len : (mapRepEdges N (fun x => embRList.getD x 0) c curN H).length = H.m := by
     simp [mapRepEdges, Graph.m]
-  have hpadV_len : (Wram.padList capV ovj).length = capV := Wram.length_padList (by omega)
-  have hpadE_len : (Wram.padList capE oej).length = capE := Wram.length_padList (by omega)
+  have hpadV_len : (Wram.padList capV ovj).length = capV := Wram.length_padList (by wr_omega)
+  have hpadE_len : (Wram.padList capE oej).length = capE := Wram.length_padList (by wr_omega)
   sep_step from (Wram.padList capV ovj, curN, curN + (H.n - (N c).length), c + 1)
   sep_step from (Wram.padList capE oej, es.length,
       (es ++ mapRepEdges N (fun x => embRList.getD x 0) c curN H).length, c + 1)
   have hovj_eq : fillRange (Wram.padList capV ovj) curN (curN + (H.n - (N c).length)) (c + 1) =
       Wram.padList capV (ovj ++ List.replicate (H.n - (N c).length) (c + 1)) := by
-    rw [← hovj_len, fillRange_padList_append (by omega)]
+    rw [← hovj_len, fillRange_padList_append (by wr_omega)]
   have hoej_eq : fillRange (Wram.padList capE oej) es.length
         (es ++ mapRepEdges N (fun x => embRList.getD x 0) c curN H).length (c + 1) =
       Wram.padList capE (oej ++ List.replicate H.m (c + 1)) := by
-    rw [List.length_append, hmap_len, ← hoej_len, fillRange_padList_append (by omega)]
+    rw [List.length_append, hmap_len, ← hoej_len, fillRange_padList_append (by wr_omega)]
   sep_apply (congrArg (Assn.list ovjPtr) hovj_eq)
   sep_apply (congrArg (Assn.list oejPtr) hoej_eq)
   sep_step -- return 0
-  all_goals (try rw [List.length_append, hmap_len]; omega)
+  all_goals (try rw [List.length_append, hmap_len]; wr_omega)
 
 /-- Replacement loop over `c = 0, …, numC - 1` wrapping `cylCompactOneStep`. -/
 wram_def cylCompactLoop (stepP : ℕ)
@@ -258,7 +258,7 @@ private lemma privOff_congr_lt' {H₁ H₂ : ℕ → Graph} {N : ℕ → List �
   induction c with
   | zero => rfl
   | succ k ih =>
-    simp only [privOff, ih (fun i hi => h i (by omega)), h k (by omega)]
+    simp only [privOff, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma compactEdgesPrefix_congr_lt' {C_R : Graph} {N : ℕ → List ℕ} {embR : ℕ → ℕ}
     {H₁ H₂ : ℕ → Graph} {c : ℕ} (h : ∀ i < c, H₁ i = H₂ i) :
@@ -303,10 +303,10 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   sep_enter ⟨G, C_R, R, numC, L, N, lid, embRList, capV, capE, hp0, r⟩ with
     hG hCRn hCRm hComp hk4 hNlt_k hlid_len hNlt_emb hcapV hovjFit hcapE hoejFit hcapEFit
     hGnM_fit h2kFit hncFit hhp0Fit hw2
-  set M := compactOrderBound m k
-  set T_max := rmMaxBudget T_rm k
-  set embRfn := fun x => embRList.getD x 0
-  set sp0 := loopRemSpace T_max M k G L N numC 0
+  wr_set M := compactOrderBound m k
+  wr_set T_max := rmMaxBudget T_rm k
+  wr_set embRfn := fun x => embRList.getD x 0
+  wr_set sp0 := loopRemSpace T_max M k G L N numC 0
   have h0_edge : C_R.edges = compactEdgesPrefix C_R N embRfn (fun _ => Graph.mk 0 []) 0 :=
     (compactEdgesPrefix_zero C_R N embRfn _).symm
   have h0_n : C_R.n = privOff (fun _ => Graph.mk 0 []) N C_R.n 0 := rfl
@@ -317,13 +317,13 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     unfold Assn.free Wram.padList cylOwnerVJ
     simp only [List.range_zero, List.flatMap_nil, List.append_nil, List.length_replicate,
       ← List.replicate_add]
-    exact congrArg (Assn.list ovjPtr) (congrArg (fun t => List.replicate t 0) (by omega))
+    exact congrArg (Assn.list ovjPtr) (congrArg (fun t => List.replicate t 0) (by wr_omega))
   have h0_oej : Assn.free oejPtr capE =
       Assn.list oejPtr (Wram.padList capE (cylOwnerEJ C_R.m 0 (fun _ => Graph.mk 0 []))) := by
     unfold Assn.free Wram.padList cylOwnerEJ
     simp only [List.range_zero, List.flatMap_nil, List.append_nil, List.length_replicate,
       ← List.replicate_add]
-    exact congrArg (Assn.list oejPtr) (congrArg (fun t => List.replicate t 0) (by omega))
+    exact congrArg (Assn.list oejPtr) (congrArg (fun t => List.replicate t 0) (by wr_omega))
   sep_apply (congrArg (fun es => Assn.list outE (Wram.padList (capE + capE) (edgeCells es))) h0_edge)
   sep_apply (congrArg (fun n => stPtr ↦ n) h0_n)
   sep_apply (congrArg (fun m => stPtr + 1 ↦ m) h0_m)
@@ -333,7 +333,7 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   have hcr_entry : (25 * M + 25 * (M * M) + 160) * numC + (numC - 0) * 9 + 8 + 15 ≤
       (25 * M + 25 * (M * M) + 180) * numC + 40 := by
     have : (25 * M + 25 * (M * M) + 180) * numC = (25 * M + 25 * (M * M) + 160) * numC + 20 * numC := by ring
-    omega
+    wr_omega
   sep_for (fun c (st : (ℕ → Graph) × List ℕ × ℕ) =>
     ⟨[e, noff, nlist, voff, vlist, eoff, elist, lidPtr, embR, outE, stPtr, ovjPtr, oejPtr, numC, c, 0],
       c ≤ numC ∧ st.2.1.length = G.n ∧ hp0 ≤ st.2.2 ∧
@@ -363,21 +363,21 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
       (M := M) (c := c) (fun i hi => ⟨(hinv_4 i hi).1, (hinv_4 i hi).2.2.1⟩)
     have hcurN_le : privOff H_rep N C_R.n c + M < 2 ^ w := by
       have h2 : (c + 1) * M ≤ numC * M := Nat.mul_le_mul_right M hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hcurM_le : (compactEdgesPrefix C_R N embRfn H_rep c).length + M * M ≤ capE := by
       have h2 : (c + 1) * (M * M) ≤ numC * (M * M) := Nat.mul_le_mul_right (M * M) hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hcurN_capV : privOff H_rep N C_R.n c + M ≤ capV := by
       have h2 : (c + 1) * M ≤ numC * M := Nat.mul_le_mul_right M hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hNlt_c : (N c).length < k := hNlt_k c hhi
     have hNemb_c : ∀ x ∈ N c, x < embRList.length := hNlt_emb c hhi
-    have hGnFit : G.n < 2 ^ w := by omega
+    have hGnFit : G.n < 2 ^ w := by wr_omega
     have hhpCur_fit : hpCur + oneCompSpace T_max M k (bucketPieceGraph G L N numC c).size +
-        (loopRemSpace T_max M k G L N numC (c + 1) + r) < 2 ^ w := by omega
+        (loopRemSpace T_max M k G L N numC (c + 1) + r) < 2 ^ w := by wr_omega
     have hsp_assoc : loopRemSpace T_max M k G L N numC c + r =
         oneCompSpace T_max M k (bucketPieceGraph G L N numC c).size +
-          (loopRemSpace T_max M k G L N numC (c + 1) + r) := by omega
+          (loopRemSpace T_max M k G L N numC (c + 1) + r) := by wr_omega
     have hovj_len : (cylOwnerVJ C_R.n c N H_rep).length = privOff H_rep N C_R.n c :=
       length_cylOwnerVJ C_R.n c N H_rep
     have hoej_len : (cylOwnerEJ C_R.m c H_rep).length = (compactEdgesPrefix C_R N embRfn H_rep c).length := by
@@ -408,16 +408,16 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
       rw [cylOwnerEJ_succ, cylOwnerEJ_congr_lt hcongr_lt]; simp [H_next]
     have hblk_merge : Assn.block hp0 (hpCur - hp0) * Assn.block hpCur (hpEnd - hpCur) =
         Assn.block hp0 (hpEnd - hp0) := by
-      rw [block_merge_eq (by omega)]
-      exact congrArg (Assn.block hp0) (by omega)
+      rw [block_merge_eq (by wr_omega)]
+      exact congrArg (Assn.block hp0) (by wr_omega)
     have hGood_next : ∀ i < c + 1, GoodCompRep m G L N numC k i (H_next i) := fun i hi => by
       by_cases hic : i < c
       · simp only [H_next, Nat.ne_of_lt hic, ↓reduceIte]; exact hinv_4 i hic
-      · have hEq : i = c := by omega
+      · have hEq : i = c := by wr_omega
         subst hEq; simp only [H_next, ↓reduceIte]; exact hGood_c
     have hmul_step : (25 * M + 25 * (M * M) + 160) * (numC - c) =
         (25 * M + 25 * (M * M) + 160) * (numC - (c + 1)) + (25 * M + 25 * (M * M) + 160) := by
-      have hsub : numC - c = (numC - (c + 1)) + 1 := by omega
+      have hsub : numC - c = (numC - (c + 1)) + 1 := by wr_omega
       rw [hsub, Nat.mul_add, Nat.mul_one]
     have hmul_z : ((25 * M + 25 * (M * M) + 160 : ℕ) : ℤ) * ((numC : ℤ) - (c : ℤ)) =
         ((25 * M + 25 * (M * M) + 160 : ℕ) : ℤ) * ((numC : ℤ) - ((c + 1 : ℕ) : ℤ)) +
@@ -430,8 +430,8 @@ theorem cylCompactLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     sep_apply hblk_merge
     sep_step -- d := 0
     · dsimp only [T_max, M] at hct_succ hmul_z ⊢
-      push_cast at hmul_z ⊢; linarith only [hct_succ, hmul_z]
-    all_goals (dsimp only [T_max, M] at hsp_succ hinv_3 ⊢; omega)
+      push_cast at hmul_z ⊢; wr_linarith only [hct_succ, hmul_z]
+    all_goals (dsimp only [T_max, M] at hsp_succ hinv_3 ⊢; wr_omega)
   · rw [loopRemSpace_end, Nat.add_zero] at hinv_3
     rw [loopRemSpace_end, Nat.zero_add, loopRemCost_end]
     sep_apply (show (stPtr ↦ privOff H_rep N C_R.n numC) =
@@ -520,10 +520,10 @@ theorem cylPhase1_collapse {h1 n m numC : ℕ} {C_R : Graph} {origE embR L : Lis
             · exact Assn.list_le_block (length_edgeCells C_R.edges)
             · exact Assn.list_le_block rfl
       _ = Assn.block hInd (1 + 1 + (m + m) + n + m + n) := by
-            rw [block_merge_eq rfl, block_merge_eq rfl, block_merge_eq (by omega),
-              block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-              block_merge_eq (by omega)]
-            exact congrArg (Assn.block hInd) (by omega)
+            rw [block_merge_eq rfl, block_merge_eq rfl, block_merge_eq (by wr_omega),
+              block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+              block_merge_eq (by wr_omega)]
+            exact congrArg (Assn.block hInd) (by wr_omega)
   have hOff_blk : Assn.list hOff L * Assn.adj (hOff + n) (hOff + n + n + 1) numC N *
       Assn.block (hOff + n + (numC + 1)) (n - numC) *
       Assn.block (hOff + n + n + 1 + start N numC) (m + m - start N numC) *
@@ -535,8 +535,8 @@ theorem cylPhase1_collapse {h1 n m numC : ℕ} {C_R : Graph} {origE embR L : Lis
     have h1 := compOffParts_le_block (h := hOff) (G := Gd) hL hnc (by rw [hGm]; exact hstart)
     rw [hGn, hGm] at h1
     refine le_trans (Assn.mul_le_mul_of_le h1 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block hOff) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block hOff) (by wr_omega))
   have hre : cylPhase1ScrAssn h1 n m C_R.m origE.length numC (start N numC) *
       (hInd ↦ C_R.n) * (hInd + 1 ↦ C_R.m) * Assn.list (hInd + 2) (edgeCells C_R.edges) *
       Assn.list (hInd + 2 + (m + m) + n) origE *
@@ -564,9 +564,9 @@ theorem cylPhase1_collapse {h1 n m numC : ℕ} {C_R : Graph} {origE embR L : Lis
     _ = Assn.block h1 (cylPhase1Space n m) := by
           unfold cylPhase1Space
           rw [block_merge_eq rfl,
-              block_merge_eq (by dsimp only [hInc, hInd]; omega),
-              block_merge_eq (by dsimp only [hInc, hInd, hEmb]; omega),
-              block_merge_eq (by dsimp only [hInc, hInd, hEmb, hOff]; omega)]
+              block_merge_eq (by dsimp only [hInc, hInd]; wr_omega),
+              block_merge_eq (by dsimp only [hInc, hInd, hEmb]; wr_omega),
+              block_merge_eq (by dsimp only [hInc, hInd, hEmb, hOff]; wr_omega)]
 
 def cylCompactPhase1Spec (w : ℕ) : Spec (Graph × ℕ × ℕ) where
   pre := fun (G, nR, h1) args => ⨆ g : ℕ,
@@ -604,11 +604,11 @@ theorem cylCompactPhase1_meets {w : ℕ} {p : Program} {f markP incP indP embP o
     (hcompOff : Meets w p offP ((Wram.compOffSpec w).withCost fun x _ => Wram.compOffCost x.1.n x.1.m)) :
     Meets w p f (cylCompactPhase1Spec w) := by
   sep_enter ⟨G, nR, h1⟩ with hG hnR hgFit hh1Fit hw2
-  have hg2 : g + 1 + 1 < 2 ^ w := by have := graph_encode_length G; omega
-  set M_R := cylPrefixMarks nR G.n
-  set C_R := Wram.inducedGraph G M_R
-  set origV := Wram.inducedOrigV G M_R
-  set origE := Wram.inducedOrigE G M_R
+  have hg2 : g + 1 + 1 < 2 ^ w := by have := graph_encode_length G; wr_omega
+  wr_set M_R := cylPrefixMarks nR G.n
+  wr_set C_R := Wram.inducedGraph G M_R
+  wr_set origV := Wram.inducedOrigV G M_R
+  wr_set origE := Wram.inducedOrigE G M_R
   have hMR_len : M_R.length = G.n := length_cylPrefixMarks hnR
   have hMR_set : Wram.markSet M_R = (Finset.range nR : Set ℕ) := markSet_cylPrefixMarks hnR
   have hOV_eq : origV = List.range nR := inducedOrigV_cylPrefixMarks hnR
@@ -622,7 +622,7 @@ theorem cylCompactPhase1_meets {w : ℕ} {p : Program} {f markP incP indP embP o
   let u_emb := G.n
   let u_off := G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1
   have hsp : cylPhase1Space G.n G.m = u_m + (u_inc + (u_ind + (u_emb + u_off))) := by
-    unfold cylPhase1Space; dsimp only [u_m, u_inc, u_ind, u_emb, u_off]; omega
+    unfold cylPhase1Space; dsimp only [u_m, u_inc, u_ind, u_emb, u_off]; wr_omega
   sep_apply (congrArg (Assn.free h1) hsp)
   sep_apply free_split h1 u_m (u_inc + (u_ind + (u_emb + u_off)))
   sep_apply free_split (h1 + u_m) u_inc (u_ind + (u_emb + u_off))
@@ -636,28 +636,28 @@ theorem cylCompactPhase1_meets {w : ℕ} {p : Program} {f markP incP indP embP o
   apply SE.pull_free_to_tank (a := hInc) (n := u_inc)
   sep_apply (show Assn.tank hInc u_inc = Assn.tank hInc (u_inc + 0) by simp)
   sep_step from (G, 0)
-  have hhInd_eq : hInd = h1 + u_m + u_inc := by simp only [u_m, u_inc]; omega
+  have hhInd_eq : hInd = h1 + u_m + u_inc := by simp only [u_m, u_inc]; wr_omega
   -- Step 3: `hEmb := indP(g, h1, hInd)`
   sep_apply (congrArg (fun a => Assn.free a u_ind) hhInd_eq.symm)
   apply SE.pull_free_to_tank (a := hInd) (n := u_ind)
   sep_apply (show Assn.tank hInd u_ind = Assn.tank hInd (u_ind + 0) by simp)
   sep_step from (G, M_R, 0)
-  have hhEmb_eq : hEmb = h1 + u_m + u_inc + u_ind := by simp only [u_ind]; omega
+  have hhEmb_eq : hEmb = h1 + u_m + u_inc + u_ind := by simp only [u_ind]; wr_omega
   unfold Wram.subGraphAssn
   sep_apply Wram.list_encode_eq hInd C_R
   sep_step -- crN := mem[hInd]
   sep_step -- ov := hInd + 2 + m + m
-  have hov_addr : ov = hInd + 1 + 1 + (G.m + G.m) := by omega
+  have hov_addr : ov = hInd + 1 + 1 + (G.m + G.m) := by wr_omega
   -- Step 4: `d1 := embP(ov, crN, hEmb)`
   sep_apply (show Assn.free (h1 + u_m + u_inc + u_ind) u_emb = Assn.list hEmb (List.replicate G.n 0) by
     rw [← hhEmb_eq]; rfl)
   sep_apply (congrArg (fun a => Assn.list a origV) hov_addr.symm)
   have hov_len : origV.length = C_R.n := by rw [hOV_eq, List.length_range, hCR_n]
   have hov_lt : ∀ i < origV.length, origV.getD i 0 < G.n := fun i hi => by
-    rw [hOV_eq] at hi ⊢; rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; omega
+    rw [hOV_eq] at hi ⊢; rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; wr_omega
   sep_step from (origV, G.n)
   sep_step -- hOff := hEmb + n
-  have hhOff_eq : hOff = h1 + u_m + u_inc + u_ind + u_emb := by simp only [u_emb]; omega
+  have hhOff_eq : hOff = h1 + u_m + u_inc + u_ind + u_emb := by simp only [u_emb]; wr_omega
   -- Step 5: `numC := offP(...)`
   sep_apply Wram.incAssn_eq hInc (hInc + G.n + 1) (hInc + G.n + 1 + (G.m + G.m)) G
   sep_apply (congrArg (fun a => Assn.free a u_off) hhOff_eq.symm)
@@ -672,8 +672,8 @@ theorem cylCompactPhase1_meets {w : ℕ} {p : Program} {f markP incP indP embP o
       Assn.block (hInd + 1 + 1 + (G.m + G.m) + origV.length) (G.n - origV.length) ≤
       Assn.block (hInd + 2 + (G.m + G.m)) G.n := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block _) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block _) (by wr_omega))
   sep_apply hov_blk
   sep_apply (Assn.list_le_block hMR_len : Assn.list h1 M_R ≤ Assn.block h1 G.n)
   have hscr_eq : Assn.block h1 G.n * Assn.block hInc u_inc *
@@ -686,29 +686,29 @@ theorem cylCompactPhase1_meets {w : ℕ} {p : Program} {f markP incP indP embP o
       Assn.block (hOff + G.n + G.n + 1 + (G.m + G.m)) (G.n + G.n + 1) =
       cylPhase1ScrAssn h1 G.n G.m C_R.m origE.length numC (start N numC) := by
     unfold cylPhase1ScrAssn
-    have ha1 : hInd + 1 + 1 + (C_R.m + C_R.m) = hInd + 2 + (C_R.m + C_R.m) := by omega
-    have ha2 : hInd + 1 + 1 + (G.m + G.m) + G.n + origE.length = hInd + 2 + (G.m + G.m) + G.n + origE.length := by omega
-    have ha3 : hInd + 1 + 1 + (G.m + G.m) + G.n + G.m = hInd + 2 + (G.m + G.m) + G.n + G.m := by omega
+    have ha1 : hInd + 1 + 1 + (C_R.m + C_R.m) = hInd + 2 + (C_R.m + C_R.m) := by wr_omega
+    have ha2 : hInd + 1 + 1 + (G.m + G.m) + G.n + origE.length = hInd + 2 + (G.m + G.m) + G.n + origE.length := by wr_omega
+    have ha3 : hInd + 1 + 1 + (G.m + G.m) + G.n + G.m = hInd + 2 + (G.m + G.m) + G.n + G.m := by wr_omega
     rw [ha1, ha2, ha3]
     simp only [hhInc, hhInd_eq, hhOff_eq, u_m, u_inc, u_ind, u_emb]
   have hcr : u_inc + u_ind + u_off + (45 * G.n + 50) + Wram.incBuildCost G.n G.m +
       Wram.inducedSubgraphCost G.n G.m + (40 * origV.length + 20) + Wram.compOffCost G.n G.m + 100 ≤
       cylPhase1Cost G.n G.m := by
-    unfold cylPhase1Cost; dsimp only [u_inc, u_ind, u_off]; omega
+    unfold cylPhase1Cost; dsimp only [u_inc, u_ind, u_off]; wr_omega
   sep_apply hscr_eq
   sep_apply (show Assn.tank (hInc + u_inc) 0 = 1 by simp [Assn.tank, Assn.free])
   sep_apply (show Assn.tank (hInd + u_ind) 0 = 1 by simp [Assn.tank, Assn.free])
   sep_apply (show Assn.tank (hOff + u_off) 0 = 1 by simp [Assn.tank, Assn.free])
-  have hhInd_c : hInd = h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by omega
+  have hhInd_c : hInd = h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by wr_omega
   have hhEmb_c : hEmb = h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
-      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by omega
+      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by wr_omega
   have hhOff_c : hOff = h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
-      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) + G.n := by omega
+      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) + G.n := by wr_omega
   sep_apply (congrArg (fun a => (a ↦ C_R.n)) hhInd_c)
   sep_apply (congrArg (fun a => (a + 1 ↦ C_R.m)) hhInd_c)
   sep_apply (congrArg (fun a => Assn.list (a + 2) (edgeCells C_R.edges)) hhInd_c)
   sep_apply (congrArg (fun a => Assn.list a origE) (show hInd + 1 + 1 + (G.m + G.m) + G.n =
-      h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + 2 + (G.m + G.m) + G.n by omega))
+      h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + 2 + (G.m + G.m) + G.n by wr_omega))
   sep_apply (congrArg (fun a => Assn.list a (embRListStep origV G.n origV.length)) hhEmb_c)
   sep_apply (show Assn.list (h1 + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
       (1 + 1 + (G.m + G.m) + G.n + G.m + G.n)) (embRListStep origV G.n origV.length) =
@@ -809,12 +809,12 @@ theorem cylCompactEmitLift_meets {w : ℕ} {p : Program}
     Meets w p f (cylCompactEmitLiftSpec w) := by
   sep_enter ⟨G, J, numC, L, N, origE, hpEnd, r⟩ with
     hG hLlen hnumC_le hoe_le hgFit hoeFit hstFit hoffFit homFit hovjFit hoejFit hhdrFit hJnFit hncFit hhpFit hw1
-  set pLen := 1 + numC + start N numC
+  wr_set pLen := 1 + numC + start N numC
   have hhpFit' : hpEnd + pLen + G.n + G.m + J.m + r < 2 ^ w := by
-    unfold cylEmitLiftSpace at hhpFit; dsimp only [pLen]; omega
+    unfold cylEmitLiftSpace at hhpFit; dsimp only [pLen]; wr_omega
   have hsp_eq : cylEmitLiftSpace G.n G.m numC (start N numC) J.m + r =
       pLen + (G.n + (G.m + (origE.length + ((J.m - origE.length) + r)))) := by
-    unfold cylEmitLiftSpace; dsimp only [pLen]; omega
+    unfold cylEmitLiftSpace; dsimp only [pLen]; wr_omega
   sep_apply (congrArg (Assn.free hpEnd) hsp_eq)
   sep_apply free_split hpEnd pLen _
   sep_apply free_split (hpEnd + pLen) G.n _
@@ -835,7 +835,7 @@ theorem cylCompactEmitLift_meets {w : ℕ} {p : Program}
   sep_step from (L, numC) -- d1 := emitOVGP(...)
   sep_step -- oegPtr := ovgPtr + n
   sep_apply Wram.list_encode_eq gPtr G
-  have hge_fit : gPtr + 2 + G.m + G.m < 2 ^ w := by have := graph_encode_length G; omega
+  have hge_fit : gPtr + 2 + G.m + G.m < 2 ^ w := by have := graph_encode_length G; wr_omega
   sep_step from (G, L, numC) -- d2 := emitOEGP(...)
   sep_apply (Wram.list_encode_eq gPtr G).symm
   sep_step -- basePtr := oegPtr + m
@@ -850,11 +850,11 @@ theorem cylCompactEmitLift_meets {w : ℕ} {p : Program}
   sep_step -- endHp := basePtr + jM
   let ptrs : LiftPtrs := ⟨gPtr, stPtr + 3, omPtr, hpEnd, hpEnd + pLen, ovjPtr,
     hpEnd + pLen + G.n, oejPtr, hpEnd + pLen + G.n + G.m, 0⟩
-  have hptrs_6 : oegPtr = ptrs.toList.getD 6 0 := by simp [ptrs, LiftPtrs.toList]; omega
-  have hptrs_8 : basePtr = ptrs.toList.getD 8 0 := by simp [ptrs, LiftPtrs.toList]; omega
+  have hptrs_6 : oegPtr = ptrs.toList.getD 6 0 := by simp [ptrs, LiftPtrs.toList]; wr_omega
+  have hptrs_8 : basePtr = ptrs.toList.getD 8 0 := by simp [ptrs, LiftPtrs.toList]; wr_omega
   have hptrs_all : ∀ v ∈ ptrs.toList, v < 2 ^ w := by
     simp only [ptrs, LiftPtrs.toList, List.mem_cons, List.not_mem_nil, or_false]
-    rintro v (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> omega
+    rintro v (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> wr_omega
   sep_step from (ptrs.toList) -- d4 := w10P(...)
   have hst_blk : (stPtr ↦ J.n) * (stPtr + 1 ↦ J.m) * (stPtr + 2 ↦ hpEnd) ≤ Assn.block stPtr 3 := by
     calc _ ≤ Assn.block stPtr 1 * Assn.block (stPtr + 1) 1 * Assn.block (stPtr + 2) 1 := by
@@ -862,10 +862,10 @@ theorem cylCompactEmitLift_meets {w : ℕ} {p : Program}
       _ = Assn.block stPtr 3 := by rw [block_merge_eq rfl, block_merge_eq rfl]
   sep_apply hst_blk
   have hfree_end : Assn.free (hpEnd + pLen + G.n + G.m + origE.length + (J.m - origE.length)) r =
-      Assn.free (hpEnd + pLen + G.n + G.m + J.m) r := congrArg (fun a => Assn.free a r) (by omega)
+      Assn.free (hpEnd + pLen + G.n + G.m + J.m) r := congrArg (fun a => Assn.free a r) (by wr_omega)
   sep_apply hfree_end
   sep_step -- return endHp
-  · unfold cylEmitLiftCost; omega
+  · unfold cylEmitLiftCost; wr_omega
 
 /-! ## Section 5: `cylCompactInit`, `cylCompactRunLoop`, `cylCompactPhase2`, and `cylCompactOnRelab` -/
 
@@ -1296,11 +1296,11 @@ theorem cylCompactScr_collapse {hp hBk stPtr ovjPtr capV oejPtr capE hpLoop0 hpE
           · exact Assn.list_le_block hoeg_len
           · exact Assn.list_le_block hbase_len
     _ = Assn.block hp (endHp - hp) := by
-          rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-          exact congrArg (Assn.block hp) (by omega)
+          rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block hp) (by wr_omega)
 
 /-- Bundled pure properties produced by `cylCompactOnRelab` for `(G, Ω, nR)`. -/
 structure CylCompactProps (m : ℕ → ℕ) (k M nR : ℕ) (G : Graph) (Ω : List ℕ) (J : Graph)
@@ -1392,14 +1392,14 @@ private lemma cylPhase2_to_ph23 {hBk stPtr ovjPtr oejPtr hpLoop0 hpEnd capV capE
     Assn.list (stPtr + 3) J.encode *
     cylLiftLiveAssn hpEnd pLen gN gM ovjPtr oejPtr ports ovg ovj oeg oej base := by
   unfold cylPhase2OutAssn cylPhase23ScrAssn cylLiftLiveAssn
-  have hJenc_len : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length J]; omega
+  have hJenc_len : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length J]; wr_omega
   have hJenc : (stPtr + 3 ↦ J.n) * (stPtr + 4 ↦ J.m) * Assn.list (stPtr + 3 + 2) (edgeCells J.edges) =
       Assn.list (stPtr + 3) J.encode := by rw [Wram.list_encode_eq (stPtr + 3) J]
   have hbk_st : Assn.block hBk (stPtr - hBk) * Assn.block stPtr 3 = Assn.block hBk (stPtr + 3 - hBk) := by
-    rw [block_merge_eq (by omega)]; exact congrArg (Assn.block hBk) (by omega)
+    rw [block_merge_eq (by wr_omega)]; exact congrArg (Assn.block hBk) (by wr_omega)
   have hgap : Assn.block (stPtr + 3 + 2 + (J.m + J.m)) (capE + capE - (J.m + J.m)) =
       Assn.block (stPtr + 3 + J.encode.length) (ovjPtr - (stPtr + 3 + J.encode.length)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   rw [← hgap, ← hJenc, ← hbk_st]
   ac_rfl
 
@@ -1425,7 +1425,7 @@ private lemma cylCompactOnRelab_space_le {M k n m numC startN sp0 sumBudget_val 
   rw [h800, h200]
   generalize M * M = M2 at hsp0 ⊢
   generalize k * k = k2
-  nlinarith
+  wr_nlinarith
 
 private lemma cylCompactOnRelab_cost_le {M k n m crM numC startN ct0 sumBudget_val : ℕ}
     (hcrM : crM ≤ m) (hnumC : numC ≤ n) (hstartN : startN ≤ m + m)
@@ -1444,13 +1444,13 @@ private lemma cylCompactOnRelab_cost_le {M k n m crM numC startN ct0 sumBudget_v
   rw [h800, h200]
   generalize M * M = M2 at hct0 ⊢
   generalize k * k = k2 at hct0 ⊢
-  nlinarith
+  wr_nlinarith
 
 private lemma embRListStep_range_getD {nR n x : ℕ} (hnR : nR ≤ n) (hx : x < nR) :
     (embRListStep (List.range nR) n nR).getD x 0 = x := by
   have hnd : (List.range nR).Nodup := List.nodup_range
   have hlt : ∀ i < (List.range nR).length, (List.range nR).getD i 0 < n := fun i hi => by
-    rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; omega
+    rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; wr_omega
   have hget := embRListStep_getD_of_nodup hnd hlt (r := nR) (by simp) hx
   rw [List.getD_eq_getElem (List.range nR) 0 (by rw [List.length_range]; exact hx), List.getElem_range] at hget
   exact hget
@@ -1478,8 +1478,8 @@ private lemma cylCompactOnRelab_witness {m : ℕ → ℕ} {k nR numC : ℕ} {G :
     (hGoodAll : ∀ c < numC, GoodCompRep m G L N numC k c (H_rep c)) :
     Nonempty (CompactionWitness G Ω.toFinset k (compactOrderBound m k)
       (compactGraph (Wram.inducedGraph G (cylPrefixMarks nR G.n)) numC N id H_rep)) := by
-  set M_R := cylPrefixMarks nR G.n
-  set C_R := Wram.inducedGraph G M_R
+  wr_set M_R := cylPrefixMarks nR G.n
+  wr_set C_R := Wram.inducedGraph G M_R
   have hJ_sub : compactGraph C_R numC N id H_rep =
       compactGraph C_R numC N (Wram.subNewId (Wram.markPred M_R)) H_rep := by
     unfold compactGraph compactEdgesPrefix; congr 1; congr 1
@@ -1532,23 +1532,23 @@ private lemma cylPhase2_merge_bk {hBk h6 h8 h9 stPtr numC : ℕ} {G : Graph} {L 
     Assn.list h9 lid' ≤ Assn.block hBk (stPtr - hBk) := by
   have _ := hL
   have hvp_keys : ∀ x ∈ vertPairs L G.n numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> omega
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> wr_omega
   have hep_keys : ∀ x ∈ edgePairs G L numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> omega
+    obtain ⟨_, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> wr_omega
   have ha1 : Assn.adj h6 (h6 + numC + 2) (numC + 1) (adjOf (vertPairs L G.n numC)) ≤
       Assn.block h6 (numC + 1 + 1 + G.n) :=
-    adj_le_block (by omega) (by rw [start_adjOf_eq hvp_keys]; simp [vertPairs])
+    adj_le_block (by wr_omega) (by rw [start_adjOf_eq hvp_keys]; simp [vertPairs])
   have ha2 : Assn.adj h8 (h8 + numC + 2) (numC + 1) (adjOf (edgePairs G L numC)) ≤
       Assn.block h8 (numC + 1 + 1 + G.m) :=
-    adj_le_block (by omega) (by rw [start_adjOf_eq hep_keys]; simp [edgePairs])
+    adj_le_block (by wr_omega) (by rw [start_adjOf_eq hep_keys]; simp [edgePairs])
   calc _ ≤ Assn.block hBk (G.n + G.n) * Assn.block h6 (numC + 1 + 1 + G.n) *
             Assn.block (hBk + (G.n + G.n) + (numC + 1 + 1 + G.n)) (G.m + G.m) *
             Assn.block h8 (numC + 1 + 1 + G.m) *
             Assn.block h9 G.n := by gcongr; exact Assn.list_le_block hlid
     _ = Assn.block hBk (stPtr - hBk) := by
-          rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega)]
-          exact congrArg (Assn.block hBk) (by omega)
+          rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block hBk) (by wr_omega)
 
 private lemma cylPhase2_pack_out {hBk stPtr ovjPtr oejPtr hpEnd capV capE : ℕ}
     {J : Graph} {ovj oej : List ℕ}
@@ -1564,15 +1564,15 @@ private lemma cylPhase2_pack_out {hBk stPtr ovjPtr oejPtr hpEnd capV capE : ℕ}
       Assn.list (stPtr + 3 + 2) (edgeCells J.edges) *
         Assn.block (stPtr + 3 + 2 + (J.m + J.m)) (capE + capE - (J.m + J.m)) := by
     have hle := Wram.list_padList_le (stPtr + 3 + 2) (capE + capE) (xs := edgeCells J.edges)
-      (by rw [length_edgeCells]; change J.m + J.m ≤ capE + capE; omega)
+      (by rw [length_edgeCells]; change J.m + J.m ≤ capE + capE; wr_omega)
     rwa [length_edgeCells] at hle
   have h2 : Assn.list ovjPtr (Wram.padList capV ovj) ≤
       Assn.list ovjPtr ovj * Assn.block (ovjPtr + J.n) (capV - J.n) := by
-    have hle := Wram.list_padList_le ovjPtr capV (xs := ovj) (by omega)
+    have hle := Wram.list_padList_le ovjPtr capV (xs := ovj) (by wr_omega)
     rwa [hJn] at hle
   have h3 : Assn.list oejPtr (Wram.padList capE oej) ≤
       Assn.list oejPtr oej * Assn.block (oejPtr + J.m) (capE - J.m) := by
-    have hle := Wram.list_padList_le oejPtr capE (xs := oej) (by omega)
+    have hle := Wram.list_padList_le oejPtr capE (xs := oej) (by wr_omega)
     rwa [hJm] at hle
   calc _ ≤ Assn.block hBk (stPtr - hBk) *
             (Assn.list (stPtr + 3 + 2) (edgeCells J.edges) *
@@ -1587,7 +1587,7 @@ private lemma free_split4_init (a n1 n2 n3 n4 : ℕ) :
     Assn.free a (n1 + n2 + n3 + n4) =
       Assn.free a n1 * Assn.free (a + n1) n2 * Assn.free (a + n1 + n2) n3 *
         Assn.free (a + n1 + n2 + n3) n4 := by
-  have h : n1 + n2 + n3 + n4 = n1 + (n2 + (n3 + n4)) := by omega
+  have h : n1 + n2 + n3 + n4 = n1 + (n2 + (n3 + n4)) := by wr_omega
   rw [h, free_split, free_split, free_split]
   simp only [mul_assoc, Nat.add_assoc]
 
@@ -1603,18 +1603,18 @@ theorem cylCompactInit_meets {w M : ℕ} {p : Program} {f bucketP initOutP : ℕ
   let u_out := 2 + (capE + capE)
   sep_apply free_split4_init hBk u_bk G.n 3 u_out
   sep_step from (G, L, numC, hBk) -- h9 := bucketP(...)
-  have hh9_eq : h9 = hBk + u_bk := by simp only [u_bk, bucketSpace]; linarith only [hh9]
+  have hh9_eq : h9 = hBk + u_bk := by simp only [u_bk, bucketSpace]; wr_linarith only [hh9]
   sep_step -- stPtr := h9 + n
-  have hst_eq : stPtr = hBk + u_bk + G.n := by linarith only [hstPtr, hh9_eq]
-  have hnm2_lt : G.n * (M * M) < 2 ^ w := by omega
+  have hst_eq : stPtr = hBk + u_bk + G.n := by wr_linarith only [hstPtr, hh9_eq]
+  have hnm2_lt : G.n * (M * M) < 2 ^ w := by wr_omega
   sep_step -- nm2 := n * m2
   sep_step -- capV := n + nm2
   sep_step -- capE := m + nm2
   sep_step -- ovjPtr := stPtr + 5 + capE + capE
-  have hovj_eq : ovjPtr = stPtr + 3 + u_out := by dsimp only [u_out, capE]; linarith only [hovjPtr, hcapE_1, hnm2]
+  have hovj_eq : ovjPtr = stPtr + 3 + u_out := by dsimp only [u_out, capE]; wr_linarith only [hovjPtr, hcapE_1, hnm2]
   sep_step -- oejPtr := ovjPtr + capV
   sep_apply (congrArg (fun a => Assn.free a 3) hst_eq.symm)
-  sep_apply (congrArg (fun a => Assn.free a u_out) (show hBk + u_bk + G.n + 3 = stPtr + 3 by linarith only [hst_eq]))
+  sep_apply (congrArg (fun a => Assn.free a u_out) (show hBk + u_bk + G.n + 3 = stPtr + 3 by wr_linarith only [hst_eq]))
   sep_step from (G, C_R, stPtr) -- hp0 := initOutP(...)
   sep_step -- mem[stPtr + 2] := oejPtr + capE
   sep_apply (show Assn.free (hBk + u_bk) G.n = Assn.list (hBk + u_bk) (List.replicate G.n 0) from rfl)
@@ -1627,7 +1627,7 @@ theorem cylCompactInit_meets {w M : ℕ} {p : Program} {f bucketP initOutP : ℕ
       cylBucketOutAssn hBk numC G L := rfl
   sep_apply hbk_fold
   have hlp0_eq : ovjPtr + capV + capE = stPtr + 3 + (2 + (capE + capE)) + capV + capE := by
-    dsimp only [u_out] at hovj_eq; linarith only [hovj_eq]
+    dsimp only [u_out] at hovj_eq; wr_linarith only [hovj_eq]
   sep_apply (congrArg (fun a => stPtr + 2 ↦ a) hlp0_eq)
   sep_step -- return stPtr
 
@@ -1644,46 +1644,46 @@ theorem cylCompactRunLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
   generalize hM_def : compactOrderBound m k = M at hM3 hovj_eq hoej_eq hfit hloop ⊢
   have hGood_le : ∀ {c H}, GoodCompRep m G L N numC k c H → H.n ≤ M := fun h => hM_def ▸ h.2.2.1
   clear hM_def
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   generalize hemb_def : embRListStep (List.range nR) G.n nR = embRList
   have hemb_len : embRList.length = G.n := by rw [← hemb_def]; exact length_embRListStep _ G.n nR
   let capV := G.n + G.n * (M * M)
   let capE := G.m + G.n * (M * M)
-  set sp0 := loopRemSpace T_max M k G L N numC 0
+  wr_set sp0 := loopRemSpace T_max M k G L N numC 0
   have hfit_all : hBk + bucketSpace G.n G.m numC + G.n + 3 + (2 + (capE + capE)) + capV + capE + sp0 + r < 2 ^ w := by
-    dsimp only [capV, capE]; linarith only [hst_eq, hovj_eq, hoej_eq, hfit]
+    dsimp only [capV, capE]; wr_linarith only [hst_eq, hovj_eq, hoej_eq, hfit]
   have hfit_lin : hBk + (G.n + G.n) + (numC + 1 + 1 + G.n) + (G.m + G.m) + (numC + 1 + 1 + G.m) +
       G.n + 3 + (2 + (capE + capE)) + capV + capE + sp0 + r < 2 ^ w := by
-    unfold bucketSpace at hfit_all; linarith only [hfit_all]
+    unfold bucketSpace at hfit_all; wr_linarith only [hfit_all]
   sep_step -- n2 := n + n
   sep_step -- m2g := m + m
   sep_step -- h6 := hBk + n2
   sep_step -- h8 := h6 + numC + 2 + n + m2g
   sep_step -- h9 := h8 + numC + 2 + m
   have hh8_eq : h8 = hBk + (G.n + G.n) + (numC + 1 + 1 + G.n) + (G.m + G.m) := by
-    linarith only [hh8, hn2, hm2g]
+    wr_linarith only [hh8, hn2, hm2g]
   have hh9_eq : h9 = hBk + bucketSpace G.n G.m numC := by
-    unfold bucketSpace; linarith only [hh9, hh8_eq]
+    unfold bucketSpace; wr_linarith only [hh9, hh8_eq]
   unfold cylBucketOutAssn
   sep_apply (congrArg (fun a => Assn.adj a (a + numC + 2) (numC + 1) (adjOf (edgePairs G L numC))) hh8_eq.symm)
   sep_apply (congrArg (fun a => Assn.list a (List.replicate G.n 0)) hh9_eq.symm)
   sep_apply (congrArg (fun a => Assn.adj (hOff + G.n) (hOff + a + 1) numC N)
-    (show G.n + G.n = n2 by linarith only [hn2]))
+    (show G.n + G.n = n2 by wr_linarith only [hn2]))
   have hN_emb : ∀ c < numC, ∀ x ∈ N c, x < embRList.length := fun c hc x hx => by
     rw [hemb_len]; exact (((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx).1
   have hcapV_ge : G.n + numC * M ≤ capV := by
-    have h1 : numC * M ≤ G.n * (M * M) := Nat.mul_le_mul hnumC_le (Nat.le_mul_of_pos_right M (by linarith only [hM3]))
-    dsimp only [capV]; linarith only [h1]
+    have h1 : numC * M ≤ G.n * (M * M) := Nat.mul_le_mul hnumC_le (Nat.le_mul_of_pos_right M (by wr_linarith only [hM3]))
+    dsimp only [capV]; wr_linarith only [h1]
   have hcapE_ge : G.m + numC * (M * M) ≤ capE := by
     have h1 : numC * (M * M) ≤ G.n * (M * M) := Nat.mul_le_mul_right _ hnumC_le
-    dsimp only [capE]; linarith only [h1]
-  have hGnM_lt : G.n + numC * M < 2 ^ w := by linarith only [hcapV_ge, hfit_all]
-  have hnc1_lt : numC + 1 < 2 ^ w := by linarith only [hnumC_le, hw2, hfit_all]
-  have hovj_fit : ovjPtr + capV < 2 ^ w := by dsimp only [capV, capE] at hfit ⊢; omega
-  have hoej_fit : oejPtr + capE < 2 ^ w := by dsimp only [capE] at hfit ⊢; omega
-  have hcapE_fit : capE < 2 ^ w := by dsimp only [capE] at hfit ⊢; omega
+    dsimp only [capE]; wr_linarith only [h1]
+  have hGnM_lt : G.n + numC * M < 2 ^ w := by wr_linarith only [hcapV_ge, hfit_all]
+  have hnc1_lt : numC + 1 < 2 ^ w := by wr_linarith only [hnumC_le, hw2, hfit_all]
+  have hovj_fit : ovjPtr + capV < 2 ^ w := by dsimp only [capV, capE] at hfit ⊢; wr_omega
+  have hoej_fit : oejPtr + capE < 2 ^ w := by dsimp only [capE] at hfit ⊢; wr_omega
+  have hcapE_fit : capE < 2 ^ w := by dsimp only [capE] at hfit ⊢; wr_omega
   have hhp0_fit : oejPtr + capE + sp0 + r < 2 ^ w := hfit
-  have hoff_n2_fit : hOff + n2 + 1 < 2 ^ w := by linarith only [hoffFit, hn2]
+  have hoff_n2_fit : hOff + n2 + 1 < 2 ^ w := by wr_linarith only [hoffFit, hn2]
   sep_step from (G, C_R, Finset.range nR, numC, L, N, List.replicate G.n 0, embRList,
       capV, capE, oejPtr + capE, r)
     with hlidEnd hGoodAll hhpEnd_lo hhpEnd_hi
@@ -1701,22 +1701,22 @@ theorem cylCompactRunLoop_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
     have h1 := privOff_le_add_mul (H_rep := H_rep) (N := N) (base := C_R.n) (M := M) (c := numC)
       (fun i hi => hGood_le (hGoodAll i hi))
     have h2 : numC * M ≤ G.n * M := Nat.mul_le_mul_right M hnumC_le
-    linarith only [hJn_eq, h1, h2, hCR_n, hnR]
+    wr_linarith only [hJn_eq, h1, h2, hCR_n, hnR]
   have hJm_le_capE : J.m ≤ capE := by
     have h1 := compactEdgesPrefix_length_le (C_R := C_R) (N := N) (embR := id) (H_rep := H_rep)
       (M := M) (c := numC) (fun i hi => ⟨(hGoodAll i hi).1, hGood_le (hGoodAll i hi)⟩)
-    linarith only [hJm_eq, h1, hCR_m_le, hcapE_ge]
+    wr_linarith only [hJm_eq, h1, hCR_m_le, hcapE_ge]
   have hJn_le_capV : J.n ≤ capV := by
-    have h1 : G.n * M ≤ G.n * (M * M) := Nat.mul_le_mul_left G.n (Nat.le_mul_of_pos_right M (by linarith only [hM3]))
-    dsimp only [capV]; linarith only [hJn_le_M, h1]
+    have h1 : G.n * M ≤ G.n * (M * M) := Nat.mul_le_mul_left G.n (Nat.le_mul_of_pos_right M (by wr_linarith only [hM3]))
+    dsimp only [capV]; wr_linarith only [hJn_le_M, h1]
   have hovj_len : (cylOwnerVJ C_R.n numC N H_rep).length = J.n := by rw [length_cylOwnerVJ, hJn_eq]
   have hoej_len : (cylOwnerEJ C_R.m numC H_rep).length = J.m := by
     rw [length_cylOwnerEJ, ← cylEdgeOff_eq_length C_R N id H_rep numC, hJm_eq]
-  sep_apply cylPhase2_merge_bk hlidEnd hL_len rfl hh8_eq (by unfold bucketSpace at hh9_eq; linarith only [hh9_eq])
-    (by linarith only [hst_eq, hh9_eq])
+  sep_apply cylPhase2_merge_bk hlidEnd hL_len rfl hh8_eq (by unfold bucketSpace at hh9_eq; wr_linarith only [hh9_eq])
+    (by wr_linarith only [hst_eq, hh9_eq])
   sep_apply cylPhase2_pack_out hovj_len hoej_len hJn_le_capV hJm_le_capE
   sep_apply (congrArg (fun a => Assn.adj (hOff + G.n) (hOff + a + 1) numC N)
-    (show n2 = G.n + G.n by linarith only [hn2]))
+    (show n2 = G.n + G.n by wr_linarith only [hn2]))
   dsimp only [T_max] at *
   sep_step -- return 0
   · rw [← hJ_def] at hJn_le_M hJn_le_capV hJm_le_capE ⊢
@@ -1735,42 +1735,42 @@ theorem cylCompactPhase2_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
   have hL_len : L.length = G.n := hComp.1
   generalize hM_def : compactOrderBound m k = M at hM2_lt hhBkFit hinit hrun ⊢
   clear hM_def
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   let capV := G.n + G.n * (M * M)
   let capE := G.m + G.n * (M * M)
   let sp0 := loopRemSpace T_max M k G L N numC 0
   let initSp := bucketSpace G.n G.m numC + G.n + 3 + (2 + (capE + capE))
   have hsp_split : cylPhase2Space M G.n G.m numC sp0 + r = initSp + (capV + (capE + (sp0 + r))) := by
     simp only [cylPhase2Space, initSp, capV, capE]; ring
-  have hinit_fit : hBk + initSp + capV + capE < 2 ^ w := by linarith only [hsp_split, hhBkFit]
+  have hinit_fit : hBk + initSp + capV + capE < 2 ^ w := by wr_linarith only [hsp_split, hhBkFit]
   sep_apply (congrArg (Assn.free hBk) hsp_split)
   sep_apply free_split hBk initSp _
   sep_apply free_split (hBk + initSp) capV _
   sep_apply free_split (hBk + initSp + capV) capE (sp0 + r)
   sep_step from (G, C_R, numC, L, hBk) with hst_eq -- stPtr := initP(...)
   have hnm2_lt : G.n * (M * M) < 2 ^ w := by
-    dsimp only [capV] at hsp_split; linarith only [hsp_split, hhBkFit]
+    dsimp only [capV] at hsp_split; wr_linarith only [hsp_split, hhBkFit]
   sep_step -- nm2 := n * m2
   sep_step -- capV := n + nm2
   sep_step -- capE := m + nm2
   sep_step -- ovjPtr := stPtr + 5 + capE + capE
-  have hovj_eq : ovjPtr = stPtr + 3 + (2 + (capE + capE)) := by dsimp only [capE]; linarith only [hovjPtr, hcapE_1, hnm2]
+  have hovj_eq : ovjPtr = stPtr + 3 + (2 + (capE + capE)) := by dsimp only [capE]; wr_linarith only [hovjPtr, hcapE_1, hnm2]
   sep_step -- oejPtr := ovjPtr + capV
   have hinit_ovj : hBk + initSp = ovjPtr := by
-    dsimp only [initSp, capE] at hovj_eq ⊢; linarith only [hst_eq, hovj_eq]
+    dsimp only [initSp, capE] at hovj_eq ⊢; wr_linarith only [hst_eq, hovj_eq]
   sep_apply (congrArg (fun a => Assn.free a capV) hinit_ovj)
-  sep_apply (congrArg (fun a => Assn.free a capE) (show hBk + initSp + capV = ovjPtr + capV by linarith only [hinit_ovj]))
+  sep_apply (congrArg (fun a => Assn.free a capE) (show hBk + initSp + capV = ovjPtr + capV by wr_linarith only [hinit_ovj]))
   sep_apply (congrArg (fun a => Assn.free a (sp0 + r))
-    (show hBk + initSp + capV + capE = ovjPtr + capV + capE by linarith only [hinit_ovj]))
+    (show hBk + initSp + capV + capE = ovjPtr + capV + capE by wr_linarith only [hinit_ovj]))
   sep_apply (congrArg (fun a => stPtr + 2 ↦ a) (show stPtr + 3 + (2 + (capE + capE)) + capV + capE =
-    ovjPtr + capV + capE by linarith only [hovj_eq]))
+    ovjPtr + capV + capE by wr_linarith only [hovj_eq]))
   have hrun_fit : ovjPtr + capV + (G.m + G.n * (M * M)) + loopRemSpace (rmMaxBudget T_rm k) M k G L N numC 0 + r < 2 ^ w := by
     dsimp only [capV, capE, sp0, T_max] at hsp_split hhBkFit ⊢
-    linarith only [hinit_ovj, hsp_split, hhBkFit]
+    wr_linarith only [hinit_ovj, hsp_split, hhBkFit]
   sep_step from (G, C_R, nR, numC, L, N, hBk, stPtr, ovjPtr, ovjPtr + capV, r)
     with harg_oej hhpEnd_lo hhpEnd_hi hJn_le_M hJn_le_capV hJm_le_capE hGoodAll
   sep_step -- return stPtr
-  · unfold cylPhase2Cost; dsimp only [T_max] at *; push_cast; linarith
+  · unfold cylPhase2Cost; dsimp only [T_max] at *; push_cast; wr_linarith
 
 theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ → ℕ → ℕ}
     {p : Program} {f ph2P emitLiftP : ℕ}
@@ -1784,7 +1784,7 @@ theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
   have hL_len : L.length = G.n := hComp.1
   generalize hM_def : compactOrderBound m k = M at hM2_lt hfit hph2 ⊢
   clear hM_def
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   let capV := G.n + G.n * (M * M)
   let capE := G.m + G.n * (M * M)
   let sp0 := loopRemSpace T_max M k G L N numC 0
@@ -1792,37 +1792,37 @@ theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
   let u_emitMax := cylEmitLiftSpace G.n G.m numC (start N numC) capE
   have hsp_assoc : (u_ph2 + u_emitMax) + r = u_ph2 + (u_emitMax + r) := by ring
   have hph2_fit : hBk + cylPhase2Space M G.n G.m numC sp0 + (u_emitMax + r) < 2 ^ w := by
-    dsimp only [u_emitMax, capE, sp0, T_max]; linarith only [hfit]
-  have hoff_fit0 : hOff + G.n + G.n + 1 < 2 ^ w := by linarith only [hoffFit]
-  have hg2 : gPtr + 2 < 2 ^ w := by have := graph_encode_length G; linarith only [hgFit, this]
+    dsimp only [u_emitMax, capE, sp0, T_max]; wr_linarith only [hfit]
+  have hoff_fit0 : hOff + G.n + G.n + 1 < 2 ^ w := by wr_linarith only [hoffFit]
+  have hg2 : gPtr + 2 < 2 ^ w := by have := graph_encode_length G; wr_linarith only [hgFit, this]
   sep_apply (congrArg (Assn.free hBk) hsp_assoc)
   sep_apply Wram.list_encode_eq gPtr G
   sep_step from (G, C_R, nR, numC, L, N, hBk, u_emitMax + r)
     with hoej_ph2 hlp0_ph2 hhpEnd_lo hhpEnd_hi hJn_le_M hJn_le_capV hJm_le_capE hGoodAll hovj_ph2' hst_ph2
   have hovj_ph2 : ovjPtr = stPtr + 3 + (2 + (capE + capE)) := by
-    dsimp only [capE]; linarith only [hovj_ph2', hst_ph2]
+    dsimp only [capE]; wr_linarith only [hovj_ph2', hst_ph2]
   sep_apply (Wram.list_encode_eq gPtr G).symm
   have hph2_fit_all : hBk + bucketSpace G.n G.m numC + G.n + 3 + (2 + (capE + capE)) + capV + capE + sp0 +
       u_emitMax + r < 2 ^ w := by
-    unfold cylPhase2Space at hph2_fit; dsimp only [capV, capE]; linarith only [hph2_fit]
-  have hcapV_lt : capV < 2 ^ w := by linarith only [hph2_fit_all]
-  have hcapE_lt : capE < 2 ^ w := by linarith only [hph2_fit_all]
+    unfold cylPhase2Space at hph2_fit; dsimp only [capV, capE]; wr_linarith only [hph2_fit]
+  have hcapV_lt : capV < 2 ^ w := by wr_linarith only [hph2_fit_all]
+  have hcapE_lt : capE < 2 ^ w := by wr_linarith only [hph2_fit_all]
   have hnm2_lt : G.n * (M * M) < 2 ^ w := by
     have h0 : G.n * (M * M) ≤ capV := Nat.le_add_left _ _
-    linarith only [h0, hcapV_lt]
+    wr_linarith only [h0, hcapV_lt]
   sep_step -- nm2 := n * m2
   sep_step -- capV := n + nm2
   sep_step -- capE := m + nm2
   have hovj1_lt : stPtr + 5 + capE_1 + capE_1 < 2 ^ w := by
-    have hce : capE_1 = capE := by dsimp only [capE]; linarith only [hcapE_1, hnm2]
-    linarith only [hst_ph2, hce, hph2_fit_all]
+    have hce : capE_1 = capE := by dsimp only [capE]; wr_linarith only [hcapE_1, hnm2]
+    wr_linarith only [hst_ph2, hce, hph2_fit_all]
   sep_step -- ovjPtr := stPtr + 5 + capE + capE
   have hovj_eq : ovjPtr = ovjPtr_1 := by
-    dsimp only [capE] at hovj_ph2; linarith only [hovj_ph2, hovjPtr_1, hcapE_1, hnm2]
+    dsimp only [capE] at hovj_ph2; wr_linarith only [hovj_ph2, hovjPtr_1, hcapE_1, hnm2]
   have hoej1_lt : ovjPtr_1 + capV_1 < 2 ^ w := by
-    have hcv : capV_1 = capV := by dsimp only [capV]; linarith only [hcapV_1, hnm2]
+    have hcv : capV_1 = capV := by dsimp only [capV]; wr_linarith only [hcapV_1, hnm2]
     have hce : capE = G.m + G.n * (M * M) := rfl
-    linarith only [hovj_eq, hovj_ph2, hst_ph2, hcv, hce, hph2_fit_all]
+    wr_linarith only [hovj_eq, hovj_ph2, hst_ph2, hcv, hce, hph2_fit_all]
   sep_step -- oejPtr := ovjPtr + capV
   generalize hJ_def : compactGraph C_R numC N id H_rep = J
   rw [hJ_def] at hJn_le_M hJn_le_capV hJm_le_capE
@@ -1831,32 +1831,32 @@ theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
     rw [hOE_len, ← hJ_def]; change C_R.m ≤ (compactEdgesPrefix C_R N id H_rep numC).length
     rw [cylEdgeOff_eq_length]; exact cylEdgeOff_mono C_R H_rep (Nat.zero_le _)
   have hu_emit_le : cylEmitLiftSpace G.n G.m numC (start N numC) J.m ≤ u_emitMax := by
-    dsimp only [u_emitMax, cylEmitLiftSpace, capE]; linarith only [hJm_le_capE]
+    dsimp only [u_emitMax, cylEmitLiftSpace, capE]; wr_linarith only [hJm_le_capE]
   have hrem_emit : u_emitMax + r =
       cylEmitLiftSpace G.n G.m numC (start N numC) J.m +
         ((u_emitMax - cylEmitLiftSpace G.n G.m numC (start N numC) J.m) + r) := by
-    have := Nat.add_sub_of_le hu_emit_le; linarith only [this]
+    have := Nat.add_sub_of_le hu_emit_le; wr_linarith only [this]
   sep_apply (congrArg (Assn.free hpEnd) hrem_emit)
-  have hst5_fit : stPtr + 5 < 2 ^ w := by linarith only [hst_ph2, hph2_fit_all]
+  have hst5_fit : stPtr + 5 < 2 ^ w := by wr_linarith only [hst_ph2, hph2_fit_all]
   have hovj_lt' : ovjPtr < 2 ^ w := by
     have hce : capE = G.m + G.n * (M * M) := rfl
-    linarith only [hovj_ph2, hst_ph2, hce, hph2_fit_all]
+    wr_linarith only [hovj_ph2, hst_ph2, hce, hph2_fit_all]
   have hoej_lt' : oejPtr < 2 ^ w := by
     have hcv : capV = G.n + G.n * (M * M) := rfl
     have hce : capE = G.m + G.n * (M * M) := rfl
-    linarith only [hoej_ph2, hovj_ph2, hst_ph2, hcv, hce, hph2_fit_all]
-  have hJn_lt' : J.n < 2 ^ w := by dsimp only [capV] at hcapV_lt; linarith only [hJn_le_capV, hcapV_lt]
-  have hnc1_lt' : numC + 1 < 2 ^ w := by linarith only [hnumC_le, hoffFit]
+    wr_linarith only [hoej_ph2, hovj_ph2, hst_ph2, hcv, hce, hph2_fit_all]
+  have hJn_lt' : J.n < 2 ^ w := by dsimp only [capV] at hcapV_lt; wr_linarith only [hJn_le_capV, hcapV_lt]
+  have hnc1_lt' : numC + 1 < 2 ^ w := by wr_linarith only [hnumC_le, hoffFit]
   have hhp_emit_fit : hpEnd + cylEmitLiftSpace G.n G.m numC (start N numC) J.m +
       ((u_emitMax - cylEmitLiftSpace G.n G.m numC (start N numC) J.m) + r) < 2 ^ w := by
     have hcv : capV = G.n + G.n * (M * M) := rfl
     have hce : capE = G.m + G.n * (M * M) := rfl
     have hsp0_eq : sp0 = loopRemSpace (rmMaxBudget T_rm k) M k G L N numC 0 := rfl
-    linarith only [hrem_emit, hhpEnd_hi, hlp0_ph2, hoej_ph2, hovj_ph2, hst_ph2, hcv, hce, hsp0_eq, hph2_fit_all]
-  have hw1 : 1 < 2 ^ w := by linarith only [hw2]
+    wr_linarith only [hrem_emit, hhpEnd_hi, hlp0_ph2, hoej_ph2, hovj_ph2, hst_ph2, hcv, hce, hsp0_eq, hph2_fit_all]
+  have hw1 : 1 < 2 ^ w := by wr_linarith only [hw2]
   sep_step from (G, J, numC, L, N, origE, hpEnd,
       (u_emitMax - cylEmitLiftSpace G.n G.m numC (start N numC) J.m) + r)
-  have hoej_eq1 : ovjPtr + capV_1 = oejPtr := by linarith only [hoej_ph2, hcapV_1, hnm2]
+  have hoej_eq1 : ovjPtr + capV_1 = oejPtr := by wr_linarith only [hoej_ph2, hcapV_1, hnm2]
   sep_apply (congrArg (fun a => Assn.list hdrPtr (LiftPtrs.mk gPtr (stPtr + 3) omPtr hpEnd
       (hpEnd + (1 + numC + start N numC)) ovjPtr (hpEnd + (1 + numC + start N numC) + G.n) a
       (hpEnd + (1 + numC + start N numC) + G.n + G.m) 0).toList) hoej_eq1)
@@ -1865,7 +1865,7 @@ theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
     (pLen := 1 + numC + start N numC) (gN := G.n) (gM := G.m) (J := J)
     (ports := cylPortsList numC N) (ovg := cylOwnerVG L numC) (ovj := cylOwnerVJ C_R.n numC N H_rep)
     (oeg := cylOwnerEG G L numC) (oej := cylOwnerEJ C_R.m numC H_rep) (base := cylBaseJtoG origE J.m)
-    (by linarith only [hst_ph2]) hovj_ph2
+    (by wr_linarith only [hst_ph2]) hovj_ph2
   let endHp := hpEnd + (1 + numC + start N numC) + G.n + G.m + J.m
   have hfree_gc : Assn.free endHp ((u_emitMax - cylEmitLiftSpace G.n G.m numC (start N numC) J.m) + r) ≤
       Assn.free endHp r * Assn.gc := by
@@ -1878,7 +1878,7 @@ theorem cylCompactPhase23_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ
   rw [← hJ_def] at hJn_le_M hJn_le_capV hJm_le_capE hOE_le_Jm ⊢
   dsimp only [T_max] at *
   sep_step -- return endHp
-  · rw [hOE_len]; push_cast; linarith
+  · rw [hOE_len]; push_cast; wr_linarith
 
 private lemma cylPhase1_rew_ptrs {a1 b1 a2 b2 a3 b3 gN gM numC : ℕ} {C_R : Graph}
     {origE embR L : List ℕ} {N : ℕ → List ℕ}
@@ -1925,7 +1925,7 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   have hph23_k := hph23 k
   have hM3 : 3 ≤ compactOrderBound m k := three_le_compactOrderBound m k
   generalize hTtot_def : cylCompactOnRelabBudget m T_rm k G.size = Ttot at hhpFit ⊢
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   have hTtot_eq0 : Ttot =
       sumBudget T_max k G.size +
         (800 * compactOrderBound m k * compactOrderBound m k + 700 * compactOrderBound m k +
@@ -1950,28 +1950,28 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
         (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))))
     have h2 : M * M * 1 ≤ (800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500) * (G.size + 1) :=
       Nat.mul_le_mul h1 (Nat.succ_pos _)
-    rw [Nat.mul_one] at h2; linarith only [h2, hT_ge, hhpFit]
+    rw [Nat.mul_one] at h2; wr_linarith only [h2, hT_ge, hhpFit]
   have hw2 : 2 < 2 ^ w := by
     have h1 : 4500 * 1 ≤ (800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500) * (G.size + 1) :=
       Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.succ_pos _)
-    rw [Nat.mul_one] at h1; linarith only [h1, hT_ge, hhpFit]
+    rw [Nat.mul_one] at h1; wr_linarith only [h1, hT_ge, hhpFit]
   have h2k_lt : 2 * k < 2 ^ w := by
     have h0 : 900 * k ≤ 800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500 :=
       le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)
     have h1 : 900 * k * 1 ≤ (800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500) * (G.size + 1) :=
       Nat.mul_le_mul h0 (Nat.succ_pos _)
-    rw [Nat.mul_one] at h1; linarith only [h1, hT_ge, hhpFit]
+    rw [Nat.mul_one] at h1; wr_linarith only [h1, hT_ge, hhpFit]
   have hph1_le : cylPhase1Space G.n G.m ≤ Ttot := by
-    have h1 : cylPhase1Space G.n G.m ≤ 4500 * (G.size + 1) := by unfold cylPhase1Space; rw [hGsz]; linarith
+    have h1 : cylPhase1Space G.n G.m ≤ 4500 * (G.size + 1) := by unfold cylPhase1Space; rw [hGsz]; wr_linarith
     have h2 : 4500 * (G.size + 1) ≤ Ttot := le_trans (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)) hT_ge
-    linarith only [h1, h2]
-  have hph1_pre_fit : hp + cylPhase1Space G.n G.m < 2 ^ w := by linarith only [hph1_le, hhpFit]
+    wr_linarith only [h1, h2]
+  have hph1_pre_fit : hp + cylPhase1Space G.n G.m < 2 ^ w := by wr_linarith only [hph1_le, hhpFit]
   sep_apply Wram.list_encode_eq gPtr G
   sep_step -- n := mem[gPtr]
   sep_step -- m := mem[gPtr + 1]
   sep_apply (Wram.list_encode_eq gPtr G).symm
   have hsp1_eq : Ttot + r = cylPhase1Space G.n G.m + ((Ttot - cylPhase1Space G.n G.m) + r) := by
-    have := Nat.add_sub_of_le hph1_le; linarith only [this]
+    have := Nat.add_sub_of_le hph1_le; wr_linarith only [this]
   sep_apply (congrArg (Assn.free hp) hsp1_eq)
   sep_apply free_split hp (cylPhase1Space G.n G.m) _
   sep_step from (G, nR, hp) with hComp hstartN -- numC := ph1P(...)
@@ -1990,32 +1990,32 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   have hph1_fit : hp + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
       (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) + G.n +
       (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1) < 2 ^ w := by
-    unfold cylPhase1Space at hph1_le; linarith only [hph1_le, hhpFit]
+    unfold cylPhase1Space at hph1_le; wr_linarith only [hph1_le, hhpFit]
   sep_step -- n2 := n + n
   sep_step -- m2g := m + m
-  have hhInd_lt : hp + n2 + 1 + m2g + m2g < 2 ^ w := by linarith only [hn2, hm2g, hph1_fit]
+  have hhInd_lt : hp + n2 + 1 + m2g + m2g < 2 ^ w := by wr_linarith only [hn2, hm2g, hph1_fit]
   sep_step -- hInd
   have hhInd_eq : hInd = hp + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-    linarith only [hhInd, hn2, hm2g]
-  have hhEmb_lt : hInd + 2 + m2g + n2 + G.m < 2 ^ w := by linarith only [hhInd_eq, hn2, hm2g, hph1_fit]
+    wr_linarith only [hhInd, hn2, hm2g]
+  have hhEmb_lt : hInd + 2 + m2g + n2 + G.m < 2 ^ w := by wr_linarith only [hhInd_eq, hn2, hm2g, hph1_fit]
   sep_step -- hEmb
   have hhEmb_eq : hEmb = hp + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
-      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by linarith only [hhEmb, hhInd_eq, hn2, hm2g]
-  have hhOff_lt : hEmb + G.n < 2 ^ w := by linarith only [hhEmb_eq, hph1_fit]
+      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by wr_linarith only [hhEmb, hhInd_eq, hn2, hm2g]
+  have hhOff_lt : hEmb + G.n < 2 ^ w := by wr_linarith only [hhEmb_eq, hph1_fit]
   sep_step -- hOff
   have hhOff_eq : hOff = hp + G.n + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) +
-      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) + G.n := by linarith only [hhOff, hhEmb_eq]
-  have hhBk_lt : hOff + n2 + n2 + m2g + 2 < 2 ^ w := by linarith only [hhOff_eq, hn2, hm2g, hph1_fit]
+      (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) + G.n := by wr_linarith only [hhOff, hhEmb_eq]
+  have hhBk_lt : hOff + n2 + n2 + m2g + 2 < 2 ^ w := by wr_linarith only [hhOff_eq, hn2, hm2g, hph1_fit]
   sep_step -- hBk
   have hhBk_eq : hBk = hp + cylPhase1Space G.n G.m := by
-    unfold cylPhase1Space; linarith only [hhBk, hhOff_eq, hn2, hm2g]
+    unfold cylPhase1Space; wr_linarith only [hhBk, hhOff_eq, hn2, hm2g]
   sep_apply cylPhase1_rew_ptrs (C_R := C_R) (origE := origE) (embR := embRList) (L := L) (N := N)
     hhInd_eq.symm hhEmb_eq.symm hhOff_eq.symm
   sep_step; sep_step -- crN, crM
   let capV := G.n + G.n * (M * M)
   let capE := G.m + G.n * (M * M)
-  set sp0 := loopRemSpace T_max M k G L N numC 0
-  set ct0 := loopRemCost T_max M k G L N numC 0
+  wr_set sp0 := loopRemSpace T_max M k G L N numC 0
+  wr_set ct0 := loopRemCost T_max M k G L N numC 0
   have hsp0_le : sp0 ≤ sumBudget T_max k G.size + (trimSpace M + 5 * k + 2) * G.size :=
     loopRemSpace_zero_le hT hk4 hComp hNlt_k
   have hct0_le : ct0 ≤ sumBudget T_max k G.size + (trimCost M + 130 * k * k + 600 * k + 450) * G.size :=
@@ -2026,14 +2026,14 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     have hle := cylCompactOnRelab_space_le (M := M) (k := k) (n := G.n) (m := G.m)
       (numC := numC) (startN := start N numC) (sp0 := sp0) (sumBudget_val := sumBudget T_max k G.size)
       hnumC_le hstartN hsp0_le
-    dsimp only [capE]; rw [hGsz] at hle; linarith only [hle]
+    dsimp only [capE]; rw [hGsz] at hle; wr_linarith only [hle]
   have htot_ct' : cylPhase1Cost G.n G.m + (cylPhase2Cost M G.n G.m C_R.m numC ct0 +
       cylEmitLiftCost G.n G.m C_R.m numC (start N numC) + 100) + 120 ≤ Ttot := by
     rw [hTtot_eq0, hGsz]; unfold cylPhase2Cost
     have hle := cylCompactOnRelab_cost_le (M := M) (k := k) (n := G.n) (m := G.m)
       (crM := C_R.m) (numC := numC) (startN := start N numC) (ct0 := ct0)
       (sumBudget_val := sumBudget T_max k G.size) hCR_m_le hnumC_le hstartN hct0_le
-    rw [hGsz] at hle; linarith only [hle]
+    rw [hGsz] at hle; wr_linarith only [hle]
   clear hTtot_eq0 hT_ge
   let u_ph2 := cylPhase2Space M G.n G.m numC sp0
   let u_emitMax := cylEmitLiftSpace G.n G.m numC (start N numC) capE
@@ -2041,35 +2041,35 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   have hrem_split : (Ttot - cylPhase1Space G.n G.m) + r = (u_ph2 + u_emitMax) + (tailSp + r) := by
     have h1 := Nat.add_sub_of_le hph1_le
     have h2 : u_ph2 + u_emitMax ≤ Ttot - cylPhase1Space G.n G.m := by
-      dsimp only [u_ph2, u_emitMax]; linarith only [h1, htot_sp']
+      dsimp only [u_ph2, u_emitMax]; wr_linarith only [h1, htot_sp']
     have h3 : Ttot - cylPhase1Space G.n G.m - u_ph2 - u_emitMax =
         Ttot - cylPhase1Space G.n G.m - (u_ph2 + u_emitMax) := Nat.sub_sub _ _ _
     have h4 := Nat.add_sub_of_le h2
-    dsimp only [tailSp]; linarith only [h3, h4]
+    dsimp only [tailSp]; wr_linarith only [h3, h4]
   have hph23_fit : hBk + (cylPhase2Space M G.n G.m numC (loopRemSpace (rmMaxBudget T_rm k) M k G L N numC 0) +
       cylEmitLiftSpace G.n G.m numC (start N numC) (G.m + G.n * (M * M))) + (tailSp + r) < 2 ^ w := by
     have h1 := Nat.add_sub_of_le hph1_le
     dsimp only [u_ph2, u_emitMax, capE, sp0, T_max] at hrem_split
-    linarith only [hhBk_eq, h1, hrem_split, hhpFit]
-  have hhInd2_lt : hInd + 2 < 2 ^ w := by linarith only [hhInd_eq, hph1_fit]
-  have hhInd2mn_lt : hInd + 2 + m2g + G.n < 2 ^ w := by linarith only [hhInd_eq, hm2g, hph1_fit]
+    wr_linarith only [hhBk_eq, h1, hrem_split, hhpFit]
+  have hhInd2_lt : hInd + 2 < 2 ^ w := by wr_linarith only [hhInd_eq, hph1_fit]
+  have hhInd2mn_lt : hInd + 2 + m2g + G.n < 2 ^ w := by wr_linarith only [hhInd_eq, hm2g, hph1_fit]
   have hoe_fit : hInd + 2 + m2g + G.n + origE.length < 2 ^ w := by
-    linarith only [hhInd_eq, hm2g, hOE_len, hCR_m_le, hph1_fit]
+    wr_linarith only [hhInd_eq, hm2g, hOE_len, hCR_m_le, hph1_fit]
   have hoff_fit : hOff + G.n + G.n + 1 + start N numC < 2 ^ w := by
-    linarith only [hhOff_eq, hstartN, hph1_fit]
-  have hom_lt : omPtr < 2 ^ w := by linarith only [homFit]
+    wr_linarith only [hhOff_eq, hstartN, hph1_fit]
+  have hom_lt : omPtr < 2 ^ w := by wr_linarith only [homFit]
   sep_apply (congrArg (fun a => Assn.free a ((Ttot - cylPhase1Space G.n G.m) + r)) hhBk_eq.symm)
   sep_apply (congrArg (Assn.free hBk) hrem_split)
-  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + G.n) origE) (show G.m + G.m = m2g by linarith only [hm2g]))
+  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + G.n) origE) (show G.m + G.m = m2g by wr_linarith only [hm2g]))
   dsimp only [u_ph2, u_emitMax, capE, sp0, T_max]
   sep_step from (G, C_R, nR, numC, L, N, origE, hBk, tailSp + r)
     with hst_ph2 hovj_ph2 hoej_ph2 hlp0_ph2 hhpEnd_lo hhpEnd_hi hJn_le_M hJn_le_capV hJm_le_capE hOE_le_Jm hGoodAll hend_eq
-  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + G.n) origE) (show m2g = G.m + G.m by linarith only [hm2g]))
+  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + G.n) origE) (show m2g = G.m + G.m by wr_linarith only [hm2g]))
   sep_apply cylPhase1_rew_ptrs (C_R := C_R) (origE := origE) (embR := embRList) (L := L) (N := N)
     hhInd_eq hhEmb_eq hhOff_eq
-  sep_apply cylPhase1_collapse hCR_m_le (by linarith only [hOE_len, hCR_m_le]) hemb_len hL_len hnumC_le hstartN
+  sep_apply cylPhase1_collapse hCR_m_le (by wr_linarith only [hOE_len, hCR_m_le]) hemb_len hL_len hnumC_le hstartN
   sep_apply (congrArg (Assn.block hp) (show cylPhase1Space G.n G.m = hBk - hp by
-    exact (Nat.eq_sub_of_add_eq (by linarith only [hhBk_eq]))))
+    exact (Nat.eq_sub_of_add_eq (by wr_linarith only [hhBk_eq]))))
   generalize hJ_def : compactGraph C_R numC N id H_rep = J
   rw [hJ_def] at hJn_le_M hJn_le_capV hJm_le_capE hOE_le_Jm hend_eq
   sep_apply cylPhase23_to_scr (hp := hp) (hBk := hBk) (stPtr := stPtr) (jEncLen := J.encode.length)
@@ -2083,17 +2083,17 @@ theorem cylCompactOnRelab_meets {w : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   have hend_le : endHp ≤ hp + Ttot := by
     have h1 : endHp ≤ hp + cylPhase1Space G.n G.m + u_ph2 + u_emitMax := by
       dsimp only [u_ph2, u_emitMax, cylPhase2Space, cylEmitLiftSpace, capV, capE, sp0, T_max]
-      linarith only [hend_eq, hhBk_eq, hst_ph2, hovj_ph2, hoej_ph2, hlp0_ph2, hhpEnd_hi, hJm_le_capE]
-    linarith only [h1, htot_sp']
+      wr_linarith only [hend_eq, hhBk_eq, hst_ph2, hovj_ph2, hoej_ph2, hlp0_ph2, hhpEnd_hi, hJm_le_capE]
+    wr_linarith only [h1, htot_sp']
   have hProps : CylCompactProps m k M nR G Ω J numC L N H_rep := by
     rw [← hJ_def, ← hCR_def] at hJn_le_M hJm_le_capE ⊢
     rw [← hOE_def, ← hJ_def, ← hCR_def] at hOE_le_Jm
     exact mk_cylCompactProps hG hnR hComp hGoodAll hJn_le_M hJm_le_capE hOE_le_Jm hNlt_k hstartN
       (hWit_of_good numC L N H_rep hComp hGoodAll)
-  have hst_ge : hBk ≤ stPtr + 3 := by linarith only [hst_ph2]
+  have hst_ge : hBk ≤ stPtr + 3 := by wr_linarith only [hst_ph2]
   have hovj_ge : stPtr + 3 + J.encode.length ≤ ovjPtr := by
-    linarith only [hovj_ph2, hJenc_len, hJm_le_capE]
-  have hBk_ge : hp ≤ hBk := by linarith only [hhBk_eq]
+    wr_linarith only [hovj_ph2, hJenc_len, hJm_le_capE]
+  have hBk_ge : hp ≤ hBk := by wr_linarith only [hhBk_eq]
   have hoej_sym : ovjPtr + (G.n + G.n * (M * M)) = oejPtr := hoej_ph2.symm
   have hlp0_sym : oejPtr + (G.m + G.n * (M * M)) = hpLoop0 := hlp0_ph2.symm
   rw [← hCR_def] at htot_ct' ⊢

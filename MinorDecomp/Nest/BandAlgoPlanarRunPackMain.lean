@@ -77,9 +77,9 @@ public theorem lpRunPackMain_meets {w : ℕ} {p : Program} {fn packP : ℕ}
   sep_enter ⟨I, st, inPtr, ptCrop, ptRect, ptCyc, ptSph, ch0, ch1, rem⟩ with
     hpre hst hch0 hch1 hinFit hfc hfr hfy hfs hhpFit
   obtain ⟨h1lt, h1eq, h2lt, _, h2eq, _, _, _, hg1lt, hgneq, hgmeq⟩ := lpRunMain_enc_reads I
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P
-  set cylOff := partStart I.parts 0
-  set gOff := partStart cylPs 1
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P
+  wr_set cylOff := partStart I.parts 0
+  wr_set gOff := partStart cylPs 1
   have hFacts : LpRunPackFacts I st := lpRunPackFacts_of_pre hpre hst
   have hBounds : LpRunPackBounds I st w := lpRunPackBounds_of_pre hpre hst hinFit hhpFit
   have hsp_def : lpRunPackMainSpace I st = 2 + lpRunPackSpace I st := by
@@ -89,15 +89,15 @@ public theorem lpRunPackMain_meets {w : ℕ} {p : Program} {fn packP : ℕ}
   rw [hsp_def] at hhpFit ⊢
   rw [hcost_def]
   sep_apply (lpPackMain_free_split hp (lpRunPackSpace I st) rem)
-  have hhp2 : hp + 2 < 2 ^ w := by omega
-  have hqsp : hp + 2 + lpRunPackSpace I st < 2 ^ w := by omega
-  have hread1 : inPtr + 1 < 2 ^ w := by omega
-  have hc2 : cylOff + 2 < 2 ^ w := by omega
-  have hread2 : inPtr + (cylOff + 2) < 2 ^ w := by omega
-  have hcg : cylOff + gOff < 2 ^ w := by omega
-  have hread3 : inPtr + (cylOff + gOff) < 2 ^ w := by omega
-  have hcg1 : cylOff + gOff + 1 < 2 ^ w := by omega
-  have hread4 : inPtr + (cylOff + gOff + 1) < 2 ^ w := by omega
+  have hhp2 : hp + 2 < 2 ^ w := by wr_omega
+  have hqsp : hp + 2 + lpRunPackSpace I st < 2 ^ w := by wr_omega
+  have hread1 : inPtr + 1 < 2 ^ w := by wr_omega
+  have hc2 : cylOff + 2 < 2 ^ w := by wr_omega
+  have hread2 : inPtr + (cylOff + 2) < 2 ^ w := by wr_omega
+  have hcg : cylOff + gOff < 2 ^ w := by wr_omega
+  have hread3 : inPtr + (cylOff + gOff) < 2 ^ w := by wr_omega
+  have hcg1 : cylOff + gOff + 1 < 2 ^ w := by wr_omega
+  have hread4 : inPtr + (cylOff + gOff + 1) < 2 ^ w := by wr_omega
   -- Read cylOff, gOff, gn = I.S.graph.n, gm = I.S.graph.m from I.enc
   sep_step
   have hcyl_val : I.enc[1]'h1lt = cylOff := by
@@ -110,8 +110,8 @@ public theorem lpRunPackMain_meets {w : ℕ} {p : Program} {fn packP : ℕ}
   rw [hgOff_val] at hgOff_1; subst gOff_1
   sep_step
   sep_step
-  have hgn_val : I.enc[cylOff + gOff]'(by omega) = I.S.graph.n := by
-    rw [← List.getD_eq_getElem I.enc 0 (by omega)]; exact hgneq
+  have hgn_val : I.enc[cylOff + gOff]'(by wr_omega) = I.S.graph.n := by
+    rw [← List.getD_eq_getElem I.enc 0 (by wr_omega)]; exact hgneq
   rw [hgn_val] at hgn; subst gn
   sep_step
   subst gmIdx
@@ -125,17 +125,17 @@ public theorem lpRunPackMain_meets {w : ℕ} {p : Program} {fn packP : ℕ}
   have hout_lo : hp + 2 ≤ outPtr := by assumption
   have hout_hi : outPtr + (planarPictureWordsDet I st).length = hp + 2 + lpRunPackSpace I st := by
     assumption
-  have hout_ret_fit : outPtr + len < 2 ^ w := by omega
+  have hout_ret_fit : outPtr + len < 2 ^ w := by wr_omega
   sep_apply (lpPackMain_list2 hp outPtr (planarPictureWordsDet I st).length)
   -- Read outPtr := mem[hp], compute ret := outPtr + len, and return ret
   sep_step
   sep_step
   refine SE.ret (v := outPtr + len) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Outcome.value, Spec.withCost, lpRunMainPackSpec]
-  have hret_eq : outPtr + len = hp + (2 + lpRunPackSpace I st) := by omega
+  have hret_eq : outPtr + len = hp + (2 + lpRunPackSpace I st) := by wr_omega
   have hblk0 : Assn.block (outPtr + (planarPictureWordsDet I st).length)
       ((outPtr + len) - (outPtr + (planarPictureWordsDet I st).length)) = 1 := by
-    rw [show (outPtr + len) - (outPtr + (planarPictureWordsDet I st).length) = 0 by omega]
+    rw [show (outPtr + len) - (outPtr + (planarPictureWordsDet I st).length) = 0 by wr_omega]
     exact Assn.block_zero _
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (Assn.le_iSup_of hp (Assn.le_iSup_of outPtr

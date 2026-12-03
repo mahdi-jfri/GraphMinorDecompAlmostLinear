@@ -37,7 +37,7 @@ section WramRefineHelpers
 
 private lemma block_pop_one_rf (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -132,9 +132,9 @@ theorem refSubsetMaskBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initO : List ℕ, ⌜initO.length = capOut⌝ * Assn.list pOut initO from rfl)
   sep_words
   have hpBag_end : 0 < bag.length → pBag + bag.length ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos hpos); omega
+    have := hwords (List.ne_nil_of_length_pos hpos); wr_omega
   have hpOut_end : 0 < capOut → pOut + capOut ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pOut) h)
   sep_apply (show Assn.block pOut capOut =
     Assn.list pOut (maskSubListTake bag mask 0) *
@@ -154,24 +154,24 @@ theorem refSubsetMaskBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0, 0) with st
   · rcases st with ⟨k, b0, v0⟩
     dsimp only at hinv hcond ⊢
-    set cur := maskSubListTake bag mask k
-    have hk_lt : k < bag.length := by omega
+    wr_set cur := maskSubListTake bag mask k
+    have hk_lt : k < bag.length := by wr_omega
     have hcur_le : cur.length ≤ k := maskSubListTake_len_le bag mask k
     have hsh_ws : mask >>> k < 2 ^ ws := by
-      have : mask >>> k ≤ mask := Nat.shiftRight_le mask k; omega
+      have : mask >>> k ≤ mask := Nat.shiftRight_le mask k; wr_omega
     have hand_ws : (mask >>> k) &&& 1 < 2 ^ ws := by
-      have : (mask >>> k) &&& 1 ≤ 1 := Nat.and_le_right; omega
-    have hpBag_k : pBag + k < 2 ^ ws := by have := hpBag_end (by omega); omega
-    have hpOut_c : pOut + cur.length < 2 ^ ws := by have := hpOut_end (by omega); omega
+      have : (mask >>> k) &&& 1 ≤ 1 := Nat.and_le_right; wr_omega
+    have hpBag_k : pBag + k < 2 ^ ws := by have := hpBag_end (by wr_omega); wr_omega
+    have hpOut_c : pOut + cur.length < 2 ^ ws := by have := hpOut_end (by wr_omega); wr_omega
     sep_step -- bit := (mask >>> i) &&& 1
     sep_step -- seq_assoc
     sep_step -- if bit == 1
-    · have hbit1 : (mask >>> k) &&& 1 = 1 := by omega
+    · have hbit1 : (mask >>> k) &&& 1 = 1 := by wr_omega
       have hnxt : maskSubListTake bag mask (k + 1) = cur ++ [bag.getD k 0] := by
         rw [maskSubListTake_succ]; simp [cur, hbit1]
       sep_step -- seq_assoc
       sep_step -- v := mem[pBag + i]
-      sep_apply (block_pop_one_rf (pOut + cur.length) (capOut - cur.length) (by omega))
+      sep_apply (block_pop_one_rf (pOut + cur.length) (capOut - cur.length) (by wr_omega))
       sep_step -- mem[pOut + out] := v
       sep_apply (show Assn.list pOut cur * Assn.list (pOut + cur.length) [bag[k]'hk_lt] =
         Assn.list pOut (maskSubListTake bag mask (k + 1)) from by
@@ -184,8 +184,8 @@ theorem refSubsetMaskBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
       have hout_eq : cur.length + 1 = (maskSubListTake bag mask (k + 1)).length := by
         rw [hnxt]; simp
       sep_step -- i := i + 1
-    · have hbit0 : (mask >>> k) &&& 1 ≠ 1 := by omega
-      have hmod0 : mask >>> k % 2 = 0 := by rw [Nat.and_one_is_mod] at hbit0; omega
+    · have hbit0 : (mask >>> k) &&& 1 ≠ 1 := by wr_omega
+      have hmod0 : mask >>> k % 2 = 0 := by rw [Nat.and_one_is_mod] at hbit0; wr_omega
       have hnxt : maskSubListTake bag mask (k + 1) = cur := by
         rw [maskSubListTake_succ]; simp [cur, hmod0]
       sep_step -- skip
@@ -197,7 +197,7 @@ theorem refSubsetMaskBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- i := i + 1
   · rcases st with ⟨k, b0, v0⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = bag.length := by omega
+    have hk_eq : k = bag.length := by wr_omega
     subst k
     sep_apply (show Assn.list pOut (maskSubListTake bag mask bag.length) =
       Assn.list pOut (maskSubList bag mask) from rfl)
@@ -217,7 +217,7 @@ def subsetNodeMask (bl j : ℕ) : ℕ :=
     if j % 2 = 1 then subsetNodeMask bl p
     else subsetNodeMask bl p ^^^ (1 <<< (Nat.log 2 (p + 1)))
 termination_by j
-decreasing_by all_goals omega
+decreasing_by all_goals wr_omega
 
 lemma subsetNodeMask_zero (bl : ℕ) : subsetNodeMask bl 0 = (1 <<< bl) - 1 := by
   rw [subsetNodeMask]; simp
@@ -340,24 +340,24 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter d with hlen_pos hplen hllen hrlen hbase_cap hleaves_cap hws
   sep_words
   have hcap_pos : 0 < d.cap := by
-    have := hleaves_cap (d.leaves[0]'(by omega)) (List.getElem_mem (by omega)); omega
-  have hpPar_end : pPar + d.cap ≤ 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hpLeft_end : pLeft + d.cap ≤ 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpRight_end : pRight + d.cap ≤ 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hleaves_cap (d.leaves[0]'(by wr_omega)) (List.getElem_mem (by wr_omega)); wr_omega
+  have hpPar_end : pPar + d.cap ≤ 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpLeft_end : pLeft + d.cap ≤ 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpRight_end : pRight + d.cap ≤ 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLeaves_end : pLeaves + d.leaves.length ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- if len < 2
-  · have hlt2 : d.leaves.length < 2 := by omega
-    have hr0_lt : d.leaves[0]'(by omega) < d.cap := hleaves_cap _ (List.getElem_mem (by omega))
+  · have hlt2 : d.leaves.length < 2 := by wr_omega
+    have hr0_lt : d.leaves[0]'(by wr_omega) < d.cap := hleaves_cap _ (List.getElem_mem (by wr_omega))
     sep_step -- r := mem[pLeaves + 0]
-    have hr' : r = d.leaves.getD 0 0 := by rw [hr, List.getD_eq_getElem _ 0 (by omega)]
+    have hr' : r = d.leaves.getD 0 0 := by rw [hr, List.getD_eq_getElem _ 0 (by wr_omega)]
     sep_step -- mem[pPar + r] := cap
     sep_apply (show Assn.list pPar (d.parList.set r d.cap) =
       Assn.list pPar (d.parList.set (d.leaves.getD 0 0) d.cap) from by rw [hr'])
     sep_step -- return r
-  · have hge2 : ¬ d.leaves.length < 2 := by omega
-    set nInt := d.leaves.length - 1
-    have hbase_lt : d.base < d.cap := by omega
+  · have hge2 : ¬ d.leaves.length < 2 := by wr_omega
+    wr_set nInt := d.leaves.length - 1
+    have hbase_lt : d.base < d.cap := by wr_omega
     sep_step -- nInt := len - 1
     try subst nInt_1
     sep_step -- mem[pPar + base] := cap
@@ -377,25 +377,25 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
       from (0, 0, 0, 0, 0, 0) with st
     · rcases st with ⟨k, _, _, _, _, _⟩
       dsimp only at hinv hcond ⊢
-      set cur := ltBalStep d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList k
+      wr_set cur := ltBalStep d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList k
       have hcur_lens := ltBalStep_lengths d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList k
       have hpl_cur : cur.1.length = d.cap := by rw [hcur_lens.1, List.length_set, hplen]
       have hll_cur : cur.2.1.length = d.cap := by rw [hcur_lens.2.1, hllen]
       have hrl_cur : cur.2.2.length = d.cap := by rw [hcur_lens.2.2, hrlen]
-      have hk_lt : k < nInt := by omega
-      have hu_lt : d.base + k < d.cap := by omega
-      have hlc_ws : 2 * k + 1 < 2 ^ ws := by omega
-      have hrc_ws : 2 * k + 2 < 2 ^ ws := by omega
-      set lNodeVal := if 2 * k + 1 < nInt then d.base + (2 * k + 1) else d.leaves.getD (2 * k + 1 - nInt) 0
-      set rNodeVal := if 2 * k + 2 < nInt then d.base + (2 * k + 2) else d.leaves.getD (2 * k + 2 - nInt) 0
+      have hk_lt : k < nInt := by wr_omega
+      have hu_lt : d.base + k < d.cap := by wr_omega
+      have hlc_ws : 2 * k + 1 < 2 ^ ws := by wr_omega
+      have hrc_ws : 2 * k + 2 < 2 ^ ws := by wr_omega
+      wr_set lNodeVal := if 2 * k + 1 < nInt then d.base + (2 * k + 1) else d.leaves.getD (2 * k + 1 - nInt) 0
+      wr_set rNodeVal := if 2 * k + 2 < nInt then d.base + (2 * k + 2) else d.leaves.getD (2 * k + 2 - nInt) 0
       have hlNode_cap : lNodeVal < d.cap := by
         dsimp only [lNodeVal]; split_ifs with h1
-        · omega
-        · rw [List.getD_eq_getElem _ 0 (by omega)]; exact hleaves_cap _ (List.getElem_mem (by omega))
+        · wr_omega
+        · rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact hleaves_cap _ (List.getElem_mem (by wr_omega))
       have hrNode_cap : rNodeVal < d.cap := by
         dsimp only [rNodeVal]; split_ifs with h1
-        · omega
-        · rw [List.getD_eq_getElem _ 0 (by omega)]; exact hleaves_cap _ (List.getElem_mem (by omega))
+        · wr_omega
+        · rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact hleaves_cap _ (List.getElem_mem (by wr_omega))
       have hnxt_eq : ltBalStep d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList (k + 1) =
           ((cur.1.set lNodeVal (d.base + k)).set rNodeVal (d.base + k),
            cur.2.1.set (d.base + k) lNodeVal,
@@ -405,14 +405,14 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- lc := 2 * i + 1
       try subst lc
       sep_step -- if lc < nInt
-      · have hlc_lt : 2 * k + 1 < nInt := by omega
+      · have hlc_lt : 2 * k + 1 < nInt := by wr_omega
         sep_step -- lNode := base + lc
         have hlN : lNode = lNodeVal := by dsimp only [lNodeVal]; simp [hlc_lt, hlNode]
         have hlN_cap : lNode < d.cap := hlN ▸ hlNode_cap
         sep_step -- rc := 2 * i + 2
         try subst rc
         sep_step -- if rc < nInt
-        · have hrc_lt : 2 * k + 2 < nInt := by omega
+        · have hrc_lt : 2 * k + 2 < nInt := by wr_omega
           sep_step -- rNode := base + rc
           have hrN : rNode = rNodeVal := by dsimp only [rNodeVal]; simp [hrc_lt, hrNode]
           have hrN_cap : rNode < d.cap := hrN ▸ hrNode_cap
@@ -430,8 +430,8 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
             Assn.list pRight (ltBalStep d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList (k + 1)).2.2 from by
             rw [hnxt_eq, hrN])
           sep_step -- i := i + 1
-        · have hrc_nlt : ¬ 2 * k + 2 < nInt := by omega
-          have hrc_sub : 2 * k + 2 - nInt < d.leaves.length := by omega
+        · have hrc_nlt : ¬ 2 * k + 2 < nInt := by wr_omega
+          have hrc_sub : 2 * k + 2 - nInt < d.leaves.length := by wr_omega
           sep_step -- rNode := mem[pLeaves + (rc - nInt)]
           have hrN : rNode = rNodeVal := by
             dsimp only [rNodeVal]; simp only [hrc_nlt, ↓reduceIte]
@@ -451,10 +451,10 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
             Assn.list pRight (ltBalStep d.leaves d.base d.leaves.length (d.parList.set d.base d.cap) d.leftList d.rightList (k + 1)).2.2 from by
             rw [hnxt_eq, hrN])
           sep_step -- i := i + 1
-      · have hlc_nlt : ¬ 2 * k + 1 < nInt := by omega
-        have hrc_nlt : ¬ 2 * k + 2 < nInt := by omega
-        have hlc_sub : 2 * k + 1 - nInt < d.leaves.length := by omega
-        have hrc_sub : 2 * k + 2 - nInt < d.leaves.length := by omega
+      · have hlc_nlt : ¬ 2 * k + 1 < nInt := by wr_omega
+        have hrc_nlt : ¬ 2 * k + 2 < nInt := by wr_omega
+        have hlc_sub : 2 * k + 1 - nInt < d.leaves.length := by wr_omega
+        have hrc_sub : 2 * k + 2 - nInt < d.leaves.length := by wr_omega
         sep_step -- lNode := mem[pLeaves + (lc - nInt)]
         have hlN : lNode = lNodeVal := by
           dsimp only [lNodeVal]; simp only [hlc_nlt, ↓reduceIte]
@@ -484,7 +484,7 @@ theorem ltBuildBalanced_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- i := i + 1
     · rcases st with ⟨k, _, _, _, _, _⟩
       dsimp only at hinv hcond ⊢
-      have hk_eq : k = nInt := by omega
+      have hk_eq : k = nInt := by wr_omega
       subst k
       sep_step -- return base
 
@@ -542,14 +542,14 @@ theorem refAttachChild_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refAttachChildSpec ws).withCost fun _ _ => 40) := by
   sep_enter ⟨cap, par, child, parL, leftL, rightL⟩ with hplen hllen hrlen hpar hchild hws
   sep_words
-  have hpP_c : pPar + child < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hpL_p : pLeft + par < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpR_p : pRight + par < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hget : leftL[par]'(by omega) = leftL.getD par cap := by
-    rw [← List.getD_eq_getElem _ cap (by omega)]
+  have hpP_c : pPar + child < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpL_p : pLeft + par < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpR_p : pRight + par < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hget : leftL[par]'(by wr_omega) = leftL.getD par cap := by
+    rw [← List.getD_eq_getElem _ cap (by wr_omega)]
   sep_step -- l := mem[pLeft + par]
   sep_step -- if l == cap
-  · have hEq : leftL.getD par cap = cap := by rw [← hget]; omega
+  · have hEq : leftL.getD par cap = cap := by rw [← hget]; wr_omega
     sep_step -- mem[pLeft + par] := child
     sep_step -- mem[pPar + child] := par
     sep_apply (show Assn.list pLeft (leftL.set par child) =
@@ -559,7 +559,7 @@ theorem refAttachChild_meets {ws : ℕ} {prog : Program} {f : ℕ}
       Assn.list pRight (if leftL.getD par cap = cap then rightL else rightL.set par child) from by
       congr 1; simp only [hEq, ↓reduceIte])
     sep_step -- return 0
-  · have hNe : leftL.getD par cap ≠ cap := by rw [← hget]; omega
+  · have hNe : leftL.getD par cap ≠ cap := by rw [← hget]; wr_omega
     sep_step -- mem[pRight + par] := child
     sep_step -- mem[pPar + child] := par
     sep_apply (show Assn.list pLeft leftL =

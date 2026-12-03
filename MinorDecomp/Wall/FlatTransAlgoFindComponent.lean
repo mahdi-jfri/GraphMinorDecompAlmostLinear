@@ -53,7 +53,7 @@ theorem flatFindWideComponent_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun i => ⟨[lp, hp, low.length, i, 0, 0],
     i ≤ low.length ∧ (∀ j < i, high.getD j 0 ≤ low.getD j 0 + 1),
     30 * (low.length - i) + 10, [Assn.list lp low, Assn.list hp high]⟩
-  · have hhigh : i < high.length := by omega
+  · have hhigh : i < high.length := by wr_omega
     have hlowget := List.getD_eq_getElem low 0 hhi
     have hhighget := List.getD_eq_getElem high 0 hhigh
     have hsmall : low[i]'hhi + 1 < 2 ^ w := hfit _ (List.getElem_mem hhi)
@@ -61,7 +61,7 @@ theorem flatFindWideComponent_meets {w : ℕ} {p : Program} {f : ℕ}
     intro j hji
     rcases Nat.lt_or_ge j i with hlt | hge
     · exact hinv_1 j hlt
-    · have heq : j = i := by omega
+    · have heq : j = i := by wr_omega
       rw [heq, hlowget, hhighget]
       exact hcond
   · sep_run
