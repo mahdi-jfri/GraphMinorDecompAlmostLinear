@@ -30,47 +30,15 @@ Decomposition in Almost-Linear Time*, with every definition they use. It imports
 The definitions come from five files of the library, in this order: the machine of
 `WordRAM/Model.lean` (of the WordRAM package), then `MinorDecomp/Statement/Graph.lean`,
 `Surface.lean`, `Society.lean` and `Main.lean`. Each part below is one of these files without its
-`module` line and imports, byte for byte, followed by `end`, which closes the section that the
-part opens. `tools/gen_challenge.py` writes this file and checks that the parts are the library's
-files. The file `Comparator/Solution.lean` proves the theorems about the library's definitions,
-which have the same names, and comparator checks that the definitions of this file and of the
-library are the same.
+`module` line, its imports and its module comments (`/-! ... -/`, which explain the definitions
+and are in the library's files), followed by `end`, which closes the section that the part opens.
+`tools/gen_challenge.py` writes this file and checks that the parts are the library's files. The
+file `Comparator/Solution.lean` proves the theorems about the library's definitions, which have
+the same names, and comparator checks that the definitions of this file and of the library are
+the same.
 -/
 
 -- The body of `WordRAM/Model.lean`.
-
-/-!
-# The machine model
-
-A statement that an algorithm exists and runs within a time bound needs a model of computation.
-This file is the model. It is the part of the library a reader must check to know what such a
-statement says; everything else in the library is proved from it.
-
-The model is a randomized word RAM. Programs are data, every step is counted, and every value is
-a word.
-
-* **Words.** A run has a word size `w`. Every value that the program computes or stores must be
-  less than `2 ^ w`; an operation whose result does not fit stops the run with no answer. So
-  memory addresses are also less than `2 ^ w`. The word size of a run on an input is
-  `wordSize c input`, which is `c` times the number of bits needed to write the length of the
-  input or any of its numbers. Each statement about running times picks its own constant `c`.
-* **Unit cost.** Each operation on words costs one, whatever the values are, as in the standard
-  word RAM of algorithm design. A log-cost RAM would charge `log n` for each operation instead.
-* **Memory.** One global memory `ℕ → ℕ`, which starts with the input at addresses
-  `0, …, len - 1` and zero elsewhere. A program writes its output at the start of memory.
-* **Procedures.** A program is a list of procedures, and procedure 0 is the entry point. Each
-  running procedure has its own registers, which start with the arguments of the call and zero
-  elsewhere. A register is named by a constant in the program text, so each procedure uses a
-  fixed number of registers, and a call costs as much as a constant-size stack frame.
-* **Randomness.** A run reads an infinite sequence `ω : ℕ → Bool` of random bits. The statement
-  `rand r` puts a random word into register `r`, made of the next `w` bits, at unit cost.
-  Probabilities are taken for `ω` drawn from `coins`, under which the bits are independent and
-  uniform, so each random word is uniform on `0, …, 2 ^ w - 1` and independent of the others.
-  A program with no `rand` statement is deterministic (`Program.IsDeterministic`).
-
-The semantics `exec` is a function with fuel. Fuel only bounds the depth of the evaluation, so
-that the definition terminates; it does not limit the running time, which is the cost.
--/
 
 @[expose] public section
 
@@ -307,49 +275,6 @@ end
 
 -- The body of `MinorDecomp/Statement/Graph.lean`.
 
-/-!
-# Graphs, minor models and tree decompositions
-
-This file defines the graph notions in the statement of Theorem 2.1 of M. Hajiaghayi and
-M. JafariRaviz, *Graph Minor Decomposition in Almost-Linear Time* (version of November 27,
-2026), Section 2.1 ("Main results") and Section 4 ("Definitions and data representation"):
-
-> Let `G` be the input graph, and let `N` denote its number of vertices plus its number of edges,
-> the adjacency-list input size.
-
-> An `H`-model gives disjoint connected vertex sets for the vertices of `H` and an original
-> joining edge for each edge of `H`.
-
-> A tree decomposition consists of a tree `T` and a vertex set `B_t`, called a bag, for each node
-> `t` of `T`. The bags cover all vertices. Some bag contains both ends of each edge. For each
-> vertex, the bags containing it induce a connected subtree. For the empty graph use a single
-> empty bag. […] For an edge `tt'` of `T`, the adhesion set is `B_t ∩ B_{t'}`. The largest
-> adhesion-set size is the adhesion of the tree, zero for a single bag. The torso at `t` is
-> `G[B_t]` with each incident adhesion set made into a clique. It includes the added clique edges
-> even if these are absent from the input graph.
-
-How the definitions read the paper:
-
-* A graph is given as the input of the algorithm: vertices `0, …, n - 1` and a list of edges,
-  each a pair of ends. Edge number `j` is `edges[j]`, so edges are numbered in input order, as in
-  Section 4 ("Number vertices, edges and incidences in input order"). The paper reads the input as
-  adjacency lists. A program builds them from the edge list in time `O(N)` (the adjacency arrays of
-  `WordRAM/Std`), so the time bounds are the same. The decomposition
-  input and the target `H` are simple (`Graph.IsSimple`): no loops and no two edges with the same
-  ends. The input of the society algorithm may have loops and parallel edges (`Graph.IsValid`).
-* `Graph.adj` is the simple graph on `ℕ` of the adjacencies, used for connectivity and torsos.
-* A minor model (`MinorModel`) lists a branch set of vertices of `G` for each vertex of `H`, and
-  for each edge of `H` the number of an edge of `G` that joins the two branch sets.
-* A tree decomposition (`TreeDecomp`) lists the bag of each node `0, …, k - 1` and the edges of
-  the tree, each once and none a loop. Its tree is the simple graph of these edges on `Fin k`, and
-  Mathlib's `SimpleGraph.IsTree` asks it to be connected and acyclic, so `k ≥ 1`. The empty graph
-  has a single empty bag, as Section 4 asks.
-* The torso at a node (`TreeDecomp.torso`) has the bag as vertex set. Two vertices of the bag
-  are adjacent when they are adjacent in `G`, or both lie in the bag of a neighbour of the node.
-
-The file also fixes how graphs, models and decompositions are written as lists of words.
--/
-
 @[expose] public section
 
 namespace MinorDecomp
@@ -403,8 +328,6 @@ def IsConnectedSet (G : Graph) (X : Set ℕ) : Prop :=
 
 end Graph
 
-/-! ## Minor models -/
-
 /-- An `H`-minor model in `G`: a branch set of vertices of `G` for each vertex of `H`
 (`branch[x]` for vertex `x`), and for each edge of `H` the number of an edge of `G`
 (`edge[j]` for edge number `j` of `H`). -/
@@ -437,8 +360,6 @@ end MinorModel
 /-- `G` has an `H`-minor model, that is, `H` is a minor of `G`. -/
 def Graph.HasMinor (H G : Graph) : Prop :=
   ∃ M : MinorModel, M.IsModel H G
-
-/-! ## Tree decompositions and torsos -/
 
 /-- A tree decomposition: the bag of each node `t = 0, …, k - 1` is `bags[t]`, and `treeEdges`
 lists the edges of the tree, each a pair of nodes. -/
@@ -494,8 +415,6 @@ def torso (G : Graph) (D : TreeDecomp) (t : Fin D.k) : SimpleGraph ℕ where
 
 end TreeDecomp
 
-/-! ## Words -/
-
 /-- A list of words, written with its length first. -/
 def encList (l : List ℕ) : List ℕ :=
   l.length :: l
@@ -527,86 +446,9 @@ end
 
 -- The body of `MinorDecomp/Statement/Surface.lean`.
 
-/-!
-# Surfaces, almost embeddings and the decomposition
-
-This file defines the surface notions in Theorem 2.1 of M. Hajiaghayi and M. JafariRaviz,
-*Graph Minor Decomposition in Almost-Linear Time* (version of November 27, 2026), and the
-output of the decomposition algorithm. Section 4 ("Definitions and data representation") reads:
-
-> For a nonnegative integer `h`, a surface has Euler genus `2h` for `h` handles and `h` for `h`
-> crosscaps. We use closed surfaces and surfaces obtained from them by removing open disks.
-
-> For a graph `J`, let `b` denote the number of vortices in an almost embedding. The almost
-> embedding supplies an apex set `A`, a surface `Σ`, and subgraphs `J_0, …, J_b` covering `J - A`.
-> The base `J_0` is embedded without crossings. For each vortex index `i`, a closed disk meets the
-> embedded base exactly in the vertices of `V(J_0) ∩ V(J_i)`. Write `Ω_i` for their supplied
-> cyclic order on its boundary. The closed disks are pairwise disjoint, and so are the vortex
-> graphs `J_i`. A path decomposition of each `J_i` has one bag per vertex in a linearization of
-> `Ω_i`. The bag of a vertex contains it. All vertices satisfy the usual connected-occurrence
-> condition. The bounds concern `|A|`, Euler genus, `b`, and maximum bag size [DFHT05, Definition
-> 5.2].
-
-## Surfaces as maps
-
-A surface and a graph drawn in it are given combinatorially, as a *map*: a finite set of flags
-with three permutations `τ₀, τ₁, τ₂` (`Map`). A flag stands for a vertex, an edge at it and a face
-at both. `τ₀` changes the vertex, `τ₁` the edge and `τ₂` the face, keeping the other two. The
-vertices of the map are the orbits of `⟨τ₁, τ₂⟩`, its edges the orbits of `⟨τ₀, τ₂⟩` (four
-flags each) and its faces the orbits of `⟨τ₀, τ₁⟩`. A map whose three permutations are
-involutions without fixed points, with `τ₀τ₂ = τ₂τ₀` without fixed points, and whose flags are
-all connected (`Map.IsClosed`), is the map of a graph embedded in a closed connected surface with
-every face an open disk. The surface has Euler characteristic `V - E + F` (`Map.eulerChar`; its
-Euler genus is `2 - V + E - F`), and it is orientable exactly when the flags can be colored with
-two colors so that each `τᵢ` changes the color (`Map.IsOrientable`). This is the standard
-correspondence between maps and cellular embeddings (S. Lins, *Graph-encoded maps*, J. Combin.
-Theory Ser. B 32 (1982); B. Mohar and C. Thomassen, *Graphs on Surfaces*, Section 3.3). By the
-classification of surfaces, the Euler characteristic and orientability determine the surface.
-Section 4 of the paper stores "each surface embedding and rendition as a closed cellular map,
-given by a signed rotation system of a connected graph"; a signed rotation system and the flags of
-a map describe the same map.
-
-* **A graph embeds in a surface** (`Graph.EmbedsIn`) when it is a subgraph of the graph of a map
-  of that surface. A graph embedded in a surface is a subgraph of a graph whose embedding has only
-  open disks as faces (add edges and vertices), so this is the topological notion.
-* **The base `J_0` embedded without crossings** is given by a map whose vertices are labeled
-  (`BaseMap`): a labeled vertex is a vertex of `J_0`, and an edge marked *real* is the edge of
-  `J_0` joining the labels of its ends. The other vertices and edges of the map are not part of
-  `J_0`; they only cut the surface into disks. So `J_0` is read off from the map.
-* **The closed disk of a vortex** is given by a face of the map whose boundary meets the vertices
-  of `Ω_i` at corners in their cyclic order (`NodeMap.AppearsAround`). A closed disk inside that
-  face, touching its boundary at these corners only, meets the base exactly in these vertices, in
-  their order. The vortices use distinct faces, so their disks are pairwise disjoint (the vertices
-  of distinct `Ω_i` are distinct, since the graphs `J_i` are disjoint). Conversely, the disks of an
-  almost embedding give such a map: draw the boundary of each disk as a cycle through the vertices
-  of its `Ω_i`, and add edges until every face is a disk.
-
-The orientation of a disk boundary is not defined on a nonorientable surface, so the cyclic order
-of a vortex is read in either direction.
-
-## The decomposition
-
-The torso of a node includes the edges added at its adhesions (Section 4). An almost embedding
-covers all edges of the torso, added ones included. It does not mark which edges were added
-("A torso drawing must also identify every edge added at an adhesion", Section 4): since `G` is
-simple, an edge of the torso was added exactly when it is not an edge of `G`.
-
-The output of the decomposition (`Decomposition`) is a tree decomposition, and for each node
-either nothing (a torso of bounded order) or an almost embedding of its torso
-(`AlmostEmbedding`). `Decomposition.IsValid H G β` says that it is a tree decomposition of `G` of
-adhesion at most `β`, and that every torso has at most `β` vertices or has an almost embedding
-with at most `β` apices, Euler genus at most `β`, at most `β` vortices and vortex bags of at most
-`β` vertices, in a surface in which `H` does not embed. These are the bounds of an almost
-embedding in Section 4, and Theorem 2.1 asks for all structural bounds to be computable functions
-of `H`. The bound on the Euler genus also follows from the fact that `H` does not embed in the
-surface, since every graph embeds in all surfaces of large enough Euler genus.
--/
-
 @[expose] public section
 
 namespace MinorDecomp
-
-/-! ## Maps -/
 
 /-- A map: flags `0, …, F - 1` and three permutations `τ₀, τ₁, τ₂` of them. -/
 structure Map where
@@ -691,8 +533,6 @@ def Graph.EmbedsIn (H : Graph) (χ : ℤ) (o : Prop) : Prop :=
       (∀ i j, M.SameEdge (ψ i) (ψ j) → i = j) ∧
       ∀ j, M.SameVertex (ψ j) (φ (H.edge j).1) ∧ M.SameVertex (M.t0 (ψ j)) (φ (H.edge j).2)
 
-/-! ## Maps with labeled vertices -/
-
 /-- A map whose vertices may carry labels: `lab x = some v` says that the vertex of flag `x` is
 the vertex `v` of the graph, and `lab x = none` that it is an added vertex of the map. -/
 structure NodeMap extends Map where
@@ -741,8 +581,6 @@ def BaseAdj (M : BaseMap) (u v : ℕ) : Prop :=
   ∃ x, M.real x = true ∧ M.lab x = some u ∧ M.lab (M.t0 x) = some v
 
 end BaseMap
-
-/-! ## Almost embeddings -/
 
 /-- A vortex `J_i` of an almost embedding: the vertices `Ω_i` it shares with the base, in cyclic
 order, its vertices and edges, a path decomposition with one bag per vertex of `Ω_i` (`bags[j]` for
@@ -817,8 +655,6 @@ def BoundedBy (E : AlmostEmbedding) (β : ℕ) : Prop :=
 
 end AlmostEmbedding
 
-/-! ## The decomposition -/
-
 /-- The output of the decomposition algorithm when it finds no minor model: a tree decomposition,
 and for each node `t` either `none` (the torso has bounded order) or an almost embedding of the
 torso at `t` (`embeddings[t]`). -/
@@ -838,8 +674,6 @@ def Decomposition.IsValid (H G : Graph) (β : ℕ) (D : Decomposition) : Prop :=
     | none => (D.td.bag t).card ≤ β
     | some E => E.IsAlmostEmbedding (D.td.torso G t) (D.td.bag t) ∧ E.BoundedBy β ∧
         ¬ H.EmbedsIn E.map.eulerChar E.map.IsOrientable
-
-/-! ## Words -/
 
 /-- The map written as words: `F`, then `τ₀`, `τ₁` and `τ₂` as lists of flags. -/
 def Map.encode (M : Map) : List ℕ :=
@@ -889,80 +723,9 @@ end
 
 -- The body of `MinorDecomp/Statement/Society.lean`.
 
-/-!
-# Societies, crooked transactions and cylindrical renditions
-
-This file defines the notions in Theorem 2.2 of M. Hajiaghayi and M. JafariRaviz, *Graph Minor
-Decomposition in Almost-Linear Time* (version of November 27, 2026). Section 2.1 ("Main results")
-reads:
-
-> A society `(G,Ω)` consists of a graph and a cyclic order `Ω` on a subset of its vertices. An
-> `Ω`-path has distinct ends in `Ω` and no internal vertex there. A transaction is a family of
-> disjoint `Ω`-paths between two disjoint intervals of `Ω`. Its order is its number of paths. It
-> is crooked if no path has consecutive ends in the cyclic order of all transaction ends. A
-> rendition describes the graph in a surface using cell disks, with all crossings confined to
-> cells and distinct cells meeting only at boundary vertices. A cell incident with at least four
-> boundary vertices is a vortex. A cylindrical rendition is a disk rendition with one
-> distinguished cell and no other vortex. Its depth is the maximum transaction order in its
-> vortex, with respect to that cell's boundary order, and is zero if it has no vortex.
-
-and Section 4 ("Cells and renditions"):
-
-> A surface decomposition consists of a drawing, possibly with crossings, and cell disks as in
-> [TW24, Definition 12]. Their boundaries meet the drawing only at vertices, called nodes.
-> Distinct disks meet only at common nodes. Each edge interior belongs to one disk. Each node
-> denotes a different graph vertex. A cell keeps its own vertex and edge lists, so even a cell with
-> three nodes can contain a nonplanar graph. Its attachment vertices are its boundary nodes, in
-> their cyclic order.
->
-> On a surface with one boundary component, the drawing is a rendition of a society `(G,Ω)` if the
-> nodes on that component are precisely the vertices of `Ω` in their given order. The society of
-> each vortex uses its attachment vertices in cyclic order. A society's depth is its largest
-> transaction order, or zero if there is none.
-
-How the definitions read the paper:
-
-* A society (`Society`) is a graph, which may have loops and parallel edges, with a list of
-  distinct vertices, the cyclic order `Ω` (`sites`).
-* A path (`Path`) lists its vertices and the numbers of its edges, so that parallel edges are
-  told apart. An interval of `Ω` (`IsSegment`) is a set of cyclically consecutive vertices of `Ω`.
-* `Transaction.IsTransactionIn G V E Ω` is a transaction of the society on `Ω` in the subgraph of
-  `G` with vertices `V` and edge numbers `E`: disjoint `Ω`-paths, each with one end in each of two
-  disjoint intervals. For the society itself, `V` and `E` are all vertices and edges; for a
-  vortex they are the vertices and edges of the cell.
-* A transaction is crooked (`Transaction.IsCrooked`) when the two ends of no path are
-  consecutive among all the ends, in the cyclic order of `Ω`. This is the crooked transaction of
-  [TW24, Section 2.1] and [KTW, Section 3], which have no peripheral path: no interval contains
-  both ends of one path and no end of another path. The paper's list of crooked bijections ("Paths
-  on allowed pairs", Section 11.4) uses the same reading.
-* A rendition in a disk (`Rendition`) is given, as the almost embeddings of
-  `MinorDecomp/Statement/Surface.lean`, by a map of the sphere whose labeled vertices are the
-  nodes. One face holds the outside of the disk, and its boundary meets the vertices of `Ω` at
-  corners in the order of `Ω`. Each cell has its own face, whose boundary meets the attachment
-  vertices of the cell at corners in their cyclic order, and lists its vertices and edges. A closed
-  disk in the outer face touching its boundary at the vertices of `Ω` only is the outside of the
-  disk `Δ` of the rendition; a closed disk in the face of a cell touching it at the attachment
-  vertices only is the cell. The graph of the cell is drawn in its disk, with crossings. The cells
-  follow [TW24, Definition 12] ([KTW, Definition 2.4]): the disks have disjoint interiors, their
-  boundaries meet the drawing only in vertices, two disks meet only in vertices, and every edge
-  lies inside one disk. The nodes are the vertices outside the interiors of all disks, so a node
-  may lie in no cell. So every edge is in exactly one cell, every vertex that is not a node is in
-  some cell, and a vertex that is a node, or lies in two cells, is an attachment vertex of each
-  cell that contains it. Conversely, a rendition gives such a map: draw the boundary of each cell
-  and of `Δ` as a cycle through its nodes, and add edges until every face is a disk.
-* A rendition is cylindrical (`Rendition.IsCylindrical`) when every cell other than the
-  distinguished cell `center` has at most three attachment vertices. Its depth is at most `d`
-  (`Rendition.DepthAtMost`) when every transaction of the society of a vortex, on its attachment
-  vertices, has order at most `d`.
-
-The file also fixes how societies, transactions and renditions are written as words.
--/
-
 @[expose] public section
 
 namespace MinorDecomp
-
-/-! ## Societies and transactions -/
 
 /-- A society `(G, Ω)`: a graph and a list of distinct vertices, in their cyclic order `Ω`. -/
 structure Society where
@@ -1068,8 +831,6 @@ paths, in the cyclic order `Ω`. -/
 def Transaction.IsCrooked (Ω : List ℕ) (T : Transaction) : Prop :=
   ∀ P ∈ T.paths, ¬ ConsecutiveIn Ω T.ends P.first P.last
 
-/-! ## Renditions -/
-
 /-- A cell of a rendition: its attachment vertices in their cyclic order, its vertices and the
 numbers of its edges, and a flag of the face of the map that holds it. -/
 structure Cell where
@@ -1136,8 +897,6 @@ def DepthAtMost (S : Society) (R : Rendition) (d : ℕ) : Prop :=
 
 end Rendition
 
-/-! ## Words -/
-
 /-- The path written as words: its vertices, then its edge numbers. -/
 def Path.encode (P : Path) : List ℕ :=
   encList P.verts ++ encList P.edges
@@ -1170,77 +929,6 @@ end MinorDecomp
 end
 
 -- The body of `MinorDecomp/Statement/Main.lean`.
-
-/-!
-# The main theorems: statements
-
-This file states Theorems 2.1 and 2.2 of M. Hajiaghayi and M. JafariRaviz, *Graph Minor
-Decomposition in Almost-Linear Time* (version of November 27, 2026, Section 2.1, "Main results")
-over the machine of `WordRAM/Model.lean`.
-
-> **Theorem 2.1 (Almost-linear graph minor decomposition).** For every fixed finite simple graph
-> `H`, there is a deterministic algorithm that, given a finite simple graph `G`, returns
-> (i) an explicit `H`-minor model if `G` contains `H` as a minor; or
-> (ii) a tree decomposition of bounded adhesion in which every torso has bounded order or has a
-> supplied almost embedding in a surface in which `H` does not embed.
-> Each almost embedding includes an apex set, an embedded base graph, and vortices with path
-> decompositions of bounded bag size. The vortex boundaries have distinct vertices in supplied
-> cyclic orders, and their closed disks are pairwise disjoint. All structural bounds are
-> computable functions of `H`. The running time is `O_H((N+2)^{1+o(1)})`, and the output size is
-> `O_H(N+1)`. For every fixed positive `ε`, there is a computable constant `C(H,ε)` such that the
-> same algorithm and structural parameters give running time `O(C(H,ε)(N+2)^{1+ε})`.
-
-> **Theorem 2.2 (Almost-linear algorithm for societies).** For every fixed integer `q` at least
-> four, there is a deterministic algorithm that, given an arbitrary society `(G,Ω)`, returns a
-> crooked transaction of order `q` or an explicit cylindrical rendition of depth at most `36q-32`.
-> Its running time is `O_q((N+2)^{1+o(1)})`. For every fixed positive `ε`, there is a computable
-> constant `C(q,ε)` such that the same algorithm and structural bounds give running time
-> `O(C(q,ε)(N+2)^{1+ε})`.
-
-How the statements read the words of the paper:
-
-* "A deterministic algorithm": a program `P` with no `rand` statement
-  (`Program.IsDeterministic`). Its run is the same for every sequence `ω` of random bits, and the
-  statements ask for a correct answer within the time bound for every `ω`.
-* The paper measures running time "on a word RAM with words of `O(log(N+2))` bits, and vertex and
-  edge identifiers occupy one word" (Section 2.1). The machine is the word RAM of
-  `WordRAM/Model.lean`, with words of `wordSize c input` bits for one fixed constant `c`: `c`
-  times the number of bits of the input length and of its largest number. The constant `c` does
-  not depend on `H` or `q`.
-* "For every fixed `H`" and "for every fixed integer `q` at least four": one program `P` reads `H`
-  (or `q`) as the first part of its input, then `G` (or the society). The algorithms of the paper
-  take them as input: Algorithm 1 ("Graph minor decomposition", Section 5.1) has as input "a simple
-  graph `G` and a fixed simple graph `H`", and Algorithm 3 ("Society decomposition and cylinder
-  construction", Section 8) has as input "a society `(G,Ω)` and an integer `q` of at least
-  four". Section 15 ("Setting the parameters") says: "All parameter choices precede the
-  processing of the input graph. They depend only on the excluded graph `H`, or on the requested
-  transaction order `q` for the society algorithm." "Fixed" says how the time is measured: the
-  constants and the function `ε` may depend on `H` (or `q`), and the time is counted in the size
-  `N` of `G` alone.
-* The input is `H.encode ++ G.encode` for Theorem 2.1 and `q :: S.encode` for Theorem 2.2, with
-  the encodings of `MinorDecomp/Statement/Graph.lean` and `MinorDecomp/Statement/Society.lean`.
-  `Graph.encode` starts with the numbers of vertices and edges, so the program can tell where `H`
-  ends. The answer is as described in `IsDecompositionAnswer` and `IsSocietyAnswer`.
-  `N = |V(G)| + |E(G)|` is `Graph.size`.
-* "All structural bounds are computable functions of `H`": one computable function `β` of (the
-  encoding of) `H` bounds the adhesion, the order of the torsos without an almost embedding, and
-  for the almost embeddings the number of apices, the Euler genus, the number of vortices and the
-  size of the vortex bags (`AlmostEmbedding.BoundedBy`). These are the bounds of an almost
-  embedding in Section 4 ("The bounds concern `|A|`, Euler genus, `b`, and maximum bag size"). The
-  paper also takes the maximum of its bounds (Section 15).
-* "The running time is `O_H((N+2)^{1+o(1)})`": at most `K·(N+2)^{1+ε(N)}` with `ε(N) → 0`.
-* "For every fixed positive `ε`, there is a computable constant `C(H,ε)` such that […] running
-  time `O(C(H,ε)(N+2)^{1+ε})`": for every `k`, the time is at most `C(H, k)·(N+2)^{1+1/(k+1)}`
-  for a computable `C`. Every `ε > 0` is at least some `1/(k+1)`, and the bound for `1/(k+1)`
-  implies the bound for `ε`. The constant of the `O` is absorbed into `C`.
-* "The output size is `O_H(N+1)`": the output has at most `D(H)·(N+1)` words for a computable
-  function `D`. The output is made of bags, torso edges, apex sets, maps and vortex bags, whose
-  numbers and sizes are bounded through the structural bounds, which are computable functions
-  of `H`.
-* In Theorem 2.2, "returns a crooked transaction of order `q` or an explicit cylindrical
-  rendition": the answer is either one; the statement does not say which one is returned when
-  both exist.
--/
 
 @[expose] public section
 

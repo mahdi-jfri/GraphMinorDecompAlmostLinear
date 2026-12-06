@@ -8,7 +8,8 @@ The challenge is the one file `Comparator/Challenge.lean`, which imports only Ma
 Theorems 2.1 and 2.2 with `sorry`, after every definition they use. The definitions are the bodies
 of five files, in this order: `WordRAM/Model.lean` of the pinned WordRAM package and
 `MinorDecomp/Statement/{Graph,Surface,Society,Main}.lean`. The body of a file is the file without
-its `module` line and its imports, byte for byte. Each body opens a section with
+its `module` line, its imports and its module comments `/-! ... -/`, so that the challenge stays
+within the 1000 lines that a submission allows. Each body opens a section with
 `@[expose] public section`, and the challenge closes it with `end` after the body, so that no
 `open` or option of one body reaches the next. The imports of the challenge are the Mathlib imports
 of the five files. This script checks that the five files import only Mathlib and each other.
@@ -28,6 +29,8 @@ IMPORT = re.compile(r'^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:al
                     re.M)
 STATEMENT = ['Graph', 'Surface', 'Society', 'Main']
 SECTION = '@[expose] public section\n'
+# A submission allows a challenge of at most this many lines.
+MAX_LINES = 1000
 
 HEADER = '''/-!
 # Graph minor decomposition in almost-linear time: the statements to be proved
@@ -47,11 +50,12 @@ Decomposition in Almost-Linear Time*, with every definition they use. It imports
 The definitions come from five files of the library, in this order: the machine of
 `WordRAM/Model.lean` (of the WordRAM package), then `MinorDecomp/Statement/Graph.lean`,
 `Surface.lean`, `Society.lean` and `Main.lean`. Each part below is one of these files without its
-`module` line and imports, byte for byte, followed by `end`, which closes the section that the
-part opens. `tools/gen_challenge.py` writes this file and checks that the parts are the library's
-files. The file `Comparator/Solution.lean` proves the theorems about the library's definitions,
-which have the same names, and comparator checks that the definitions of this file and of the
-library are the same.
+`module` line, its imports and its module comments (`/-! ... -/`, which explain the definitions
+and are in the library's files), followed by `end`, which closes the section that the part opens.
+`tools/gen_challenge.py` writes this file and checks that the parts are the library's files. The
+file `Comparator/Solution.lean` proves the theorems about the library's definitions, which have
+the same names, and comparator checks that the definitions of this file and of the library are
+the same.
 -/
 '''
 
@@ -147,15 +151,62 @@ def split(rel, text):
     return mathlib, body
 
 
+def strip_module_docs(rel, body):
+    """The body without its module comments `/-! ... -/`, and with each run of blank lines that
+    this leaves made one blank line. Other comments, docstrings and strings are kept as they are;
+    block comments nest, as in Lean."""
+    out, i, n = [], 0, len(body)
+    def block_end(j):
+        depth = 0
+        while j < n:
+            if body.startswith('/-', j):
+                depth, j = depth + 1, j + 2
+            elif body.startswith('-/', j):
+                depth, j = depth - 1, j + 2
+                if depth == 0:
+                    return j
+            else:
+                j += 1
+        sys.exit(f'gen_challenge: {rel} has an unclosed block comment')
+    while i < n:
+        if body.startswith('/-!', i):
+            i = block_end(i)
+        elif body.startswith('/-', i):
+            j = block_end(i)
+            out.append(body[i:j])
+            i = j
+        elif body.startswith('--', i):
+            j = body.find('\n', i)
+            j = n if j < 0 else j
+            out.append(body[i:j])
+            i = j
+        elif body[i] == '"':
+            j = i + 1
+            while j < n and body[j] != '"':
+                j += 2 if body[j] == '\\' else 1
+            out.append(body[i:j + 1])
+            i = j + 1
+        else:
+            out.append(body[i])
+            i += 1
+    text = re.sub(r'\n[ \t]*(?=\n)', '\n', ''.join(out))
+    return re.sub(r'\n{3,}', '\n\n', text).lstrip('\n')
+
+
 def challenge():
     """The text of `Comparator/Challenge.lean`."""
     imports, parts = set(), []
     for rel, path in sources():
         mathlib, body = split(rel, path.read_text())
+        body = strip_module_docs(rel, body)
         imports |= set(mathlib)
         parts.append(f'-- The body of `{rel}`.\n\n{body}\nend\n')
     head = 'module\n\n' + ''.join(f'public import {m}\n' for m in sorted(imports))
-    return '\n'.join([head, HEADER, *parts, THEOREMS])
+    text = '\n'.join([head, HEADER, *parts, THEOREMS])
+    if text.count('\n') > MAX_LINES:
+        sys.exit(f'gen_challenge: the challenge has {text.count(chr(10))} lines, more than the '
+                 f'{MAX_LINES} that a submission allows')
+    return text
 
 
 def project():

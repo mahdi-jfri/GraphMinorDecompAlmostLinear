@@ -36,7 +36,9 @@ The challenge is the one file [`Comparator/Challenge.lean`](Comparator/Challenge
 imports only Mathlib. It holds every definition the two statements use and states both theorems
 with `sorry`. Its definitions are, byte for byte, those of `WordRAM/Model.lean` of the pinned
 WordRAM package and of the four files of [`MinorDecomp/Statement/`](MinorDecomp/Statement), which
-the library uses. [`Comparator/Solution.lean`](Comparator/Solution.lean) proves the theorems. The
+the library uses. Only the module comments `/-! ... -/` of these files, which explain the
+definitions, are left out, so that the challenge stays within 1000 lines.
+[`Comparator/Solution.lean`](Comparator/Solution.lean) proves the theorems. The
 directory [`challenge/`](challenge) holds the challenge as a project that needs only Mathlib, so
 the challenge can be checked without the library.
 
@@ -134,7 +136,8 @@ the solution. `Checks/Axioms.lean` fails unless every declaration of the library
 `propext`, `Classical.choice` and `Quot.sound`. Last, `tools/gen_challenge.py` checks that
 `Comparator/Challenge.lean` and the project `challenge/` are up to date: the definitions in the
 challenge must be byte for byte those of `WordRAM/Model.lean` and the files of
-`MinorDecomp/Statement/`, and these may import only Mathlib and each other.
+`MinorDecomp/Statement/` without their module comments, and these may import only Mathlib and
+each other.
 
 ## Comparator
 
