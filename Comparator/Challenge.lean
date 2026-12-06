@@ -33,8 +33,8 @@ The definitions come from five files of the library, in this order: the machine 
 `module` line and imports, byte for byte, followed by `end`, which closes the section that the
 part opens. `tools/gen_challenge.py` writes this file and checks that the parts are the library's
 files. The file `Comparator/Solution.lean` proves the theorems about the library's definitions,
-which have the same names, and `tools/check_challenge.lean` checks that the definitions of this
-file and of the library are the same.
+which have the same names, and comparator checks that the definitions of this file and of the
+library are the same.
 -/
 
 -- The body of `WordRAM/Model.lean`.

@@ -131,12 +131,10 @@ tools/check
 forbidden word (`sorry`, `native_decide`, `axiom` and a few others) appears in `MinorDecomp/`,
 `Checks/` or `Comparator/Solution.lean`. Then it builds the library, the checks, the challenge and
 the solution. `Checks/Axioms.lean` fails unless every declaration of the library uses only
-`propext`, `Classical.choice` and `Quot.sound`. Then `tools/check_challenge.lean` checks that
-every constant the two statements of the challenge depend on is the same, by name and content, in
-the library. Last, `tools/gen_challenge.py` checks that `Comparator/Challenge.lean` and the
-project `challenge/` are up to date: the definitions in the challenge must be byte for byte those
-of `WordRAM/Model.lean` and the files of `MinorDecomp/Statement/`, and these may import only
-Mathlib and each other.
+`propext`, `Classical.choice` and `Quot.sound`. Last, `tools/gen_challenge.py` checks that
+`Comparator/Challenge.lean` and the project `challenge/` are up to date: the definitions in the
+challenge must be byte for byte those of `WordRAM/Model.lean` and the files of
+`MinorDecomp/Statement/`, and these may import only Mathlib and each other.
 
 ## Comparator
 
