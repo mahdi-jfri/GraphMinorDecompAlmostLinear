@@ -990,7 +990,8 @@ private lemma disjoint_finset_sum_card_le {n : ℕ} (Bs : List (Finset ℕ))
   have hgo : ∀ (L : List (Finset ℕ)),
       (∀ B ∈ L, B ⊆ Finset.range n) →
       L.Pairwise Disjoint →
-      (L.map Finset.card).sum ≤ (L.foldr (· ∪ ·) ∅).card ∧ L.foldr (· ∪ ·) ∅ ⊆ Finset.range n := by
+      (L.map Finset.card).sum ≤ (L.foldr (· ∪ ·) (∅ : Finset ℕ)).card ∧
+        L.foldr (· ∪ ·) (∅ : Finset ℕ) ⊆ Finset.range n := by
     intro L; induction L with
     | nil => intro _ _; simp
     | cons B rest ih =>

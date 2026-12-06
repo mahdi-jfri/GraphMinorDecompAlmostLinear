@@ -682,7 +682,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
       exact hi.cur_reach v hv hvL
     · have hvu := (hnewQG v hv).1
       have hru := hi.cur_reach u huQ huC
-      exact hru.trans (induce_reachable_of_mem_incNbrList (hi.off_good.good.lt u huQ)
+      exact hru.trans (induce_reachable_of_mem_incNbrList (X := markSet M) (hi.off_good.good.lt u huQ)
         (fun h => h.2 (hi.off_good.no_mark u huQ))
         (hg'.good.lt v (List.mem_append_right _ hv))
         (fun h => h.2 (hg'.no_mark v (List.mem_append_right _ hv))) hvu)

@@ -294,7 +294,7 @@ private theorem iso_folio_fixing (I : FlpszInstance) (S₁ : FolioSolution I)
         (S_iso H₁ h₁).realization = (S_iso H₂ h₂).realization := by
   classical
   -- Equivalence class predicate:
-  let cls (H : RootedGraph) : Set RootedGraph := fun H' => InDeltaFolio I.δ_star I.G H' ∧ RootedIso H H'
+  let cls (H : RootedGraph) : Set RootedGraph := {H' | InDeltaFolio I.δ_star I.G H' ∧ RootedIso H H'}
   have hcls_eq : ∀ {H₁ H₂}, RootedIso H₁ H₂ → cls H₁ = cls H₂ := by
     intro H₁ H₂ h12
     ext H'
@@ -320,7 +320,7 @@ private theorem iso_folio_fixing (I : FlpszInstance) (S₁ : FolioSolution I)
     · have h02 : ¬ RootedIso H₂ H₀ := fun h => h01 (rootedIso_trans h12 h)
       rw [ite_eq_right_iff.mpr (fun h => absurd h h01), ite_eq_right_iff.mpr (fun h => absurd h h02)]
       have hc := hcls_eq h12
-      congr 1
+      congr 1; exact congrArg (·.1) hc
   let S_iso : FolioSolution I := fun H hH =>
     if hEq : H = H₀ then hEq ▸ S₁ H₀ hH₀
     else

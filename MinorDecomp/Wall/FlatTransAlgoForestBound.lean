@@ -140,7 +140,8 @@ private lemma subcubic_tree_leaves_and_deg3 {V : Type*} [DecidableEq V]
   have hsum := T.sum_degrees_eq_twice_card_edges
   have hcard_edges : T.edgeFinset.card + 1 = Fintype.card H.verts := by
     have h := (SimpleGraph.isTree_iff_connected_and_card.mp htree).2
-    simpa [Nat.card_eq_fintype_card, SimpleGraph.edgeFinset_card] using h
+    rw [SimpleGraph.edgeFinset_card, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
+    exact h
   let V1 := H.leaves
   let V2 := H.verts.filter (fun v => H.deg v = 2)
   let V3 := H.deg3Verts

@@ -135,7 +135,7 @@ lemma pathUp_nodup (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (hanc : T.i
     (T.pathUp u v).Nodup := by
   generalize hd : T.depth v = d
   induction d using Nat.strong_induction_on generalizing v with
-  | h d ih =>
+  | ind d ih =>
     by_cases hvu : v = u
     · subst hvu; rw [pathUp_eq_singleton]; exact List.nodup_singleton _
     · obtain ⟨hv_ne, hp_mem, hanc_p, hcons⟩ := pathUp_eq_cons T hv hanc hvu

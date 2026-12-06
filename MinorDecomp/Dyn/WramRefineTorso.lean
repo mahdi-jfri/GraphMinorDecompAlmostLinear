@@ -290,7 +290,7 @@ theorem torsoGraph_not_treewidthGt {n nX w : ℕ} {H : SimpleGraph ℕ} {X : Fin
         rw [List.getD_eq_getElem _ 0 ha_lt]
         exact (hmark.2.2.2.2.2.1 _).mp (List.getElem_mem ha_lt)
       have hset_eq : {t : Fin m | a ∈ D'.bag t} = {t : Fin m | xToV.getD a 0 ∈ D.bag t} := by
-        ext t; simp only [Set.mem_setOf_eq, D', bag', Finset.mem_image]
+        ext t; simp only [Set.mem_ofPred_eq, D', bag', Finset.mem_image]
         constructor
         · rintro ⟨v, hv, heq⟩
           have hvX : v ∈ X := hD.1 t hv

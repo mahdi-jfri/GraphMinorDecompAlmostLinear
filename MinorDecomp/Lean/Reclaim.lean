@@ -60,7 +60,7 @@ theorem tri_reclaim {w : ℕ} {p : Program} {P : Regs → Assn} {s : Stmt}
       · exact Or.inr (by simp [h2', ha, h])
   -- the new heap agrees with the old one off `D`
   have hoff : ∀ a, a ∉ D → ((h1.union hB).union h2') a = (h1.union h2) a := fun a ha => by
-    simp only [Heap.union_apply, hB_out a ha, h2', ha, if_false]
+    simp only [Heap.union_apply, hB_out a ha, h2', ha, ite_false]
     cases h1 a <;> rfl
   have hon : ∀ a, a ∈ D → ((h1.union hB).union h2') a = some (st'.mem a) := fun a ha => by
     simp only [Heap.union_apply, hQn a ha, hB_in a ha]

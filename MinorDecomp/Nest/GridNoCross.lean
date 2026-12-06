@@ -559,7 +559,7 @@ theorem exists_simple_gridWalk {R C : ℕ} {W : List (ℕ × ℕ)} (hW : IsGridW
     h W.length W rfl hW
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro W hlen hW
     by_cases hnd : W.Nodup
     · exact ⟨W, hW, hnd, fun _ hu => hu, rfl, rfl⟩

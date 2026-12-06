@@ -327,7 +327,7 @@ private lemma trimWalk_to_minimal_LR {G : Graph} {V_L V_R : Finset ℕ}
   classical
   -- Induct on `p.length`:
   induction hlen : p.length using Nat.strong_induction_on generalizing u v with
-  | h n ih =>
+  | ind n ih =>
     cases p with
     | nil => exact (Finset.disjoint_left.mp hdisj hu hv).elim
     | @cons _ b _ hab rest =>
@@ -988,7 +988,7 @@ public theorem largestMinSourceSide {G : Graph} {V_H T : Finset ℕ} {z k : ℕ}
             (∀ t ∈ r.support, t ∈ q.support) ∧ ∀ t ∈ r.support, t ∈ (V_H \ A) ∪ S := by
         intro n
         induction n using Nat.strong_induction_on with
-        | h n ihn =>
+        | ind n ihn =>
           intro x y q hlen hqV hx hy
           cases q with
           | nil =>

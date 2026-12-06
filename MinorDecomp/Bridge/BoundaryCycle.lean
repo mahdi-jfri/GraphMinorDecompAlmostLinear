@@ -30,7 +30,7 @@ noncomputable def circleArcMap {X : Type*} [TopologicalSpace X] {C : Set X} (φ 
   (φ (Circle.exp (a + (u : ℝ) * (b - a)))).1
 
 /-- The image of `circleArcMap φ a b`. -/
-def circleArc {X : Type*} [TopologicalSpace X] {C : Set X} (φ : Circle ≃ₜ C) (a b : ℝ) : Set X :=
+noncomputable def circleArc {X : Type*} [TopologicalSpace X] {C : Set X} (φ : Circle ≃ₜ C) (a b : ℝ) : Set X :=
   range (circleArcMap φ a b)
 
 theorem circleArc_eq_image_Icc {X : Type*} [TopologicalSpace X] {C : Set X} (φ : Circle ≃ₜ C)

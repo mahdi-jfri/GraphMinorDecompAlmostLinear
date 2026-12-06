@@ -731,7 +731,7 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       isCompE.getD (σ^[n] z).1 0 ≠ 0 → ∃ k, σC^[k] z.1 = (σ^[n] z).1 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro z hkz hkn
       cases n with
       | zero => exact ⟨0, rfl⟩

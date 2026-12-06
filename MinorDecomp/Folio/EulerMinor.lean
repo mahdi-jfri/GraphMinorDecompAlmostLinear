@@ -411,7 +411,7 @@ public theorem euler_edge_bound_of_embedsInMap {Q : Graph} (hQ_simple : Q.IsSimp
     this (Nat.card (Quot M.eStep)) M hM rfl hemb
   intro E
   induction E using Nat.strong_induction_on with
-  | h E ih =>
+  | ind E ih =>
     intro M hM hE hemb
     obtain ⟨φ, ψ, hφ_inj, hψ_inj, hψ_ends⟩ := hemb
     -- Check whether every edge of `M` is in the image of `ψ`.
@@ -812,7 +812,7 @@ public theorem euler_edge_bound_of_map_minor {Q I : Graph} (hQ_simple : Q.IsSimp
   -- Proof of the strong induction on `ex = ∑ ((B u).card - 1)`.
   intro ex
   induction ex using Nat.strong_induction_on with
-  | h ex ih =>
+  | ind ex ih =>
     intro M' hM' ⟨B, ψ, hB_ne, hB_disj, hB_conn, hψ_ends, hex⟩
     by_cases h0 : ex = 0
     · -- Every branch `B u` has cardinality `1`! Directly get `Q.EmbedsInMap M'`!

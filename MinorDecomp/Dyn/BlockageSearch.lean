@@ -1042,7 +1042,7 @@ theorem claim_A_10 {G : SimpleGraph ℕ} {VG X : Finset ℕ}
                 have hpz : AT.tree.parent z = some y := (AT.tree.mem_children_iff).mp hz_ch
                 -- Every vertex of `w₁.toPath` strictly before `c` lies in `AT.component z`, and `a, c ∈ AT.adhesion z`!
                 let w₁p := w₁.toPath
-                have hw₁p_sub : ∀ w ∈ w₁p.1.support, w ∈ w₁.support := fun w hw => SimpleGraph.Walk.support_toPath_subset w₁ hw
+                have hw₁p_sub : ∀ w ∈ w₁p.1.support, w ∈ w₁.support := fun w hw => SimpleGraph.Walk.support_toPath_subset_support w₁ hw
                 have hw₁p_in_z : ∀ w ∈ w₁p.1.support, w ≠ c → w ∈ AT.component z := by
                   suffices hsuf : ∀ {s t : ℕ} (q : G.Walk s t), q.IsPath → s ∈ AT.component z →
                       (∀ w ∈ q.support, w ∈ VG) → (∀ w ∈ q.support, w ≠ t → w ∉ AT.bag y) →
@@ -1188,7 +1188,7 @@ theorem claim_A_10 {G : SimpleGraph ℕ} {VG X : Finset ℕ}
                 -- Every vertex of `w₁p` before `c` stays outside `AT.component y ∪ AT.adhesion y`, so `a, c ∈ AT.adhesion y`
                 -- and `s(a, c) ∈ profile x ∩ pairFinset (AT.adhesion y)`!
                 let w₁p := w₁.toPath
-                have hw₁p_sub : ∀ w ∈ w₁p.1.support, w ∈ w₁.support := fun w hw => SimpleGraph.Walk.support_toPath_subset w₁ hw
+                have hw₁p_sub : ∀ w ∈ w₁p.1.support, w ∈ w₁.support := fun w hw => SimpleGraph.Walk.support_toPath_subset_support w₁ hw
                 have hw₁p_out : ∀ w ∈ w₁p.1.support, w ≠ c → w ∉ AT.component y := by
                   suffices hsuf : ∀ {s t : ℕ} (q : G.Walk s t), q.IsPath → s ∉ AT.component y →
                       (∀ w ∈ q.support, w ∈ VG) → (∀ w ∈ q.support, w ≠ t → w ∉ AT.bag y) →
@@ -1281,7 +1281,7 @@ theorem claim_A_10 {G : SimpleGraph ℕ} {VG X : Finset ℕ}
           · have hc_nX : c ∉ X := hc_notX_of_ne hcb
             by_cases ha_in_w2 : a ∈ w₂.support
             · let w₂' := w₂.dropUntil a ha_in_w2
-              have hw2'_len : w₂'.length ≤ n := le_trans (SimpleGraph.Walk.length_dropUntil_le w₂ ha_in_w2) hw₂_len
+              have hw2'_len : w₂'.length ≤ n := le_trans (SimpleGraph.Walk.length_dropUntil_le_length w₂ ha_in_w2) hw₂_len
               exact ih w₂' hw2'_len ha hb
                 ⟨fun w hw => hpVG w (List.mem_cons_of_mem _ (hw2_sub w (SimpleGraph.Walk.support_dropUntil_subset_support w₂ ha_in_w2 hw))),
                  fun w hw hwX => hpX w (List.mem_cons_of_mem _ (hw2_sub w (SimpleGraph.Walk.support_dropUntil_subset_support w₂ ha_in_w2 hw))) hwX⟩
@@ -1360,7 +1360,7 @@ theorem claim_A_10 {G : SimpleGraph ℕ} {VG X : Finset ℕ}
         InternallyDisjointFrom (AT.bag y) (X ∩ AT.bag y) r →
         ∃ p : G.Walk a b, InternallyDisjointFrom VG X p by
       let qp := q.toPath
-      have hqp_sub : ∀ w ∈ qp.1.support, w ∈ q.support := fun w hw => SimpleGraph.Walk.support_toPath_subset q hw
+      have hqp_sub : ∀ w ∈ qp.1.support, w ∈ q.support := fun w hw => SimpleGraph.Walk.support_toPath_subset_support q hw
       exact mem_profile_iff.mpr ⟨hne, hu, hv, hexp qp.1 qp.2
         ⟨fun w hw => hq_bag w (hqp_sub w hw), fun w hw hwX => hq_X w (hqp_sub w hw) hwX⟩⟩
     intro a b r hrp ⟨hr_bag, hr_X⟩
@@ -1492,7 +1492,7 @@ theorem isBlockageCandidate_iff_isProfileBlockage {G : SimpleGraph ℕ} {VG X : 
         · exact Finset.mem_union_left _ (hvu ▸ huC)
         · obtain ⟨_, _, _, p, hpVG, hpX⟩ := mem_profile_iff.mp (hall v hv hvu)
           let q := p.toPath
-          have hq_sub : ∀ w ∈ q.1.support, w ∈ p.support := fun w hw => SimpleGraph.Walk.support_toPath_subset p hw
+          have hq_sub : ∀ w ∈ q.1.support, w ∈ p.support := fun w hw => SimpleGraph.Walk.support_toPath_subset_support p hw
           have hq_avoid : ∀ w ∈ q.1.support, w ≠ v → w ∈ VG \ X := fun w hw hne =>
             Finset.mem_sdiff.mpr ⟨hpVG w (hq_sub w hw), fun hwX => by
               rcases hpX w (hq_sub w hw) hwX with rfl | rfl

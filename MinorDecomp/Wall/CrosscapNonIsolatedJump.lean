@@ -317,7 +317,7 @@ private lemma cc_ring0_arc_walk {S : Society} {R : Rendition} {T : TracedMap S R
 /-! ## Private `O_0`-walk helpers and segment-separation lemma -/
 
 private lemma cc_join_walk {S : Society} {R : Rendition} (hCyl : R.IsCylindrical)
-    {Forb : Set ℕ} {P1 P2 : List ℕ} {u m v : ℕ}
+    {Forb : List ℕ} {P1 P2 : List ℕ} {u m v : ℕ}
     (h1ne : P1 ≠ []) (h2ne : P2 ≠ [])
     (h1h : P1.head? = some u) (h1t : P1.getLast? = some m)
     (h2h : P2.head? = some m) (h2t : P2.getLast? = some v)
@@ -367,7 +367,7 @@ private lemma cc_join_walk {S : Society} {R : Rendition} (hCyl : R.IsCylindrical
         simp only [List.getElem_cons_succ] at hst; simpa only [hidx] using hst
 
 private lemma cc_rev_walk {S : Society} {R : Rendition} (hCyl : R.IsCylindrical)
-    {Forb : Set ℕ} {P0 : List ℕ} {u v : ℕ}
+    {Forb : List ℕ} {P0 : List ℕ} {u v : ℕ}
     (hne : P0 ≠ []) (hh : P0.head? = some u) (ht : P0.getLast? = some v)
     (hsub : ∀ x ∈ P0, x < S.graph.n ∧ x ∉ Forb)
     (hsit : ∀ x ∈ P0, x ≠ u → x ≠ v → x ∉ S.sites)
@@ -1390,7 +1390,7 @@ public lemma escape_has_strip_jump_cc {S : Society} {R : Rendition} {T : TracedM
              (OuterSideCC D L Rf (W.verts[p]'hp) ∧ InnerSideCC D L Rf (W.verts[q]'hq))) := by
         intro d
         induction d using Nat.strong_induction_on with
-        | h d ih =>
+        | ind d ih =>
           intro a b ha hb hd hab hio'
           by_cases hmid : ∃ (m : ℕ) (hm : m < W.verts.length), a < m ∧ m < b ∧ ∃ j : Fin w, W.verts[m]'hm ∈ D.innerHVerts j
           · rcases hmid with ⟨m, hm, ham, hmb, hjm⟩

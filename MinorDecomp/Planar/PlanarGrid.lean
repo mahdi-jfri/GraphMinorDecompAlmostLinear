@@ -377,7 +377,7 @@ private theorem exists_spanningTree (M : OriMap D) (hconn : M.IsConnected) (hχ 
       (hiso.1.mp hconn) hiso.2.1.symm (hiso.2.2.2.2.1.symm.trans hχ)
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro S hS hk hS_conn hS_V hS_χ
     let MS := M.restrictSub S hS
     have hF_pos : 0 < MS.F := by
@@ -468,7 +468,7 @@ private theorem restrictSub_superset_spec (M : OriMap D) (_hconn : M.IsConnected
       (M.restrictSub S hS).V = M.V ∧ (M.restrictSub S hS).eulerChar = 2 := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro S hS hTS hk
       by_cases huniv : S = Finset.univ
       · subst huniv

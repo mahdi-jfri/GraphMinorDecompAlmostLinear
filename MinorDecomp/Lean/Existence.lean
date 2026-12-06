@@ -575,7 +575,7 @@ lemma pathDist_lt_of_isStrictDesc {k : ℕ} {T : SimpleGraph (Fin k)} (hT : T.Is
             classical
             exact mem_treeBranch_of_walk_avoiding hT htpar ht₂_br
               (P.reverse.takeUntil z hrev_z)
-              (fun ht_in => hnot_rev (P.reverse.support_takeUntil_subset hrev_z ht_in))
+              (fun ht_in => hnot_rev (P.reverse.support_takeUntil_subset_support hrev_z ht_in))
           · have hP_eq : P = SimpleGraph.Walk.cons htpar q_par :=
               ((hT.existsUnique_path t t₂).choose_spec.2 _ hp_tt₂).symm
             rw [hP_eq, SimpleGraph.Walk.support_cons, List.mem_cons] at hzP
@@ -587,7 +587,7 @@ lemma pathDist_lt_of_isStrictDesc {k : ℕ} {T : SimpleGraph (Fin k)} (hT : T.Is
             classical
             exact mem_treeBranch_of_walk_avoiding hT htpar (adj_mem_treeBranch hT htpar)
               (q_par.takeUntil z hz_q)
-              (fun ht_in => ht_not_q (q_par.support_takeUntil_subset hz_q ht_in))
+              (fun ht_in => ht_not_q (q_par.support_takeUntil_subset_support hz_q ht_in))
         -- `y ∈ treeBranch T par t` because `y` is a strict descendant of `t` rooted at `t₂`.
         have hy_br : y ∈ treeBranch T par t := by
           obtain ⟨c, htc, ht₂_c, hy_c⟩ := exists_child_of_isStrictDesc hT hy
@@ -817,7 +817,7 @@ lemma halfBag_conn {G : Graph} (D : AbsTD G) {C₁ C₂ : Finset ℕ}
   · -- For `v ∈ C₁ \ S`, `v ∈ halfBag ... t ↔ v ∈ D.bag t`.
     have heq : {t : Fin D.k | v ∈ halfBag D C₁ C₂ root t} = {t : Fin D.k | v ∈ D.bag t} := by
       ext t
-      simp only [Set.mem_setOf_eq, halfBag, pullSet, Finset.mem_union, Finset.mem_inter,
+      simp only [Set.mem_ofPred_eq, halfBag, pullSet, Finset.mem_union, Finset.mem_inter,
         Finset.mem_filter]
       exact ⟨fun h => h.elim And.left fun h' => absurd (Finset.mem_inter.mpr h'.1) hvS,
         fun ht => Or.inl ⟨ht, hv⟩⟩

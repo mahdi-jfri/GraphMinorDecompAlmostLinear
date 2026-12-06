@@ -2516,7 +2516,7 @@ private theorem outDart_rules_of_common_anc {D : DfsForest G} {out : ℕ → Lis
     exact this (G.n - D.height w) w hw rfl Relation.ReflTransGen.refl hanc₁ hanc₂
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro u hu hk hwu hu1 hu2
     have hlt_u1 : D.height (D.edgeDst b₁) < D.height u :=
       lt_of_lt_of_le hlt₁ (D.anc_height_le hG hu hwu)

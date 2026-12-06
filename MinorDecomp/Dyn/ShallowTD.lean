@@ -1466,7 +1466,7 @@ lemma unique_comp_touching_both (T : RootedTree V) {S : Finset V} {p₁ p₂ : V
     obtain ⟨_, q, hq⟩ := Finset.mem_filter.mp (treeComp_trans (treeComp_symm ha) hb)
     refine ⟨q, fun w hw => ?_⟩
     have ha_w : w ∈ treeComp T (Finset.univ.erase p₁) a :=
-      Finset.mem_filter.mpr ⟨hq w hw, q.takeUntil w hw, fun z hz => hq z (SimpleGraph.Walk.support_takeUntil_subset q hw hz)⟩
+      Finset.mem_filter.mpr ⟨hq w hw, q.takeUntil w hw, fun z hz => hq z (SimpleGraph.Walk.support_takeUntil_subset_support q hw hz)⟩
     exact treeComp_trans ha ha_w
   exact hx12_ne (unique_neighbor_in_connected T hU_conn hp1_notU hx1U hx2U hadj11 hadj21)
 
@@ -1721,7 +1721,7 @@ theorem exists_shallow_btree {G : SimpleGraph ℕ} {VG : Finset ℕ} {k' : ℕ}
             intro a ha b hb
             obtain ⟨_, q, hq⟩ := Finset.mem_filter.mp (treeComp_trans (treeComp_symm ha) hb)
             refine ⟨q, fun z hz => treeComp_trans ha (Finset.mem_filter.mpr ⟨hq z hz,
-              q.takeUntil z hz, fun y hy => hq y (SimpleGraph.Walk.support_takeUntil_subset q hz hy)⟩)⟩
+              q.takeUntil z hz, fun y hy => hq y (SimpleGraph.Walk.support_takeUntil_subset_support q hz hy)⟩)⟩
           obtain ⟨w, hwC₀, hw_cent⟩ := exists_tree_centroid D.tree hC₀_ne hC₀_conn
           have hwS : w ∈ S := treeComp_subset hwC₀
           set S' := S.erase w
@@ -1774,7 +1774,7 @@ theorem exists_shallow_btree {G : SimpleGraph ℕ} {VG : Finset ℕ} {k' : ℕ}
                     intro z hz
                     refine Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp (hq z hz)).1, ?_⟩
                     exact treeComp_trans huC (Finset.mem_filter.mpr ⟨(Finset.mem_erase.mp (hq z hz)).2,
-                      q.takeUntil z hz, fun y hy => (Finset.mem_erase.mp (hq y (SimpleGraph.Walk.support_takeUntil_subset q hz hy))).2⟩)
+                      q.takeUntil z hz, fun y hy => (Finset.mem_erase.mp (hq y (SimpleGraph.Walk.support_takeUntil_subset_support q hz hy))).2⟩)
                   exact Finset.mem_filter.mpr ⟨hqC v q.end_mem_support, q, hqC⟩
                 exact le_trans (Finset.card_le_card hsub)
                   (le_trans (hw_cent u (Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp huS').1, huC⟩))
@@ -1956,7 +1956,7 @@ theorem exists_shallow_btree {G : SimpleGraph ℕ} {VG : Finset ℕ} {k' : ℕ}
             intro a ha b hb
             obtain ⟨_, q, hq⟩ := Finset.mem_filter.mp (treeComp_trans (treeComp_symm ha) hb)
             refine ⟨q, fun z hz => treeComp_trans ha (Finset.mem_filter.mpr ⟨hq z hz,
-              q.takeUntil z hz, fun y hy => hq y (SimpleGraph.Walk.support_takeUntil_subset q hz hy)⟩)⟩
+              q.takeUntil z hz, fun y hy => hq y (SimpleGraph.Walk.support_takeUntil_subset_support q hz hy)⟩)⟩
           obtain ⟨c, hcC, hc_cent⟩ := exists_tree_centroid D.tree hC₀_ne hC₀_conn
           set w := treeMedian D.tree u₁ u₂ c
           have hpaths := treeMedian_on_paths D.tree u₁ u₂ c
@@ -2001,7 +2001,7 @@ theorem exists_shallow_btree {G : SimpleGraph ℕ} {VG : Finset ℕ} {k' : ℕ}
                   obtain ⟨hzE, q, hq⟩ := Finset.mem_filter.mp hz
                   refine Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨fun hzc => hc_notA (hzc ▸ hz), (Finset.mem_erase.mp hzE).2⟩,
                     q, fun y hy => Finset.mem_erase.mpr ⟨fun hyc => hc_notA (treeComp_trans (mem_treeComp_self (Finset.mem_erase.mpr ⟨h1, hu₁C⟩))
-                      (Finset.mem_filter.mpr ⟨hq y hy, q.takeUntil y hy, fun r hr => hq r (SimpleGraph.Walk.support_takeUntil_subset q hy hr)⟩) |> fun h => hyc ▸ h),
+                      (Finset.mem_filter.mpr ⟨hq y hy, q.takeUntil y hy, fun r hr => hq r (SimpleGraph.Walk.support_takeUntil_subset_support q hy hr)⟩) |> fun h => hyc ▸ h),
                       (Finset.mem_erase.mp (hq y hy)).2⟩⟩
                 have hu1_ne_c : u₁ ≠ c := fun h => hc_notA (h ▸ mem_treeComp_self (Finset.mem_erase.mpr ⟨h1, hu₁C⟩))
                 exact le_trans (Finset.card_le_card hsub)
@@ -2025,7 +2025,7 @@ theorem exists_shallow_btree {G : SimpleGraph ℕ} {VG : Finset ℕ} {k' : ℕ}
                   obtain ⟨hzE, q, hq⟩ := Finset.mem_filter.mp hz
                   refine Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨fun hzc => hc_notB (hzc ▸ hz), (Finset.mem_erase.mp hzE).2⟩,
                     q, fun y hy => Finset.mem_erase.mpr ⟨fun hyc => hc_notB (treeComp_trans (mem_treeComp_self (Finset.mem_erase.mpr ⟨h2, hu₂C⟩))
-                      (Finset.mem_filter.mpr ⟨hq y hy, q.takeUntil y hy, fun r hr => hq r (SimpleGraph.Walk.support_takeUntil_subset q hy hr)⟩) |> fun h => hyc ▸ h),
+                      (Finset.mem_filter.mpr ⟨hq y hy, q.takeUntil y hy, fun r hr => hq r (SimpleGraph.Walk.support_takeUntil_subset_support q hy hr)⟩) |> fun h => hyc ▸ h),
                       (Finset.mem_erase.mp (hq y hy)).2⟩⟩
                 have hu2_ne_c : u₂ ≠ c := fun h => hc_notB (h ▸ mem_treeComp_self (Finset.mem_erase.mpr ⟨h2, hu₂C⟩))
                 exact le_trans (Finset.card_le_card hsub)

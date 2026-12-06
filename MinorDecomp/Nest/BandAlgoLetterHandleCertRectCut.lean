@@ -36,6 +36,8 @@ public section
 
 /-! ## 1. The program's rectangle is the moved rectangle of `stripRectDet` -/
 
+attribute [local irreducible] NodeMap.rimFold stripTracedMapDet findRimCornersDet
+  stripRenumberedSociety in
 /-- **The program's rectangle of a strip is the rectangle of `stripRectDet`, moved to `G`.** The
 program runs the steps of `stripRectDet` on the strip society with the paths `1` and `8n - 2`,
 and moves the labels, cells and sides by the tables `keptV`, `keptE` of the restricted graph. When a

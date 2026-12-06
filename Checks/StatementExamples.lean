@@ -66,7 +66,7 @@ private lemma eqvGen_of_parent {F k : ℕ} {r : Fin F → Fin F → Prop}
   intro x
   generalize hn : dist x = n
   induction n using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  | ind n ih =>
     rcases htree x with hrep | ⟨hstep, hlt⟩
     · exact hrep ▸ Relation.EqvGen.refl _
     · have hcls : cls x = cls (parent x) := hconst _ _ hstep

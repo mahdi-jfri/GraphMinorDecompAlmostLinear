@@ -135,7 +135,7 @@ theorem bfsDist_eq_path_length {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
       exact hdist.2 p.length (by wr_omega) hpath
     have hwp : w.toPath.1 = p := (hD.2.2.1.existsUnique_path r t).unique w.toPath.2 hp
     have hle2 : p.length ≤ depthList.getD t.1 0 := by
-      rw [← hwp, ← hw]; exact SimpleGraph.Walk.length_bypass_le w
+      rw [← hwp, ← hw]; exact SimpleGraph.Walk.length_bypass_le_length w
     wr_omega
 
 /-- Along any edge `(u, v)` of a tree, BFS distances from `0` differ by exactly `1`. -/

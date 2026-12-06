@@ -517,7 +517,7 @@ public lemma cc_chord_on_fullTrace_of_subpath {S : Society} {R : Rendition} (T :
         P_s.verts[ka + d]'(by omega) = C.verts[(q0 + d) % C.verts.length]'(Nat.mod_lt _ hLpos) := by
       intro d
       induction d using Nat.strong_induction_on with
-      | h d ih =>
+      | ind d ih =>
         intro hd
         rcases d with _ | _ | d'
         · simp only [Nat.add_zero, Nat.mod_eq_of_lt hq0]; exact hq0_a.symm
@@ -585,7 +585,7 @@ public lemma cc_chord_on_fullTrace_of_subpath {S : Society} {R : Rendition} (T :
           C.verts[(q0 + 1 + d * (C.verts.length - 1)) % C.verts.length]'(Nat.mod_lt _ hLpos) := by
       intro d
       induction d using Nat.strong_induction_on with
-      | h d ih =>
+      | ind d ih =>
         intro hd
         rcases d with _ | _ | d'
         · simp only [Nat.add_zero, Nat.zero_mul]; exact hq0_a.symm

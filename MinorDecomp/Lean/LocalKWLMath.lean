@@ -34,7 +34,7 @@ variable {G : HGraph ℕ ℕ}
 lemma lam_compl_sdiff (G : HGraph ℕ ℕ) (A B : Finset ℕ) :
     G.lam (G.compl A \ B) = G.lam (A ∪ B) := by
   rw [show G.compl A \ B = G.compl (A ∪ B) by
-    rw [HGraph.compl, HGraph.compl, sdiff_sdiff_left]; rfl, lam_compl]
+    rw [HGraph.compl, HGraph.compl, sdiff_sdiff_left], lam_compl]
 
 /-- A candidate for `B₁`: `(B, Ā \ B)` is a witness that `Ā` is not `k`-well-linked in which
 either side may be the one of order `< k`, and `|V(B)| < s`. -/

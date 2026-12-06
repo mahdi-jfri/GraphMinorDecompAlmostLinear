@@ -1048,7 +1048,8 @@ public theorem buildFlpszInstance {F G_clean : Graph} (hF : F.IsValid)
             · exact hR
           obtain ⟨_, hw', _, hri1⟩ := Finset.mem_filter.mp ha1
           have ha2K : a2.1 ∈ compOf w :=
-            Finset.mem_filter.mpr ⟨ha2R, hw', a2.2, hri1.trans (show (W.compassGraph.adj.induce _).Adj a1 a2 from h12).reachable⟩
+            Finset.mem_filter.mpr ⟨ha2R, hw', a2.2,
+              hri1.trans (show (W.compassGraph.adj.induce {x | x < W.compassGraph.n ∧ x ∉ PG.Z}).Adj a1 a2 from h12).reachable⟩
           have hB'12 : B'.adj.Adj a1.1 a2.1 :=
             ⟨(hGdel_adj_iff _ _).mpr ⟨hFa12, hRet_sub_U ha1R, hRet_sub_U ha2R⟩,
               Finset.mem_union_right _ ha1R, Finset.mem_union_right _ ha2R⟩

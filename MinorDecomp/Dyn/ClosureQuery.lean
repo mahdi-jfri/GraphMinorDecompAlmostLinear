@@ -4,7 +4,7 @@ public import MinorDecomp.Dyn.AnnotatedTD
 public import MinorDecomp.Dyn.BKAutomaton
 public import MinorDecomp.Dyn.ClosureAutomaton
 public import MinorDecomp.Dyn.Exploration
-public import Mathlib.Data.Prod.Lex
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Computing Closures: Claim A.7 and Bottom-Up DP `ζ_x` (`[Dyn2023, §4.4 & App. A.3]`)
@@ -709,7 +709,7 @@ lemma treewidthAtMost_of_iso {H₁ H₂ : SimpleGraph ℕ} {X₁ X₂ : Finset �
     · intro v hv
       have hset : {t : Fin m | v ∈ D'.bag t} = {t : Fin m | g v ∈ D.bag t} := by
         ext t
-        simp only [Set.mem_setOf_eq, D', Finset.mem_image]
+        simp only [Set.mem_ofPred_eq, D', Finset.mem_image]
         constructor
         · rintro ⟨u, hu, hfu⟩
           have : u = g v := by rw [← hfg u (hD.1 t hu), hfu]

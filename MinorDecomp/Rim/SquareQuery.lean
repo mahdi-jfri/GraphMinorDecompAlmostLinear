@@ -721,7 +721,7 @@ private lemma simplePath_of_deg_1_2 {Q : Graph} (hQ : Q.IsSimple)
     exact hrec P.card P E_P a b rfl hP_sub hEP_sub hEP_in hconn ha hb hdeg
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro P E_P a b hcard hP_sub hEP_sub hEP_in hconn ha hb hdeg
     by_cases hab : a = b
     · subst hab
@@ -2910,7 +2910,7 @@ private theorem crosses_of_cycle_reindexing {u v : List ℕ}
     · left
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro hk
         match k with
         | 0 => simp [s, Nat.mod_eq_of_lt hs_lt]
@@ -2932,7 +2932,7 @@ private theorem crosses_of_cycle_reindexing {u v : List ℕ}
     · right
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro hk
         match k with
         | 0 => simp [s, Nat.add_mod_right, Nat.mod_eq_of_lt hs_lt]

@@ -2701,7 +2701,7 @@ public theorem cc_build_flipNest {S : Society} {R : Rendition} {T : TracedMap S 
     intro m₁ m₂ hne
     rw [Set.disjoint_left]
     intro v h1 h2
-    dsimp only [C_flip, cc_flipCycle] at h1 h2; simp only [Set.mem_setOf_eq, List.mem_append, List.mem_singleton] at h1 h2
+    dsimp only [C_flip, cc_flipCycle] at h1 h2; simp only [Set.mem_ofPred_eq, List.mem_append, List.mem_singleton] at h1 h2
     have hr_ne : (⟨m₁.1 + 1, by omega⟩ : Fin s) ≠ ⟨m₂.1 + 1, by omega⟩ := fun h =>
       hne (Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))
     have hdisjC := hN.disjoint _ _ hr_ne

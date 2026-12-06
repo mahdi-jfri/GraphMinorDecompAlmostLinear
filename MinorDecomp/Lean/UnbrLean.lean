@@ -1092,7 +1092,7 @@ theorem TreeDecomp.exists_wellStructured_nonLeanWitness {G : Graph} {s k : ℕ} 
         Finset.card_union_of_disjoint (hd.mono Finset.inter_subset_left Finset.inter_subset_left)]
       push_cast; omega
     have hutil_AL : 0 < util (A ∩ L) := by
-      have hU : (A ∩ L) ∪ (A \ L) = A := by ext v; simp; tauto
+      have hU : (A ∩ L) ∪ (A \ L) = A := by ext v; simp
       have hd : Disjoint (A ∩ L) (A \ L) := by rw [Finset.disjoint_left]; intro v h1 h2; exact (Finset.mem_sdiff.mp h2).2 (Finset.mem_inter.mp h1).2
       have heq := hutil_add (A ∩ L) (A \ L) hd
       rw [hU, hutil_AnotL, add_zero] at heq

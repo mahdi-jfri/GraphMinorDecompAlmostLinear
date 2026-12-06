@@ -108,7 +108,7 @@ library and module linker used in the proofs. Structural graph-minor theorems ar
 
 ## Build
 
-The build uses Lean `v4.35.0` and Mathlib `v4.35.0` (`56a0058`). Lake fetches Mathlib, WordRAM and
+The build uses Lean `v4.36.0` and Mathlib `v4.36.0` (`fc4f59e`). Lake fetches Mathlib, WordRAM and
 GraphMinor at the revisions pinned in [`lakefile.toml`](lakefile.toml). `lake exe cache get`
 downloads Mathlib's prebuilt files, and WordRAM, GraphMinor and the library build from source.
 Some proofs need a large stack. From the repository root, run:
@@ -165,7 +165,7 @@ of those names.)
 
 Comparator checks that every definition the statements use is the same in the challenge and in
 the library, that the proofs use only the three axioms above, and that Lean's kernel and the
-kernel `nanoda` accept them (`enable_nanoda` is on). Lean `v4.35.0` includes comparator as
+kernel `nanoda` accept them (`enable_nanoda` is on). Lean `v4.36.0` includes comparator as
 `lake comparator`, which needs [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`).
 `nanoda_bin` is in the `bin` directory of the Lean toolchain. After the build above, run:
 

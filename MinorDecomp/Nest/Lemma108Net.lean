@@ -266,13 +266,13 @@ def legE : Set ℕ :=
   {e | ∃ o k, ∃ i < dr.pic.cut o k, (I.rotRay dr.pc.shift (dr.pc.gap o k)).edges.getD i 0 = e}
 
 /-- The vertices of the network: the inner region at level `x` and the legs. -/
-def netV : Set ℕ := dr.pic.regionV x ∪ dr.legV
+noncomputable def netV : Set ℕ := dr.pic.regionV x ∪ dr.legV
 
 /-- The edges of the network: the edges of the inner region at level `x` and of the legs. -/
-def netE : Set ℕ := dr.pic.regionE x ∪ dr.legE
+noncomputable def netE : Set ℕ := dr.pic.regionE x ∪ dr.legE
 
 /-- The network as a subgraph. -/
-def netSub : Subgraph := ⟨dr.netV, dr.netE⟩
+noncomputable def netSub : Subgraph := ⟨dr.netV, dr.netE⟩
 
 /-- The network as a graph: `S` with only the edges of the network. -/
 noncomputable def net : Graph := I.S.graph.keepEdges dr.netE

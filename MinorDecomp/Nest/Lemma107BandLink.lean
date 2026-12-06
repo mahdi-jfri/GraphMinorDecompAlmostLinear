@@ -123,7 +123,7 @@ theorem path_first_mem {Q : Path} (hne : Q.verts ≠ []) : Q.first ∈ Q.verts :
 
 theorem path_last_mem {Q : Path} (hne : Q.verts ≠ []) : Q.last ∈ Q.verts := by
   unfold Path.last
-  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getLast hne]
+  rw [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hne]
   exact List.getLast_mem hne
 
 namespace BandSphereData

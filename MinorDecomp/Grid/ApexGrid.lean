@@ -190,7 +190,7 @@ lemma isAnc_mem (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (h : T.isAnc u
     u ∈ T.nodes := by
   generalize hn : T.depth v = n
   induction n using Nat.strong_induction_on generalizing v with
-  | h n ih =>
+  | ind n ih =>
     unfold isAnc at h
     rw [hn] at h
     cases n with
@@ -207,7 +207,7 @@ lemma isAnc_depth_le (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (h : T.is
     T.depth u ≤ T.depth v := by
   generalize hn : T.depth v = n
   induction n using Nat.strong_induction_on generalizing v with
-  | h n ih =>
+  | ind n ih =>
     unfold isAnc at h
     rw [hn] at h
     cases n with
@@ -241,7 +241,7 @@ lemma isAnc_trans (T : RootedTree) {u v w : ℕ} (hw : w ∈ T.nodes)
     (huv : T.isAnc u v) (hvw : T.isAnc v w) : T.isAnc u w := by
   generalize hn : T.depth w = n
   induction n using Nat.strong_induction_on generalizing w with
-  | h n ih =>
+  | ind n ih =>
     unfold isAnc at hvw
     rw [hn] at hvw
     cases n with
@@ -257,7 +257,7 @@ lemma isAnc_trans (T : RootedTree) {u v w : ℕ} (hw : w ∈ T.nodes)
 lemma isAnc_root (T : RootedTree) {v : ℕ} (hv : v ∈ T.nodes) : T.isAnc T.root v := by
   generalize hn : T.depth v = n
   induction n using Nat.strong_induction_on generalizing v with
-  | h n ih =>
+  | ind n ih =>
     by_cases hr : v = T.root
     · subst hr; exact T.isAnc_refl _
     · have hdp := T.depth_par v hv hr
@@ -331,7 +331,7 @@ lemma subtree_child_disjoint (T : RootedTree) {v c₁ c₂ : ℕ}
   have haux : ∀ n w, w ∈ T.nodes → T.depth w = n → T.isAnc c₁ w → T.isAnc c₂ w → False := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro w hw hdw h1 h2
       rcases (T.isAnc_iff_eq_or_par hw).mp h1 with rfl | ⟨hw_ne, hp1⟩
       · rcases (T.isAnc_iff_eq_or_par hw).mp h2 with hEq | ⟨hw_ne', hp2⟩
@@ -365,7 +365,7 @@ lemma subtree_eq_insert_biUnion_children (T : RootedTree) {v : ℕ} (hv : v ∈ 
           ∃ c, (c ∈ T.nodes ∧ c ≠ T.root ∧ T.par c = v) ∧ w ∈ T.nodes ∧ T.isAnc c w := by
         intro n
         induction n using Nat.strong_induction_on with
-        | h n ih =>
+        | ind n ih =>
           intro w hw hdw hwv hanc
           rcases (T.isAnc_iff_eq_or_par hw).mp hanc with rfl | ⟨hw_ne, hp⟩
           · exact (hwv rfl).elim
@@ -536,7 +536,7 @@ theorem kps_claim_5_9 (D : ℕ) (hD : 2 ≤ D) :
         (∀ m₁ m₂, m₁ ≠ m₂ → ∀ w, w ∈ P m₁ → w ∉ P m₂) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro T L hcard hL_sub hroot_nL hL_leaf hdeg
     by_cases hsmall : L.card < D
     · have h0 : L.card / D = 0 := Nat.div_eq_of_lt hsmall

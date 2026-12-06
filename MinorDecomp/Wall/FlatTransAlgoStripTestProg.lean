@@ -1371,7 +1371,7 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       | some q => simp [canonicalLiftPath]
   have hH'_iff : ∀ v < n, (blockMaskH' n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH' Q XQ YQ).verts := by
     intro v hv
-    simp only [blockMaskH', stripBaseH', Set.mem_union, Set.mem_setOf_eq, List.mem_append]
+    simp only [blockMaskH', stripBaseH', Set.mem_union, Set.mem_ofPred_eq, List.mem_append]
     rw [markSlicePrefix_mem_iff YQ _ (by simp [length_markSlicePrefix, blockMaskTxV_length, hv]),
       markSlicePrefix_mem_iff XQ _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
     constructor
@@ -1386,12 +1386,12 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       · exact Or.inr hy
   have hCore_iff : ∀ v < n, (blockMaskCore n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ stripInnerCore Q XQ YQ := by
     intro v hv
-    simp only [blockMaskCore, stripInnerCore, Set.mem_diff]
+    simp only [blockMaskCore, stripInnerCore, Set.mem_sdiff]
     rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH'_iff v hv, ← hBd_iff v hv]
     simp
   have hH_iff : ∀ v < n, (blockMaskH n P lo hi S.sites).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH SZ Q).verts := by
     intro v hv
-    simp only [blockMaskH, stripBaseH, Set.mem_union, Set.mem_setOf_eq]
+    simp only [blockMaskH, stripBaseH, Set.mem_union, Set.mem_ofPred_eq]
     rw [markSlicePrefix_mem_iff S.sites _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
     constructor
     · rintro (⟨q, hq, hvq⟩ | hs)
@@ -1407,7 +1407,7 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH_iff v hv, ← hH'_iff v hv]
     simp
   have hXoff_set : Wram.markSet (blockMaskXoff n P lo hi S.sites M_Z) = (stripBaseH SZ Q).verts ∪ (Z : Set ℕ) := by
-    ext v; simp only [Wram.markSet, Set.mem_setOf_eq, Set.mem_union, blockMaskXoff_length]
+    ext v; simp only [Wram.markSet, Set.mem_ofPred_eq, Set.mem_union, blockMaskXoff_length]
     constructor
     · rintro ⟨hv, hnz⟩
       rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv] at hnz
@@ -1633,7 +1633,7 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       have hflag1 : diskFlag (some R_st) = 1 := rfl
       have hFlat : IsFlatTransaction SZ Q XQ YQ := hflat_iff.mp (hflag_ord.mp hflag1)
       have hMV_V : (stripSubgraph SZ Q XQ YQ).verts = Wram.markSet M_V := by
-        ext v; simp only [Wram.markSet, Set.mem_setOf_eq, hMV_len]
+        ext v; simp only [Wram.markSet, Set.mem_ofPred_eq, hMV_len]
         have hVlt := (stripSubgraph_isSubgraphOf (deleteVertsSociety_isValid hS Z) hPl).1
         exact ⟨fun hv => ⟨hVlt v hv, (hMV_char v (hVlt v hv)).mpr hv⟩,
           fun ⟨hv, hnz⟩ => (hMV_char v hv).mp hnz⟩

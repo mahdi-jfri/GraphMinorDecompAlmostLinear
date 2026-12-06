@@ -712,7 +712,7 @@ theorem replacedValid_par_nonroot {G : HGraph ℕ ℕ} {S St S' : SBDState} {t :
           root' ∈ treeBranch S'.activeTree ⟨visited[i]'hi, hz_cap, hz_act⟩ p := by
       intro i
       induction i using Nat.strong_induction_on with
-      | h i ih =>
+      | ind i ih =>
         intro hi hz_cap hz_act hne_r
         by_cases hi0 : i = 0
         · subst hi0

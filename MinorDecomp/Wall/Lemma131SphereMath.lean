@@ -343,7 +343,7 @@ public theorem buildSphereStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   have hΩe_get : ∀ i (hi : i < Γ_e.length), T.map.lab (Γ_e[i]'hi) = some (Ω_e[i]'(hΩe_len.symm ▸ hi)) :=
     fun i hi => filterMap_some_getElem T.map.lab Γ_e hlab_e i hi
   have hΩe_mem_iff : ∀ v, v ∈ Ω_e ↔ v ∈ T.trackNodes Γ_e := fun v => by
-    simp only [Ω_e, TracedMap.trackNodes, List.mem_filterMap, Set.mem_setOf_eq]
+    simp only [Ω_e, TracedMap.trackNodes, List.mem_filterMap, Set.mem_ofPred_eq]
   have hΩe_nd : Ω_e.Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro i j hij

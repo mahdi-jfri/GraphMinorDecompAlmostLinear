@@ -472,7 +472,7 @@ private lemma closedTrace_child_of_descendant {eBound C_tg : ℕ × ℕ → ℕ}
     this _ w rfl hw_vis hw_sub hw_ne
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro w hdist hwV hwS hwNe
     have hpart := rocSubNodes_child_partition hT out.r out.hpar u
     rcases hpart.2.2 w hwS with rfl | ⟨c, hc_mem, hc_lt, hwc⟩
@@ -586,7 +586,7 @@ theorem rocTrace_isBranchSpanning_of_closed {eBound C_tg : ℕ × ℕ → ℕ}
         (∀ p, p ∈ jL ↔ ∃ w ∈ vis, w ∈ rocSubNodes hT out.r u ∧ p ∈ (outOf w).ctxJ) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro u hcard hu_vis
       let Vu := rocModelBagView hG hXnd out hinv hfl0 u.1 u.2
       let C := childrenFun out.par out.r.1 out.D.k u.1

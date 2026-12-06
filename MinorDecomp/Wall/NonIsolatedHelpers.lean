@@ -210,7 +210,7 @@ public lemma shortcut_walk_list {G : SimpleGraph ℕ} :
         (∀ k (hk : k + 1 < L.length), ∃ (j : ℕ) (hj : j + 1 < W.length),
           L[k]'(by omega) = W[j]'(by omega) ∧ L[k + 1]'hk = W[j + 1]'hj) := by
     intro n; induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro W hlen hne hadj
     by_cases hnd : W.Nodup
     · exact ⟨W, ⟨hne, hnd, hadj⟩, rfl, rfl, fun _ h => h, fun k hk => ⟨k, hk, rfl, rfl⟩⟩

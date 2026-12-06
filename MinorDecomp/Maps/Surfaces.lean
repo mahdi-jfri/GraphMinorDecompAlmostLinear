@@ -1497,7 +1497,7 @@ private theorem sign_of_involution {α : Type*} [Fintype α] [DecidableEq α]
       Even n ∧ Equiv.Perm.sign β = (-1 : ℤˣ) ^ (n / 2) from h β.support.card β rfl hβ
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro β hcard hinv
     by_cases h0 : n = 0
     · subst h0
@@ -1756,7 +1756,7 @@ private theorem closed_surface_invariants :
       M.eulerChar ≤ 2 ∧ (M.IsOrientable → Even M.eulerChar) ∧ (M.eulerChar = 2 → M.IsOrientable) := by
   intro E
   induction E using Nat.strong_induction_on with
-  | h E ih =>
+  | ind E ih =>
     intro M hM hE
     have hF_eq : M.F = 4 * E := by rw [← hE]; exact M.F_eq_four_mul_edges hM
     have hE_pos : 0 < E := by have := hM.F_pos; omega

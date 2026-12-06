@@ -808,7 +808,8 @@ private theorem annulus_break_cut (I : LiftInput) (M : MixedCylinder I) (FS : An
       have h1' : q ∈ M'.labVert (S_ann : Set ℕ) := hw₁ q hq1
       have h2' : q ∈ M'.labVert {x | x ∈ p.support} := hw₂ q hq2
       have hd := NodeMap.IsValid.disjoint_labVert hM'v
-        (Set.disjoint_left.mpr fun x hxS hxp => hp_off x hxp hxS)
+        (show Disjoint (S_ann : Set ℕ) {x | x ∈ p.support} from
+          Set.disjoint_left.mpr fun x hxS hxp => hp_off x hxp hxS)
       exact Set.disjoint_left.mp hd h1' h2'
     have hwalk_conn : ∀ {u0 v0 : Quot M'.vStep} (ww : M'.toMap.graph.Walk u0 v0),
         ∀ x ∈ ww.support, ∀ y ∈ ww.support, ∃ r : M'.toMap.graph.Walk x y, ∀ z ∈ r.support, z ∈ ww.support := by

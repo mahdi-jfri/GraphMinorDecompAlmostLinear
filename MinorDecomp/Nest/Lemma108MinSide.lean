@@ -158,7 +158,7 @@ theorem l108_side_paths {G : Graph} {V_H P T S A : Finset ℕ} {k : ℕ} (hS_car
           (∀ t ∈ r.support, t ∈ q.support) ∧ ∀ t ∈ r.support, t ∈ (V_H \ A) ∪ S := by
       intro n
       induction n using Nat.strong_induction_on with
-      | h n ihn =>
+      | ind n ihn =>
         intro x y q hlen hqV hx hy
         cases q with
         | nil =>

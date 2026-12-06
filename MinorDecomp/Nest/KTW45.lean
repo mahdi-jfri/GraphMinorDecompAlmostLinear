@@ -1347,7 +1347,7 @@ private theorem ktw_4_5_termination_forcing {S : Society} {R : Rendition} (T : T
     have hV : ∀ m (hm : m ≤ a0L j), ∃ hqm : m < P_q.verts.length, P_q.verts[m]'hqm = (P j).verts[m]'(by omega) := by
       intro m
       induction m using Nat.strong_induction_on with
-      | h m ih =>
+      | ind m ih =>
         intro hm
         cases m with
         | zero =>

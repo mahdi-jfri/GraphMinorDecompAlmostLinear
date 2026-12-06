@@ -198,7 +198,7 @@ public theorem card_quot_succ_comp_invol :
       Nat.card (Quot (fun x y : Fin N => y = cycSucc hN (τ x))) = k + 1 := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro N hN τ hinv hnc hcard
     by_cases hk0 : k = 0
     · subst hk0

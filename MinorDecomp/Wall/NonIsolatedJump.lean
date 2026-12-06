@@ -529,7 +529,7 @@ public lemma escape_has_strip_jump {S : Society} {R : Rendition} {T : TracedMap 
              (OuterSide D L Rf (W.verts[p]'hp) ∧ InnerSide D L Rf (W.verts[q]'hq))) := by
         intro d
         induction d using Nat.strong_induction_on with
-        | h d ih =>
+        | ind d ih =>
           intro a b ha hb hd hab hio'
           by_cases hmid : ∃ (m : ℕ) (hm : m < W.verts.length), a < m ∧ m < b ∧ ∃ j : Fin w, W.verts[m]'hm ∈ D.innerHVerts j
           · rcases hmid with ⟨m, hm, ham, hmb, hjm⟩
@@ -659,7 +659,7 @@ public lemma escape_has_strip_jump {S : Society} {R : Rendition} {T : TracedMap 
             S.graph.adj.Adj (M[i]'(by omega)) (M[i + 1]'hi)) := by
     intro col hcol_LR k_lim
     induction k_lim using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro hk hGk hnoOut_lt hlast_ok
       by_cases hk0 : k = 0
       · subst hk0

@@ -762,7 +762,7 @@ public lemma cc_cycle_eq_rot_or_rev_rot {G : Graph} {C₁ C₂ : Cycle}
       · have hfwd : ∀ k (hk : k < L), C₁.verts[k]'(by omega) = C₂.verts[(k + r) % L]'(Nat.mod_lt _ hLpos) := by
           intro k
           induction k using Nat.strong_induction_on with
-          | h k ih =>
+          | ind k ih =>
             intro hk
             rcases k with _ | _ | k'
             · simp only [Nat.zero_add]; rw [← hgr]; congr 1; exact (Nat.mod_eq_of_lt hr).symm
@@ -806,7 +806,7 @@ public lemma cc_cycle_eq_rot_or_rev_rot {G : Graph} {C₁ C₂ : Cycle}
       · have hbwd : ∀ k (hk : k < L), C₁.verts[k]'(by omega) = C₂.verts[(r + L - k) % L]'(Nat.mod_lt _ hLpos) := by
           intro k
           induction k using Nat.strong_induction_on with
-          | h k ih =>
+          | ind k ih =>
             intro hk
             rcases k with _ | _ | k'
             · simp only [Nat.sub_zero, Nat.add_mod_right]; rw [← hgr]; congr 1; exact (Nat.mod_eq_of_lt hr).symm

@@ -1127,7 +1127,7 @@ private theorem cw_crosses_of_cycle_reindexing {u v : List ℕ}
     · left
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro hk
         match k with
         | 0 => simp [s, Nat.mod_eq_of_lt hs_lt]
@@ -1149,7 +1149,7 @@ private theorem cw_crosses_of_cycle_reindexing {u v : List ℕ}
     · right
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro hk
         match k with
         | 0 => simp [s, Nat.add_mod_right, Nat.mod_eq_of_lt hs_lt]

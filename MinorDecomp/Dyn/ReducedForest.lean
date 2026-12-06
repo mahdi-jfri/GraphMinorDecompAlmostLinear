@@ -170,7 +170,7 @@ theorem exists_eliminationForest_of_rootedTD {V : Type*} [Fintype V] [DecidableE
   have hreaches : ∀ v : ↥VG, ∃ n : ℕ, (parentStep par)^[n] (some v) = none := by
     intro v
     induction hrv : rank v using Nat.strong_induction_on generalizing v with
-    | h rv ih =>
+    | ind rv ih =>
       cases hp : par v with
       | none => exact ⟨1, by simp [parentStep, hp]⟩
       | some p =>
@@ -203,7 +203,7 @@ theorem exists_eliminationForest_of_rootedTD {V : Type*} [Fintype V] [DecidableE
     · rintro (rfl | huv)
       · exact F.ancestor_refl _
       · induction hrv : rank v using Nat.strong_induction_on generalizing v with
-        | h rv ih =>
+        | ind rv ih =>
           cases hp : par v with
           | none =>
             exfalso
@@ -289,7 +289,7 @@ private def liftChild {V : Type*} [DecidableEq V] (F : RootedForest V) (u v : V)
   reaches_none := by
     intro x
     induction hd : F.depth x using Nat.strong_induction_on generalizing x with
-    | h d ih =>
+    | ind d ih =>
       by_cases hxv : x = v
       · rw [hxv] at hd ⊢
         cases hpu : F.parent u with
@@ -412,7 +412,7 @@ private lemma liftChild_depth_le {V : Type*} [DecidableEq V] (F : RootedForest V
     (hp : F.parent v = some u) (x : V) :
     (liftChild F u v hp).depth x ≤ F.depth x := by
   induction hd : F.depth x using Nat.strong_induction_on generalizing x with
-  | h d ih =>
+  | ind d ih =>
     by_cases hxv : x = v
     · rw [hxv] at hd ⊢
       have hdu : F.depth v = F.depth u + 1 := F.depth_eq_succ_of_parent hp
@@ -461,7 +461,7 @@ theorem reduce_eliminationForest {G : SimpleGraph ℕ} {VG : Finset ℕ} {k : �
     ∃ F' : RootedForest ↥VG,
       IsEliminationForest G VG F' ∧ IsReduced G VG F' ∧ EliminationForestWidthAtMost G VG F' k := by
   induction hsum : (∑ x : ↥VG, F.depth x) using Nat.strong_induction_on generalizing F with
-  | h s ih =>
+  | ind s ih =>
     by_cases hred : IsReduced G VG F
     · exact ⟨F, hF, hred, hw⟩
     · unfold IsReduced at hred
@@ -536,7 +536,7 @@ theorem lemma_7_9 {G : SimpleGraph ℕ} {VG : Finset ℕ} {F : RootedForest ↥V
           F.parent v = some u ∧ ((u ∈ A ∧ v ∈ B) ∨ (u ∈ B ∧ v ∈ A)) := by
       intro w hw
       induction hdw : F.depth w using Nat.strong_induction_on generalizing w with
-      | h d ih =>
+      | ind d ih =>
         intro hopp
         have hne : w ≠ r := by
           intro hEq; subst hEq

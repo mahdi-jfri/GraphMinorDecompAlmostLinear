@@ -1382,6 +1382,7 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
 
 /-! ### Step 5B: `mergeOntoStack` specification -/
 
+set_option maxHeartbeats 400000 in
 /-- Inductive specification of `mergeOntoStack D lowptE F Sprev P`.
 Notice we track a witness `b_star` (from the completeness proof) via a clean boolean predicate:
 if `side` satisfies `StackSat Sprev side`, `P.Sat side`, and every `a ∈ stackEdges Sprev` with
@@ -1730,15 +1731,15 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
           · intro side hsat
             obtain ⟨hsat_rest, hP'sat, hrest_eq, hrest_eqL, hrest_opp⟩ := hsoundp side hsat
             have hQ'sat : Q'.Sat side := by
-              refine ⟨fun a ha b hb => hP'sat.1 a (by simp [P', hres1_2, ha]) b (by simp [P', hres1_2, hb]),
-                fun a ha b hb => hP'sat.2.1 a (by simp [P', hres2_2, ha]) b (by simp [P', hres2_2, hb]),
-                fun a ha b hb => hP'sat.2.2 a (by simp [P', hres1_2, ha]) b (by simp [P', hres2_2, hb])⟩
+              refine ⟨fun a ha b hb => hP'sat.1 a (by simp only [P', hres1_2, List.mem_append]; exact Or.inl ha) b (by simp only [P', hres1_2, List.mem_append]; exact Or.inl hb),
+                fun a ha b hb => hP'sat.2.1 a (by simp only [P', hres2_2, List.mem_append]; exact Or.inl ha) b (by simp only [P', hres2_2, List.mem_append]; exact Or.inl hb),
+                fun a ha b hb => hP'sat.2.2 a (by simp only [P', hres1_2, List.mem_append]; exact Or.inl ha) b (by simp only [P', hres2_2, List.mem_append]; exact Or.inl hb)⟩
             have hPsat : P.Sat side := by
-              refine ⟨fun a ha b hb => hP'sat.1 a (by simp [P', hres1_2, ha]) b (by simp [P', hres1_2, hb]),
-                fun a ha b hb => hP'sat.2.1 a (by simp [P', hres2_2, ha]) b (by simp [P', hres2_2, hb]),
-                fun a ha b hb => hP'sat.2.2 a (by simp [P', hres1_2, ha]) b (by simp [P', hres2_2, hb])⟩
+              refine ⟨fun a ha b hb => hP'sat.1 a (by simp only [P', hres1_2, List.mem_append]; exact Or.inr ha) b (by simp only [P', hres1_2, List.mem_append]; exact Or.inr hb),
+                fun a ha b hb => hP'sat.2.1 a (by simp only [P', hres2_2, List.mem_append]; exact Or.inr ha) b (by simp only [P', hres2_2, List.mem_append]; exact Or.inr hb),
+                fun a ha b hb => hP'sat.2.2 a (by simp only [P', hres1_2, List.mem_append]; exact Or.inr ha) b (by simp only [P', hres2_2, List.mem_append]; exact Or.inr hb)⟩
             obtain ⟨a₀, ha₀L, _⟩ := hQL'_ab
-            have ha₀P'L : a₀ ∈ P'.L := by simp [P', hres1_2, ha₀L]
+            have ha₀P'L : a₀ ∈ P'.L := by simp only [P', hres1_2, List.mem_append]; exact Or.inl ha₀L
             have h_all_eq_a0 : ∀ a ∈ stackEdges (Q :: rest), lowptE < retH D a → side a = side a₀ := by
               intro a ha hgt
               simp only [stackEdges, List.flatMap_cons, List.mem_append] at ha
@@ -1755,10 +1756,10 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
               hPsat,
               fun a₁ ha₁ a₂ ha₂ h1 h2 => (h_all_eq_a0 a₁ ha₁ h1).trans (h_all_eq_a0 a₂ ha₂ h2).symm,
               fun a ha x hx hgt => (h_all_eq_a0 a ha hgt).trans
-                (hP'sat.1 a₀ ha₀P'L x (by simp [P', hres1_2, hx])),
+                (hP'sat.1 a₀ ha₀P'L x (by simp only [P', hres1_2, List.mem_append]; exact Or.inr hx)),
               fun a ha b hb hgt => by
                 rw [h_all_eq_a0 a ha hgt]
-                exact hP'sat.2.2 a₀ ha₀P'L b (by simp [P', hres2_2, hb])⟩
+                exact hP'sat.2.2 a₀ ha₀P'L b (by simp only [P', hres2_2, List.mem_append]; exact Or.inr hb)⟩
           · intro side c_R hsat hPsat hPL_val hPR_val hab_val
             have hQsat : Q.Sat side := hsat Q (List.mem_cons_self ..)
             have hQ'sat : Q'.Sat side := (hQ'_sat side).mpr hQsat

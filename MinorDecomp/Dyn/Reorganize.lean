@@ -709,7 +709,7 @@ noncomputable def reorgForest (π : Equiv.Perm (Fin sp.m)) : RootedForest ↥VG 
   reaches_none := by
     intro x
     induction hd : sp.newDepth π x using Nat.strong_induction_on generalizing x with
-    | h d ih =>
+    | ind d ih =>
       cases hp : sp.reorgParent π x with
       | none => exact ⟨1, by simp [parentStep, hp]⟩
       | some p =>
@@ -1088,7 +1088,7 @@ theorem reorgForest_ancestor_of_not_both_body (π : Equiv.Perm (Fin sp.m)) {a b 
         have hno_bot : ∀ y ∈ sp.slice i, ¬ (sp.reorgForest π).Ancestor sp.vbot y := by
           intro y hy
           induction hdy : F.depth y using Nat.strong_induction_on generalizing y with
-          | h d ih =>
+          | ind d ih =>
             intro hboty
             by_cases hyv : y = sp.v i
             · subst hyv
@@ -1292,7 +1292,7 @@ theorem reorgForest_ancestor_body_diff_slice (π : Equiv.Perm (Fin sp.m))
             (sp.reorgForest π).Ancestor a y → a ∈ sp.slice j := by
           intro y hy hja' hay'
           induction hdy : F.depth y using Nat.strong_induction_on generalizing y with
-          | h d ih =>
+          | ind d ih =>
             by_cases hay_eq : a = y
             · exact hay_eq ▸ hy
             · by_cases hyv : y = sp.v j
@@ -1645,7 +1645,7 @@ private lemma reorgForest_Q_eq (_hred : IsReduced G VG F) (π : Equiv.Perm (Fin 
         a ∈ inducedAdhesion G VG F sp.vbot := by
       intro n
       induction hrem : sp.m - n using Nat.strong_induction_on generalizing n with
-      | h rem ih =>
+      | ind rem ih =>
         intro hn ha_in
         have ha_next : a ∈ inducedAdhesion G VG F (sp.nextVert ⟨n, hn⟩) := by
           by_contra hnot
@@ -2323,7 +2323,7 @@ theorem reorgForest_preserves_mono_factor (π : Equiv.Perm (Fin sp.m))
     have hr_anc' : ∀ x ∈ Φ, (sp.reorgForest π).Ancestor r x := by
       intro x hxΦ
       induction hdx : F.depth x using Nat.strong_induction_on generalizing x with
-      | h d ih =>
+      | ind d ih =>
         by_cases hxr : x = r
         · exact hxr ▸ (sp.reorgForest π).ancestor_refl r
         · obtain ⟨p, hpΦ, hpx, hpx'⟩ := hpar_in_Φ x hxΦ hxr

@@ -258,8 +258,8 @@ theorem refKept_eq {G : SimpleGraph ℕ} {VG : Finset ℕ} {ℓ : ℕ} {Q : Type
       · rw [D'.tree.size_eq_one_add_sum_children, D.tree.size_eq_one_add_sum_children, h2, h2x,
           Finset.sum_pair hne', Finset.sum_pair hne, hsz₁, hsz₂]
       · rw [refBags_subtree, refBags_subtree, h2, h2x, Finset.biUnion_insert,
-          Finset.biUnion_insert, Finset.singleton_biUnion, Finset.singleton_biUnion, hbg₁, hbg₂]
-        exact congrArg (· ∪ _) hk.bag_eq
+          Finset.biUnion_insert, Finset.singleton_biUnion, Finset.singleton_biUnion, hbg₁, hbg₂,
+          hk.bag_eq]
 
 /-- The component of a kept node is its component in `D`: the vertices of the subtrees agree
 (`refKept_eq`), and so do the adhesions (`RefKeptNode.adhesion_eq`). -/

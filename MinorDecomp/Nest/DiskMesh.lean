@@ -491,7 +491,7 @@ private lemma cylGrid_horiz_seg_conn {h k : ℕ} {pairs : List (ℕ × ℕ)}
     have hset : { v | ∃ c, a ≤ c ∧ c ≤ a + d ∧ v = gridVertex k r c } ∪
         {gridVertex k r (a + d + 1)} =
         { v | ∃ c, a ≤ c ∧ c ≤ a + (d + 1) ∧ v = gridVertex k r c } := by
-      ext v; simp only [Set.mem_union, Set.mem_setOf_eq, Set.mem_singleton_iff]
+      ext v; simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
       constructor
       · rintro (⟨c, h1, h2, rfl⟩ | rfl)
         · exact ⟨c, h1, by omega, rfl⟩
@@ -538,7 +538,7 @@ private lemma cylGrid_vert_seg_conn {h k : ℕ} {pairs : List (ℕ × ℕ)}
     have hset : { v | ∃ r, a ≤ r ∧ r ≤ a + d ∧ v = gridVertex k r c } ∪
         {gridVertex k (a + d + 1) c} =
         { v | ∃ r, a ≤ r ∧ r ≤ a + (d + 1) ∧ v = gridVertex k r c } := by
-      ext v; simp only [Set.mem_union, Set.mem_setOf_eq, Set.mem_singleton_iff]
+      ext v; simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
       constructor
       · rintro (⟨r, h1, h2, rfl⟩ | rfl)
         · exact ⟨r, h1, by omega, rfl⟩
@@ -608,7 +608,7 @@ private lemma extBookCells_connected {N L' h k off : ℕ} {Elo Eup : List (ℕ �
   have hset : (((((S1 ∪ S2) ∪ S3) ∪ S4) ∪ S5) ∪ S6) =
       { u | ∃ p ∈ extBookCells N L' Elo Eup v, u = gridVertex k (off + p.1) p.2 } := by
     ext u
-    simp only [Set.mem_union, Set.mem_setOf_eq]
+    simp only [Set.mem_union, Set.mem_ofPred_eq]
     constructor
     · rintro (((((⟨c, hc1, hc2, rfl⟩ | ⟨r, hr1, hr2, rfl⟩) | ⟨r, hr1, hr2, rfl⟩) |
         ⟨c, hc1, hc2, rfl⟩) | h5) | h6)
@@ -620,13 +620,13 @@ private lemma extBookCells_connected {N L' h k off : ℕ} {Elo Eup : List (ℕ �
       · exact ⟨(v, c), (mem_extBookCells_iff hNC_lo hNC_up hv v c).mpr
           (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hc1, hc2⟩)))), rfl⟩
       · by_cases hle : v ≤ L'
-        · simp only [S5, hle, ↓reduceIte, Set.mem_setOf_eq] at h5
+        · simp only [S5, hle, ↓reduceIte, Set.mem_ofPred_eq] at h5
           rcases h5 with ⟨r, hr1, hr2, rfl⟩
           exact ⟨(r - off, v), (mem_extBookCells_iff hNC_lo hNC_up hv (r - off) v).mpr
             (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨hle, rfl, by omega⟩))))), by congr 1; omega⟩
         · simp only [S5, hle, ↓reduceIte, Set.mem_empty_iff_false] at h5
       · by_cases heq : v = N - 1
-        · simp only [S6, heq, ↓reduceIte, Set.mem_setOf_eq] at h6
+        · simp only [S6, heq, ↓reduceIte, Set.mem_ofPred_eq] at h6
           rcases h6 with ⟨r, hr1, hr2, rfl⟩
           exact ⟨(r - off, N), (mem_extBookCells_iff hNC_lo hNC_up hv (r - off) N).mpr
             (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨heq, rfl, by omega⟩))))), by congr 1; omega⟩
@@ -640,10 +640,10 @@ private lemma extBookCells_connected {N L' h k off : ℕ} {Elo Eup : List (ℕ �
       · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨off + i, by omega, by omega, rfl⟩)))
       · exact Or.inl (Or.inl (Or.inr ⟨j, hA, hB, rfl⟩))
       · refine Or.inl (Or.inr ?_)
-        simp only [S5, hle, ↓reduceIte, Set.mem_setOf_eq]
+        simp only [S5, hle, ↓reduceIte, Set.mem_ofPred_eq]
         exact ⟨off + i, by omega, by omega, rfl⟩
       · refine Or.inr ?_
-        simp only [S6, heq, ↓reduceIte, Set.mem_setOf_eq]
+        simp only [S6, heq, ↓reduceIte, Set.mem_ofPred_eq]
         exact ⟨off + i, by omega, by omega, rfl⟩
   rwa [hset] at hfull
 
@@ -1095,7 +1095,7 @@ private theorem restrictSub_sup_planar (M : OriMap D) (hχ : M.eulerChar = 2)
       (M.restrictSub S hS).V = M.V ∧ (M.restrictSub S hS).eulerChar = 2 := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro S hS hTS hk
       by_cases huniv : S = Finset.univ
       · subst huniv

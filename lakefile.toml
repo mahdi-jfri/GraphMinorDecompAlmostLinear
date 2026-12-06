@@ -10,19 +10,19 @@ relaxedAutoImplicit = false
 [[require]]
 name = "wordram"
 git = "https://github.com/mahdi-jfri/WordRam.git"
-rev = "addc501ef0132e591020f5977b0233281fb5ab3b"
+rev = "d9587a3f2aaec7e28160e92cfd52fce0f5764766"
 
 # The formalization of the Graph Minors series (https://github.com/mahdi-jfri/GraphMinor).
 [[require]]
 name = "GraphMinor"
 git = "https://github.com/mahdi-jfri/GraphMinor.git"
-rev = "438ee57351039d9a115ab6df0b7f29e9a6923e92"
+rev = "6b9cb9ddc400e857e358d92034f1211eb2ca7bee"
 
-# Mathlib's release for Lean v4.35.0 (its tag `v4.35.0`).
+# Mathlib's release for Lean v4.36.0 (its tag `v4.36.0`).
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "MinorDecomp"

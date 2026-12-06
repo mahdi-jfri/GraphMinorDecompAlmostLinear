@@ -672,7 +672,7 @@ private lemma coterminal_prefix_eq {S : Society} {R : Rendition} (T : TracedMap 
       B.verts[k]'hkb = (Rs i₀).verts[k]'(by omega) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
     cases n with
     | zero =>
       intro _
@@ -1959,7 +1959,7 @@ private lemma reroute_annulus_menger {S : Society} {R : Rendition} (T : TracedMa
       (∀ v ∈ L.verts, v ∈ V_ann) ∧
       L.verts = (L_xy (eS.symm k)).walk.support := by
     intro k
-    have hV_lt : ∀ w ∈ (L_xy (eS.symm k)).walk.support, w < S.graph.n := fun w hw => by
+    have hV_lt : ∀ w ∈ (L_xy (eS.symm k)).walk.support, w ∈ ({v : ℕ | v < S.graph.n} : Set ℕ) := fun w hw => by
       have hb_w := hV_ann_bounds w (hL_V (eS.symm k) w hw)
       rcases hb_w.1 with hI | hC
       · exact (T.inner_outer_partition hR hCyl arcChoice

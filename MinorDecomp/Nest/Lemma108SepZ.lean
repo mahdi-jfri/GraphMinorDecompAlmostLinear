@@ -38,7 +38,7 @@ private lemma l108TrimWalk {G : Graph} {V_L V_R : Finset ℕ}
   classical
   -- Induct on `p.length`:
   induction hlen : p.length using Nat.strong_induction_on generalizing u v with
-  | h n ih =>
+  | ind n ih =>
     cases p with
     | nil => exact (Finset.disjoint_left.mp hdisj hu hv).elim
     | @cons _ b _ hab rest =>

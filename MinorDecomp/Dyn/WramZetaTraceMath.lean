@@ -222,7 +222,7 @@ theorem zetaTrace_sub_achievable {V : Type*} [Fintype V] [DecidableEq V]
       lambdaSize AT (appSub AT.tree Tpref x) lam = (sel x).1 ∧
       lambdaDepthSub AT Tpref x lam = (sel x).2.1 := by
   induction hn : (dpSubNodes AT.tree Tpref x).card using Nat.strong_induction_on generalizing x with
-  | h m ih =>
+  | ind m ih =>
     have hadh_x_sub_bag_x : AT.adhesion x ⊆ AT.bag x := AT.toRootedTD.adhesion_subset_bag x
     have htr_x := htr x (Finset.mem_inter.mpr ⟨hx, AT.tree.self_mem_subtree x⟩)
     unfold TraceChoiceAt at htr_x

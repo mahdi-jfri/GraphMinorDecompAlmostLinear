@@ -225,8 +225,8 @@ private noncomputable instance instFintypeLocalComp (i : ι) (u : Fin R.n) :
 private noncomputable instance instFintypeUnused (i : ι) :
     Fintype {p : ℕ // p ∈ ports i ∧ ∀ u : Fin R.n, p ∉ M₁.branch u} := by
   classical
-  exact Fintype.ofFinset ((ports i).filter fun p => ∀ u : Fin R.n, p ∉ M₁.branch u)
-    (fun p => by simp; rfl)
+  exact Fintype.subtype ((ports i).filter fun p => ∀ u : Fin R.n, p ∉ M₁.branch u)
+    (fun p => by simp)
 
 private noncomputable instance instFintypeLocalVert (i : ι) :
     Fintype (LocalVert A₁ M₁ i) := by

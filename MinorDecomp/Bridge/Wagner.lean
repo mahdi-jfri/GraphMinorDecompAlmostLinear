@@ -1235,7 +1235,7 @@ private theorem embedsSphereFin_of_no_k5_k33 :
       ¬ HasK5MinorSimple K → ¬ HasK33MinorSimple K → EmbedsSphereFin K := by
   intro N
   induction N using Nat.strong_induction_on with
-  | h N ih =>
+  | ind N ih =>
     intro K hK5 hK33
     classical
     by_cases hN4 : N ≤ 4

@@ -1118,10 +1118,10 @@ theorem claim_A_5 {BG : BoundariedGraph} (BT : BoundariedTD V) (hBT : BT.IsBound
           -- If `a ∈ qrest.support`, jump directly to the subwalk `qrest.dropUntil a` (strictly shorter)!
           by_cases ha_revisit : a ∈ qrest.support
           · have hdrop_len : (qrest.dropUntil a ha_revisit).length ≤ qrest.length :=
-              SimpleGraph.Walk.length_dropUntil_le qrest ha_revisit
+              SimpleGraph.Walk.length_dropUntil_le_length qrest ha_revisit
             exact ih (qrest.dropUntil a ha_revisit) (by simp at hlen; omega) ha hb
-              (fun w hw => hqV w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset qrest ha_revisit hw)))
-              (fun w hw hwA => hqA w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset qrest ha_revisit hw)) hwA)
+              (fun w hw => hqV w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset_support qrest ha_revisit hw)))
+              (fun w hw hwA => hqA w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset_support qrest ha_revisit hw)) hwA)
           -- Now `a ∉ qrest.support`, so EVERY `w ∈ qrest.support ∩ A` MUST equal `b`!
           · have hqrest_A : ∀ w ∈ qrest.support, w ∈ A → w = b := fun w hw hwA => by
               rcases hqA w (List.mem_cons_of_mem _ hw) hwA with rfl | rfl
@@ -1592,10 +1592,10 @@ theorem claim_A_5_one {BG : BoundariedGraph} (BT : BoundariedTD V) (hBT : BT.IsB
           exact ⟨.nil, fun w hw => by simp at hw; exact hw ▸ ha, fun w hw _ => by simp at hw; left; exact hw⟩
         | @cons _ c _ hadj_ac qrest =>
           by_cases ha_revisit : a ∈ qrest.support
-          · have hdrop_len := SimpleGraph.Walk.length_dropUntil_le qrest ha_revisit
+          · have hdrop_len := SimpleGraph.Walk.length_dropUntil_le_length qrest ha_revisit
             exact ih (qrest.dropUntil a ha_revisit) (by simp at hlen; omega) ha hb
-              (fun w hw => hqV w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset qrest ha_revisit hw)))
-              (fun w hw hwA => hqA w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset qrest ha_revisit hw)) hwA)
+              (fun w hw => hqV w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset_support qrest ha_revisit hw)))
+              (fun w hw hwA => hqA w (List.mem_cons_of_mem _ (SimpleGraph.Walk.support_dropUntil_subset_support qrest ha_revisit hw)) hwA)
           · have hqrest_A : ∀ w ∈ qrest.support, w ∈ A → w = b := fun w hw hwA => by
               rcases hqA w (List.mem_cons_of_mem _ hw) hwA with rfl | rfl
               · exact absurd hw ha_revisit

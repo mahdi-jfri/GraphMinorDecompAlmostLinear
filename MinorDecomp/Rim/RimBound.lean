@@ -548,7 +548,7 @@ private lemma partition_branch_to_W {F : Graph} {B W : Set ℕ}
         ⟨(root u).1, (root u).2.1, hroot_W ⟨(root u).1, (root u).2.1⟩ (root u).2.2⟩ := by
     intro u
     induction h : distW u using Nat.strong_induction_on generalizing u with
-    | h d ih =>
+    | ind d ih =>
       by_cases hu : u.1 ∈ W
       · have hEq : root u = ⟨u.1, u.2, hu⟩ := hroot_W u hu
         have hsub : (⟨u.1, u.2, rfl⟩ : {v | ∃ hv : v ∈ B, root ⟨v, hv⟩ = root u}) =

@@ -520,7 +520,7 @@ theorem deleteEdge_sameVertex_iff {M : Map} (hM : M.IsClosed) (x : Fin M.F)
         M.vertexStep^[k] (e u).1 = (e v).1 → M'.SameVertex u v := by
       intro k
       induction k using Nat.strong_induction_on with
-      | h k ih =>
+      | ind k ih =>
         intro u v hk
         cases k with
         | zero =>

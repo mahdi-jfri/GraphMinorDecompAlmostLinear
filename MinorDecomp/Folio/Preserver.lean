@@ -246,7 +246,7 @@ theorem kps_lemma_6_13 {G : Graph} (hG : G.IsValid) {X : List ℕ} (hnd : X.Nodu
     h X.length G X hG hnd hXlt rfl
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     cases k with
     | zero =>
       intro G' Y hG' hYnd hYlt hYlen

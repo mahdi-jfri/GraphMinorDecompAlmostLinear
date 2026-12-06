@@ -654,7 +654,7 @@ theorem isOrthogonalToCycle_isSegment {G : Graph} {P : Path}
   · subst h01
     refine ⟨C.verts.idxOf (P.verts[a₀]'ha1lt), 1, by omega, ?_⟩
     ext v
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨hvP, hvC⟩
       rcases List.mem_iff_getElem.mp hvP with ⟨k, hk, rfl⟩
@@ -675,7 +675,7 @@ theorem isOrthogonalToCycle_isSegment {G : Graph} {P : Path}
     · -- Since `a₁ - a₀ + 1 ≥ 2` and `a₁ - a₀ + 1 ≤ C.verts.length ≤ 2`, `K = all of C.verts`!
       refine ⟨0, C.verts.length, le_refl _, ?_⟩
       ext v
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       constructor
       · rintro ⟨_, hvC⟩
         rcases List.mem_iff_getElem.mp hvC with ⟨q, hq, rfl⟩
@@ -712,7 +712,7 @@ theorem isOrthogonalToCycle_isSegment {G : Graph} {P : Path}
               (C.verts.idxOf (P.verts[a₀]'(by omega)) + d) % C.verts.length := by
           intro d
           induction d using Nat.strong_induction_on with
-          | h d ih =>
+          | ind d ih =>
             intro hd
             cases d with
             | zero =>
@@ -740,7 +740,7 @@ theorem isOrthogonalToCycle_isSegment {G : Graph} {P : Path}
                     rw [← hg1, ← hg2]; congr 1
                   have := (List.Nodup.getElem_inj_iff hndP).mp hveq; omega
         refine ⟨C.verts.idxOf (P.verts[a₀]'(by omega)), a₁ - a₀ + 1, hlen_le, ?_⟩
-        ext v; simp only [Set.mem_setOf_eq]
+        ext v; simp only [Set.mem_ofPred_eq]
         constructor
         · rintro ⟨hvP, hvC⟩
           rcases List.mem_iff_getElem.mp hvP with ⟨k, hk, rfl⟩
@@ -797,7 +797,7 @@ theorem isOrthogonalToCycle_isSegment {G : Graph} {P : Path}
             rw [hg1, hg2] at hstep
             rw [hstep, ih_d, Nat.mod_add_mod, Nat.add_assoc]
         refine ⟨C.verts.idxOf (P.verts[a₁]'ha1lt), a₁ - a₀ + 1, hlen_le, ?_⟩
-        ext v; simp only [Set.mem_setOf_eq]
+        ext v; simp only [Set.mem_ofPred_eq]
         constructor
         · rintro ⟨hvP, hvC⟩
           rcases List.mem_iff_getElem.mp hvP with ⟨k, hk, rfl⟩
@@ -855,7 +855,7 @@ theorem cyclicSublist_segments_intervals {Ω : List ℕ} (hΩ : Ω.Nodup) {k : �
   have hS0_rot : ∀ v, v ∈ S ⟨0, hk⟩ ↔
       ∃ q < len0, ∃ hq : q < Ω'.length, Ω'[q]'hq = v := by
     intro v
-    rw [hS0_eq]; simp only [Set.mem_setOf_eq]
+    rw [hS0_eq]; simp only [Set.mem_ofPred_eq]
     constructor
     · rintro ⟨j, hj, rfl⟩
       exact ⟨j, hj, by omega, hΩ'_get j (by omega)⟩
@@ -915,7 +915,7 @@ theorem cyclicSublist_segments_intervals {Ω : List ℕ} (hΩ : Ω.Nodup) {k : �
         have : lo + (Ω.length - lo) = Ω.length := by omega
         rw [this, Nat.mod_self] at hbad; exact hbad rfl
       refine ⟨lo, lo + (lenr - 1), by omega, hno_wrap, fun v => ?_⟩
-      rw [hSr_eq]; simp only [Set.mem_setOf_eq]
+      rw [hSr_eq]; simp only [Set.mem_ofPred_eq]
       constructor
       · rintro ⟨j, hj, rfl⟩
         refine ⟨lo + j, by omega, by omega, by omega, ?_⟩
@@ -1686,7 +1686,7 @@ theorem pendant_prefix_forced {S : Society} {R : Rendition} (T : TracedMap S R)
         Q'.verts[m]'hqm = (P x).verts[m]'(by omega) := by
       intro m
       induction m using Nat.strong_induction_on with
-      | h m ih =>
+      | ind m ih =>
         intro hm
         cases m with
         | zero =>
@@ -1863,7 +1863,7 @@ theorem lemma_10_3_part3 {S : Society} {R : Rendition} (T : TracedMap S R)
   constructor
   · -- Vertices on `O_j`
     ext v
-    simp only [Set.mem_inter_iff, Path.toSubgraph, unionPaths, Set.mem_setOf_eq, List.mem_cons,
+    simp only [Set.mem_inter_iff, Path.toSubgraph, unionPaths, Set.mem_ofPred_eq, List.mem_cons,
       List.not_mem_nil, or_false]
     constructor
     · rintro ⟨hvQ, hvOj⟩
@@ -1898,7 +1898,7 @@ theorem lemma_10_3_part3 {S : Society} {R : Rendition} (T : TracedMap S R)
         exact ⟨hvm ▸ List.getElem_mem _, hvOj⟩
   · -- Edges on `O_j`
     ext e
-    simp only [Set.mem_inter_iff, Path.toSubgraph, unionPaths, Set.mem_setOf_eq, List.mem_cons,
+    simp only [Set.mem_inter_iff, Path.toSubgraph, unionPaths, Set.mem_ofPred_eq, List.mem_cons,
       List.not_mem_nil, or_false]
     constructor
     · rintro ⟨heQ, heOj⟩

@@ -1684,7 +1684,7 @@ theorem outerplanar_treeDecomp_bag_le_three :
   classical
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro C E hlen hn hnd hE_in hnc
     by_cases h3 : n = 3
     · let D : TreeDecomp := ⟨[C], []⟩

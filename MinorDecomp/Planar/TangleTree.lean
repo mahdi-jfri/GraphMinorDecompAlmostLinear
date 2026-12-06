@@ -1585,7 +1585,7 @@ public theorem ls15_4_3_tangle {G : Graph} (hG : G.IsValid)
         exact ⟨fun ⟨hx1, hx2⟩ => by rcases hx1 with rfl | hxA; exact Or.inl rfl; exact Or.inr ⟨hxA, hx2⟩,
           fun h => by rcases h with rfl | ⟨hxA, hxB⟩; exact ⟨Or.inl rfl, hvB⟩; exact ⟨Or.inr hxA, hxB⟩⟩
       have hord_fin : separationOrder Afin Bfin = w + 1 := by
-        rw [separationOrder, hZfin_V, Set.ncard_insert_of_notMem (fun h => hv_notA h.1)
+        rw [separationOrder, hZfin_V, Set.ncard_insert_of_notMem (s := Z) (fun h => hv_notA h.1)
           (A ∩ B).vertexSet_finite, show Z.ncard = w from hAB_ord]
       have hsep_fin : H.IsSeparation Afin Bfin := by
         refine ⟨GM10.union_le hsepAB.left_le hKe_le, hBfin_le_B.trans hsepAB.right_le, ?_, ?_⟩

@@ -161,9 +161,9 @@ private theorem dis_link_conn (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀ E)
   let C : Set X := ⋃₀ {Ψ ∈ 𝓕 | w ∉ Ψ} ∪ (V \ {w}) ∪ ⋃₀ {e ∈ E | w ∉ e}
   have hC : IsClosed C := by
     refine (IsClosed.union ?_ ?_).union ?_
-    · exact (hd.fin.subset fun Ψ hΨ => hΨ.1).isClosed_sUnion fun Ψ hΨ => (hd.disc Ψ hΨ.1).isClosed
+    · exact (hd.fin.subset (Set.sep_subset 𝓕 _)).isClosed_sUnion fun Ψ hΨ => (hd.disc Ψ hΨ.1).isClosed
     · exact (hd.graph.fin.subset sdiff_subset).isClosed
-    · refine (hd.graph.fine.subset fun e he => he.1).isClosed_sUnion fun e he => ?_
+    · refine (hd.graph.fine.subset (Set.sep_subset E _)).isClosed_sUnion fun e he => ?_
       obtain ⟨_, _, _, hl, _⟩ := hd.graph.edge e he.1
       exact hl.isCompact.isClosed
   have hwC : w ∉ C := by
@@ -179,7 +179,7 @@ private theorem dis_link_conn (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀ E)
   have hA : IsClosed (⋃₀ 𝓐) :=
     (hd.fin.subset hs).isClosed_sUnion fun Ψ hΨ => (hd.disc Ψ (hs hΨ)).isClosed
   have hB : IsClosed (⋃₀ 𝓑) :=
-    (hd.fin.subset fun Ψ hΨ => hΨ.1.1).isClosed_sUnion fun Ψ hΨ => (hd.disc Ψ hΨ.1.1).isClosed
+    (hd.fin.subset (sdiff_subset.trans (Set.sep_subset 𝓕 _))).isClosed_sUnion fun Ψ hΨ => (hd.disc Ψ hΨ.1.1).isClosed
   have hmeet : ∀ Ψ ∈ 𝓕, w ∈ Ψ → ∃ y ∈ B \ {w}, y ∈ Ψ := fun Ψ hΨ hwΨ => by
     have h1 : w ∈ closure (discInt Ψ) := (hd.disc Ψ hΨ).subset_closure_discInt hwΨ
     obtain ⟨y, hy, hyi⟩ := mem_closure_iff.mp h1 B c.isOpen hwB
@@ -902,7 +902,7 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
       let 𝓐 : Set (Set X) :=
         {Φ ∈ 𝓕 | ∃ z : Fin M.F, (eqv z).1.2.2.1 = Φ ∧ Relation.EqvGen M.vStep x z}
       have hmem_y : (eqv y).1.2.2.1 ∈ 𝓐 := by
-        refine dis_link_conn hd hV hT w.2 (fun _ h => h.1) ?_ ?_ ?_ (eqv y).1.2.2.2
+        refine dis_link_conn hd hV hT w.2 (fun _ (h : _ ∈ 𝓐) => h.1) ?_ ?_ ?_ (eqv y).1.2.2.2
           (by rw [show w.1 = (eqv y).1.1.1 from congrArg Subtype.val hvEq]; exact discBd_subset _ ((eqv y).2.2 (eqv y).2.1))
         · rintro Φ ⟨_, z, rfl, hxz⟩
           have hwz : (eqv z).1.1 = w := (eqvGen_cls_eq (fun u => (eqv u).1.1)

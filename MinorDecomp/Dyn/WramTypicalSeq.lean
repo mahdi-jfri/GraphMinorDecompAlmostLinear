@@ -488,7 +488,7 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
     fun {i j} hi hj => h (i + j) i j rfl hi hj
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro i j hsum hi hj
     have ha_take : a.take (i + 1) = a.take i ++ [a.getD i 0] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi, List.getD_eq_getElem _ _ hi]; rfl

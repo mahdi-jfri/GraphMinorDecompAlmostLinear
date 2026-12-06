@@ -219,7 +219,7 @@ def HV (o : Fin BandKind.planar.openings) : Set ℕ :=
 
 variable (dr) in
 /-- The edges of the fan network of `o`. -/
-def EH (o : Fin BandKind.planar.openings) : Set ℕ := dr.pic.regionE (2 * x) ∪ dr.redE o
+noncomputable def EH (o : Fin BandKind.planar.openings) : Set ℕ := dr.pic.regionE (2 * x) ∪ dr.redE o
 
 variable (dr) in
 /-- The graph of the fan network of `o`. -/
@@ -276,7 +276,8 @@ theorem walkIn_target {o : Fin BandKind.planar.openings} {z : ℕ} (hz : ReachX 
   have h1 : WalkIn (dr.GH o).adj (HV sp o) u z := by
     refine ⟨w.mapLe (Gx_le_GH o), fun y hy => ?_⟩
     rw [SimpleGraph.Walk.support_mapLe_eq_support] at hy
-    exact HV_of_reachX sp ⟨u, hu, WalkIn.of_mem_support w hw hy⟩
+    obtain ⟨w', hw'⟩ := WalkIn.of_mem_support (s := {v | v ∈ dr.pic.regionV x ∧ v ∉ sp.Z}) w hw hy
+    exact HV_of_reachX sp ⟨u, hu, w', hw'⟩
   -- along the boundary cycle `D_x` to the red leg
   have hD : (dr.rray o i).verts.getD (dr.ex o i) 0 ∈ (dr.pic.Dcyc o I.lvx).verts :=
     (dr.pic.entry_spec o (dr.redK o i) I.lvx).2.1

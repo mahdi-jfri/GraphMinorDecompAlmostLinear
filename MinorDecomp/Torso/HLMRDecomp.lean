@@ -1555,7 +1555,7 @@ private lemma hlmr_lemma_18_ind {J : Graph} (hJ : J.IsValid) {Z : Finset ℕ} {k
   let H := toHypergraph J hJ
   intro m
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     intro W R hWJ hRW hRcard hm hbdry
     by_cases hWsmall : W.card ≤ 10 * k - 11
     · let D0 := glueTreeDecomps W []

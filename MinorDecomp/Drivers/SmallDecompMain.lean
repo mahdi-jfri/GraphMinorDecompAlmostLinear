@@ -1706,7 +1706,7 @@ theorem smallDecompBundle_names_nodup
   have hbase_no_pref : ∀ p ∈ (["rm:", "wt:", "sp:"] : List String),
       ∀ s ∈ linkNames baseMods, s.toList.take 3 ≠ p.toList := by
     rw [hbase_eq, growChildModule_names, growNodeModule_names, growDrawingModule_names]
-    decide
+    decide +kernel
   have hln : linkNames (smallDecompMods rmQuery rmFits wtEntry wtFits spEntry spFits spBound mRM mWT mSp) =
       linkNames baseMods ++
       (mRM.names.map ("rm:" ++ ·) ++ (mWT.names.map ("wt:" ++ ·) ++ mSp.names.map ("sp:" ++ ·))) := by

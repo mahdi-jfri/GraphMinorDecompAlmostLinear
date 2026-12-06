@@ -503,7 +503,7 @@ private theorem cycle_two_sides_aux :
       (∀ c ∈ C, ∀ z : Fin M.F, M.SameFaceSide C z c ∨ M.SameFaceSide C z (M.t2 c)) := by
   intro E
   induction E using Nat.strong_induction_on with
-  | h E ih =>
+  | ind E ih =>
     intro M C hM hχ hE hC
     by_cases hall : ∀ z : Fin M.F, M.OnCycle C z
     · -- Base case: every edge of `M` lies on `C` → `V = E = C.length`, so `F = 2`!

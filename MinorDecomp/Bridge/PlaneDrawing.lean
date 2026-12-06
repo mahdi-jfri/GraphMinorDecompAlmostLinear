@@ -312,7 +312,7 @@ theorem edgeArc_subset_U {Γ : PlaneGraph} (PD : PlaneDrawingData Γ) {x : Fin �
 /-! ## Real cycles as `O`-arcs -/
 
 /-- The curve of a cycle `C` in `PD.Space`: union of the closed edge arcs of `C`. -/
-def cycleCurve {Γ : PlaneGraph} (PD : PlaneDrawingData Γ) (C : List (Fin Γ.map.F)) :
+noncomputable def cycleCurve {Γ : PlaneGraph} (PD : PlaneDrawingData Γ) (C : List (Fin Γ.map.F)) :
     Set PD.Space :=
   ⋃ i : Fin C.length, PD.mapData.edgePt C[i] '' Icc 0 1
 

@@ -661,7 +661,7 @@ theorem exists_spanning_tree_edges {H : Graph} {V E : Finset ℕ}
   classical
   -- Strong induction on `E.card`
   induction hn : E.card using Nat.strong_induction_on generalizing E with
-  | h k ih =>
+  | ind k ih =>
     by_cases hred : ∃ eid ∈ E, ((branchTreeGraph H (E.erase eid).toList).induce (V : Set ℕ)).Connected
     · obtain ⟨eid, heid, hc'⟩ := hred
       have hcard : (E.erase eid).card < k := by rw [← hn]; exact Finset.card_erase_lt_of_mem heid

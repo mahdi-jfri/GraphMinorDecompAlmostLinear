@@ -428,12 +428,12 @@ theorem rails_supported (ht2 : 2 ≤ t) :
     obtain ⟨i, hρ | hρ⟩ := fw.mem_railRays.mp hρ
     · refine ⟨i, _, fw.hused_rail_b i, hρ.trans (cy.allRadials_blue _).symm, ?_⟩
       rw [hρ, ← cy.allRadials_blue]
-      refine fw.prefix_in ht2 (fw.rail_closed i) (fw.hused_rail_b i) ?_
+      refine fw.prefix_in ht2 (X := {v | v ∈ (fw.rails i).verts}) (fw.rail_closed i) (fw.hused_rail_b i) ?_
       rw [cy.allRadials_blue, ← (fw.hrail_ends i).1]
       exact Path.first_mem_verts (fw.hrail_path i).1
     · refine ⟨i, _, fw.hused_rail_r i, hρ.trans (cy.allRadials_red _).symm, ?_⟩
       rw [hρ, ← cy.allRadials_red]
-      refine fw.prefix_in ht2 (fw.rail_closed i) (fw.hused_rail_r i) ?_
+      refine fw.prefix_in ht2 (X := {v | v ∈ (fw.rails i).verts}) (fw.rail_closed i) (fw.hused_rail_r i) ?_
       rw [cy.allRadials_red, ← (fw.hrail_ends i).2]
       exact Path.last_mem_verts (fw.hrail_path i).1
   refine ⟨fun v hv => ?_, fun e he => ?_, fun v hv => ?_, fun e he => ?_⟩

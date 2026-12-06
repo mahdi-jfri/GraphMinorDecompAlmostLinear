@@ -2650,7 +2650,7 @@ public theorem stub_forced {P_l : Path} {i : Fin (2 * D.k)}
           have := D.ha01 ⟨4 * D.k - 1, by have := D.hk; omega⟩ (D.newSel i)
           have := D.ha1lt ⟨4 * D.k - 1, by have := D.hk; omega⟩ (D.newSel i); omega) := by
     intro t; induction t using Nat.strong_induction_on with
-    | h t ih =>
+    | ind t ih =>
       intro ht; cases t with
       | zero =>
         have hpos := List.length_pos_of_ne_nil hP.1

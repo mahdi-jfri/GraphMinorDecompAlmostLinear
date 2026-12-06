@@ -596,7 +596,7 @@ public theorem exists_fourWall_cycle {Γ : PlaneGraph} {q : ℕ} (W : Workspace 
     exact hind _ L₀ H₀ rfl hL₀ hH₀ ⟨hH₀_len, hH₀_lab⟩ hH₀_on hv_in₀ (fun _ h => h) (fun _ h => Or.inl h) hL₀_rows
   intro N
   induction N using Nat.strong_induction_on with
-  | h N ih =>
+  | ind N ih =>
     intro L H hcard hL hH ⟨hHlen, hHlab⟩ hHon hv_in hH_in₀ hL_sub hL_rows
     -- Branch 1: an edge of `P_L` lies in `InsideFlag H \ OnCycle H`.
     by_cases hcutL : ∃ (m : ℕ) (hm : m < P_L.length) (z : Fin Γ.map.F),
@@ -714,7 +714,7 @@ private theorem chord_split_path_side {Γ : PlaneGraph}
     (hC₁on : ∀ v, Γ.OnCycleVert C₁ v ↔ v ∈ L₁)
     (hC₂on : ∀ v, Γ.OnCycleVert C₂ v ↔ v ∈ L₂)
     {idx₁ idx₂ : ℕ} (h12 : idx₁ < idx₂) (h2 : idx₂ < L.length)
-    {R_verts : Set ℕ}
+    {R_verts : List ℕ}
     (hR1 : L[idx₁]'(by omega) ∈ R_verts) (hR2 : L[idx₂]'h2 ∈ R_verts)
     (hL₁m : ∀ v, v ∈ L₁ ↔ (∃ (k : ℕ) (_ : k ≤ idx₂), idx₁ ≤ k ∧ v = L[k]'(by omega)) ∨ v ∈ R_verts)
     (hL₂m : ∀ v, v ∈ L₂ ↔ (∃ (k : ℕ) (hk : k < L.length), (k ≤ idx₁ ∨ idx₂ ≤ k) ∧ v = L[k]'hk) ∨ v ∈ R_verts)

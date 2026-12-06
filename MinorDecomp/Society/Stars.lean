@@ -178,9 +178,9 @@ private theorem appearsAround_of_faceLength_lab {M : NodeMap} {f : Fin M.F} {ω 
   ⟨f, M.sameFace_refl f, fun i => i.1, fun _ _ hij => hij,
     fun i => by rw [hfl]; exact i.2, hlab⟩
 
-private theorem mem_support_map_induce_prop {H : SimpleGraph ℕ} {P : ℕ → Prop}
-    {a b : {x // P x}} (w : (H.induce P).Walk a b) {x : ℕ}
-    (hx : x ∈ (w.map (SimpleGraph.Embedding.induce P).toHom).support) : P x := by
+private theorem mem_support_map_induce_prop {H : SimpleGraph ℕ} {P : Set ℕ}
+    {a b : {x // x ∈ P}} (w : (H.induce P).Walk a b) {x : ℕ}
+    (hx : x ∈ (w.map (SimpleGraph.Embedding.induce P).toHom).support) : x ∈ P := by
   induction w with
   | @nil u =>
     simp only [SimpleGraph.Walk.map_nil, SimpleGraph.Walk.support_nil, List.mem_singleton] at hx
@@ -201,8 +201,8 @@ private theorem exists_walk_to_omega_avoiding {H : SimpleGraph ℕ} {V_J : Finse
     ∃ (ω : ℕ) (w : H.Walk v ω),
       ω ∈ Ω ∧ ω ∉ T ∧ (∀ x ∈ w.support, x ∈ V_J ∧ x ∉ T) := by
   classical
-  let P : ℕ → Prop := fun x => x ∈ V_J ∧ x ∉ T
-  let U : Finset ℕ := V_J.filter fun x => ∃ hx : P x, (H.induce P).Reachable ⟨v, hv, hvT⟩ ⟨x, hx⟩
+  let P : Set ℕ := {x | x ∈ V_J ∧ x ∉ T}
+  let U : Finset ℕ := V_J.filter fun x => ∃ hx : x ∈ P, (H.induce P).Reachable ⟨v, hv, hvT⟩ ⟨x, hx⟩
   have hvU : v ∈ U := by
     simp only [U, Finset.mem_filter]
     exact ⟨hv, ⟨hv, hvT⟩, SimpleGraph.Reachable.refl _⟩

@@ -100,8 +100,8 @@ private theorem torso_walk_to_omega_avoiding {S : Society} (hS : S.IsValid)
     ∃ (ω : ℕ) (w : (S.graph.torso B).Walk v ω),
       ω ∈ S.sites ∧ ω ∉ T ∧ ∀ x ∈ w.support, x ∈ B ∧ x ∉ T := by
   classical
-  let P : ℕ → Prop := fun x => x ∈ B ∧ x ∉ T
-  let U : Finset ℕ := B.filter fun x => ∃ hx : P x, ((S.graph.torso B).induce P).Reachable ⟨v, hv, hvT⟩ ⟨x, hx⟩
+  let P : Set ℕ := {x | x ∈ B ∧ x ∉ T}
+  let U : Finset ℕ := B.filter fun x => ∃ hx : x ∈ P, ((S.graph.torso B).induce P).Reachable ⟨v, hv, hvT⟩ ⟨x, hx⟩
   have hvU : v ∈ U := by
     simp only [U, Finset.mem_filter]
     exact ⟨hv, ⟨hv, hvT⟩, SimpleGraph.Reachable.refl _⟩
@@ -123,7 +123,7 @@ private theorem torso_walk_to_omega_avoiding {S : Society} (hS : S.IsValid)
   obtain ⟨ω, hωU, hωΩ⟩ := hnot_disj
   simp only [U, Finset.mem_filter] at hωU
   obtain ⟨_, ⟨hωB, hωT⟩, ⟨w_ind⟩⟩ := hωU
-  have hsup : ∀ x ∈ (w_ind.map (SimpleGraph.Embedding.induce P).toHom).support, P x := by
+  have hsup : ∀ x ∈ (w_ind.map (SimpleGraph.Embedding.induce P).toHom).support, x ∈ P := by
     intro x hx
     rw [SimpleGraph.Walk.support_map, List.mem_map] at hx
     obtain ⟨y, _, rfl⟩ := hx

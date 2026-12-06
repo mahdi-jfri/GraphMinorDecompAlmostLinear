@@ -480,7 +480,7 @@ theorem growSavedSubtreeTD_isTree {base : ℕ} {xs : List GrowSavedNode}
   have hreach0 : ∀ n (hn : n < D.k), D.tree.Reachable ⟨0, by wr_omega⟩ ⟨n, hn⟩ := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       by_cases h0 : n = 0
       · subst h0; exact .rfl

@@ -1291,7 +1291,7 @@ theorem V_le_E_add_one : ∀ {n : ℕ} {D : Type*} [Fintype D] [DecidableEq D]
     (M : OriMap D), Fintype.card D = n → M.IsConnected → M.V ≤ M.E + 1 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro D _ _ M hn hconn
     by_cases hV1 : M.V ≤ 1
     · omega
@@ -1316,7 +1316,7 @@ theorem eulerChar_le_two : ∀ {n : ℕ} {D : Type*} [Fintype D] [DecidableEq D]
     (M : OriMap D), Fintype.card D = n → M.IsConnected → M.eulerChar ≤ 2 := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro D _ _ M hn hconn
     by_cases hF1 : M.F ≤ 1
     · have hV := V_le_E_add_one M rfl hconn
@@ -1644,7 +1644,7 @@ lemma restrictPerm_sameCycle_iff (π : Equiv.Perm D) (S : Finset D) (a b : {x : 
     clear h
     revert a
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro a hn
       rcases Nat.eq_zero_or_pos n with rfl | hnpos
       · have : a = b := Subtype.ext hn

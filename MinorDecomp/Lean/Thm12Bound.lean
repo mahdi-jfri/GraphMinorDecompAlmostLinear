@@ -97,7 +97,7 @@ meta def numVal? (e : Lean.Expr) : Option Nat :=
 
 /-- The proof of `true = true`. -/
 meta def bleTrue : Lean.Expr :=
-  mkApp2 (mkConst ``Eq.refl [levelOne]) (mkConst ``Bool) (mkConst ``Bool.true)
+  mkApp2 (mkConst ``Eq.refl [Level.one]) (mkConst ``Bool) (mkConst ``Bool.true)
 
 /-- The sides of `a ≤ b` over `ℕ`. -/
 meta def natLe? (t : Lean.Expr) : Option (Lean.Expr × Lean.Expr) :=
