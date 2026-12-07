@@ -3749,12 +3749,12 @@ module satisfying `FolioApexContract`. -/
 public theorem folioApexContract_of_contracts :
     Dyn.DynMSO2Contract → WidthTestContract → Mso.BagQueryContract → FolioApexContract := by
   rintro hDynC hWtC hBqC
-  obtain ⟨c_dyn, θ_dyn, e_dyn, d_dyn, T_dyn, hc_dyn, hθ_dyn, hT_dyn, hbd_dyn,
+  obtain ⟨c_dyn, θ_dyn, e_dyn, d_dyn, _, T_dyn, hc_dyn, hθ_dyn, hT_dyn, _, hbd_dyn,
     m_dyn, dynInit, dynAdd, dynDel, dynFlip, dynQuery, dynFits,
     hnr_dyn, hnd_dyn, _, _, _, _, _, _, hmeets_dyn⟩ := hDynC
-  obtain ⟨C_wt, θ_wt, e_wt, d_wt, T_wt, hC_wt, hθ_wt, hT_wt, hbd_wt,
+  obtain ⟨C_wt, θ_wt, e_wt, d_wt, _, T_wt, hC_wt, hθ_wt, hT_wt, _, hbd_wt,
     m_wt, wtEntry, wtFits, hnr_wt, hnd_wt, _, _, hmeets_wt⟩ := hWtC
-  obtain ⟨C_bq, θ_bq, e_bq, d_bq, T_bq, hC_bq, hθ_bq, hT_bq, hbd_bq,
+  obtain ⟨C_bq, θ_bq, e_bq, d_bq, _, T_bq, hC_bq, hθ_bq, hT_bq, _, hbd_bq,
     m_bq, bqEntry, bqFits, hnr_bq, hnd_bq, _, _, hmeets_bq⟩ := hBqC
   refine ⟨folioApexBudget c_dyn C_wt C_bq,
     folioApexWidthBound,

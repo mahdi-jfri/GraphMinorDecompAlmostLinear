@@ -12,8 +12,8 @@ public import MinorDecomp.Nest.Lemma107Letter
 public import MinorDecomp.Nest.Lemma107PlanarData
 public import MinorDecomp.Nest.Lemma108Contract
 
-import MinorDecomp.Drivers.DecomposeTheorem
-import MinorDecomp.Drivers.Society
+import MinorDecomp.Drivers.DecomposeNonRec
+import MinorDecomp.Drivers.SocietyNonRec
 import MinorDecomp.Drivers.SplitModule
 import MinorDecomp.Dyn.DynMSO2ContractProof
 import MinorDecomp.Drivers.WidthModule
@@ -38,10 +38,12 @@ This file composes the verified reduction chain so that **Theorem 2.2** (`Societ
 `MinorDecomp/Statement/Main.lean`) is proved with no hypothesis, and **Theorem 2.1**
 (`DecompositionStatement`, same file) is proved from one hypothesis, the letter case of Lemma 10.7.
 That hypothesis is proved by `lemma107Contract` (`MinorDecomp/Nest/Lemma107ContractProof.lean`), and
-`Comparator/Solution.lean` applies `theorem_2_1_of_lemma107` to it. `Dyn.DynMSO2Contract` is
-discharged in place by `Dyn.dynMSO2Contract` (`Dyn/DynMSO2ContractProof.lean`).
+`Comparator/Solution.lean` applies `theorem_2_1_of_lemma107` to it. Both theorems give one
+deterministic word-RAM program without recursion (`Program.IsNonRecursive`, `WordRAM/Space.lean`).
+`Dyn.DynMSO2Contract` is discharged in place by `Dyn.dynMSO2Contract`
+(`Dyn/DynMSO2ContractProof.lean`).
 
-* `theorem_2_2_of_modules`: composes `theorem_2_2_of_contracts` (`Drivers/Society.lean`),
+* `theorem_2_2_of_modules`: composes `theorem_2_2_of_contracts` (`Drivers/SocietyNonRec.lean`),
   `crookedPathsContract_of_contracts` (`Crooked/MainAlgo.lean`), `cylinderContract_of_contracts`
   (`Society/CylAlgo.lean`, which discharges `DiskContract` via `diskContract_of_leanContract`),
   `findRimContract_of_contracts` (`Rim/RimModule.lean`), `rootedMinorContract_of_contracts`
@@ -50,7 +52,7 @@ discharged in place by `Dyn.dynMSO2Contract` (`Dyn/DynMSO2ContractProof.lean`).
   `WidthTestContract`, `BagQueryContract`, `KPSLemma613Statement`, `TableOpsContract`, and
   `SmallSocietyContract` internally, and `Dyn.DynMSO2Contract` by `Dyn.dynMSO2Contract`. It has no
   hypotheses.
-* `theorem_2_1_of_lemma107`: composes `theorem_2_1_of_contracts` (`Drivers/DecomposeTheorem.lean`),
+* `theorem_2_1_of_lemma107`: composes `theorem_2_1_of_contracts` (`Drivers/DecomposeNonRec.lean`),
   `splitContract_of_contracts` (`Drivers/SplitModule.lean`), `surfaceContract_of_contracts`
   (`Surface/Contract.lean`), `Wall.lemma131Contract` (`Wall/Lemma131ContractProof.lean`),
   `Lemma107Hyp.ofLetters` (`Nest/Lemma107Full.lean`) applied to `lemma107Letter`
@@ -94,7 +96,7 @@ Every intermediate contract (`RowsOrCliqueContract`, `RootedMinorContract`, `Fin
 namespace MinorDecomp
 
 /-- **Theorem 2.2 (Almost-linear algorithm for societies)**, with no hypothesis:
-composes `theorem_2_2_of_contracts` (`Drivers/Society.lean`), `crookedPathsContract_of_contracts`
+composes `theorem_2_2_of_contracts` (`Drivers/SocietyNonRec.lean`), `crookedPathsContract_of_contracts`
 (`Crooked/MainAlgo.lean`), `cylinderContract_of_contracts` (`Society/CylAlgo.lean`),
 `findRimContract_of_contracts` (`Rim/RimModule.lean`), `rootedMinorContract_of_contracts`
 (`Folio/RootedMinorMainAlgo.lean`), and `rowsOrCliqueContract_of_dyn` (`Folio/RocContract.lean`),
@@ -113,7 +115,7 @@ public theorem theorem_2_2_of_modules :
 
 /-- **Theorem 2.1 (Almost-linear graph minor decomposition)** from the letter case of Lemma 10.7
 (`h107c`, proved by `lemma107Contract` in `Nest/Lemma107ContractProof.lean`): composes
-`theorem_2_1_of_contracts` (`Drivers/DecomposeTheorem.lean`), `splitContract_of_contracts`
+`theorem_2_1_of_contracts` (`Drivers/DecomposeNonRec.lean`), `splitContract_of_contracts`
 (`Drivers/SplitModule.lean`), `surfaceContract_of_contracts` (`Surface/Contract.lean`),
 `leanContract` (`Lean/TubrAlgoLeanContract.lean`),
 `Wall.lemma131Contract` (`Wall/Lemma131ContractProof.lean`),

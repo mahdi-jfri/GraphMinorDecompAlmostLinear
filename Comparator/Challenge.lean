@@ -16,30 +16,15 @@ public import Mathlib.SetTheory.Cardinal.Finite
 # Graph minor decomposition in almost-linear time: the statements to be proved
 
 This file states Theorems 2.1 and 2.2 of M. Hajiaghayi and M. JafariRaviz, *Graph Minor
-Decomposition in Almost-Linear Time*, with every definition they use. It imports only Mathlib.
-
-* `MinorDecomp.theorem_2_1`: Theorem 2.1. One deterministic program reads a finite simple graph
-  `H` and a finite simple graph `G`, and returns an `H`-minor model, or when there is none a tree
-  decomposition of bounded adhesion whose torsos have bounded order or an almost embedding in a
-  surface where `H` does not embed, in time `O_H((N+2)^{1+o(1)})` and with output size
-  `O_H(N+1)`.
-* `MinorDecomp.theorem_2_2`: Theorem 2.2. One deterministic program reads `q ≥ 4` and a society
-  `(G, Ω)`, and returns a crooked transaction of order `q` or a cylindrical rendition of depth at
-  most `36q - 32`, in time `O_q((N+2)^{1+o(1)})`.
-
-The definitions come from five files of the library, in this order: the machine of
-`WordRAM/Model.lean` (of the WordRAM package), then `MinorDecomp/Statement/Graph.lean`,
-`Surface.lean`, `Society.lean` and `Main.lean`. Each part below is one of these files without its
-`module` line, its imports and its module comments (`/-! ... -/`, which explain the definitions
-and are in the library's files), followed by `end`, which closes the section that the part opens.
-`tools/gen_challenge.py` writes this file and checks that the parts are the library's files. The
-file `Comparator/Solution.lean` proves the theorems about the library's definitions, which have
-the same names, and comparator checks that the definitions of this file and of the library are
-the same.
+Decomposition in Almost-Linear Time*, with every definition they use. `tools/gen_challenge.py`
+writes it from `WordRAM/Model.lean` and `WordRAM/Space.lean` of the WordRAM package, then
+`MinorDecomp/Statement/{Graph,Surface,Society,Main}.lean`. Each part below is one of these files
+without its imports, its module comments (which explain the definitions) and the definitions that
+the statements do not use (`coins` and `linearWordSize`). `Comparator/Solution.lean` proves the
+theorems about the library's definitions, and comparator checks that they are the ones here.
 -/
 
 -- The body of `WordRAM/Model.lean`.
-
 @[expose] public section
 
 namespace WordRAM
@@ -264,17 +249,32 @@ number of the input, and every address of the input, is less than `2 ^ wordSize 
 def wordSize (c : ℕ) (input : List ℕ) : ℕ :=
   c * (Nat.log 2 (input.length + input.foldr max 0 + 2) + 1)
 
-/-- The distribution of the random bits: independent bits, each 0 or 1 with probability `1/2`. -/
-noncomputable def coins : MeasureTheory.Measure (ℕ → Bool) :=
-  MeasureTheory.Measure.infinitePi fun _ =>
-    MeasureTheory.Measure.uniformOfFinset (Finset.univ : Finset Bool)
+end WordRAM
+end
+
+-- The body of `WordRAM/Space.lean`.
+@[expose] public section
+
+namespace WordRAM
+
+/-- The statement `s` contains a call of procedure `f`. -/
+def Stmt.Calls (f : ℕ) : Stmt → Prop
+  | .call _ g _ => g = f
+  | .seq s t => s.Calls f ∨ t.Calls f
+  | .cond _ s t => s.Calls f ∨ t.Calls f
+  | .loop _ body => body.Calls f
+  | _ => False
+
+/-- The program `p` has no recursion: procedure `i` calls only procedures `j` with `i < j`. Along
+the call stack the procedures then have increasing indices, so the stack holds at most one frame
+of each procedure. -/
+def Program.IsNonRecursive (p : Program) : Prop :=
+  ∀ (i : ℕ) (s : Stmt), p.procs[i]? = some s → ∀ j, s.Calls j → i < j
 
 end WordRAM
-
 end
 
 -- The body of `MinorDecomp/Statement/Graph.lean`.
-
 @[expose] public section
 
 namespace MinorDecomp
@@ -441,11 +441,9 @@ def TreeDecomp.encode (D : TreeDecomp) : List ℕ :=
   encLists D.bags ++ encPairs D.treeEdges
 
 end MinorDecomp
-
 end
 
 -- The body of `MinorDecomp/Statement/Surface.lean`.
-
 @[expose] public section
 
 namespace MinorDecomp
@@ -718,11 +716,9 @@ def IsDecompositionAnswer (H G : Graph) (β : ℕ) (out : List ℕ) : Prop :=
   (¬ H.HasMinor G ∧ ∃ D : Decomposition, D.IsValid H G β ∧ out = 1 :: D.encode)
 
 end MinorDecomp
-
 end
 
 -- The body of `MinorDecomp/Statement/Society.lean`.
-
 @[expose] public section
 
 namespace MinorDecomp
@@ -925,11 +921,9 @@ def IsSocietyAnswer (q : ℕ) (S : Society) (out : List ℕ) : Prop :=
     out = 1 :: R.encode)
 
 end MinorDecomp
-
 end
 
 -- The body of `MinorDecomp/Statement/Main.lean`.
-
 @[expose] public section
 
 namespace MinorDecomp
@@ -938,18 +932,18 @@ open WordRAM Filter Topology
 
 /-- **Theorem 2.1** (Almost-linear graph minor decomposition, Section 2.1). There are a word size
 constant `c`, computable functions `β` (the structural bound), `C` (the time constant for exponent
-`1 + 1/(k+1)`) and `D` (the output size constant), and one deterministic program `P`, such that for
-every finite simple graph `H` there are a constant `K` and a function `ε` tending to `0` with the
-following property. On the input `H.encode ++ G.encode` for a finite simple graph `G`, on words of
-`wordSize c` bits, `P` halts with an `H`-minor model of `G`, or, when `G` has none, with a tree
-decomposition of adhesion at most `β H` in which every torso has at most `β H` vertices or has an
-almost embedding with bounds `β H` in a surface where `H` does not embed. It takes at most
-`K·(N+2)^{1+ε(N)}` steps and, for every `k`, at most `C(H, k)·(N+2)^{1+1/(k+1)}` steps, and its
-output has at most `D(H)·(N+1)` words. -/
+`1 + 1/(k+1)`) and `D` (the output size constant), and one deterministic program `P` without
+recursion, such that for every finite simple graph `H` there are a constant `K` and a function `ε`
+tending to `0` with the following property. On the input `H.encode ++ G.encode` for a finite
+simple graph `G`, on words of `wordSize c` bits, `P` halts with an `H`-minor model of `G`, or, when
+`G` has none, with a tree decomposition of adhesion at most `β H` in which every torso has at most
+`β H` vertices or has an almost embedding with bounds `β H` in a surface where `H` does not embed.
+It takes at most `K·(N+2)^{1+ε(N)}` steps and, for every `k`, at most
+`C(H, k)·(N+2)^{1+1/(k+1)}` steps, and its output has at most `D(H)·(N+1)` words. -/
 def DecompositionStatement : Prop :=
   ∃ (c : ℕ) (β D : List ℕ → ℕ) (C : List ℕ → ℕ → ℕ),
     Computable β ∧ Computable D ∧ Computable₂ C ∧
-    ∃ P : Program, P.IsDeterministic ∧
+    ∃ P : Program, P.IsDeterministic ∧ P.IsNonRecursive ∧
       ∀ H : Graph, H.IsSimple →
         ∃ (K : ℕ) (ε : ℕ → ℝ), Tendsto ε atTop (𝓝 0) ∧
           ∀ G : Graph, G.IsSimple → ∀ ω, ∃ out cost,
@@ -962,14 +956,14 @@ def DecompositionStatement : Prop :=
 
 /-- **Theorem 2.2** (Almost-linear algorithm for societies, Section 2.1). There are a word size
 constant `c`, a computable function `C` (the time constant for exponent `1 + 1/(k+1)`), and one
-deterministic program `P`, such that for every integer `q ≥ 4` there are a constant `K` and a
-function `ε` tending to `0` with the following property. On the input `q :: S.encode` for a
-society `S = (G, Ω)`, on words of `wordSize c` bits, `P` halts with a crooked transaction of order
-`q` or with a cylindrical rendition of depth at most `36q - 32`, within `K·(N+2)^{1+ε(N)}` steps
-and, for every `k`, within `C(q, k)·(N+2)^{1+1/(k+1)}` steps. -/
+deterministic program `P` without recursion, such that for every integer `q ≥ 4` there are a
+constant `K` and a function `ε` tending to `0` with the following property. On the input
+`q :: S.encode` for a society `S = (G, Ω)`, on words of `wordSize c` bits, `P` halts with a crooked
+transaction of order `q` or with a cylindrical rendition of depth at most `36q - 32`, within
+`K·(N+2)^{1+ε(N)}` steps and, for every `k`, within `C(q, k)·(N+2)^{1+1/(k+1)}` steps. -/
 def SocietyStatement : Prop :=
   ∃ (c : ℕ) (C : ℕ → ℕ → ℕ), Computable₂ C ∧
-    ∃ P : Program, P.IsDeterministic ∧
+    ∃ P : Program, P.IsDeterministic ∧ P.IsNonRecursive ∧
       ∀ q : ℕ, 4 ≤ q →
         ∃ (K : ℕ) (ε : ℕ → ℝ), Tendsto ε atTop (𝓝 0) ∧
           ∀ S : Society, S.IsValid → ∀ ω, ∃ out cost,
@@ -979,7 +973,6 @@ def SocietyStatement : Prop :=
             ∀ k : ℕ, (cost : ℝ) ≤ C q k * ((S.size : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
 
 end MinorDecomp
-
 end
 
 public section
@@ -987,11 +980,9 @@ public section
 namespace MinorDecomp
 
 /-- **Theorem 2.1** (Almost-linear graph minor decomposition). -/
-theorem theorem_2_1 : DecompositionStatement :=
-  sorry
+theorem theorem_2_1 : DecompositionStatement := sorry
 
 /-- **Theorem 2.2** (Almost-linear algorithm for societies). -/
-theorem theorem_2_2 : SocietyStatement :=
-  sorry
+theorem theorem_2_2 : SocietyStatement := sorry
 
 end MinorDecomp

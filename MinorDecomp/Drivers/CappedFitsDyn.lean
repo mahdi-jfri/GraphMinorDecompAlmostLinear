@@ -656,6 +656,43 @@ private lemma cappedFitsDynCost_almostLinear (c : Nat.Partrec.Code) :
   exact (almostLinear_evalCodeCappedCost.add (AlmostLinear.of_computable_const hlen)).of_le
     fun q N => by unfold cappedFitsDynCost encodeListCappedCost; wr_omega
 
+/-- Polynomial upper bound on `cappedFitsDynCost c`: absorbs the code-dependent constants into a
+fixed exponent `dT` depending only on `c`. -/
+private lemma cappedFitsDynCost_le_dynFitsSpace (c : Nat.Partrec.Code) :
+    ∃ dT : ℕ, ∀ k numColors code N,
+      cappedFitsDynCost c (k, numColors, code) N ≤ Dyn.dynFitsSpace dT k numColors code.length N := by
+  let K : ℕ := checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 1470
+  refine ⟨Nat.size K + 1, fun k numColors code N => ?_⟩
+  unfold cappedFitsDynCost evalCodeCappedCost evalStepCost encodeListCappedCost Dyn.dynFitsSpace
+  dsimp only
+  wr_set X := k + numColors + code.length + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  have hsz : Nat.size N ≤ N := Nat.size_le.mpr Nat.lt_two_pow_self
+  have hstep : 110 * (Nat.size N + 1) + 320 + 75 ≤ 510 * (N + 1) := by wr_omega
+  have heval : N * (110 * (Nat.size N + 1) + 320 + 75) ≤ 510 * (X * X) := by
+    calc N * (110 * (Nat.size N + 1) + 320 + 75)
+        ≤ N * (510 * (N + 1)) := Nat.mul_le_mul_left N hstep
+      _ = 510 * (N * (N + 1)) := by ring
+      _ ≤ 510 * (X * X) := Nat.mul_le_mul_left 510 (Nat.mul_le_mul (by dsimp only [X]; wr_omega) (by dsimp only [X]; wr_omega))
+  have hlen : 160 * code.length ≤ 160 * (X * X) := by
+    have h1 : code.length ≤ X := by dsimp only [X]; wr_omega
+    exact Nat.mul_le_mul_left 160 (h1.trans (Nat.le_mul_self X))
+  have h1X2 : 1 ≤ X * X := by have := Nat.mul_le_mul hX2 hX2; wr_omega
+  have hKlt : K ≤ X ^ Nat.size K :=
+    (Nat.le_of_lt (Nat.lt_size_self K)).trans (Nat.pow_le_pow_left hX2 _)
+  have hsum : N * (110 * (Nat.size N + 1) + 320 + 75) + 120 + (160 * code.length + 80) +
+      checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 600 ≤ K * (X * X) := by
+    dsimp only [K]
+    have h670 : 670 * (X * X) + (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 800) * (X * X) =
+        (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 1470) * (X * X) := by ring
+    have hconst : checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 800 ≤
+        (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 800) * (X * X) :=
+      Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
+  calc _ ≤ K * (X * X) := hsum
+    _ ≤ X ^ Nat.size K * (X * X) := Nat.mul_le_mul_right _ hKlt
+    _ = X ^ (Nat.size K + 1 + 1) := by rw [pow_succ, pow_succ, mul_assoc]
+
 private lemma cappedFitsDyn_meets {w : ℕ} {prog : Program}
     {f geBaseP encListP pairCapP loadCodeP evalCapP : ℕ}
     (c : Nat.Partrec.Code) {θ : ℕ × ℕ × List ℕ → ℕ}
@@ -907,9 +944,10 @@ For every computable threshold `θ : ℕ × ℕ × List ℕ → ℕ`, there exis
 `Module String` with entry `fitsEntry` meeting `Dyn.dynFitsSpec w θ' dFits T_f` at every word
 size `w`. -/
 public theorem exists_dynFits_of_computable {θ : ℕ × ℕ × List ℕ → ℕ} (hθ : Computable θ) :
-    ∃ (θ' : ℕ × ℕ × List ℕ → ℕ) (dFits : ℕ) (T_f : ℕ × ℕ × List ℕ → ℕ → ℕ)
+    ∃ (θ' : ℕ × ℕ × List ℕ → ℕ) (dFits dT : ℕ) (T_f : ℕ × ℕ × List ℕ → ℕ → ℕ)
       (m : Module String) (fitsEntry : String),
       Computable θ' ∧ (∀ q, θ q ≤ θ' q) ∧ AlmostLinear T_f ∧
+      (∀ k numColors code N, T_f (k, numColors, code) N ≤ Dyn.dynFitsSpace dT k numColors code.length N) ∧
       m.NoRand ∧ m.names.Nodup ∧ fitsEntry ∈ m.names ∧
       ∀ (w : ℕ) (p : Program) (idx : String → ℕ), m.Placed p idx →
         Meets w p (idx fitsEntry) (Dyn.dynFitsSpec w θ' dFits T_f) := by
@@ -928,8 +966,9 @@ public theorem exists_dynFits_of_computable {θ : ℕ × ℕ × List ℕ → ℕ
     calc θ q = ((decodeDynParam (encodeDynParam q)).map θ).getD 0 := (dynFn_encode θ q).symm
       _ ≤ minCodeCap c hc (encodeDynParam q) := le_minCodeCap_output c hc (encodeDynParam q)
       _ ≤ max (codeBase c) (minCodeCap c hc (encodeDynParam q)) := le_max_right _ _
-  refine ⟨θ', 1, cappedFitsDynCost c, cappedFitsDynMod c, "cfDynFits",
-    hθ'_comp, hθ_le, cappedFitsDynCost_almostLinear c,
+  obtain ⟨dT, hdT⟩ := cappedFitsDynCost_le_dynFitsSpace c
+  refine ⟨θ', 1, dT, cappedFitsDynCost c, cappedFitsDynMod c, "cfDynFits",
+    hθ'_comp, hθ_le, cappedFitsDynCost_almostLinear c, hdT,
     cappedFitsDynMod_noRand c, cappedFitsDynMod_names_nodup c,
     by simp [cappedFitsDynMod, Module.names], fun w prog idx hPl => ?_⟩
   have hEvalMod := folioApexCodeEvalMod_meets (w := w)

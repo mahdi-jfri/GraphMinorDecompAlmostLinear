@@ -834,7 +834,7 @@ theorem rocQueryFolio_of_bagQuery (hBQ : Mso.BagQueryContract) :
         mod.NoRand ∧ mod.names.Nodup ∧ entry ∈ mod.names ∧
         ∀ (w : ℕ) (prog : Program) (idx : String → ℕ), mod.Placed prog idx →
           Meets w prog (idx entry) (rocQueryFolioSpec w C_rq) := by
-  obtain ⟨C_bq, _, _, _, _, hCbq, _, _, _, bqMod, bqEntry, _, hbqNR, hbqND, _, _, hbqMeets⟩ := hBQ
+  obtain ⟨C_bq, _, _, _, _, _, hCbq, _, _, _, _, bqMod, bqEntry, _, hbqNR, hbqND, _, _, hbqMeets⟩ := hBQ
   obtain ⟨T_qt, qtMod, qtEntry, hTqt, hqtNR, hqtND, _, hqtMeets⟩ := rocEmitQueryTable_exists
   let rqTop : Module String :=
     ⟨[("rq.extractWit", fun idx => rocQueryExtractWitness

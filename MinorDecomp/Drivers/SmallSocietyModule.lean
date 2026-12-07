@@ -526,16 +526,229 @@ private theorem smallSocietyMod_meets (hCP : CrookedPathsContract) (hC : Cylinde
     exact exists_bounded_societyAnswer hS hout
   · exact smallSocietySpec_vacuous hEntryP hw
 
+/-- Topological call order of the 95 procedures in `smallSocietyMod`, starting with the entry
+`"smallSocietySearch"`. Every procedure calls only procedures strictly later in this list. -/
+private def smallSocietyCallOrder : List String :=
+  ["smallSocietySearch", "writeSmallSearchContext", "scanFirstAnswer", "smallSearchEnd",
+   "scanOuterCand", "checkSmallCandidate", "smallSocietyCheck", "checkedTaggedRendition",
+   "checkedRenditionLayout", "checkedRenditionArrays", "checkedNodeMapEnd",
+   "checkedRenditionTail", "checkedMapInBlock", "checkedDecodedRendition", "checkedCellsEnd",
+   "checkedRawRenditionMap", "checkedOuterFace", "checkedRenditionCellsAndFaces",
+   "checkedRenditionOwners", "checkedRenditionMap", "checkedFlagInvolution",
+   "checkedPackedCells", "checkedDistinctFaces", "checkedRenditionOwner", "checkedFlagPair",
+   "checkedSphereEuler", "checkedLocalLabels", "checkedUniqueLabels",
+   "checkedFlagConnectivity", "nonCenterCell", "checkedPackedCell", "checkedFaceAbsent",
+   "countCellOwners", "checkedCellEnd", "checkedFlagOrbitCount", "checkedLabelRow",
+   "buildFlagAdjacency", "bfs", "checkedFlagDistances", "checkedRenditionCell",
+   "writePortCodes", "checkedAppearsAround", "checkedFacePeriod", "matchFaceLabels",
+   "consumeFaceLabel", "checkedCellDepth", "checkedCellNodePorts", "checkedIsNode",
+   "checkedCellMember", "checkedLeastOrbitFlag", "checkedLabelPair", "checkedFlagOrbit",
+   "bfsScan", "checkedListSubset", "checkedAllBelow", "checkedCellEdges", "writeDepthContext",
+   "buildMaskedEdges", "scanDepthLengths", "checkedCellEdge", "writeMaskedEdge",
+   "scanDepthCand", "checkDepthCandidate", "fill", "checkedTaggedCrooked",
+   "checkedTransactionLayout", "checkedDecodedCrooked", "checkedPathsEnd",
+   "checkedProperPathList", "collectPathArrays", "checkedHasSegments", "writeEndPositions",
+   "checkedCrookedEnds", "checkedPathEnd", "checkedEncodedPath", "copyPathVerticesEnds",
+   "scanSegCand", "advanceDigitArray", "checkedEndsSeparated", "checkedListEnd",
+   "checkedGraphPath", "checkedVertices", "checkedPathInterior", "find", "copy",
+   "checkedSegmentWitness", "checkedArcHasEnd", "checkedPathEdges", "checkedSegmentPair",
+   "checkedCyclicBetween", "checkedEdgeJoins", "checkedSegmentsDisjoint",
+   "checkedEveryOpposite", "checkedOppositeSegments", "checkedSegmentMember"]
+
+local macro "cf_step " x:Lean.Parser.Tactic.simpLemma : tactic =>
+  `(tactic| (
+    intro _idx _j _hj
+    simp only [$x, Stmt.Calls, Wram.calls_forUp, Wram.calls_forRange,
+      false_or, or_false, or_self] at _hj
+    repeat (first
+      | exact False.elim _hj
+      | exact Wram.exists_callsForward_of_eq _hj (by decide +kernel) (by decide +kernel)
+      | rcases _hj with _hj | _hj)))
+
+private theorem smallStdMod_callsForward :
+    ∀ p ∈ smallStdMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+  intro p hp
+  simp only [smallStdMod, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl
+  · cf_step WordRAM.Std.find
+  · cf_step WordRAM.Std.fill
+  · cf_step WordRAM.Std.copy
+  · cf_step WordRAM.Std.bfsScan
+  · cf_step WordRAM.Std.bfs
+
+private theorem smallTxMod_callsForward :
+    ∀ p ∈ smallTxMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+  intro p hp
+  simp only [smallTxMod, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · cf_step checkedListEnd
+  · cf_step checkedPathEnd
+  · cf_step checkedPathsEnd
+  · cf_step checkedTransactionLayout
+  · cf_step checkedEdgeJoins
+  · cf_step checkedPathEdges
+  · cf_step checkedVertices
+  · cf_step checkedGraphPath
+  · cf_step checkedPathInterior
+  · cf_step checkedEncodedPath
+  · cf_step checkedProperPathList
+  · cf_step copyPathVerticesEnds
+  · cf_step collectPathArrays
+  · cf_step checkedSegmentMember
+  · cf_step checkedSegmentsDisjoint
+  · cf_step checkedOppositeSegments
+  · cf_step checkedEveryOpposite
+  · cf_step checkedSegmentPair
+  · cf_step checkedSegmentWitness
+  · cf_step scanDepthCandidates
+  · cf_step checkedHasSegments
+  · cf_step writeEndPositions
+  · cf_step checkedCyclicBetween
+  · cf_step checkedArcHasEnd
+  · cf_step checkedEndsSeparated
+  · cf_step checkedCrookedEnds
+  · cf_step checkedDecodedCrooked
+  · cf_step checkedTaggedCrooked
+
+private theorem smallMapMod_callsForward :
+    ∀ p ∈ smallMapMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+  intro p hp
+  simp only [smallMapMod, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl
+  · cf_step checkedNodeMapEnd
+  · cf_step checkedFlagInvolution
+  · cf_step checkedFlagPair
+  · cf_step checkedFlagOrbit
+  · cf_step checkedLeastOrbitFlag
+  · cf_step checkedFlagOrbitCount
+  · cf_step checkedSphereEuler
+  · cf_step buildFlagAdjacency
+  · cf_step checkedFlagDistances
+  · cf_step checkedFlagConnectivity
+  · cf_step checkedLocalLabels
+  · cf_step checkedLabelPair
+  · cf_step checkedLabelRow
+  · cf_step checkedUniqueLabels
+  · cf_step checkedRenditionMap
+  · cf_step checkedRawRenditionMap
+  · cf_step checkedMapInBlock
+  · cf_step checkedFacePeriod
+  · cf_step consumeFaceLabel
+  · cf_step matchFaceLabels
+  · cf_step checkedAppearsAround
+  · cf_step writePortCodes
+  · cf_step checkedOuterFace
+  · cf_step checkedFaceAbsent
+  · cf_step checkedDistinctFaces
+
+private theorem smallRendMod_callsForward :
+    ∀ p ∈ smallRendMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+  intro p hp
+  simp only [smallRendMod, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · cf_step checkedCellEnd
+  · cf_step checkedCellsEnd
+  · cf_step checkedRenditionTail
+  · cf_step checkedRenditionLayout
+  · cf_step checkedCellEdge
+  · cf_step checkedCellEdges
+  · cf_step checkedListSubset
+  · cf_step checkedAllBelow
+  · cf_step checkedRenditionCell
+  · cf_step writeMaskedEdge
+  · cf_step buildMaskedEdges
+  · cf_step writeDepthContext
+  · cf_step checkDepthCandidate
+  · cf_step scanDepthCandidates
+  · cf_step scanDepthLengths
+  · cf_step checkedCellDepth
+  · cf_step checkedIsNode
+  · cf_step checkedCellNodePorts
+  · cf_step checkedPackedCell
+  · cf_step nonCenterCell
+  · cf_step checkedPackedCells
+  · cf_step checkedRenditionCellsAndFaces
+  · cf_step checkedCellMember
+  · cf_step countCellOwners
+  · cf_step checkedRenditionOwner
+  · cf_step checkedRenditionOwners
+  · cf_step checkedDecodedRendition
+  · cf_step checkedRenditionArrays
+  · cf_step checkedTaggedRendition
+
+private theorem smallSearchMod_callsForward :
+    ∀ p ∈ smallSearchMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+  intro p hp
+  simp only [smallSearchMod, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · cf_step advanceDigitArray
+  · cf_step smallSocietyCheck
+  · cf_step checkSmallCandidate
+  · cf_step scanDepthCandidates
+  · cf_step scanFirstAnswer
+  · cf_step writeSmallSearchContext
+  · cf_step smallSearchEnd
+  · cf_step smallSocietySearch
+
+private theorem smallSocietyMod_callsForward :
+    Wram.CallsForward [smallSocietyMod] smallSocietyCallOrder := by
+  have hall : ∀ p ∈ smallSocietyMod.procs, ∀ (idx : String → ℕ) j, (p.2 idx).Calls j →
+      ∃ n' ∈ smallSocietyCallOrder,
+        smallSocietyCallOrder.idxOf p.1 < smallSocietyCallOrder.idxOf n' ∧ j = idx n' := by
+    intro p hp
+    simp only [smallSocietyMod, smallSocietyMods, linkProcs, List.mem_flatMap, List.mem_cons,
+      List.not_mem_nil, or_false] at hp
+    rcases hp with ⟨m, rfl | rfl | rfl | rfl | rfl, hm⟩
+    · exact smallStdMod_callsForward p hm
+    · exact smallTxMod_callsForward p hm
+    · exact smallMapMod_callsForward p hm
+    · exact smallRendMod_callsForward p hm
+    · exact smallSearchMod_callsForward p hm
+  have hmem : (smallSocietyCallOrder.all fun n => decide (n ∈ smallSocietyMod.names)) = true := by
+    decide +kernel
+  intro n hn
+  have h1 : n ∈ smallSocietyMod.names := by
+    simpa using List.all_eq_true.mp hmem n hn
+  obtain ⟨⟨n', b⟩, hpb, rfl⟩ := List.mem_map.mp h1
+  exact ⟨smallSocietyMod, List.mem_cons_self, b, hpb, hall (n', b) hpb⟩
+
+private theorem smallSocietyMod_depthOk :
+    ∀ (w : ℕ) (p : Program) (idx : String → ℕ) (ω : ℕ → Bool) (r : ℕ)
+      (args : List Expr) (st : State), smallSocietyMod.Placed p idx →
+        Wram.DepthOk w p ω smallSocietyCallOrder.length
+          (.call r (idx "smallSocietySearch") args) st := by
+  intro w p idx ω r args st hp
+  have hpl : ∀ m ∈ [smallSocietyMod], m.Placed p idx := by simpa using hp
+  exact smallSocietyMod_callsForward.depthOk hpl "smallSocietySearch" (by decide) r args st
+
 /-- `SmallSocietyContract` follows from `CrookedPathsContract` and `CylinderContract`:
 the bounded exhaustive-search module `smallSocietyMod` runs in fixed polynomial space
 `(q + N + 2) ^ (smallSocietySearchDegree + 1)` and computable time `smallSocietySearchTime q N`,
-and finds an encoded answer because the two contracts guarantee existence of an answer and
-`exists_bounded_societyAnswer` bounds its encoding length and word values by `200 * (N + 2)`. -/
+finds an encoded answer because the two contracts guarantee existence of an answer and
+`exists_bounded_societyAnswer` bounds its encoding length and word values by `200 * (N + 2)`,
+and its call graph is acyclic of depth at most `95`. -/
 theorem smallSocietyContract_of_contracts
     (hCP : CrookedPathsContract) (hC : CylinderContract) :
     SmallSocietyContract :=
   ⟨smallSocietySearchDegree, smallSocietySearchTime, smallSocietySearchTime_computable,
     smallSocietyMod, "smallSocietySearch", smallSocietyMod_noRand, smallSocietyMod_names_nodup,
-    smallSocietyMod_entry_mem, fun _ _ _ hp => smallSocietyMod_meets hCP hC hp⟩
+    smallSocietyMod_entry_mem, fun _ _ _ hp => smallSocietyMod_meets hCP hC hp,
+    smallSocietyCallOrder.length, smallSocietyMod_depthOk⟩
 
 end MinorDecomp

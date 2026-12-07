@@ -1655,7 +1655,7 @@ theorem rootedMinorContract_of_contracts
       have : (fun x => max (g₁ x) (g₂ x)) = fun x => g₁ x + (g₂ x - g₁ x) := by funext x; wr_omega
       rw [this]; exact Primrec.nat_add.to_comp.comp hg₁ (Primrec.nat_sub.to_comp.comp hg₂ hg₁)
     exact hmax hCT_comp (hmax (hm_comp.comp Computable.fst) (hTm_comp.comp Computable.fst))
-  obtain ⟨θ, T_f, hθ_comp, hTf_al, hθ_ge, modFt, fitsEntry, hFtNoRand, hFtNodup, hFtMem, hFtMeets⟩ :=
+  obtain ⟨θ, dT, T_f, hθ_comp, hTf_al, hTf_poly, hθ_ge, modFt, fitsEntry, hFtNoRand, hFtNodup, hFtMem, hFtMeets⟩ :=
     codeEval_fitsEntry2 hθ_raw_comp
   have hθ_poly : ∀ a d N, θ (a, d) ≤ N →
       (∀ n ≤ N, T (a, d) n ≤ (N + 2) ^ 3) ∧ m a ≤ (N + 2) ^ 3 ∧ T_m a ≤ (N + 2) ^ 3 := by
@@ -1759,7 +1759,7 @@ theorem rootedMinorContract_of_contracts
     · rw [renameModule_names, List.mem_map] at hb; obtain ⟨s, _, rfl⟩ := hb; exact hnot (take4_ext _ s rfl)
     · rw [renameModule_names, List.mem_map] at hb; obtain ⟨s, _, rfl⟩ := hb; exact hnot (take4_ext _ s rfl)
   -- 6. Assemble the contract witness
-  refine ⟨T, m, T_m, θ, 3, 5, T_f, hT_al, hm_comp, hTm_comp, hθ_comp, hTf_al, hθ_poly,
+  refine ⟨T, m, T_m, θ, 3, 5, dT, T_f, hT_al, hm_comp, hTm_comp, hθ_comp, hTf_al, hTf_poly, hθ_poly,
     modAll, "rm_recFull", "rm_queryMain", "rm_recVal", "ext_bm__" ++ bmEntry, "ext_ft__" ++ fitsEntry,
     hAllNoRand, hAllNodup, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have hmem : "rm_recFull" ∈ mInt.names := by

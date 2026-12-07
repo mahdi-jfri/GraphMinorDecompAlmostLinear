@@ -47,17 +47,23 @@ def splitThreshold (σ Q θ_s : List ℕ → ℕ) (θ_lean : ℕ → ℕ) (θ_rm
 def splitFitsDegree (d_s dFits_s dFits_l dFits_rm : ℕ) : ℕ :=
   max (max d_s dFits_s) (max (2 * dFits_l + 4) (2 * dFits_rm + 4)) + 3
 
-/-- Time bound for `splitFits` (almost-linear in `N` for every fixed `target`). -/
-def splitFitsCost (σ Q : List ℕ → ℕ) (T_sf T_sb : List ℕ → ℕ → ℕ)
+/-- Time bound for `splitFits` (almost-linear in `N` for every fixed `target`, and polynomial in
+`(target.length, N)` uniformly over all `target` and `N`). Guards each stage by the early-exit
+checks that precede it in `splitFits`. -/
+def splitFitsCost (σ Q θ_s : List ℕ → ℕ) (T_sf T_sb : List ℕ → ℕ → ℕ)
     (T_fl : ℕ → ℕ → ℕ) (T_frm : ℕ × ℕ → ℕ → ℕ) (target : List ℕ) (N : ℕ) : ℕ :=
   let s := σ target
   let q := Q target
   let g := splitG q
   let h := splitH s q
   let R := splitR s q
-  T_sf target N + T_sb target N +
-    1200 * (splitA q * splitA q) + 60 * R +
-    T_fl h N + T_frm (R, g * g - g) N + 1000
+  let β := splitBeta s q
+  T_sf target N +
+    (if θ_s target ≤ N then T_sb target N + 1260 * N else 0) +
+    (if θ_s target ≤ N ∧ β ≤ N ∧ (g * g + 1) ^ R ≤ N then
+      T_fl h N + T_frm (R, g * g - g) N
+     else 0) +
+    1000
 
 theorem computable_splitThreshold {σ Q θ_s : List ℕ → ℕ} {θ_lean : ℕ → ℕ} {θ_rm : ℕ × ℕ → ℕ}
     (hσ : Computable σ) (hQ : Computable Q) (hθs : Computable θ_s)
@@ -84,31 +90,28 @@ theorem computable_splitThreshold {σ Q θ_s : List ℕ → ℕ} {θ_lean : ℕ 
       (Primrec.nat_max.to_comp.comp hβ hpow)
       (Primrec.nat_max.to_comp.comp (hθl.comp hh) (hθrm.comp (Computable.pair hR hdet))))
 
-theorem almostLinear_splitFitsCost {σ Q : List ℕ → ℕ} {T_sf T_sb : List ℕ → ℕ → ℕ}
+theorem almostLinear_splitFitsCost {σ Q θ_s : List ℕ → ℕ} {T_sf T_sb : List ℕ → ℕ → ℕ}
     {T_fl : ℕ → ℕ → ℕ} {T_frm : ℕ × ℕ → ℕ → ℕ}
     (hσ : Computable σ) (hQ : Computable Q)
     (hTsf : AlmostLinear T_sf) (hTsb : AlmostLinear T_sb)
     (hTfl : AlmostLinear T_fl) (hTfrm : AlmostLinear T_frm) :
-    AlmostLinear (splitFitsCost σ Q T_sf T_sb T_fl T_frm) := by
+    AlmostLinear (splitFitsCost σ Q θ_s T_sf T_sb T_fl T_frm) := by
   unfold splitFitsCost splitG
   have hh := computable_splitHOf hσ hQ
   have hR := computable_splitROf hσ hQ
-  have ha : Computable (fun t => splitA (Q t)) := computable_splitA.comp hQ
   have hg : Computable (fun t => 2 * Q t) :=
     Primrec.nat_mul.to_comp.comp (Computable.const 2) hQ
   have hg2 : Computable (fun t => (2 * Q t) * (2 * Q t)) :=
     Primrec.nat_mul.to_comp.comp hg hg
   have hdet : Computable (fun t => (2 * Q t) * (2 * Q t) - 2 * Q t) :=
     Primrec.nat_sub.to_comp.comp hg2 hg
-  have hc : Computable (fun t => 1200 * (splitA (Q t) * splitA (Q t)) + 60 * splitR (σ t) (Q t) + 1000) :=
-    Primrec.nat_add.to_comp.comp
-      (Primrec.nat_add.to_comp.comp
-        (Primrec.nat_mul.to_comp.comp (Computable.const 1200) (Primrec.nat_mul.to_comp.comp ha ha))
-        (Primrec.nat_mul.to_comp.comp (Computable.const 60) hR))
-      (Computable.const 1000)
-  have h1 := ((hTsf.add hTsb).add (AlmostLinear.of_computable_const hc)).add
+  have hlin : AlmostLinear (fun (_ : List ℕ) N => 1260 * N + 1000) :=
+    AlmostLinear.linear_nat 1260 1000
+  have h1 := ((hTsf.add hTsb).add hlin).add
     ((hTfl.comp_param hh).add (hTfrm.comp_param (Computable.pair hR hdet)))
-  exact AlmostLinear.of_le (fun t N => by dsimp only [splitHOf, splitROf]; wr_omega) h1
+  refine AlmostLinear.of_le (fun t N => ?_) h1
+  dsimp only [splitHOf, splitROf]
+  split_ifs <;> wr_omega
 
 /-! ## Capped parameter checker `splitCheckParams` -/
 
@@ -180,8 +183,8 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
     (hp : p.procs[f]? = some (splitCheckParams powP capForcingP))
     (hpow : Meets w p powP ((forcingMulPowSpec w).withCost fun x _ => 50 * x.2.2.1 + 25))
     (hcap : Meets w p capForcingP ((cappedForcingBoundSpec w).withCost fun x _ => 1150 * x.1 + 110)) :
-    Meets w p f ((splitCheckParamsSpec w).withCost fun (s, q, _) _ =>
-      1200 * (splitA q * splitA q) + 60 * splitR s q + 500) := by
+    Meets w p f ((splitCheckParamsSpec w).withCost fun (_, _, N) _ =>
+      1260 * N + 500) := by
   sep_enter ⟨s, q, N⟩ with hs hq hsFit hqFit hNFit houtFit
   wr_set g := splitG q
   wr_set a0 := splitA q
@@ -320,6 +323,7 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
       have : 7 * rVal ≤ β := le_max_left _ _; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
+  have hrVal_le_N : rVal ≤ N := by wr_omega
   -- 12. `if N < 4 * s + 3` (impossible since `7 * rVal ≤ N` and `s < rVal`, auto-closed by `sep_step`)
   sep_step
   sep_step -- nop
@@ -475,13 +479,13 @@ theorem splitFits_meets {w : ℕ} {p : Program}
     (hp : p.procs[f]? = some (splitFits surfFitsP surfBoundP checkParamsP leanFitsP rmFitsP))
     (hsf : Meets w p surfFitsP (surfaceFitsSpec w θ_s dFits_s T_sf))
     (hsb : Meets w p surfBoundP (surfaceBoundSpec w σ Q T_sb))
-    (hchk : Meets w p checkParamsP ((splitCheckParamsSpec w).withCost fun (s, q, _) _ =>
-      1200 * (splitA q * splitA q) + 60 * splitR s q + 500))
+    (hchk : Meets w p checkParamsP ((splitCheckParamsSpec w).withCost fun (_, _, N) _ =>
+      1260 * N + 500))
     (hlf : Meets w p leanFitsP (thresholdFitsSpec w θ_lean dFits_l T_fl))
     (hrmf : Meets w p rmFitsP (thresholdFitsSpec2 w θ_rm dFits_rm T_frm)) :
     Meets w p f (splitFitsSpec w (splitThreshold σ Q θ_s θ_lean θ_rm)
       (splitFitsDegree d_s dFits_s dFits_l dFits_rm)
-      (splitFitsCost σ Q T_sf T_sb T_fl T_frm)) := by
+      (splitFitsCost σ Q θ_s T_sf T_sb T_fl T_frm)) := by
   sep_enter ⟨H, N, r⟩ with hH haFit hspFit
   wr_set dF := splitFitsDegree d_s dFits_s dFits_l dFits_rm
   wr_set big := fitsSpace dF H.encode.length N
@@ -555,7 +559,7 @@ theorem splitFits_meets {w : ℕ} {p : Program}
     rw [show v1 - (h + 1) + 1 + 1 + (v2 - (v1 + 2)) + 3 = v2 + 3 - (h + 1) by wr_omega]
     sep_apply Assn.free_add' (v2 + 3) r rem2
     sep_run
-    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
+    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; rw [ite_eq_left hθs_le]; wr_omega
   sep_step -- nop
   have hok_p : β ≤ N ∧ (g * g + 1) ^ rVal ≤ N := by
     by_contra hnot; rw [ite_eq_right hnot] at hcond_1; exact hcond_1 rfl
@@ -620,7 +624,8 @@ theorem splitFits_meets {w : ℕ} {p : Program}
     sep_apply hmerge3
     sep_apply Assn.free_add' v3 r rem3
     sep_run
-    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
+    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]
+    rw [ite_eq_left hθs_le, ite_eq_left ⟨hθs_le, hok_p'.1, hok_p'.2⟩]; wr_omega
   sep_step -- nop
   have hθl_le : θ_lean hVal ≤ N := by
     by_contra hlt; rw [ite_eq_right hlt] at hcond_2; exact hcond_2 rfl
@@ -662,6 +667,107 @@ theorem splitFits_meets {w : ℕ} {p : Program}
   sep_apply hmerge4
   sep_apply Assn.free_add' v4 r rem4
   sep_run
-  unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
+  unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]
+  rw [ite_eq_left hθs_le, ite_eq_left ⟨hθs_le, hok_p'.1, hok_p'.2⟩]; wr_omega
+
+/-- Fixed polynomial time exponent for `splitFitsCost`. -/
+def splitFitsTimeDegree (d_s dT_s dT_l dT_rm : ℕ) : ℕ :=
+  max (splitFitsDegree d_s dT_s dT_l dT_rm) 12 + 3
+
+/-- Polynomial upper bound on `splitFitsCost`: lifts polynomial bounds on the three sub-testers
+and `Surface`'s bound-evaluator capacity to `fitsSpace (splitFitsTimeDegree ...) target.length N`
+for all `target` and `N`. -/
+theorem splitFitsCost_le_fitsSpace
+    {σ Q θ_s : List ℕ → ℕ} {T_sf T_sb : List ℕ → ℕ → ℕ}
+    {T_fl : ℕ → ℕ → ℕ} {T_frm : ℕ × ℕ → ℕ → ℕ}
+    {d_s dT_s dT_l dT_rm : ℕ}
+    (hσ10 : ∀ t, 10 ≤ σ t)
+    (hQge : ∀ t, 3 * σ t + 5 ≤ Q t)
+    (hSurfPoly : ∀ t N, θ_s t ≤ N → T_sb t N ≤ (N + 2) ^ d_s)
+    (hTsf : ∀ t N, T_sf t N ≤ fitsSpace dT_s t.length N)
+    (hTfl : ∀ h N, T_fl h N ≤ fitsSpace dT_l h N)
+    (hTfrm : ∀ a d N, T_frm (a, d) N ≤ fitsSpace2 dT_rm a d N)
+    (target : List ℕ) (N : ℕ) :
+    splitFitsCost σ Q θ_s T_sf T_sb T_fl T_frm target N ≤
+      fitsSpace (splitFitsTimeDegree d_s dT_s dT_l dT_rm) target.length N := by
+  unfold splitFitsCost
+  dsimp only
+  wr_set dF := splitFitsDegree d_s dT_s dT_l dT_rm
+  wr_set E := max dF 12
+  wr_set X := target.length + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  have hbig_E : fitsSpace dF target.length N ≤ fitsSpace E target.length N := by
+    unfold fitsSpace; exact Nat.pow_le_pow_right (by wr_omega) (by dsimp only [E]; wr_omega)
+  have h1 : T_sf target N ≤ fitsSpace E target.length N := by
+    have ha := hTsf target N
+    have hb : 8 * fitsSpace dT_s target.length N ≤ fitsSpace dF target.length N :=
+      fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
+    wr_omega
+  have h2 : (if θ_s target ≤ N then T_sb target N + 1260 * N else 0) + 1000 ≤
+      2 * fitsSpace E target.length N := by
+    have hlin : 1260 * N + 1000 ≤ fitsSpace E target.length N := by
+      have h1' : 1260 * N + 1000 ≤ 1800 * X := by dsimp only [X]; wr_omega
+      have h2' : 1800 ≤ X ^ 11 := (by decide : 1800 ≤ 2 ^ 11).trans (Nat.pow_le_pow_left hX2 11)
+      have h3' : 1800 * X ≤ X ^ 12 := by
+        calc 1800 * X ≤ X ^ 11 * X := Nat.mul_le_mul_right X h2'
+          _ = X ^ 12 := (pow_succ X 11).symm
+      have h4' : X ^ 12 ≤ fitsSpace E target.length N := by
+        unfold fitsSpace; exact Nat.pow_le_pow_right (by wr_omega) (by dsimp only [E]; wr_omega)
+      wr_omega
+    split_ifs with hθ
+    · have hsb : T_sb target N ≤ fitsSpace E target.length N := by
+        have hpow := hSurfPoly target N hθ
+        have h8 : 8 * (N + 2) ^ d_s ≤ fitsSpace dF target.length N :=
+          fitsSpace_pow_le (by unfold dF splitFitsDegree; wr_omega)
+        wr_omega
+      wr_omega
+    · wr_omega
+  have h3 : (if θ_s target ≤ N ∧ splitBeta (σ target) (Q target) ≤ N ∧
+        (splitG (Q target) * splitG (Q target) + 1) ^ splitR (σ target) (Q target) ≤ N then
+      T_fl (splitH (σ target) (Q target)) N +
+        T_frm (splitR (σ target) (Q target), splitG (Q target) * splitG (Q target) - splitG (Q target)) N
+      else 0) ≤ 2 * fitsSpace E target.length N := by
+    split_ifs with hok
+    · obtain ⟨_, hβN, hpowN⟩ := hok
+      have hch := split_param_chain (hσ10 target) (hQge target)
+      have hhN : splitH (σ target) (Q target) ≤ N := by
+        have h1' := hch.2.2.2.2.2.2.2.1
+        have h2' := hch.2.2.2.2.2.2.2.2.1
+        wr_omega
+      have hRN : splitR (σ target) (Q target) ≤ N := by
+        have h2' := hch.2.2.2.2.2.2.2.2.1
+        wr_omega
+      have hdetN : splitG (Q target) * splitG (Q target) - splitG (Q target) ≤ N := by
+        have hrpos : 1 ≤ splitR (σ target) (Q target) := by
+          have := hch.2.2.2.2.2.2.2.1; wr_omega
+        have hle := Nat.le_self_pow (by wr_omega : splitR (σ target) (Q target) ≠ 0)
+          (splitG (Q target) * splitG (Q target) + 1)
+        wr_omega
+      have hfl : T_fl (splitH (σ target) (Q target)) N ≤ fitsSpace E target.length N := by
+        have ha := hTfl (splitH (σ target) (Q target)) N
+        have hb : fitsSpace dT_l (splitH (σ target) (Q target)) N ≤
+            fitsSpace (2 * dT_l + 4) target.length N :=
+          fitsSpace_mul_param_le (by wr_omega)
+        have hc : 8 * fitsSpace (2 * dT_l + 4) target.length N ≤ fitsSpace dF target.length N :=
+          fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
+        wr_omega
+      have hfrm : T_frm (splitR (σ target) (Q target),
+            splitG (Q target) * splitG (Q target) - splitG (Q target)) N ≤
+          fitsSpace E target.length N := by
+        have ha := hTfrm (splitR (σ target) (Q target))
+          (splitG (Q target) * splitG (Q target) - splitG (Q target)) N
+        have hb : fitsSpace2 dT_rm (splitR (σ target) (Q target))
+            (splitG (Q target) * splitG (Q target) - splitG (Q target)) N ≤
+            fitsSpace (2 * dT_rm + 4) target.length N :=
+          fitsSpace_mul_param_le (by wr_omega)
+        have hc : 8 * fitsSpace (2 * dT_rm + 4) target.length N ≤ fitsSpace dF target.length N :=
+          fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
+        wr_omega
+      wr_omega
+    · exact Nat.zero_le _
+  have h8 : 8 * fitsSpace E target.length N ≤
+      fitsSpace (splitFitsTimeDegree d_s dT_s dT_l dT_rm) target.length N :=
+    fitsSpace_le_div8 (by unfold splitFitsTimeDegree E dF; wr_omega)
+  wr_omega
 
 end MinorDecomp

@@ -6,17 +6,18 @@
 
 The challenge is the one file `Comparator/Challenge.lean`, which imports only Mathlib. It states
 Theorems 2.1 and 2.2 with `sorry`, after every definition they use. The definitions are the bodies
-of five files, in this order: `WordRAM/Model.lean` of the pinned WordRAM package and
-`MinorDecomp/Statement/{Graph,Surface,Society,Main}.lean`. The body of a file is the file without
-its `module` line, its imports and its module comments `/-! ... -/`, so that the challenge stays
-within the 1000 lines that a submission allows. Each body opens a section with
-`@[expose] public section`, and the challenge closes it with `end` after the body, so that no
-`open` or option of one body reaches the next. The imports of the challenge are the Mathlib imports
-of the five files. This script checks that the five files import only Mathlib and each other.
+of six files, in this order: `WordRAM/Model.lean` and `WordRAM/Space.lean` of the pinned WordRAM
+package and `MinorDecomp/Statement/{Graph,Surface,Society,Main}.lean`. The body of a file is the
+file without its `module` line, its imports, its module comments `/-! ... -/` and the definitions
+of `UNUSED`, which the statements do not use, so that the challenge stays within the 1000 lines
+that a submission allows. Each body opens a section with `@[expose] public section`, and the
+challenge closes it with `end` after the body, so that no `open` or option of one body reaches the
+next. The imports of the challenge are the Mathlib imports of the six files. This script checks
+that the six files import only Mathlib and each other.
 
 The challenge project in DIR holds the challenge and the files of a Lake project that needs only
 Mathlib. Its lakefile requires Mathlib at the revision of `./lake-manifest.json`, and its manifest
-is that manifest restricted to Mathlib and its dependencies. `WordRAM/Model.lean` and Mathlib's
+is that manifest restricted to Mathlib and its dependencies. The WordRAM files and Mathlib's
 manifest are read under `.lake/packages`, so run this after Lake has fetched the dependencies.
 """
 import json
@@ -27,6 +28,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 IMPORT = re.compile(r'^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([\w.]+)',
                     re.M)
+WORDRAM = ['Model', 'Space']
+# The definitions of the WordRAM files that the statements do not use, which the challenge leaves
+# out: the distribution of random bits, and the word size for runs in linear space.
+UNUSED = {'WordRAM/Model.lean': ['coins'], 'WordRAM/Space.lean': ['linearWordSize']}
 STATEMENT = ['Graph', 'Surface', 'Society', 'Main']
 SECTION = '@[expose] public section\n'
 # A submission allows a challenge of at most this many lines.
@@ -36,26 +41,12 @@ HEADER = '''/-!
 # Graph minor decomposition in almost-linear time: the statements to be proved
 
 This file states Theorems 2.1 and 2.2 of M. Hajiaghayi and M. JafariRaviz, *Graph Minor
-Decomposition in Almost-Linear Time*, with every definition they use. It imports only Mathlib.
-
-* `MinorDecomp.theorem_2_1`: Theorem 2.1. One deterministic program reads a finite simple graph
-  `H` and a finite simple graph `G`, and returns an `H`-minor model, or when there is none a tree
-  decomposition of bounded adhesion whose torsos have bounded order or an almost embedding in a
-  surface where `H` does not embed, in time `O_H((N+2)^{1+o(1)})` and with output size
-  `O_H(N+1)`.
-* `MinorDecomp.theorem_2_2`: Theorem 2.2. One deterministic program reads `q ≥ 4` and a society
-  `(G, Ω)`, and returns a crooked transaction of order `q` or a cylindrical rendition of depth at
-  most `36q - 32`, in time `O_q((N+2)^{1+o(1)})`.
-
-The definitions come from five files of the library, in this order: the machine of
-`WordRAM/Model.lean` (of the WordRAM package), then `MinorDecomp/Statement/Graph.lean`,
-`Surface.lean`, `Society.lean` and `Main.lean`. Each part below is one of these files without its
-`module` line, its imports and its module comments (`/-! ... -/`, which explain the definitions
-and are in the library's files), followed by `end`, which closes the section that the part opens.
-`tools/gen_challenge.py` writes this file and checks that the parts are the library's files. The
-file `Comparator/Solution.lean` proves the theorems about the library's definitions, which have
-the same names, and comparator checks that the definitions of this file and of the library are
-the same.
+Decomposition in Almost-Linear Time*, with every definition they use. `tools/gen_challenge.py`
+writes it from `WordRAM/Model.lean` and `WordRAM/Space.lean` of the WordRAM package, then
+`MinorDecomp/Statement/{Graph,Surface,Society,Main}.lean`. Each part below is one of these files
+without its imports, its module comments (which explain the definitions) and the definitions that
+the statements do not use (`coins` and `linearWordSize`). `Comparator/Solution.lean` proves the
+theorems about the library's definitions, and comparator checks that they are the ones here.
 -/
 '''
 
@@ -64,12 +55,10 @@ THEOREMS = '''public section
 namespace MinorDecomp
 
 /-- **Theorem 2.1** (Almost-linear graph minor decomposition). -/
-theorem theorem_2_1 : DecompositionStatement :=
-  sorry
+theorem theorem_2_1 : DecompositionStatement := sorry
 
 /-- **Theorem 2.2** (Almost-linear algorithm for societies). -/
-theorem theorem_2_2 : SocietyStatement :=
-  sorry
+theorem theorem_2_2 : SocietyStatement := sorry
 
 end MinorDecomp
 '''
@@ -119,8 +108,8 @@ def manifest():
 
 
 def sources():
-    """The five files, in dependency order: (path for messages, path on disk)."""
-    out = [('WordRAM/Model.lean', package('wordram', 'WordRAM/Model.lean'))]
+    """The six files, in dependency order: (path for messages, path on disk)."""
+    out = [(f'WordRAM/{s}.lean', package('wordram', f'WordRAM/{s}.lean')) for s in WORDRAM]
     out += [(f'MinorDecomp/Statement/{s}.lean', ROOT / f'MinorDecomp/Statement/{s}.lean')
             for s in STATEMENT]
     return out
@@ -129,7 +118,7 @@ def sources():
 def split(rel, text):
     """Split a file into its Mathlib imports and its body. The head of the file is its `module`
     line, its imports and blank lines, and the body is the rest. Each import must be of Mathlib or
-    of one of the five files, and the body must contain no import and exactly one `SECTION` line."""
+    of one of the six files, and the body must contain no import and exactly one `SECTION` line."""
     lines = text.splitlines(keepends=True)
     i = 0
     while i < len(lines) and (lines[i].strip() in ('', 'module') or IMPORT.match(lines[i])):
@@ -137,7 +126,7 @@ def split(rel, text):
     head, body = ''.join(lines[:i]), ''.join(lines[i:])
     if not head.startswith('module\n'):
         sys.exit(f'gen_challenge: {rel} does not start with `module`')
-    ours = ['WordRAM.Model'] + [f'MinorDecomp.Statement.{s}' for s in STATEMENT]
+    ours = [f'WordRAM.{s}' for s in WORDRAM] + [f'MinorDecomp.Statement.{s}' for s in STATEMENT]
     mathlib = []
     for m in IMPORT.findall(head):
         if m == 'Mathlib' or m.startswith('Mathlib.'):
@@ -193,14 +182,27 @@ def strip_module_docs(rel, body):
     return re.sub(r'\n{3,}', '\n\n', text).lstrip('\n')
 
 
+def drop_unused(rel, body):
+    """The body without the definitions `UNUSED[rel]`. A definition is the paragraph (the lines
+    between two blank lines) whose first line after its docstring declares it."""
+    paras = body.split('\n\n')
+    for name in UNUSED.get(rel, []):
+        decl = re.compile(r'^(?:noncomputable )?def ' + re.escape(name) + r'\b', re.M)
+        hits = [i for i, p in enumerate(paras) if decl.search(p)]
+        if len(hits) != 1 or not decl.search(paras[hits[0]].split('-/')[-1]):
+            sys.exit(f'gen_challenge: {rel} has no paragraph that is the definition {name}')
+        del paras[hits[0]]
+    return '\n\n'.join(paras)
+
+
 def challenge():
     """The text of `Comparator/Challenge.lean`."""
     imports, parts = set(), []
     for rel, path in sources():
         mathlib, body = split(rel, path.read_text())
-        body = strip_module_docs(rel, body)
+        body = drop_unused(rel, strip_module_docs(rel, body))
         imports |= set(mathlib)
-        parts.append(f'-- The body of `{rel}`.\n\n{body}\nend\n')
+        parts.append(f'-- The body of `{rel}`.\n{body}end\n')
     head = 'module\n\n' + ''.join(f'public import {m}\n' for m in sorted(imports))
     text = '\n'.join([head, HEADER, *parts, THEOREMS])
     if text.count('\n') > MAX_LINES:

@@ -2857,14 +2857,16 @@ def findRimSpec (w : ℕ) (T : ℕ × ℕ → ℕ → ℕ) : Spec (ℕ × ℕ ×
 Theorem 9.1).
 
 There are one deterministic `Module String` `m` (independent of `d` and `b`), an `AlmostLinear`
-budget `T : ℕ × ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ × ℕ → ℕ`, fixed exponents `e dFits : ℕ`,
+budget `T : ℕ × ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ × ℕ → ℕ`, fixed exponents `e dFits dT : ℕ`,
 and an `AlmostLinear` tester time bound `T_f : ℕ × ℕ → ℕ → ℕ` such that:
+* for all `d`, `b`, and `N`, the tester time satisfies `T_f (d, b) N ≤ fitsSpace2 dT d b N`;
 * whenever `θ (d, b) ≤ N`, `T (d, b) N ≤ (N + 2) ^ e`;
 * `entry` meets `findRimSpec w T` and `fitsEntry` meets `thresholdFitsSpec2 w θ dFits T_f` in
   every program placing `m` and at every word size `w`. -/
 def FindRimContract : Prop :=
-  ∃ (T : ℕ × ℕ → ℕ → ℕ) (θ : ℕ × ℕ → ℕ) (e dFits : ℕ) (T_f : ℕ × ℕ → ℕ → ℕ),
+  ∃ (T : ℕ × ℕ → ℕ → ℕ) (θ : ℕ × ℕ → ℕ) (e dFits dT : ℕ) (T_f : ℕ × ℕ → ℕ → ℕ),
     AlmostLinear T ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ d b N, T_f (d, b) N ≤ fitsSpace2 dT d b N) ∧
     (∀ d b N, θ (d, b) ≤ N → T (d, b) N ≤ (N + 2) ^ e) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧

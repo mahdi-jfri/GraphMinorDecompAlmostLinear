@@ -59,7 +59,7 @@ private theorem exists_post_of_heap_entry {α : Type} (x : α) (q : ℕ)
 
 private theorem exists_crookedPathsResult (hCP : CrookedPathsContract) {q : ℕ} {S : Society}
     (hq : 4 ≤ q) (hS : S.IsValid) : ∃ res, CrookedPathsResult q S res := by
-  obtain ⟨T, _, _, _, _, _, _, _, _, m, entry, _, _, hnd, _, _, hm⟩ := hCP
+  obtain ⟨T, _, _, _, _, _, _, _, _, _, _, m, entry, _, _, hnd, _, _, hm⟩ := hCP
   have hplaced : m.Placed (link [m]) (linkIndex [m]) :=
     link_placed (by simpa [linkNames, linkProcs, Module.names] using hnd) (by simp)
   obtain ⟨w, v, h, c, hpost⟩ :=
@@ -81,7 +81,7 @@ private theorem exists_cylinder (hC : CylinderContract) {u : ℕ} {S : Society}
     (hu : 4 ≤ u) (hS : S.IsValid) (hex : ¬ ∃ T : Transaction,
       T.IsImproperTransaction S ∧ T.IsCrooked S.sites ∧ T.paths.length = u) :
     ∃ R : Rendition, R.IsRendition S ∧ R.IsCylindrical ∧ R.DepthAtMost S (18 * u + 4) := by
-  obtain ⟨T, _, _, _, _, _, _, _, _, m, entry, _, _, hnd, _, _, hm⟩ := hC
+  obtain ⟨T, _, _, _, _, _, _, _, _, _, _, m, entry, _, _, hnd, _, _, hm⟩ := hC
   have hplaced : m.Placed (link [m]) (linkIndex [m]) :=
     link_placed (by simpa [linkNames, linkProcs, Module.names] using hnd) (by simp)
   obtain ⟨w, v, h, c, hpost⟩ :=

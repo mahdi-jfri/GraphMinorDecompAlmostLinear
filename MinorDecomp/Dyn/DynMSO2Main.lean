@@ -196,7 +196,7 @@ Combines:
 theorem dynMSO2Contract_of_ops {opsMod : String → String → Module String}
     (lc : LeanContract) (P : DynOpsFacts opsMod) : DynMSO2Contract := by
   -- 1. Unpack `LeanContract` and construct the word-RAM evaluator for `Mfun := dynLinearFactor C C'`.
-  obtain ⟨C, C', _, _, _, _, hC_comp, _, _, _, leanMod, leanEntry, _,
+  obtain ⟨C, C', _, _, _, _, _, hC_comp, _, _, _, _, leanMod, leanEntry, _,
     hlean_noRand, hlean_nodup, _, _, hlean_meets⟩ := lc
   let Mfun : ℕ → ℕ := dynLinearFactor C C'
   have hMfun_comp : Computable Mfun := computable_dynLinearFactor hC_comp C'
@@ -250,7 +250,7 @@ theorem dynMSO2Contract_of_ops {opsMod : String → String → Module String}
   let F := dynMSO2Fits hg_comp Ktot
   obtain ⟨hc_comp, hθ_comp, hTf_al, hbounds⟩ := dynMSO2_params hg_comp Ktot
   let m : Module String := dynMSO2Mod opsMod leanMod leanEntry prMod prEntry F.m
-  refine ⟨dynMSO2C g Ktot, F.θ, 2, F.dFits, F.T_f, hc_comp, hθ_comp, hTf_al, hbounds,
+  refine ⟨dynMSO2C g Ktot, F.θ, 2, F.dFits, F.dT, F.T_f, hc_comp, hθ_comp, hTf_al, F.T_f_poly, hbounds,
     m, "dynInit", "dynAddEdge", "dynDelEdge", "dynFlipColor", "dynQuery", "fits_" ++ F.entry,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact dynMSO2Mod_noRand (P.noRand _ _) hlean_noRand hpr_noRand F.noRand

@@ -50,6 +50,23 @@ private theorem widthFitsSpace_parameter (d k N : ℕ) :
   unfold fitsSpace
   exact Nat.le_self_pow (by wr_omega) _
 
+/-- Polynomial upper bound on `widthFitsCost`: lifts a polynomial bound on the underlying
+lean tester `T` to `fitsSpace (2 * dT + 7) k N`. -/
+theorem widthFitsCost_le_fitsSpace {T : ℕ → ℕ → ℕ} {dT : ℕ}
+    (hT : ∀ h N, T h N ≤ fitsSpace dT h N) (k N : ℕ) :
+    widthFitsCost T k N ≤ fitsSpace (2 * dT + 7) k N := by
+  unfold widthFitsCost
+  have h1 : T (k + 2) N ≤ fitsSpace (widthFitsDegree dT) k N :=
+    (hT (k + 2) N).trans (widthFitsSpace_go dT k N)
+  have hS1 : 1 ≤ fitsSpace (widthFitsDegree dT) k N := one_le_fitsSpace _ k N
+  have h32 : 32 ≤ (k + N + 2) ^ 6 :=
+    (by decide : 32 ≤ 2 ^ 6).trans (Nat.pow_le_pow_left (by wr_omega) 6)
+  calc T (k + 2) N + 30
+      ≤ 32 * fitsSpace (widthFitsDegree dT) k N := by wr_omega
+    _ ≤ (k + N + 2) ^ 6 * (k + N + 2) ^ (widthFitsDegree dT + 1) := Nat.mul_le_mul_right _ h32
+    _ = (k + N + 2) ^ (2 * dT + 7 + 1) := by
+        rw [← Nat.pow_add]; unfold widthFitsDegree; congr 1; wr_omega
+
 /-- Correctness and capacity of the threshold test for Lemma 5.3. -/
 theorem widthFits_meets {w : ℕ} {p : Program} {f leanFitsP d : ℕ}
     {θ : ℕ → ℕ} {T : ℕ → ℕ → ℕ}

@@ -479,6 +479,27 @@ def ceFits2Cost (c : Code) (_p : ℕ × ℕ) (N : ℕ) : ℕ :=
 theorem almostLinear_ceFits2Cost (c : Code) : AlmostLinear (ceFits2Cost c) :=
   AlmostLinear.linear (Computable.const (codeCost c + 40)) (Computable.const 250)
 
+/-- Polynomial upper bound on `ceFits2Cost c`: absorbs `codeCost c` into a fixed exponent `dT`. -/
+theorem ceFits2Cost_le_fitsSpace2 (c : Code) :
+    ∃ dT : ℕ, ∀ a d N, ceFits2Cost c (a, d) N ≤ fitsSpace2 dT a d N := by
+  let K : ℕ := codeCost c + 290
+  refine ⟨K, fun a d N => ?_⟩
+  unfold ceFits2Cost fitsSpace2
+  wr_set X := a + d + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  have hK : K ≤ X ^ K :=
+    Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hX2 K)
+  have hsum : (codeCost c + 40) * N + 250 ≤ K * X := by
+    have h1 : (codeCost c + 40) * N ≤ (codeCost c + 40) * X :=
+      Nat.mul_le_mul_left _ (by dsimp only [X]; wr_omega)
+    have h2 : 250 ≤ 250 * X := Nat.le_mul_of_pos_right 250 (by wr_omega)
+    have h3 : (codeCost c + 40) * X + 250 * X = K * X := by dsimp only [K]; ring
+    wr_omega
+  calc (codeCost c + 40) * N + 250
+      ≤ K * X := hsum
+    _ ≤ X ^ K * X := Nat.mul_le_mul_right X hK
+    _ = X ^ (K + 1) := (pow_succ X K).symm
+
 set_option maxHeartbeats 1000000 in
 theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
     {θ_raw : ℕ × ℕ → ℕ} {c : Code}
@@ -621,8 +642,9 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
 exist a computable `θ ≥ θ_raw`, an `AlmostLinear` `T_f`, and a deterministic linkable
 `Module String` with entry `fitsEntry` meeting `thresholdFitsSpec2 w θ 5 T_f` at every `w`. -/
 theorem codeEval_fitsEntry2 {θ_raw : ℕ × ℕ → ℕ} (hθ : Computable θ_raw) :
-    ∃ (θ : ℕ × ℕ → ℕ) (T_f : ℕ × ℕ → ℕ → ℕ),
-      Computable θ ∧ AlmostLinear T_f ∧ (∀ p, θ_raw p ≤ θ p) ∧
+    ∃ (θ : ℕ × ℕ → ℕ) (dT : ℕ) (T_f : ℕ × ℕ → ℕ → ℕ),
+      Computable θ ∧ AlmostLinear T_f ∧ (∀ a d N, T_f (a, d) N ≤ fitsSpace2 dT a d N) ∧
+      (∀ p, θ_raw p ≤ θ p) ∧
       ∃ (mod : Module String) (fitsEntry : String),
         mod.NoRand ∧ mod.names.Nodup ∧ fitsEntry ∈ mod.names ∧
         ∀ (w : ℕ) (prog : Program) (idx : String → ℕ), mod.Placed prog idx →
@@ -632,8 +654,9 @@ theorem codeEval_fitsEntry2 {θ_raw : ℕ × ℕ → ℕ} (hθ : Computable θ_r
   have hEval : ∀ a d, c.eval (Nat.pair a d) = Part.some (θ_raw (a, d)) := fun a d => by
     have := congrFun hc (Nat.pair a d)
     simpa [Nat.unpair_pair] using this
-  refine ⟨effThresh2 c θ_raw hEval, ceFits2Cost c,
-    computable_effThresh2 c θ_raw hEval, almostLinear_ceFits2Cost c,
+  obtain ⟨dT, hdT⟩ := ceFits2Cost_le_fitsSpace2 c
+  refine ⟨effThresh2 c θ_raw hEval, dT, ceFits2Cost c,
+    computable_effThresh2 c θ_raw hEval, almostLinear_ceFits2Cost c, hdT,
     le_effThresh2 c θ_raw hEval, ?_⟩
   let mCode : Module String := ⟨compileCodeProcs "cef_" c⟩
   let mAll : Module String := ⟨

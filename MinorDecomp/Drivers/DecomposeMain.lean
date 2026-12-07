@@ -12,24 +12,30 @@ import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
 
 /-!
-# The outer driver `Decompose(G, H)` (Section 2 & Theorem 2.1)
+# The main driver `decomposeMain` (Section 2 & Theorem 2.1)
 
-This file implements the single deterministic word-RAM driver `Decompose(G, H)` of Section 2
-("The two algorithms"; Section 5, "Proof of Theorem 2.1") reading
-`H.encode ++ G.encode` at run time from address `0`, linking:
+This file implements the main deterministic word-RAM procedure `decomposeMain` of Section 2
+("The two algorithms"; Section 5, "Proof of Theorem 2.1") reading `H.encode ++ G.encode` at run
+time from address `0`, calling:
 * `targetPlanarity` (`PlanarTargetModule.lean`),
 * `RootedMinor` (`RootedMinorContract`),
 * `WidthTest` (`WidthTestContract`),
-* `Split` (`SplitContract`),
-* `SmallDecomposition` (`SmallDecompositionContract`), and
+* `Split` (`SplitContract`), and
 * `runGrowForest` (`GrowForest.lean`).
+
+When `H.n = 0` or the runtime threshold tests pass, `decomposeMain` writes the tagged answer
+(`0 :: M.encode` or `1 :: D.encode`) at address `0` and returns its positive word length. When the
+threshold tests fail, `decomposeMain` returns `0` with `H.encode ++ G.encode` untouched at address
+`0` and the rest of memory `[inp.length, 2 ^ w)` available as an `Assn.block` for the top-level
+procedure `decomposeTop` (`DecomposeTop.lean`) to call the small-input fallback `decomposeSmall`
+(`DecomposeSmall.lean`) directly.
 
 To ensure clean memory ownership without needing to preserve discarded scratch from subroutines
 (`targetPlanarity`, `fittingPlanarWidth`, `runGrowForest`), `decomposeMain` computes at run time
 `scratch = (H.size + G.size + 2) ^ E` for a fixed exponent `E` (independent of `H` and `G`)
-large enough that `input.length ≤ scratch` and every branch's output length `words.length ≤ scratch`.
-All subroutines run at heap addresses `≥ scratch`, leaving `[0, scratch)` untouched until the final
-disjoint copy `copy(out, 0, outLen)`.
+large enough that `input.length ≤ scratch` and every above-threshold branch's output length
+`words.length ≤ scratch`. All subroutines run at heap addresses `≥ scratch`, leaving `[0, scratch)`
+untouched until the final disjoint copy `copy(out, 0, outLen)`.
 -/
 
 @[expose] public section
@@ -136,6 +142,11 @@ theorem IsDecompositionAnswer.mono {H G : Graph} {β₁ β₂ : ℕ} {out : List
   · exact Or.inl hM
   · exact Or.inr ⟨hno, D, hD.mono hle, hout⟩
 
+/-- Every valid decomposition answer has at least one word (its leading tag `0` or `1`). -/
+theorem isDecompositionAnswer_length_pos {H G : Graph} {β : ℕ} {out : List ℕ}
+    (h : IsDecompositionAnswer H G β out) : 1 ≤ out.length := by
+  rcases h with ⟨_, _, rfl⟩ | ⟨_, _, _, rfl⟩ <;> simp
+
 /-- When `H` is simple with `0` vertices, `[0, 0, 0]` encodes the empty `H`-minor model. -/
 theorem emptyTarget_answer {H G : Graph} {β : ℕ} (hH : H.IsSimple) (hHn : H.n = 0) :
     IsDecompositionAnswer H G β [0, 0, 0] := by
@@ -212,10 +223,11 @@ theorem unrootedRow_encode_length (H : Graph) :
 
 /-! ## The outer driver procedure `decomposeMain` -/
 
-/-- The single deterministic entry procedure `Decompose(G, H)` (Section 2;
-Section 5). Reads `H.encode ++ G.encode` from address `0`, writes the tagged
-answer (`0 :: M.encode` or `1 :: D.encode`) at address `0`, and returns its word length. -/
-wram_def decomposeMain (powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP smallP queryP
+/-- The main deterministic driver `decomposeMain` (Section 2; Section 5). Reads
+`H.encode ++ G.encode` from address `0`. When `H.n = 0` or the runtime threshold tests pass, writes
+the tagged answer (`0 :: M.encode` or `1 :: D.encode`) at address `0` and returns its positive word
+length; when the threshold tests fail, returns `0` with `H.encode ++ G.encode` untouched. -/
+wram_def decomposeMain (powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP queryP
     writeMinorP planDecompP spBoundP growForestP copyP : ℕ) (len) {
   hn := mem[0]
   if hn {
@@ -255,11 +267,7 @@ wram_def decomposeMain (powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP 
           return outLen
         }
       } else {
-        v := smallP(0, len, h3)
-        outPtr := mem[h3]
-        outLen := mem[h3 + 1]
-        tmp := copyP(outPtr, 0, outLen)
-        return outLen
+        return 0
       }
     } else {
       h3 := spFitsP(0, hlen, gsz, h2)
@@ -284,11 +292,7 @@ wram_def decomposeMain (powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP 
           return outLen
         }
       } else {
-        v := smallP(0, len, h3)
-        outPtr := mem[h3]
-        outLen := mem[h3 + 1]
-        tmp := copyP(outPtr, 0, outLen)
-        return outLen
+        return 0
       }
     }
   } else {
@@ -299,18 +303,62 @@ wram_def decomposeMain (powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP 
   }
 }
 
-/-! ## Entry specification, space, time, and structural bounds -/
+/-! ## Entry specification, threshold predicate, space, time, and structural bounds -/
 
-/-- Unified structural bound covering all branches of `Decompose(G, H)`. -/
-def decomposeBeta (R β_sp β_sm : List ℕ → ℕ) (target : List ℕ) : ℕ :=
+/-- Unified structural bound covering all branches of `Decompose(G, H)`. The third argument
+`θ_tot` bounds `G.n` on inputs below the runtime thresholds. -/
+def decomposeBeta (R β_sp θ_tot : List ℕ → ℕ) (target : List ℕ) : ℕ :=
   max (max (6 * R target) (β_sp target))
-    (max (widthTestBound (planarForcingBound (target.getD 0 0))) (β_sm target))
+    (max (widthTestBound (planarForcingBound (target.getD 0 0))) (θ_tot target))
 
-/-- Active-branch heap space after the planarity test and threshold testers. -/
+/-- Joint size threshold below which `decomposeMain` returns `0` and defers to the small-input
+fallback. -/
+def decomposeThreshold (θ_rm : ℕ × ℕ → ℕ) (θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ)
+    (target : List ℕ) : ℕ :=
+  let hn := target.getD 0 0
+  let k := planarForcingBound hn
+  max (θ_rm (0, hn)) (max (max k (θ_wt k)) (θ_sp target))
+
+/-- Pure predicate saying the runtime threshold tests in `decomposeMain` fail (so `decomposeMain`
+returns `0`). -/
+def DecomposeThresholdFails (θ_rm : ℕ × ℕ → ℕ) (θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ)
+    (H G : Graph) : Prop :=
+  let rows := H.encode.length + H.n + 2
+  let k := planarForcingBound H.n
+  0 < H.n ∧
+    if H.EmbedsIn 2 True then
+      ¬ (θ_rm (0, H.n) ≤ G.size + rows ∧ k ≤ G.size ∧ θ_wt k ≤ G.size)
+    else
+      ¬ (θ_rm (0, H.n) ≤ G.size + rows ∧ θ_sp H.encode ≤ G.size)
+
+/-- Whenever the runtime threshold tests fail, `G.size` is strictly below `decomposeThreshold`. -/
+theorem graph_size_lt_decomposeThreshold_of_fails
+    {θ_rm : ℕ × ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_sp : List ℕ → ℕ} {H G : Graph}
+    (h : DecomposeThresholdFails θ_rm θ_wt θ_sp H G) :
+    G.size < decomposeThreshold θ_rm θ_wt θ_sp H.encode := by
+  unfold decomposeThreshold
+  have h0 : H.encode.getD 0 0 = H.n := rfl
+  rw [h0]
+  by_contra hlt
+  have hge : max (θ_rm (0, H.n)) (max (max (planarForcingBound H.n)
+      (θ_wt (planarForcingBound H.n))) (θ_sp H.encode)) ≤ G.size := Nat.le_of_not_lt hlt
+  have hrm : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) :=
+    le_trans (le_max_left _ _) (le_trans hge (Nat.le_add_right _ _))
+  unfold DecomposeThresholdFails at h
+  dsimp only at h
+  by_cases hP : H.EmbedsIn 2 True
+  · rw [ite_eq_left hP] at h
+    exact h.2 ⟨hrm,
+      le_trans (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge,
+      le_trans (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge⟩
+  · rw [ite_eq_right hP] at h
+    exact h.2 ⟨hrm, le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hge⟩
+
+/-- Active-branch heap space after the planarity test and threshold testers in `decomposeMain`. -/
 noncomputable def decomposeBranchSpace
     (R : List ℕ → ℕ) (θ_rm : ℕ × ℕ → ℕ) (T_rm : ℕ × ℕ → ℕ → ℕ)
     (C_wt θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ) (T_bsp : List ℕ → ℕ → ℕ)
-    (d_sm splitSpaceCoeff : ℕ) (H G : Graph) : ℕ :=
+    (splitSpaceCoeff : ℕ) (H G : Graph) : ℕ :=
   let rows := H.encode.length + H.n + 2
   let rmBud := T_rm (0, H.n) (G.size + rows)
   let k := planarForcingBound H.n
@@ -318,12 +366,12 @@ noncomputable def decomposeBranchSpace
     if θ_rm (0, H.n) ≤ G.size + rows ∧ k ≤ G.size ∧ θ_wt k ≤ G.size then
       rows + rmBud + max rmBud (C_wt k * (G.size + 1) + decomposePlanarOutputSpace C_wt k G.size)
     else
-      smallDecompositionSpace d_sm H G
+      0
   else
     if θ_rm (0, H.n) ≤ G.size + rows ∧ θ_sp H.encode ≤ G.size then
       rows + rmBud + max rmBud (T_bsp H.encode G.size + growForestSpace (R H.encode) splitSpaceCoeff G)
     else
-      smallDecompositionSpace d_sm H G
+      0
 
 /-- Total word-size capacity needed by `decomposeMain` on `(H, G)`. -/
 def decomposeTotalSpace
@@ -336,14 +384,14 @@ def decomposeTotalSpace
   let branchFitsSp := max (fitsSpace dF_wt G.size G.size) (fitsSpace dF_sp H.encode.length G.size)
   scratch + planSp + rmFitsSp + branchFitsSp + branchSpace + 10
 
-/-- Active-branch step budget for `decomposeMain`. -/
-noncomputable def decomposeTime
-    (E dF_wt d_sm : ℕ)
+/-- Active-branch step budget for `decomposeMain`. Below the threshold `decomposeMain` returns `0`
+in constant extra time. -/
+noncomputable def decomposeMainTime
+    (E dF_wt : ℕ)
     (R L : List ℕ → ℕ)
     (θ_rm : ℕ × ℕ → ℕ) (T_rm T_frm : ℕ × ℕ → ℕ → ℕ)
     (C_wt θ_wt : ℕ → ℕ) (T_fwt : ℕ → ℕ → ℕ)
     (θ_sp : List ℕ → ℕ) (T_fsp T_bsp : List ℕ → ℕ → ℕ)
-    (T_sm : List ℕ → ℕ → ℕ)
     (splitTimeCoeff : ℕ) (H G : Graph) : ℕ :=
   let rows := H.encode.length + H.n + 2
   let rmBud := T_rm (0, H.n) (G.size + rows)
@@ -354,7 +402,6 @@ noncomputable def decomposeTime
     planSp + 8300 * (H.n + H.m + 1) +
     T_frm (0, H.n) (G.size + rows) + 500
   let hitCost := 117 * rmBud + 200
-  let smCost := T_sm H.encode G.size + 17 * smallDecompositionSpace d_sm H G + 100
   let queryCost := rmBud + 17 * H.encode.length + 150
   preCost +
     if H.EmbedsIn 2 True then
@@ -363,7 +410,7 @@ noncomputable def decomposeTime
         queryCost + max hitCost
           ((18 * C_wt k + 160) * (G.size + 1) + 17 * decomposePlanarOutputSpace C_wt k G.size + 100)
       else
-        smCost
+        100
     else
       T_fsp H.encode G.size +
       if θ_rm (0, H.n) ≤ G.size + rows ∧ θ_sp H.encode ≤ G.size then
@@ -371,12 +418,12 @@ noncomputable def decomposeTime
           (T_bsp H.encode G.size + growForestTime (R H.encode) (L H.encode) splitTimeCoeff G +
             17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) + 100)
       else
-        smCost
+        100
 
-/-- Branch-aware output-length bound for `decomposeMain`. -/
-noncomputable def decomposeOutBound
+/-- Branch-aware output-length bound for the above-threshold answers of `decomposeMain`. -/
+noncomputable def decomposeMainOutBound
     (R L : List ℕ → ℕ) (θ_rm : ℕ × ℕ → ℕ)
-    (C_wt θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ) (d_sm : ℕ) (H G : Graph) : ℕ :=
+    (C_wt θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ) (H G : Graph) : ℕ :=
   let rows := H.encode.length + H.n + 2
   let k := planarForcingBound H.n
   if H.n = 0 then 3
@@ -384,14 +431,14 @@ noncomputable def decomposeOutBound
     if θ_rm (0, H.n) ≤ G.size + rows ∧ k ≤ G.size ∧ θ_wt k ≤ G.size then
       max ((H.size + 3) * (G.size + 1)) (decomposePlanarOutputSpace C_wt k G.size)
     else
-      smallDecompositionSpace d_sm H G
+      0
   else
     if θ_rm (0, H.n) ≤ G.size + rows ∧ θ_sp H.encode ≤ G.size then
       max ((H.size + 3) * (G.size + 1)) (growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1))
     else
-      smallDecompositionSpace d_sm H G
+      0
 
-/-- Top-level entry specification for procedure `0` (`decomposeMain`) on `H.encode ++ G.encode`. -/
+/-- Top-level entry specification for procedure `0` (`decomposeTop`) on `H.encode ++ G.encode`. -/
 def decomposeEntrySpec (w : ℕ) (β : List ℕ → ℕ)
     (Fit : Graph → Graph → Prop) (Time OutLen : Graph → Graph → ℕ) :
     Spec (Graph × Graph) where
@@ -403,6 +450,34 @@ def decomposeEntrySpec (w : ℕ) (β : List ℕ → ℕ)
     ⨆ out : List ℕ,
       ⌜v = out.length ∧ out.length ≤ OutLen H G ∧ IsDecompositionAnswer H G (β H.encode) out⌝ *
       Assn.list 0 out
+
+/-- Postcondition branch of `decomposeMainSpec`: either `some out` (valid answer of positive length
+at address `0`, with `¬ Fails H G`) or `none` (return value `0`, `Fails H G`, input untouched at
+address `0`, and remaining memory `[inp.length, 2 ^ w)` owned as an `Assn.block`). -/
+def decomposeMainPost (w : ℕ) (β : List ℕ → ℕ)
+    (Fails : Graph → Graph → Prop) (OutLen : Graph → Graph → ℕ)
+    (H G : Graph) (v : ℕ) : Option (List ℕ) → Assn
+  | some out =>
+      ⌜v = out.length ∧ 1 ≤ v ∧ ¬ Fails H G ∧ out.length ≤ OutLen H G ∧
+        IsDecompositionAnswer H G (β H.encode) out⌝ *
+      Assn.list 0 out
+  | none =>
+      let inp := H.encode ++ G.encode
+      ⌜v = 0 ∧ Fails H G⌝ *
+      Assn.list 0 inp * Assn.block inp.length (2 ^ w - inp.length)
+
+/-- Specification of `decomposeMain`: returns `out.length ≥ 1` with the answer at address `0`
+when `¬ Fails H G`, or returns `0` with `H.encode ++ G.encode` untouched and the rest of memory
+as an `Assn.block` when `Fails H G`. -/
+def decomposeMainSpec (w : ℕ) (β : List ℕ → ℕ)
+    (Fit Fails : Graph → Graph → Prop) (Time OutLen : Graph → Graph → ℕ) :
+    Spec (Graph × Graph) where
+  pre := fun (H, G) args =>
+    let inp := H.encode ++ G.encode
+    ⌜args = [inp.length] ∧ H.IsSimple ∧ G.IsSimple ∧ Fit H G⌝ * $ (Time H G : ℤ) *
+    (Assn.list 0 inp * Assn.free inp.length (2 ^ w - inp.length))
+  post := fun (H, G) _ v =>
+    ⨆ res : Option (List ℕ), decomposeMainPost w β Fails OutLen H G v res
 
 /-! ## Helper lemmas for `decomposeMain_meets` -/
 
@@ -441,22 +516,134 @@ private theorem free_for_unrooted_answer (out : ℕ) (W : RowWitness) (rem : ℕ
   simp only [show Assn.free out 1 = (out ↦ 0) by simp [Assn.free_succ], mul_assoc]
   rfl
 
+private theorem list_dom_of_range {a : ℕ} {l : List ℕ} {h : Heap} {c : ℤ}
+    (hl : Assn.list a l h c) {b : ℕ} (hlo : a ≤ b) (hhi : b < a + l.length) :
+    h b ≠ none := by
+  induction l generalizing a h c with
+  | nil => simp at hhi; wr_omega
+  | cons x xs ih =>
+    obtain ⟨h₁, h₂, c₁, c₂, -, rfl, -, ⟨rfl, -⟩, h₂'⟩ := hl
+    by_cases hba : b = a
+    · subst hba
+      rw [Heap.union_apply_of_some (Heap.single_apply_self b x)]
+      simp
+    · rw [Heap.union_apply_of_none (Heap.single_apply_of_ne hba)]
+      simp only [List.length_cons] at hhi
+      exact ih h₂' (by wr_omega) (by wr_omega)
+
+/-- Raw postcondition of `decomposeMain` before restoring the suffix `[inp.length, 2 ^ w)`
+as an `Assn.block` in the `none` (`v = 0`) branch. -/
+private def decomposeMainPostRaw (β : List ℕ → ℕ)
+    (Fails : Graph → Graph → Prop) (OutLen : Graph → Graph → ℕ)
+    (H G : Graph) (v : ℕ) : Option (List ℕ) → Assn
+  | some out =>
+      ⌜v = out.length ∧ 1 ≤ v ∧ ¬ Fails H G ∧ out.length ≤ OutLen H G ∧
+        IsDecompositionAnswer H G (β H.encode) out⌝ *
+      Assn.list 0 out
+  | none =>
+      ⌜v = 0 ∧ Fails H G⌝ * Assn.list 0 (H.encode ++ G.encode)
+
+private def decomposeMainSpecRaw (w : ℕ) (β : List ℕ → ℕ)
+    (Fit Fails : Graph → Graph → Prop) (Time OutLen : Graph → Graph → ℕ) :
+    Spec (Graph × Graph) where
+  pre := fun (H, G) args =>
+    let inp := H.encode ++ G.encode
+    ⌜args = [inp.length] ∧ H.IsSimple ∧ G.IsSimple ∧ Fit H G⌝ * $ (Time H G : ℤ) *
+    (Assn.list 0 inp * Assn.free inp.length (2 ^ w - inp.length))
+  post := fun (H, G) _ v =>
+    ⨆ res : Option (List ℕ), decomposeMainPostRaw β Fails OutLen H G v res
+
+/-- Because the precondition of `decomposeMain` owns the entire word-addressed memory `[0, 2 ^ w)`,
+any frame `hf` is disjoint from `[0, 2 ^ w)`. Thus whenever the `v = 0` branch leaves `Assn.list 0 inp`
+intact, the remaining suffix `[inp.length, 2 ^ w)` can be restored as an `Assn.block`. -/
+private theorem meets_decomposeMain_restore_block {w : ℕ} {p : Program} {f : ℕ}
+    {β : List ℕ → ℕ} {Fit Fails : Graph → Graph → Prop} {Time OutLen : Graph → Graph → ℕ}
+    (hm : Meets w p f (decomposeMainSpecRaw w β Fit Fails Time OutLen))
+    (hFit_len : ∀ H G, Fit H G → (H.encode ++ G.encode).length ≤ 2 ^ w) :
+    Meets w p f (decomposeMainSpec w β Fit Fails Time OutLen) := by
+  obtain ⟨body, hproc, ht⟩ := hm
+  refine ⟨body, hproc, fun ⟨H, G⟩ args => ?_⟩
+  intro st ω h hf c hpre hd hin hok hwok
+  obtain ⟨o, st', k, h', c', hrun, hpost, hd', hin', hok', hcost⟩ :=
+    ht (H, G) args st ω h hf c hpre hd hin hok hwok
+  obtain ⟨-, hpre1⟩ := Assn.pure_mul_apply.mp hpre
+  obtain ⟨h1, h2, c1, c2, -, rfl, -, hpc, hmem_pre⟩ := hpre1
+  obtain ⟨⟨-, -, -, hFit⟩, -⟩ := Assn.pure_mul_apply.mp hpc
+  have hlen_le : (H.encode ++ G.encode).length ≤ 2 ^ w := hFit_len H G hFit
+  obtain ⟨ha, hb, ca, cb, hdab, rfl, rfl, hres_app, hcb_nn⟩ := hpost
+  obtain ⟨res, hres⟩ := (Assn.iSup_apply _ _ _).mp hres_app
+  cases res with
+  | some out =>
+    refine ⟨o, st', k, ha.union hb, ca + cb, hrun, ?_, hd', hin', hok', hcost⟩
+    exact ⟨ha, hb, ca, cb, hdab, rfl, rfl,
+      (Assn.iSup_apply _ _ _).mpr ⟨some out, hres⟩, hcb_nn⟩
+  | none =>
+    let inp := H.encode ++ G.encode
+    obtain ⟨⟨hv0, hFails⟩, hlist_inp⟩ := Assn.pure_mul_apply.mp hres
+    have hhf_none : ∀ a < 2 ^ w, hf a = none := by
+      intro a ha_lt
+      have hfull : Assn.list 0 (inp ++ List.replicate (2 ^ w - inp.length) 0) h2 c2 := by
+        rw [Assn.list_append, Nat.zero_add]; exact hmem_pre
+      have hh2_some : h2 a ≠ none :=
+        list_dom_of_range hfull (Nat.zero_le a) (by simp; wr_omega)
+      have hd2 : h2.Disjoint hf := (Heap.disjoint_union_left.mp hd).2
+      rcases hd2 a with h2n | hfn
+      · exact (hh2_some h2n).elim
+      · exact hfn
+    let ys : List ℕ := List.ofFn fun i : Fin (2 ^ w - inp.length) => st'.mem (inp.length + i.1)
+    have hys_len : ys.length = 2 ^ w - inp.length := List.length_ofFn
+    have hys_at : ListAt st'.mem inp.length ys := fun i hi => by
+      simp only [ys, List.getElem_ofFn]
+    obtain ⟨hblk, hblk_list, hblk_in, hblk_ok⟩ :=
+      Assn.exists_list_of_listAt (w := w) hys_at (by rw [hys_len]; dsimp only [inp]; wr_omega)
+    have hda_blk : ha.Disjoint hblk := by
+      intro a
+      by_cases hlt : a < inp.length
+      · refine Or.inr ?_
+        by_contra hne
+        have := Assn.list_dom hblk_list hne
+        wr_omega
+      · refine Or.inl ?_
+        by_contra hne
+        have := Assn.list_dom hlist_inp hne
+        dsimp only [inp] at hlt
+        wr_omega
+    have hha_in : ha.In st'.mem := ((Heap.in_union hdab).mp ((Heap.in_union hd').mp hin').1).1
+    have hha_ok : ha.AddrOk w := (Heap.addrOk_union.mp hok').1
+    have hnew_ok : (ha.union hblk).AddrOk w := Heap.addrOk_union.mpr ⟨hha_ok, hblk_ok⟩
+    have hnew_disj : (ha.union hblk).Disjoint hf := fun a => by
+      by_cases hsome : (ha.union hblk) a = none
+      · exact Or.inl hsome
+      · cases hv : (ha.union hblk) a with
+        | none => exact (hsome hv).elim
+        | some v => exact Or.inr (hhf_none a (hnew_ok a v hv))
+    have hnew_in : ((ha.union hblk).union hf).In st'.mem :=
+      (Heap.in_union hnew_disj).mpr ⟨(Heap.in_union hda_blk).mpr ⟨hha_in, hblk_in⟩,
+        ((Heap.in_union hd').mp hin').2⟩
+    have hblk_assn : Assn.block inp.length (2 ^ w - inp.length) hblk 0 :=
+      Assn.list_le_block hys_len hblk 0 hblk_list
+    refine ⟨o, st', k, ha.union hblk, ca + cb, hrun, ?_, hnew_disj, hnew_in, hnew_ok, hcost⟩
+    refine ⟨ha.union hblk, Heap.empty, ca, cb, Heap.disjoint_empty_right _,
+      (Heap.union_empty _).symm, rfl, ?_, hcb_nn⟩
+    refine (Assn.iSup_apply _ _ _).mpr ⟨none, ?_⟩
+    refine ⟨ha, hblk, ca, 0, hda_blk, rfl, by wr_omega, ?_, hblk_assn⟩
+    exact Assn.pure_mul_apply.mpr ⟨⟨hv0, hFails⟩, hlist_inp⟩
+
 /-! ## Main verification of `decomposeMain` -/
 
 /-- Word-size and scratch-size side condition for `decomposeMain_meets`. -/
-def DecomposeMainFit (w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff : ℕ)
+def DecomposeMainFit (w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff : ℕ)
     (R : List ℕ → ℕ) (θ_rm : ℕ × ℕ → ℕ) (T_rm : ℕ × ℕ → ℕ → ℕ)
     (C_wt θ_wt : ℕ → ℕ) (θ_sp : List ℕ → ℕ) (T_sp T_bsp : List ℕ → ℕ → ℕ)
     (H G : Graph) : Prop :=
   let base := H.size + G.size + 2
   let scratch := base ^ E
   let rows := H.encode.length + H.n + 2
-  let brSp := decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G
+  let brSp := decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G
   5 < 2 ^ w ∧
   E < 2 ^ w ∧ dF_wt + 1 < 2 ^ w ∧
   15 * H.n < 2 ^ w ∧
   (H.encode ++ G.encode).length ≤ scratch ∧
-  smallDecompositionSpace d_sm H G ≤ scratch ∧
   (θ_rm (0, H.n) ≤ G.size + rows → T_rm (0, H.n) (G.size + rows) ≤ scratch) ∧
   (H.EmbedsIn 2 True → planarForcingBound H.n ≤ G.size → θ_wt (planarForcingBound H.n) ≤ G.size →
     decomposePlanarOutputSpace C_wt (planarForcingBound H.n) G.size ≤ scratch) ∧
@@ -471,20 +658,17 @@ def DecomposeMainFit (w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff 
   decomposeTotalSpace E dF_rm dF_wt dF_sp brSp H G < 2 ^ w
 
 set_option maxHeartbeats 1600000 in
-/-- Verification of `decomposeMain` for any fixed exponent `E` and any valid `Split` space/time
-coefficients `splitSpaceCoeff`, `splitTimeCoeff`. -/
-theorem decomposeMain_meets
-    {w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff : ℕ}
+private theorem decomposeMain_meets_raw
+    {w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff : ℕ}
     {p : Program}
-    {f powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP smallP queryP
+    {f powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP queryP
       writeMinorP planDecompP spBoundP growForestP copyP : ℕ}
-    {R β_sp L : List ℕ → ℕ}
+    {R β_sp L θ_tot : List ℕ → ℕ}
     {θ_rm : ℕ × ℕ → ℕ} {T_rm T_frm : ℕ × ℕ → ℕ → ℕ}
     {C_wt θ_wt : ℕ → ℕ} {T_fwt : ℕ → ℕ → ℕ}
     {θ_sp : List ℕ → ℕ} {T_sp T_fsp T_bsp : List ℕ → ℕ → ℕ}
-    {β_sm : List ℕ → ℕ} {T_sm : List ℕ → ℕ → ℕ}
     (hp : p.procs[f]? = some (decomposeMain powEP powWtFitsP planarP rmFitsP planWidthFitsP
-      spFitsP smallP queryP writeMinorP planDecompP spBoundP growForestP copyP))
+      spFitsP queryP writeMinorP planDecompP spBoundP growForestP copyP))
     (hpowE : Meets w p powEP ((powConstSpec w E).withCost fun _ _ => 20 * E + 20))
     (hpowWt : Meets w p powWtFitsP
       ((powConstSpec w (dF_wt + 1)).withCost fun _ _ => 20 * (dF_wt + 1) + 20))
@@ -493,7 +677,6 @@ theorem decomposeMain_meets
     (hrmFits : Meets w p rmFitsP (thresholdFitsSpec2 w θ_rm dF_rm T_frm))
     (hplanWidthFits : Meets w p planWidthFitsP (fittingPlanarWidthSpec w dF_wt θ_wt T_fwt))
     (hspFits : Meets w p spFitsP (splitFitsSpec w θ_sp dF_sp T_fsp))
-    (hsmall : Meets w p smallP (smallDecompositionSpec w d_sm β_sm T_sm))
     (hquery : Meets w p queryP (decomposeQuerySpec w T_rm))
     (hwriteMinor : Meets w p writeMinorP
       ((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150))
@@ -501,25 +684,26 @@ theorem decomposeMain_meets
       (18 * C_wt (planarForcingBound H.n) + 160) * (G.size + 1)))
     (hspBound : Meets w p spBoundP (splitBoundSpec w R β_sp T_bsp))
     (hspBetaFit : ∀ H G : Graph, ¬ H.EmbedsIn 2 True → θ_sp H.encode ≤ G.size →
-      DecomposeMainFit w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff
+      DecomposeMainFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
         R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp H G →
       β_sp H.encode < 2 ^ w)
     (hgrowForest : Meets w p growForestP (runGrowForestSpec w R β_sp L T_sp splitSpaceCoeff splitTimeCoeff))
     (hcopy : Meets w p copyP ((copyToBlockSpec w).withCost fun xs _ => 17 * xs.length + 10)) :
-    Meets w p f (decomposeEntrySpec w (decomposeBeta R β_sp β_sm)
-      (DecomposeMainFit w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff
+    Meets w p f (decomposeMainSpecRaw w (decomposeBeta R β_sp θ_tot)
+      (DecomposeMainFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
         R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp)
-      (decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp T_sm splitTimeCoeff)
-      (decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm)) := by
+      (DecomposeThresholdFails θ_rm θ_wt θ_sp)
+      (decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp splitTimeCoeff)
+      (decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp)) := by
   sep_enter ⟨H, G⟩ with hH hG hFit
   have hFit_orig := hFit
-  obtain ⟨hw, hEFit, hdFwtFit, h15HFit, hin_le_sc, hsm_le_sc, hrm_le_sc, hpl_le_sc, hgr_fit, htot_lt⟩ := hFit
+  obtain ⟨hw, hEFit, hdFwtFit, h15HFit, hin_le_sc, hrm_le_sc, hpl_le_sc, hgr_fit, htot_lt⟩ := hFit
   let inp := H.encode ++ G.encode
   have hHenc : H.encode.length = 2 + H.m + H.m := by rw [graph_encode_length]; wr_omega
   have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; wr_omega
   have hinp_len : inp.length = H.encode.length + G.encode.length := List.length_append
   have htot_unfold : decomposeTotalSpace E dF_rm dF_wt dF_sp
-      (decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G) H G < 2 ^ w := htot_lt
+      (decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G) H G < 2 ^ w := htot_lt
   unfold decomposeTotalSpace at htot_unfold
   dsimp only at htot_unfold
   -- Split `Assn.list 0 inp` into `H.encode` and `G.encode`, read `hn := mem[0]`.
@@ -565,7 +749,7 @@ theorem decomposeMain_meets
     let planSp := planarIncidenceSpace H.n H.m + planaritySpace H.n H.m
     let rwLen := H.encode.length + H.n + 2
     let rmFitsSp := fitsSpace2 dF_rm 0 H.n (G.size + rwLen)
-    let brSp := decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G
+    let brSp := decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G
     let brFits := max (fitsSpace dF_wt G.size G.size) (fitsSpace dF_sp H.encode.length G.size)
     have htot_bd : sc + planSp + rmFitsSp + brFits + brSp + 10 < 2 ^ w := htot_unfold
     -- Split `Assn.free inp.length (2 ^ w - inp.length)` into:
@@ -654,6 +838,12 @@ theorem decomposeMain_meets
           rw [ite_eq_right hno] at hk_eq
           have : rmOk * k = 0 := by rw [hk_eq]; simp
           exact hcond_2 this
+        have hnot_fail : ¬ DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
+          intro hf
+          unfold DecomposeThresholdFails at hf
+          dsimp only at hf
+          rw [ite_eq_left hHplanar] at hf
+          exact hf.2 ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩
         have hk_val : k = kVal := hk_eq.trans (ite_eq_left hwt_ok)
         let rmBud := T_rm (0, H.n) (G.size + rwLen)
         let plBud := C_wt kVal * (G.size + 1) + decomposePlanarOutputSpace C_wt kVal G.size
@@ -727,24 +917,28 @@ theorem decomposeMain_meets
             sep_apply (Assn.list_append 0 H.encode G.encode).symm
             sep_apply block_zero_split_for_copy hin_le_sc hm_le_sc
             sep_step from minorWords
-            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) minorWords :=
+            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) minorWords :=
               Or.inl ⟨MinorModel.mk W.branches W.joinEdges, hModel, rfl⟩
+            have hpos_len : 1 ≤ minorWords.length := isDecompositionAnswer_length_pos hans
             have hout_bd : minorWords.length ≤
-                decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-              unfold decomposeOutBound
+                decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
+              unfold decomposeMainOutBound
               rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar,
                 ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
               exact hm_lin.trans (le_max_left _ _)
-            sep_run
+            sep_step
+            sep_exists (some minorWords)
+            dsimp only [decomposeMainPostRaw]
+            sep_entail
             refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
             · have htime_cmp :
                   (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                   (1150 * H.n + T_fwt kVal G.size + 200) + (20 * (dF_wt + 1) + 20) +
                   (rmBud + 17 * H.encode.length + 150) +
                   (100 * W.encode.length + 150) + (17 * minorWords.length + 10) + 300 ≤
-                  decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                    T_sm splitTimeCoeff H G := by
-                unfold decomposeTime
+                  decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                    splitTimeCoeff H G := by
+                unfold decomposeMainTime
                 dsimp only
                 rw [ite_eq_left hHplanar, ite_eq_left hwt_ok.1, ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
                 have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
@@ -788,28 +982,32 @@ theorem decomposeMain_meets
           sep_apply (Assn.list_append 0 H.encode G.encode).symm
           sep_apply block_zero_split_for_copy hin_le_sc hwords_le_sc
           sep_step from words
-          have hbeta_le : widthTestBound kVal ≤ decomposeBeta R β_sp β_sm H.encode := by
+          have hbeta_le : widthTestBound kVal ≤ decomposeBeta R β_sp θ_tot H.encode := by
             unfold decomposeBeta
             have h0 : H.encode.getD 0 0 = H.n := rfl
             rw [h0]
             exact le_trans (le_max_left _ _) (le_max_right _ _)
-          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) words :=
+          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) words :=
             hpl_ans.mono hbeta_le
-          have hout_bd : words.length ≤ decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-            unfold decomposeOutBound
+          have hpos_len : 1 ≤ words.length := isDecompositionAnswer_length_pos hans
+          have hout_bd : words.length ≤ decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
+            unfold decomposeMainOutBound
             rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar,
               ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
             exact hpl_words_le.trans (le_max_right _ _)
-          sep_run
+          sep_step
+          sep_exists (some words)
+          dsimp only [decomposeMainPostRaw]
+          sep_entail
           refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
           · have htime_cmp :
                 (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                 (1150 * H.n + T_fwt kVal G.size + 200) + (20 * (dF_wt + 1) + 20) +
                 (rmBud + 17 * H.encode.length + 150) +
                 (18 * C_wt kVal + 160) * (G.size + 1) + (17 * words.length + 10) + 300 ≤
-                decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                  T_sm splitTimeCoeff H G := by
-              unfold decomposeTime
+                decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                  splitTimeCoeff H G := by
+              unfold decomposeMainTime
               dsimp only
               rw [ite_eq_left hHplanar, ite_eq_left hwt_ok.1, ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
               have hmax : (18 * C_wt kVal + 160) * (G.size + 1) +
@@ -832,7 +1030,7 @@ theorem decomposeMain_meets
                         ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_pointsTo _ _).mul
                           ((Assn.noDebt_block _ _).mul ((Assn.noDebt_free _ _).mul
                             (Assn.noDebt_list _ _)))))))))))))))
-      · -- Subbranch A1b: `ok = 0` (below threshold in planar branch → `smallP`).
+      · -- Subbranch A1b: `ok = 0` (below threshold in planar branch → `return 0`).
         have hnot_all : ¬ (θ_rm (0, H.n) ≤ G.size + rwLen ∧ kVal ≤ G.size ∧ θ_wt kVal ≤ G.size) := by
           rintro ⟨h1, h2, h3⟩
           have hrm1 : rmOk = 1 := by
@@ -843,43 +1041,24 @@ theorem decomposeMain_meets
           have hok0 : rmOk * k = 0 := hcond_2
           rw [hrm1, hk1, Nat.one_mul] at hok0
           wr_omega
-        have hbrSp_eq : brSp = smallDecompositionSpace d_sm H G := by
-          dsimp only [brSp, decomposeBranchSpace]
-          rw [ite_eq_left hHplanar, ite_eq_right hnot_all]
-        have hsm_split : (brFits - wtFSp) + brSp =
-            smallDecompositionSpace d_sm H G + (brFits - wtFSp) := by
-          rw [hbrSp_eq]; wr_omega
-        sep_apply (congrArg (Assn.free (h2 + wtFSp)) hsm_split)
+        have hfails : DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
+          unfold DecomposeThresholdFails
+          dsimp only
+          rw [ite_eq_left hHplanar]
+          exact ⟨hHn_pos, hnot_all⟩
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        have hinp_fit : 0 + inp.length < 2 ^ w := by wr_omega
-        have hsm_fit : h2 + wtFSp + smallDecompositionSpace d_sm H G + (brFits - wtFSp) < 2 ^ w := by
-          rw [hbrSp_eq] at htot_bd; wr_omega
-        sep_step from (H, G, brFits - wtFSp) with
-          hsm_lo hsm_hi hsm_v_le hsm_ans
         sep_step
-        sep_step
-        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by wr_omega
-        have hout_le_sc : out.length ≤ sc := hout_le_sm.trans hsm_le_sc
-        sep_apply block_zero_split_for_copy hin_le_sc hout_le_sc
-        sep_step from out
-        have hbeta_le : β_sm H.encode ≤ decomposeBeta R β_sp β_sm H.encode := by
-          unfold decomposeBeta; exact le_trans (le_max_right _ _) (le_max_right _ _)
-        have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) out :=
-          hsm_ans.mono hbeta_le
-        have hout_bd : out.length ≤ decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-          unfold decomposeOutBound
-          rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar, ite_eq_right hnot_all]
-          exact hout_le_sm
-        sep_run
+        sep_exists (none : Option (List ℕ))
+        dsimp only [decomposeMainPostRaw]
+        sep_entail
         refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
         · have htime_cmp :
               (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
               (1150 * H.n + (if kVal ≤ G.size then T_fwt kVal G.size else 0) + 200) +
-              (20 * (dF_wt + 1) + 20) +
-              T_sm H.encode G.size + (17 * out.length + 10) + 300 ≤
-              decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                T_sm splitTimeCoeff H G := by
-            unfold decomposeTime
+              (20 * (dF_wt + 1) + 20) + 300 ≤
+              decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                splitTimeCoeff H G := by
+            unfold decomposeMainTime
             dsimp only
             rw [ite_eq_left hHplanar, ite_eq_right hnot_all]
             dsimp only [rwLen, kVal, planSp] at *
@@ -887,12 +1066,9 @@ theorem decomposeMain_meets
           have hcast := Int.ofNat_le.mpr htime_cmp
           push_cast at hcast ⊢
           wr_linarith
-        · exact (Assn.noDebt_block _ _).mul
-            ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-              ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                  ((Assn.noDebt_block _ _).mul ((Assn.noDebt_block _ _).mul
-                    ((Assn.noDebt_free _ _).mul (Assn.noDebt_list _ _))))))))))
+        · exact (Assn.noDebt_free _ _).mul ((Assn.noDebt_free _ _).mul
+            ((Assn.noDebt_tank _ _).mul ((Assn.noDebt_pointsTo _ _).mul
+              ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))))
     · -- Subbranch A2: `H` is non-planar (`isPlanar = 0`).
       have hisP0 : isPlanar = 0 := hcond_1
       have hHnonplan : ¬ H.EmbedsIn 2 True := fun hp => by
@@ -928,6 +1104,12 @@ theorem decomposeMain_meets
           rw [ite_eq_right hno] at this
           have : rmOk * spOk = 0 := by rw [this]; simp
           exact hcond_2 this
+        have hnot_fail : ¬ DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
+          intro hf
+          unfold DecomposeThresholdFails at hf
+          dsimp only at hf
+          rw [ite_eq_right hHnonplan] at hf
+          exact hf.2 ⟨hrm_ok, hsp_ok⟩
         let rmBud := T_rm (0, H.n) (G.size + rwLen)
         let grBud := T_bsp H.encode G.size + growForestSpace (R H.encode) splitSpaceCoeff G
         have hbrSp_eq : brSp = rwLen + rmBud + max rmBud grBud := by
@@ -998,22 +1180,26 @@ theorem decomposeMain_meets
             sep_apply (Assn.list_append 0 H.encode G.encode).symm
             sep_apply block_zero_split_for_copy hin_le_sc hm_le_sc
             sep_step from minorWords
-            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) minorWords :=
+            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) minorWords :=
               Or.inl ⟨MinorModel.mk W.branches W.joinEdges, hModel, rfl⟩
+            have hpos_len : 1 ≤ minorWords.length := isDecompositionAnswer_length_pos hans
             have hout_bd : minorWords.length ≤
-                decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-              unfold decomposeOutBound
+                decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
+              unfold decomposeMainOutBound
               rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
               exact hm_lin.trans (le_max_left _ _)
-            sep_run
+            sep_step
+            sep_exists (some minorWords)
+            dsimp only [decomposeMainPostRaw]
+            sep_entail
             refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
             · have htime_cmp :
                   (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                   T_fsp H.encode G.size + (rmBud + 17 * H.encode.length + 150) +
                   (100 * W.encode.length + 150) + (17 * minorWords.length + 10) + 300 ≤
-                  decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                    T_sm splitTimeCoeff H G := by
-                unfold decomposeTime
+                  decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                    splitTimeCoeff H G := by
+                unfold decomposeMainTime
                 dsimp only
                 rw [ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
                 have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
@@ -1067,24 +1253,28 @@ theorem decomposeMain_meets
           sep_apply (Assn.list_append 0 H.encode G.encode).symm
           sep_apply block_zero_split_for_copy hin_le_sc hwords_le_sc
           sep_step from words
-          have hbeta_le : max (6 * R H.encode) (β_sp H.encode) ≤ decomposeBeta R β_sp β_sm H.encode := by
+          have hbeta_le : max (6 * R H.encode) (β_sp H.encode) ≤ decomposeBeta R β_sp θ_tot H.encode := by
             unfold decomposeBeta; exact le_max_left _ _
-          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) words :=
+          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) words :=
             hgf_ans.mono hbeta_le
-          have hout_bd : words.length ≤ decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-            unfold decomposeOutBound
+          have hpos_len : 1 ≤ words.length := isDecompositionAnswer_length_pos hans
+          have hout_bd : words.length ≤ decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
+            unfold decomposeMainOutBound
             rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
             exact hgf_lin_le.trans (le_max_right _ _)
-          sep_run
+          sep_step
+          sep_exists (some words)
+          dsimp only [decomposeMainPostRaw]
+          sep_entail
           refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
           · have htime_cmp :
                 (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                 T_fsp H.encode G.size + (rmBud + 17 * H.encode.length + 150) +
                 T_bsp H.encode G.size + growForestTime (R H.encode) (L H.encode) splitTimeCoeff G +
                 (17 * words.length + 10) + 300 ≤
-                decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                  T_sm splitTimeCoeff H G := by
-              unfold decomposeTime
+                decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                  splitTimeCoeff H G := by
+              unfold decomposeMainTime
               dsimp only
               rw [ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
               have hmax : T_bsp H.encode G.size +
@@ -1115,7 +1305,7 @@ theorem decomposeMain_meets
                               ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
                                 ((Assn.noDebt_free _ _).mul
                                   (Assn.noDebt_list _ _))))))))))))))))))))
-      · -- Subbranch A2b: `ok = 0` (below threshold in non-planar branch → `smallP`).
+      · -- Subbranch A2b: `ok = 0` (below threshold in non-planar branch → `return 0`).
         have hnot_all : ¬ (θ_rm (0, H.n) ≤ G.size + rwLen ∧ θ_sp H.encode ≤ G.size) := by
           rintro ⟨h1, h2⟩
           have hrm1 : rmOk = 1 := by
@@ -1127,41 +1317,23 @@ theorem decomposeMain_meets
           have hok0 : rmOk * spOk = 0 := hcond_2
           rw [hrm1, hsp1] at hok0
           wr_omega
-        have hbrSp_eq : brSp = smallDecompositionSpace d_sm H G := by
-          dsimp only [brSp, decomposeBranchSpace]
-          rw [ite_eq_right hHnonplan, ite_eq_right hnot_all]
-        have hsm_split : (brFits - spFitsSp) + brSp =
-            smallDecompositionSpace d_sm H G + (brFits - spFitsSp) := by
-          rw [hbrSp_eq]; wr_omega
-        sep_apply (congrArg (Assn.free h3) hsm_split)
+        have hfails : DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
+          unfold DecomposeThresholdFails
+          dsimp only
+          rw [ite_eq_right hHnonplan]
+          exact ⟨hHn_pos, hnot_all⟩
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        have hinp_fit : 0 + inp.length < 2 ^ w := by wr_omega
-        have hsm_fit : h3 + smallDecompositionSpace d_sm H G + (brFits - spFitsSp) < 2 ^ w := by
-          rw [hbrSp_eq] at htot_bd; wr_omega
-        sep_step from (H, G, brFits - spFitsSp) with
-          hsm_lo hsm_hi hsm_v_le hsm_ans
         sep_step
-        sep_step
-        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by wr_omega
-        have hout_le_sc : out.length ≤ sc := hout_le_sm.trans hsm_le_sc
-        sep_apply block_zero_split_for_copy hin_le_sc hout_le_sc
-        sep_step from out
-        have hbeta_le : β_sm H.encode ≤ decomposeBeta R β_sp β_sm H.encode := by
-          unfold decomposeBeta; exact le_trans (le_max_right _ _) (le_max_right _ _)
-        have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) out :=
-          hsm_ans.mono hbeta_le
-        have hout_bd : out.length ≤ decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-          unfold decomposeOutBound
-          rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan, ite_eq_right hnot_all]
-          exact hout_le_sm
-        sep_run
+        sep_exists (none : Option (List ℕ))
+        dsimp only [decomposeMainPostRaw]
+        sep_entail
         refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
         · have htime_cmp :
               (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
-              T_fsp H.encode G.size + T_sm H.encode G.size + (17 * out.length + 10) + 300 ≤
-              decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                T_sm splitTimeCoeff H G := by
-            unfold decomposeTime
+              T_fsp H.encode G.size + 300 ≤
+              decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                splitTimeCoeff H G := by
+            unfold decomposeMainTime
             dsimp only
             rw [ite_eq_right hHnonplan, ite_eq_right hnot_all]
             dsimp only [rwLen, planSp] at *
@@ -1169,15 +1341,14 @@ theorem decomposeMain_meets
           have hcast := Int.ofNat_le.mpr htime_cmp
           push_cast at hcast ⊢
           wr_linarith
-        · exact (Assn.noDebt_block _ _).mul
-            ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-              ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                  ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                    ((Assn.noDebt_block _ _).mul ((Assn.noDebt_block _ _).mul
-                      ((Assn.noDebt_free _ _).mul (Assn.noDebt_list _ _))))))))))))
+        · exact (Assn.noDebt_free _ _).mul ((Assn.noDebt_free _ _).mul
+            ((Assn.noDebt_tank _ _).mul ((Assn.noDebt_pointsTo _ _).mul
+              ((Assn.noDebt_block _ _).mul ((Assn.noDebt_pointsTo _ _).mul
+                ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))))))
   · -- Branch B: `H.n = 0`.
     have hHn0 : H.n = 0 := hcond
+    have hnot_fail : ¬ DecomposeThresholdFails θ_rm θ_wt θ_sp H G := fun hf => by
+      have : 0 < H.n := hf.1; wr_omega
     have hHm0 : H.m = 0 := by
       cases he : H.edges with
       | nil => simp [Graph.m, he]
@@ -1199,244 +1370,70 @@ theorem decomposeMain_meets
     sep_step
     sep_apply (show (0 ↦ 0) * (1 ↦ 0) * (2 ↦ 0) = Assn.list 0 [0, 0, 0] by
       simp [Assn.list_cons, mul_assoc])
-    have hans0 : IsDecompositionAnswer H G (decomposeBeta R β_sp β_sm H.encode) [0, 0, 0] :=
+    have hans0 : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) [0, 0, 0] :=
       emptyTarget_answer hH hHn0
     have hout0 : ([0, 0, 0] : List ℕ).length ≤
-        decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G := by
-      unfold decomposeOutBound
+        decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
+      unfold decomposeMainOutBound
       rw [ite_eq_left hHn0]
       decide
-    have htime0 : 500 ≤ decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt
-        θ_sp T_fsp T_bsp T_sm splitTimeCoeff H G := by
-      unfold decomposeTime
+    have htime0 : 500 ≤ decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt
+        θ_sp T_fsp T_bsp splitTimeCoeff H G := by
+      unfold decomposeMainTime
       dsimp only
       wr_omega
-    sep_run
+    sep_step
+    sep_exists (some [0, 0, 0])
+    dsimp only [decomposeMainPostRaw]
+    sep_entail
 
-/-! ## Linking the single deterministic program `Decompose(G, H)` -/
-
-/-- Driver module for `Decompose(G, H)` with `"decompose"` at position `0`. -/
-def decomposeMod (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits _spEntry spFits spBound smEntry : String) : Module String :=
-  ⟨[("decompose", fun i => decomposeMain (i "dec:powE") (i "dec:powWtFits")
-      (i "pl:targetPlanarity") (i ("rm:" ++ rmFits)) (i "dec:planWidthFits")
-      (i ("sp:" ++ spFits)) (i ("sm:" ++ smEntry)) (i "dec:query")
-      (i "dec:writeMinor") (i "dec:planDecomp") (i ("sp:" ++ spBound))
-      (i "growForest") (i "dec:copy")),
-    ("dec:powE", fun _ => powConst E),
-    ("dec:powWtFits", fun _ => powConst (dF_wt + 1)),
-    ("dec:copy", fun _ => WordRAM.Std.copy),
-    ("dec:forcingPow", fun _ => forcingMulPow),
-    ("dec:forcingBound", fun i => cappedForcingBound (i "dec:forcingPow")),
-    ("dec:planWidthFits", fun i => fittingPlanarWidth (i "dec:forcingBound") (i ("wt:" ++ wtFits))),
-    ("dec:prepareUnrooted", fun i => prepareUnrooted (i "dec:copy")),
-    ("dec:testUnrooted", fun i => testUnrooted (i "dec:prepareUnrooted") (i ("rm:" ++ rmQuery))),
-    ("dec:query", fun i => decomposeQuery (i "dec:testUnrooted")),
-    ("dec:skipLists", fun i => skipEncodedLists (i "dec:skipLists")),
-    ("dec:writeMinor", fun i => writeUnrootedAnswer (i "dec:skipLists") (i "dec:copy")),
-    ("dec:writePlanar", fun i => writePlanarAnswer (i "dec:copy")),
-    ("dec:planDecomp", fun i => decomposePlanar (i ("wt:" ++ wtEntry)) (i "dec:writePlanar"))]⟩
-
-theorem decomposeMod_noRand (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry : String) :
-    (decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry).NoRand := by
-  unfold decomposeMod
-  wram_no_rand
-
-/-- Complete linked module list of `Decompose(G, H)`: `"decompose"` is procedure `0`. -/
-def decomposeMods (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry : String)
-    (mRM mWT mSp mSm : Module String) : List (Module String) :=
-  decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry ::
-  growForestModules ("sp:" ++ spEntry) ++
-  planarTargetModules.map (renameModule ("pl:" ++ ·)) ++
-  [renameModule ("rm:" ++ ·) mRM,
-   renameModule ("wt:" ++ ·) mWT,
-   renameModule ("sp:" ++ ·) mSp,
-   renameModule ("sm:" ++ ·) mSm]
-
-/-- The single deterministic word-RAM program `Decompose(G, H)`. -/
-def decomposeProg (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry : String)
-    (mRM mWT mSp mSm : Module String) : Program :=
-  link (decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry mRM mWT mSp mSm)
-
-private lemma str_prefix_injective (p : String) : Function.Injective (p ++ ·) := by
-  intro a b h
-  have hl : (p ++ a).toList = (p ++ b).toList := congrArg String.toList h
-  rw [String.toList_append, String.toList_append] at hl
-  exact String.toList_inj.mp (List.append_cancel_left hl)
-
-private lemma str_prefix_ne_two {p q : String} (hpq : p.toList.take 2 ≠ q.toList.take 2)
-    (hp2 : p.toList.length ≥ 2) (hq2 : q.toList.length ≥ 2)
-    (a b : String) : p ++ a ≠ q ++ b := by
-  intro h
-  have hl := congrArg (fun s => s.toList.take 2) h
-  rw [String.toList_append, String.toList_append, List.take_append_of_le_length hp2,
-    List.take_append_of_le_length hq2] at hl
-  exact hpq hl
-
-private lemma linkNames_append (ms₁ ms₂ : List (Module String)) :
-    linkNames (ms₁ ++ ms₂) = linkNames ms₁ ++ linkNames ms₂ := by
-  unfold linkNames
-  induction ms₁ with
-  | nil => simp [linkProcs]
-  | cons m ms ih =>
-    simp only [List.cons_append, linkProcs_cons, List.map_append, List.append_assoc, ih]
-
-private lemma linkNames_map_rename (f : String → String) (ms : List (Module String)) :
-    linkNames (ms.map (renameModule f)) = (linkNames ms).map f := by
-  unfold linkNames
-  induction ms with
-  | nil => simp [linkProcs]
-  | cons m ms ih =>
-    simp only [List.map_cons, linkProcs_cons, List.map_append, ih]
-    congr 1
-    exact renameModule_names f m
-
-private lemma mem_prefixed_of_ne_take3 {l l' : List String} {p : String}
-    (hp : p.toList.length = 3)
-    (h : ∀ s ∈ l, s.toList.take 3 ≠ p.toList) :
-    ∀ x ∈ l, ∀ y ∈ List.map (p ++ ·) l', x ≠ y := by
-  intro x hx y hy heq
-  obtain ⟨z, _, rfl⟩ := List.mem_map.mp hy
-  have h1 := h x hx
-  rw [heq, String.toList_append, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)] at h1
-  exact h1 rfl
-
-theorem decomposeMods_names_nodup (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry : String)
-    {mRM mWT mSp mSm : Module String}
-    (hRM : mRM.names.Nodup) (hWT : mWT.names.Nodup)
-    (hSp : mSp.names.Nodup) (hSm : mSm.names.Nodup) :
-    (linkNames (decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-      mRM mWT mSp mSm)).Nodup := by
-  let baseMods := decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry ::
-    growForestModules ("sp:" ++ spEntry)
-  have hbase_names : linkNames baseMods =
-      ["decompose", "dec:powE", "dec:powWtFits", "dec:copy", "dec:forcingPow",
-        "dec:forcingBound", "dec:planWidthFits", "dec:prepareUnrooted", "dec:testUnrooted",
-        "dec:query", "dec:skipLists", "dec:writeMinor", "dec:writePlanar", "dec:planDecomp"] ++
-      linkNames (growForestModules ("sp:" ++ spEntry)) := by
-    simp [baseMods, linkNames, linkProcs_cons, decomposeMod]
-  have hbase_eq : linkNames baseMods =
-      ["decompose", "dec:powE", "dec:powWtFits", "dec:copy", "dec:forcingPow",
-        "dec:forcingBound", "dec:planWidthFits", "dec:prepareUnrooted", "dec:testUnrooted",
-        "dec:query", "dec:skipLists", "dec:writeMinor", "dec:writePlanar", "dec:planDecomp"] ++
-      growForestModule.names ++
-      ["grow", "grow.splitSetup", "grow.split", "grow.weights", "grow.setup",
-        "grow.mark", "grow.markList", "grow.buckets", "grow.bucket",
-        "grow.vertexPairs", "grow.edgePairs", "grow.emit", "grow.saveRecord",
-        "grow.appendRecord", "grow.openFrame", "grow.scan", "grow.traverseAt"] ++
-      growTraversalModule.names ++ growChildModule.names ++ growNodeModule.names ++
-      growDrawingModule.names ++ incMod.names ++ compOffMod.names ++ adjMod.names ++
-      arrayMod.names := by
-    rw [hbase_names, growForestModules_names]
-    simp only [List.append_assoc]
-  have hbase_nd : (linkNames baseMods).Nodup := by
-    rw [hbase_eq, growChildModule_names, growNodeModule_names, growDrawingModule_names]
-    exact nodup_of_check (by decide)
-  have hbase_no_pref : ∀ p ∈ (["pl:", "rm:", "wt:", "sp:", "sm:"] : List String),
-      ∀ s ∈ linkNames baseMods, s.toList.take 3 ≠ p.toList := by
-    rw [hbase_eq, growChildModule_names, growNodeModule_names, growDrawingModule_names]
-    decide
-  have hln : linkNames (decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-      mRM mWT mSp mSm) =
-      linkNames baseMods ++
-      ((linkNames planarTargetModules).map ("pl:" ++ ·) ++
-       (mRM.names.map ("rm:" ++ ·) ++
-        (mWT.names.map ("wt:" ++ ·) ++
-         (mSp.names.map ("sp:" ++ ·) ++ mSm.names.map ("sm:" ++ ·))))) := by
-    have hmods_eq : decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-        mRM mWT mSp mSm =
-        baseMods ++ (planarTargetModules.map (renameModule ("pl:" ++ ·)) ++
-        [renameModule ("rm:" ++ ·) mRM, renameModule ("wt:" ++ ·) mWT,
-         renameModule ("sp:" ++ ·) mSp, renameModule ("sm:" ++ ·) mSm]) := by
-      simp only [decomposeMods, baseMods, List.cons_append, List.append_assoc]
-    rw [hmods_eq, linkNames_append, linkNames_append, linkNames_map_rename]
-    congr 2
-    simp [linkNames, linkProcs_cons, linkProcs_nil, renameModule, Module.names, List.map_map]
-    rfl
-  rw [hln]
-  have hpl_nd : ((linkNames planarTargetModules).map ("pl:" ++ ·)).Nodup :=
-    planarTargetModules_names_nodup.map (str_prefix_injective "pl:")
-  have hrm_nd : (mRM.names.map ("rm:" ++ ·)).Nodup := hRM.map (str_prefix_injective "rm:")
-  have hwt_nd : (mWT.names.map ("wt:" ++ ·)).Nodup := hWT.map (str_prefix_injective "wt:")
-  have hsp_nd : (mSp.names.map ("sp:" ++ ·)).Nodup := hSp.map (str_prefix_injective "sp:")
-  have hsm_nd : (mSm.names.map ("sm:" ++ ·)).Nodup := hSm.map (str_prefix_injective "sm:")
-  have hsp_sm : (mSp.names.map ("sp:" ++ ·) ++ mSm.names.map ("sm:" ++ ·)).Nodup :=
-    List.nodup_append.mpr ⟨hsp_nd, hsm_nd, fun x hx y hy => by
-      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
-      obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-      exact str_prefix_ne_two (by decide) (by decide) (by decide) a b⟩
-  have hwt_rest : (mWT.names.map ("wt:" ++ ·) ++ (mSp.names.map ("sp:" ++ ·) ++ mSm.names.map ("sm:" ++ ·))).Nodup :=
-    List.nodup_append.mpr ⟨hwt_nd, hsp_sm, fun x hx y hy => by
-      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
-      rcases List.mem_append.mp hy with hy | hy <;> obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-      · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-      · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b⟩
-  have hrm_rest : (mRM.names.map ("rm:" ++ ·) ++
-      (mWT.names.map ("wt:" ++ ·) ++ (mSp.names.map ("sp:" ++ ·) ++ mSm.names.map ("sm:" ++ ·)))).Nodup :=
-    List.nodup_append.mpr ⟨hrm_nd, hwt_rest, fun x hx y hy => by
-      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
-      rcases List.mem_append.mp hy with hy | hy
-      · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-        exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-      · rcases List.mem_append.mp hy with hy | hy <;> obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-        · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-        · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b⟩
-  have hpl_rest : ((linkNames planarTargetModules).map ("pl:" ++ ·) ++
-      (mRM.names.map ("rm:" ++ ·) ++
-       (mWT.names.map ("wt:" ++ ·) ++ (mSp.names.map ("sp:" ++ ·) ++ mSm.names.map ("sm:" ++ ·))))).Nodup :=
-    List.nodup_append.mpr ⟨hpl_nd, hrm_rest, fun x hx y hy => by
-      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
-      rcases List.mem_append.mp hy with hy | hy
-      · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-        exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-      · rcases List.mem_append.mp hy with hy | hy
-        · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-          exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-        · rcases List.mem_append.mp hy with hy | hy <;> obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-          · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b
-          · exact str_prefix_ne_two (by decide) (by decide) (by decide) a b⟩
-  refine List.nodup_append.mpr ⟨hbase_nd, hpl_rest, fun x hx y hy => ?_⟩
-  rcases List.mem_append.mp hy with hy | hy
-  · exact mem_prefixed_of_ne_take3 (p := "pl:") (by decide) (hbase_no_pref "pl:" (by simp)) x hx y hy
-  · rcases List.mem_append.mp hy with hy | hy
-    · exact mem_prefixed_of_ne_take3 (p := "rm:") (by decide) (hbase_no_pref "rm:" (by simp)) x hx y hy
-    · rcases List.mem_append.mp hy with hy | hy
-      · exact mem_prefixed_of_ne_take3 (p := "wt:") (by decide) (hbase_no_pref "wt:" (by simp)) x hx y hy
-      · rcases List.mem_append.mp hy with hy | hy
-        · exact mem_prefixed_of_ne_take3 (p := "sp:") (by decide) (hbase_no_pref "sp:" (by simp)) x hx y hy
-        · exact mem_prefixed_of_ne_take3 (p := "sm:") (by decide) (hbase_no_pref "sm:" (by simp)) x hx y hy
-
-theorem decomposeProg_isDeterministic (E dF_wt : ℕ)
-    (rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry : String)
-    {mRM mWT mSp mSm : Module String}
-    (hRM : mRM.NoRand) (hWT : mWT.NoRand) (hSp : mSp.NoRand) (hSm : mSm.NoRand) :
-    (decomposeProg E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-      mRM mWT mSp mSm).IsDeterministic := by
-  refine link_isDeterministic fun m hm => ?_
-  unfold decomposeMods at hm
-  simp only [List.mem_append, List.mem_cons, List.mem_map, List.not_mem_nil, or_false] at hm
-  rcases hm with (((rfl | hm) | ⟨m₀, hm₀, rfl⟩) | (rfl | rfl | rfl | rfl))
-  · exact decomposeMod_noRand E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-  · exact growForestModules_noRand ("sp:" ++ spEntry) m hm
-  · refine renameModule_noRand ("pl:" ++ ·) ?_
-    simp only [planarTargetModules, planarityModules, List.mem_cons, List.not_mem_nil, or_false] at hm₀
-    rcases hm₀ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      first | (unfold planarTargetModule; wram_no_rand)
-            | (unfold adjMod; wram_no_rand)
-            | (unfold planarityEntryMod; wram_no_rand)
-            | (unfold arrayMod; wram_no_rand)
-            | (unfold bucketMod; wram_no_rand)
-            | (unfold dfsOrientMod; wram_no_rand)
-            | (unfold lowptMod; wram_no_rand)
-            | (unfold solverMod; wram_no_rand)
-            | (unfold embedMod; wram_no_rand)
-  · exact renameModule_noRand ("rm:" ++ ·) hRM
-  · exact renameModule_noRand ("wt:" ++ ·) hWT
-  · exact renameModule_noRand ("sp:" ++ ·) hSp
-  · exact renameModule_noRand ("sm:" ++ ·) hSm
+/-- Verification of `decomposeMain` for any fixed exponent `E` and any valid `Split` space/time
+coefficients `splitSpaceCoeff`, `splitTimeCoeff`. -/
+theorem decomposeMain_meets
+    {w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff : ℕ}
+    {p : Program}
+    {f powEP powWtFitsP planarP rmFitsP planWidthFitsP spFitsP queryP
+      writeMinorP planDecompP spBoundP growForestP copyP : ℕ}
+    {R β_sp L θ_tot : List ℕ → ℕ}
+    {θ_rm : ℕ × ℕ → ℕ} {T_rm T_frm : ℕ × ℕ → ℕ → ℕ}
+    {C_wt θ_wt : ℕ → ℕ} {T_fwt : ℕ → ℕ → ℕ}
+    {θ_sp : List ℕ → ℕ} {T_sp T_fsp T_bsp : List ℕ → ℕ → ℕ}
+    (hp : p.procs[f]? = some (decomposeMain powEP powWtFitsP planarP rmFitsP planWidthFitsP
+      spFitsP queryP writeMinorP planDecompP spBoundP growForestP copyP))
+    (hpowE : Meets w p powEP ((powConstSpec w E).withCost fun _ _ => 20 * E + 20))
+    (hpowWt : Meets w p powWtFitsP
+      ((powConstSpec w (dF_wt + 1)).withCost fun _ _ => 20 * (dF_wt + 1) + 20))
+    (hplanar : Meets w p planarP ((testPlanarTargetInputSpec w).withCost fun x _ =>
+      8300 * (x.1.n + x.1.m + 1)))
+    (hrmFits : Meets w p rmFitsP (thresholdFitsSpec2 w θ_rm dF_rm T_frm))
+    (hplanWidthFits : Meets w p planWidthFitsP (fittingPlanarWidthSpec w dF_wt θ_wt T_fwt))
+    (hspFits : Meets w p spFitsP (splitFitsSpec w θ_sp dF_sp T_fsp))
+    (hquery : Meets w p queryP (decomposeQuerySpec w T_rm))
+    (hwriteMinor : Meets w p writeMinorP
+      ((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150))
+    (hplanDecomp : Meets w p planDecompP ((decomposePlanarSpec w C_wt).withCost fun (H, G, _) _ =>
+      (18 * C_wt (planarForcingBound H.n) + 160) * (G.size + 1)))
+    (hspBound : Meets w p spBoundP (splitBoundSpec w R β_sp T_bsp))
+    (hspBetaFit : ∀ H G : Graph, ¬ H.EmbedsIn 2 True → θ_sp H.encode ≤ G.size →
+      DecomposeMainFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
+        R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp H G →
+      β_sp H.encode < 2 ^ w)
+    (hgrowForest : Meets w p growForestP (runGrowForestSpec w R β_sp L T_sp splitSpaceCoeff splitTimeCoeff))
+    (hcopy : Meets w p copyP ((copyToBlockSpec w).withCost fun xs _ => 17 * xs.length + 10)) :
+    Meets w p f (decomposeMainSpec w (decomposeBeta R β_sp θ_tot)
+      (DecomposeMainFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
+        R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp)
+      (DecomposeThresholdFails θ_rm θ_wt θ_sp)
+      (decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp splitTimeCoeff)
+      (decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp)) := by
+  refine meets_decomposeMain_restore_block
+    (decomposeMain_meets_raw hp hpowE hpowWt hplanar hrmFits hplanWidthFits hspFits
+      hquery hwriteMinor hplanDecomp hspBound hspBetaFit hgrowForest hcopy)
+    fun H G hFit => ?_
+  have hin := hFit.2.2.2.2.1
+  have htot := hFit.2.2.2.2.2.2.2.2
+  unfold decomposeTotalSpace at htot
+  dsimp only at htot
+  wr_omega
 
 end MinorDecomp

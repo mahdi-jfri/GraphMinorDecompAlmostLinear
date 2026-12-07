@@ -104,16 +104,20 @@ def splitBoundSpec (w : ℕ) (R β : List ℕ → ℕ) (T : List ℕ → ℕ →
     Assn.block (h + 2) (v - (h + 2)) * Assn.free v r
 
 /-- Section 2, module table for `Split`. At the outer threshold the target's
-bounds and the split budget fit under a fixed polynomial. The local split
-procedure takes a capacity precondition and works even on small subproblems. -/
+bounds (`R`, `β`, `L`), the split budget, and the bound-evaluator budget fit under a fixed
+polynomial. The threshold tester time is bounded by `fitsSpace dT target.length N` for all
+targets and sizes. The local split procedure takes a capacity precondition and works even on
+small subproblems. -/
 def SplitContract : Prop :=
-  ∃ (R β L θ : List ℕ → ℕ) (d dFits : ℕ) (T T_f T_b : List ℕ → ℕ → ℕ),
+  ∃ (R β L θ : List ℕ → ℕ) (d dFits dT : ℕ) (T T_f T_b : List ℕ → ℕ → ℕ),
     Computable R ∧ Computable β ∧ Computable L ∧ Computable θ ∧
     AlmostLinear T ∧ AlmostLinear T_f ∧ AlmostLinear T_b ∧
+    (∀ target N, T_f target N ≤ fitsSpace dT target.length N) ∧
     (∀ target, 0 < R target) ∧
     (∀ target N, θ target ≤ N →
       R target ≤ (N + 2) ^ d ∧ β target ≤ (N + 2) ^ d ∧
-      (∀ n ≤ N, T target n ≤ (N + 2) ^ d) ∧ T_b target N ≤ (N + 2) ^ d) ∧
+      (∀ n ≤ N, T target n ≤ (N + 2) ^ d) ∧ T_b target N ≤ (N + 2) ^ d ∧
+      L target ≤ (N + 2) ^ d) ∧
     ∃ (m : Module String) (entry fitsEntry boundEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧
       boundEntry ∈ m.names ∧
@@ -154,10 +158,12 @@ def widthTestSpec (w : ℕ) (C : ℕ → ℕ) : Spec (ℕ × Graph × ℕ) where
 
 /-- Module contract of `WidthTest` (Section 2, module table and Lemma 5.3).
 One module handles all widths, and its threshold tester verifies the polynomial
-capacity bound before the top-level driver calls it. -/
+capacity bound before the top-level driver calls it, running in time at most
+`fitsSpace dT k N` for all `k` and `N`. -/
 def WidthTestContract : Prop :=
-  ∃ (C θ : ℕ → ℕ) (d dFits : ℕ) (T_f : ℕ → ℕ → ℕ),
+  ∃ (C θ : ℕ → ℕ) (d dFits dT : ℕ) (T_f : ℕ → ℕ → ℕ),
     Computable C ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ k N, T_f k N ≤ fitsSpace dT k N) ∧
     (∀ k N, θ k ≤ N → C k * (N + 1) ≤ (N + 2) ^ d) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧

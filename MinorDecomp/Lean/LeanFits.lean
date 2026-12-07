@@ -101,6 +101,22 @@ theorem leanF_add_lt_fits (cR h N : ℕ) : leanF cR h + N + 2 ≤ fitsSpace (lea
     exact Nat.mul_le_mul_left _ hX2
   wr_omega
 
+/-- Polynomial upper bound on `leanFitsCost`: for all `h` and `N`,
+`leanFitsCost cR h ≤ fitsSpace (leanDFits cR + 8) h N`. -/
+theorem leanFitsCost_le_fitsSpace (cR h N : ℕ) :
+    leanFitsCost cR h ≤ fitsSpace (leanDFits cR + 8) h N := by
+  have hf := leanF_add_lt_fits cR h N
+  have hS1 : 1 ≤ fitsSpace (leanDFits cR) h N := one_le_fitsSpace _ h N
+  have hcost : leanFitsCost cR h ≤ 256 * fitsSpace (leanDFits cR) h N := by
+    unfold leanFitsCost; wr_omega
+  have h256 : 256 ≤ (h + N + 2) ^ 8 :=
+    (by decide : 256 ≤ 2 ^ 8).trans (Nat.pow_le_pow_left (by wr_omega) 8)
+  calc leanFitsCost cR h
+      ≤ 256 * fitsSpace (leanDFits cR) h N := hcost
+    _ ≤ (h + N + 2) ^ 8 * (h + N + 2) ^ (leanDFits cR + 1) := Nat.mul_le_mul_right _ h256
+    _ = (h + N + 2) ^ (leanDFits cR + 8 + 1) := by
+        rw [← Nat.pow_add]; congr 1; wr_omega
+
 /-! ## The tester -/
 
 /-- **The threshold tester of `LeanContract`.** It computes `F(h)` and writes `1` at `hp` when

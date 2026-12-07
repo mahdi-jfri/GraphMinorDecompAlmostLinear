@@ -297,7 +297,8 @@ private lemma poly_small_pref_bounds {R a0Sq n B D kLog Kcent Ktb tsbBud leanBud
     exact (by wr_omega : _ ≤ 27 * B ^ (D + kLog + 17)).trans
       ((mul_pow_le_pow (a := 5) hB2 (by decide)).trans (Nat.pow_le_pow_right hBpos (by wr_omega)))
 
-/-- All four polynomial capacity inequalities required by `SplitContract` hold above
+/-- All five polynomial capacity inequalities required by `SplitContract` (`R`, `β`, `T`, `T_b`,
+and the linear drawing-length factor `L`) hold above
 `splitThreshold P.σ P.Q θ_s θ_lean θ_rm target ≤ N`. -/
 theorem splitContract_poly_bounds (P : SplitBudgetParams)
     {θ_s : List ℕ → ℕ} {θ_lean : ℕ → ℕ} {θ_rm : ℕ × ℕ → ℕ} {d_s d_l d_rm : ℕ}
@@ -314,7 +315,8 @@ theorem splitContract_poly_bounds (P : SplitBudgetParams)
     splitROf P.σ P.Q target ≤ (N + 2) ^ d ∧
     splitBetaOf P.σ P.Q target ≤ (N + 2) ^ d ∧
     (∀ n ≤ N, splitMainBudget P target n ≤ (N + 2) ^ d) ∧
-    splitBoundCost P.Q P.T_sb target N ≤ (N + 2) ^ d := by
+    splitBoundCost P.Q P.T_sb target N ≤ (N + 2) ^ d ∧
+    splitLinFactorOf P.σ P.Q target ≤ (N + 2) ^ d := by
   intro d
   wr_set s := P.σ target
   wr_set q := P.Q target
@@ -385,7 +387,21 @@ theorem splitContract_poly_bounds (P : SplitBudgetParams)
   have hh_pos : 1 ≤ h := by dsimp [h]; unfold splitH splitRho; wr_omega
   have hlean_N : P.C_lean h * (N + 1) + P.C'_lean * (N + 1) ≤ B ^ D :=
     (hLeanPoly h N hh_pos hθl).trans (Nat.pow_le_pow_right hBpos (by dsimp [D]; wr_omega))
-  refine ⟨hR_d, hβ_d, fun n hn => ?_, hBoundCost⟩
+  have hLinFactor : splitLinFactorOf P.σ P.Q target ≤ B ^ d := by
+    unfold splitLinFactorOf splitLinFactor lemma71LinFactor
+    have hβ_ge : 4 * s + 3 + 6 * R + (4 * s + 3 + 6 * R + 3 * s) * (2 * s + 1) ≤ β := by
+      unfold β splitBeta; exact le_max_right _ _
+    have hs10 : 10 ≤ s := hσ10 target
+    have hmul : (4 * s + 3 + 6 * R + 1) * (2 * s + 1) ≤ (4 * s + 3 + 6 * R + 3 * s) * (2 * s + 1) :=
+      Nat.mul_le_mul_right (2 * s + 1) (by wr_omega)
+    have hlin_le : 4 * s + 3 + 6 * R + (4 * s + 3 + 6 * R + 3 * s) * (2 * s + 1) +
+        (4 * s + 3 + 6 * R + 1) * (2 * s + 1) + 5 * s + 40 * s + 50 ≤ 72 * B := by
+      wr_omega
+    have h72 : 72 * B ≤ B ^ 8 := by
+      have := mul_pow_le_pow (a := 7) (e := 1) hB2 (by decide : 72 ≤ 2 ^ 7)
+      simpa using this
+    exact hlin_le.trans (h72.trans (Nat.pow_le_pow_right hBpos (by dsimp [d, splitContractDegree, D]; wr_omega)))
+  refine ⟨hR_d, hβ_d, fun n hn => ?_, hBoundCost, hLinFactor⟩
   have hn_B : n ≤ B := by dsimp [B]; wr_omega
   have hTs_n : P.T_s target n ≤ B ^ D :=
     (hTs_bd n hn).trans (Nat.pow_le_pow_right hBpos (by dsimp [D]; wr_omega))

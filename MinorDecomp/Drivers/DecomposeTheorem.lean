@@ -1,8 +1,6 @@
 module
 
-public import MinorDecomp.Drivers.DecomposeMain
-public import MinorDecomp.Drivers.WidthModule
-public import MinorDecomp.Drivers.SmallDecompMain
+public import MinorDecomp.Drivers.DecomposeTop
 import WordRAM.Exec
 import WordRAM.Sep.Entry
 import Mathlib.Computability.Primrec.List
@@ -11,30 +9,26 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Theorem 2.1 from module contracts (`Decompose(G, H)`)
+# Core driver theorem for Theorem 2.1 (`Decompose(G, H)`)
 
-This file proves **Theorem 2.1** (`DecompositionStatement`, `MinorDecomp/Statement/Main.lean`)
-from the module contracts of Section 2:
-* `theorem_2_1_of_widthContract`: from `SplitContract`, `WidthTestContract`,
-  `SmallDecompositionContract`, and `RootedMinorContract`.
-* `theorem_2_1_of_smallContract`: from `SplitContract`, `SmallDecompositionContract`,
-  `RootedMinorContract`, and `LeanContract` (reducing `WidthTestContract` via
-  `widthTestContract_of_leanContract` from `MinorDecomp/Drivers/WidthModule.lean`).
-* `theorem_2_1_of_contracts`: from `SplitContract`, `RootedMinorContract`, and `LeanContract`
-  (additionally discharging `SmallDecompositionContract` via
-  `smallDecompositionContract_of_contracts` from `MinorDecomp/Drivers/SmallDecompMain.lean`).
+This file proves `decomposeProg_runs_at_wordSize`, which verifies the linked deterministic word-RAM
+program `decomposeProg` at every word size `w ≥ wordSize c (H.encode ++ G.encode)` for one fixed
+constant `c` independent of `H` and `G`, together with its almost-linear time bound, linear output
+size bound, and call-stack depth bound (`RunsToD`). `MinorDecomp/Drivers/DecomposeNonRec.lean`
+compiles this program without recursion to prove `theorem_2_1_of_widthContract` and
+`theorem_2_1_of_contracts`.
 
-The single deterministic word-RAM program `decomposeProg` reads `H.encode ++ G.encode` at run time
-on words of `wordSize c (H.encode ++ G.encode)` bits for one fixed constant `c` independent of `H`
-and `G`. All structural (`β`), output-size (`D`), and time (`C`) bounds are explicit computable
-functions of `H.encode` (and `k`).
+Procedure `0` (`decomposeTop`) calls `"dec:main"` (`decomposeMain`) and, if it returns `0` (the
+threshold tests fail), calls `"dec:small"` (`decomposeSmall`) directly. All structural (`β`),
+output-size (`D`), and time (`C`) bounds are explicit computable functions of `H.encode` (and `k`).
 -/
 
 @[expose] public section
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep WordRAM.Std Planarity Filter Topology
+open WordRAM WordRAM.Sep WordRAM.Std Planarity
+open scoped Classical
 
 /-! ## Determinism of `RunsTo` and entry bridge for `decomposeMain` -/
 
@@ -57,6 +51,73 @@ theorem runsTo_unique {w : ℕ} {p : Program} {input : List ℕ} {ω : ℕ → B
   rw [h1] at h2
   injection h2 with hpair
   exact Prod.mk.inj hpair
+
+/-- Operational bridge for `"dec:main"` (`decomposeMain`): from
+`Meets w p f (decomposeMainSpec w β Fit Fails Time OutLen)`, on `H.encode ++ G.encode`, the body
+of `f` runs from `startState [inp.length] (initMem inp) 0`, returns `0` if and only if
+`Fails H G`, preserves `inp` at address `0` when `Fails H G`, writes the answer at address `0`
+otherwise, and costs at most `Time H G + 2`. -/
+theorem runs_of_meets_decomposeMain {w f : ℕ} {p : Program} {β : List ℕ → ℕ}
+    {Fit Fails : Graph → Graph → Prop} {Time OutLen : Graph → Graph → ℕ}
+    (hp : Meets w p f (decomposeMainSpec w β Fit Fails Time OutLen))
+    {H G : Graph} (hH : H.IsSimple) (hG : G.IsSimple) (hFit : Fit H G)
+    (hlen : (H.encode ++ G.encode).length < 2 ^ w)
+    (hwords : ∀ x ∈ H.encode ++ G.encode, x < 2 ^ w)
+    (ω : ℕ → Bool) :
+    let inp := H.encode ++ G.encode
+    ∃ body o st' cost,
+      p.procs[f]? = some body ∧
+      Runs w p ω body (startState [inp.length] (initMem inp) 0) o st' cost ∧
+      (o.value = 0 ↔ Fails H G) ∧
+      (Fails H G → ListAt st'.mem 0 inp) ∧
+      (¬ Fails H G → ∃ out, o.value = out.length ∧ 1 ≤ o.value ∧
+        out.length ≤ OutLen H G ∧ IsDecompositionAnswer H G (β H.encode) out ∧
+        ListAt st'.mem 0 out) ∧
+      cost ≤ Time H G + 2 := by
+  obtain ⟨body, hproc, ht⟩ := hp
+  let inp := H.encode ++ G.encode
+  have hlist : ListAt (initMem inp) 0 (inp ++ List.replicate (2 ^ w - inp.length) 0) :=
+    listAt_append.mpr ⟨listAt_initMem inp, (zeroFrom_initMem inp).listAt_replicate (by wr_omega)⟩
+  obtain ⟨h, hl, hin, hok⟩ := Assn.exists_list_of_listAt (w := w) hlist (by
+    simp only [List.length_append, List.length_replicate, inp]
+    rw [List.length_append] at hlen; wr_omega)
+  rw [Assn.list_append, zero_add] at hl
+  have hmem : ∀ a, initMem inp a < 2 ^ w := by
+    intro a
+    simp only [initMem]
+    rcases Nat.lt_or_ge a inp.length with ha | ha
+    · rw [List.getD_eq_getElem _ _ ha]; exact hwords _ (List.getElem_mem ha)
+    · rw [List.getD_eq_default _ _ ha]; exact Nat.two_pow_pos w
+  have hpre : (⌜argRegs [inp.length] = argRegs [inp.length]⌝ *
+      (decomposeMainSpec w β Fit Fails Time OutLen).pre (H, G) [inp.length]) h (Time H G) :=
+    Assn.pure_mul_apply.mpr
+      ⟨rfl, Assn.pure_credits_apply.mpr ⟨⟨rfl, hH, hG, hFit⟩, by rw [sub_self]; exact hl⟩⟩
+  obtain ⟨o, st', k, h', hrun, ⟨c', hq'⟩, hin', -, -, -, hk⟩ :=
+    (ht (H, G) [inp.length]).runs
+      (fun _ _ => Assn.noDebt_iSup fun res => by
+        cases res
+        · exact ((Assn.noDebt_pure _).mul (Assn.noDebt_list _ _)).mul (Assn.noDebt_block _ _)
+        · exact (Assn.noDebt_pure _).mul (Assn.noDebt_list _ _))
+      (st := startState [inp.length] (initMem inp) 0) hpre hin hok
+      (wordsOk_startState (by simpa [inp] using hlen) hmem) ω
+  obtain ⟨h₁, h₂, c₁, c₂, hd, rfl, -, hpost, -⟩ := hq'
+  obtain ⟨res, hres⟩ := (Assn.iSup_apply _ _ _).mp hpost
+  cases res with
+  | none =>
+    obtain ⟨h1a, h1b, c1a, c1b, hd1ab, rfl, -, hp1, -⟩ := hres
+    obtain ⟨⟨hv0, hFails⟩, hlinp⟩ := Assn.pure_mul_apply.mp hp1
+    have hat : ListAt st'.mem 0 inp :=
+      Assn.listAt_of_list hlinp ((Heap.in_union hd1ab).mp ((Heap.in_union hd).mp hin').1).1
+    exact ⟨body, o, st', k, hproc, hrun, ⟨fun _ => hFails, fun _ => hv0⟩,
+      fun _ => hat, fun hnf => (hnf hFails).elim, by wr_omega⟩
+  | some out =>
+    obtain ⟨⟨hv, hvpos, hnf, hlen_out, hgood⟩, hlo⟩ := Assn.pure_mul_apply.mp hres
+    have hat : ListAt st'.mem 0 out := Assn.listAt_of_list hlo ((Heap.in_union hd).mp hin').1
+    exact ⟨body, o, st', k, hproc, hrun,
+      ⟨fun hv0 => by wr_omega, fun hf => (hnf hf).elim⟩,
+      fun hf => (hnf hf).elim,
+      fun _ => ⟨out, hv, hvpos, hlen_out, hgood, hat⟩,
+      by wr_omega⟩
 
 /-- From `Meets w p 0 (decomposeEntrySpec w β Fit Time OutLen)` to `RunsTo` on `H.encode ++ G.encode`. -/
 theorem runsTo_of_meets_decomposeEntry {w : ℕ} {p : Program} {β : List ℕ → ℕ}
@@ -344,30 +405,69 @@ private theorem growForest_poly_space {R d_sp : ℕ} {G : Graph}
 
 /-! ## Proof of Theorem 2.1 from module contracts -/
 
+/-- Fixed scratch-space exponent `E` used by `decomposeProg`, depending only on the polynomial
+contract exponents `d_sp`, `d_wt`, and `d_rm`. -/
+def decomposeScratchExp (d_sp d_wt d_rm : ℕ) : ℕ :=
+  max (2 * d_sp + 16) (max (max d_wt 1 + 4) (max (3 * d_rm) 5))
+
 set_option maxHeartbeats 1200000 in
-/-- **Theorem 2.1 from `SplitContract`, `WidthTestContract`, `SmallDecompositionContract`, and
-`RootedMinorContract`** (Section 2; Section 5). -/
-theorem theorem_2_1_of_widthContract
-    (hSp : SplitContract)
-    (hWT : WidthTestContract)
-    (hSm : SmallDecompositionContract)
-    (hRM : RootedMinorContract) :
-    DecompositionStatement := by
-  obtain ⟨R, β_sp, L, θ_sp, d_sp, dF_sp, T_sp, T_fsp, T_bsp,
-    hR_comp, hβsp_comp, hL_comp, hθsp_comp, hTsp_al, hTfsp_al, hTbsp_al,
-    hR_pos, hSp_poly, mSp, spEntry, spFits, spBound,
-    hSp_nr, hSp_nd, _, _, _, hSp_meets⟩ := hSp
-  obtain ⟨C_wt, θ_wt, d_wt, dF_wt, T_fwt,
-    hCwt_comp, hθwt_comp, hTfwt_al, hWT_poly,
-    mWT, wtEntry, wtFits, hWT_nr, hWT_nd, _, _, hWT_meets⟩ := hWT
-  obtain ⟨β_sm, d_sm, T_sm, hβsm_comp, hTsm_comp,
-    mSm, smEntry, hSm_nr, hSm_nd, _, hSm_meets⟩ := hSm
-  obtain ⟨T_rm, m_rm, T_m_rm, θ_rm, d_rm, dF_rm, T_frm,
-    hTrm_al, _, _, hθrm_comp, hTfrm_al, hRM_poly,
-    mRM, _, rmQuery, _, _, rmFits,
-    hRM_nr, hRM_nd, _, _, _, _, _, hRM_meets⟩ := hRM
+/-- Core driver theorem for Theorem 2.1 at every word size `w ≥ wordSize c (H.encode ++ G.encode)`,
+taking the unpacked components of `SplitContract`, `WidthTestContract`, and `RootedMinorContract`.
+In addition to the halting run, answer validity, almost-linear time bound, and linear output bound,
+it provides the call-stack depth bound `RunsToD` via `decomposeProg_runsToD`. -/
+theorem decomposeProg_runs_at_wordSize
+    (R β_sp L θ_sp : List ℕ → ℕ) (d_sp dF_sp : ℕ) (T_sp T_fsp T_bsp : List ℕ → ℕ → ℕ)
+    (hR_comp : Computable R) (hβsp_comp : Computable β_sp) (hL_comp : Computable L)
+    (hθsp_comp : Computable θ_sp)
+    (hTsp_al : AlmostLinear T_sp) (hTfsp_al : AlmostLinear T_fsp) (hTbsp_al : AlmostLinear T_bsp)
+    (hR_pos : ∀ target, 0 < R target)
+    (hSp_poly : ∀ target N, θ_sp target ≤ N →
+      R target ≤ (N + 2) ^ d_sp ∧ β_sp target ≤ (N + 2) ^ d_sp ∧
+      (∀ n ≤ N, T_sp target n ≤ (N + 2) ^ d_sp) ∧ T_bsp target N ≤ (N + 2) ^ d_sp)
+    (mSp : Module String) (spEntry spFits spBound : String)
+    (hSp_nr : mSp.NoRand) (hSp_nd : mSp.names.Nodup)
+    (hSp_meets : ∀ (w : ℕ) (p : Program) (idx : String → ℕ), mSp.Placed p idx →
+      Meets w p (idx spEntry) (splitSpec w R β_sp L T_sp) ∧
+      Meets w p (idx spFits) (splitFitsSpec w θ_sp dF_sp T_fsp) ∧
+      Meets w p (idx spBound) (splitBoundSpec w R β_sp T_bsp))
+    (C_wt θ_wt : ℕ → ℕ) (d_wt dF_wt : ℕ) (T_fwt : ℕ → ℕ → ℕ)
+    (hCwt_comp : Computable C_wt) (hθwt_comp : Computable θ_wt) (hTfwt_al : AlmostLinear T_fwt)
+    (hWT_poly : ∀ k N, θ_wt k ≤ N → C_wt k * (N + 1) ≤ (N + 2) ^ d_wt)
+    (mWT : Module String) (wtEntry wtFits : String)
+    (hWT_nr : mWT.NoRand) (hWT_nd : mWT.names.Nodup)
+    (hWT_meets : ∀ (w : ℕ) (p : Program) (idx : String → ℕ), mWT.Placed p idx →
+      Meets w p (idx wtEntry) (widthTestSpec w C_wt) ∧
+      Meets w p (idx wtFits) (thresholdFitsSpec w θ_wt dF_wt T_fwt))
+    (T_rm : ℕ × ℕ → ℕ → ℕ) (m_rm T_m_rm : ℕ → ℕ) (θ_rm : ℕ × ℕ → ℕ)
+    (d_rm dF_rm : ℕ) (T_frm : ℕ × ℕ → ℕ → ℕ)
+    (hTrm_al : AlmostLinear T_rm) (hθrm_comp : Computable θ_rm) (hTfrm_al : AlmostLinear T_frm)
+    (hRM_poly : ∀ a d N, θ_rm (a, d) ≤ N →
+      (∀ n ≤ N, T_rm (a, d) n ≤ (N + 2) ^ d_rm) ∧ m_rm a ≤ (N + 2) ^ d_rm ∧
+      T_m_rm a ≤ (N + 2) ^ d_rm)
+    (mRM : Module String) (rmFolio rmQuery rmGraph rmBound rmFits : String)
+    (hRM_nr : mRM.NoRand) (hRM_nd : mRM.names.Nodup)
+    (hRM_meets : ∀ (w : ℕ) (p : Program) (idx : String → ℕ), mRM.Placed p idx →
+      Meets w p (idx rmFolio) (rootedFolioSpec w T_rm) ∧
+      Meets w p (idx rmQuery) (rootedQuerySpec w T_rm) ∧
+      Meets w p (idx rmGraph) (rootedGraphSpec w m_rm T_rm) ∧
+      Meets w p (idx rmBound) (rootedBoundSpec w m_rm T_m_rm) ∧
+      Meets w p (idx rmFits) (thresholdFitsSpec2 w θ_rm dF_rm T_frm)) :
+    ∃ (c : ℕ) (β D_out : List ℕ → ℕ) (T_tot : List ℕ → ℕ → ℕ) (P : Program),
+      Computable β ∧ Computable D_out ∧ AlmostLinear T_tot ∧ P.IsDeterministic ∧
+      ∀ (H G : Graph), H.IsSimple → G.IsSimple →
+        ∀ (ω : ℕ → Bool) (w : ℕ), wordSize c (H.encode ++ G.encode) ≤ w →
+          ∃ out cost,
+            RunsTo w P (H.encode ++ G.encode) ω out cost ∧
+            RunsToD w P
+              (decomposeMainTime (decomposeScratchExp d_sp d_wt d_rm) dF_wt R L
+                θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                ((G.size + 2) ^ d_sp) H G + 19)
+              (H.encode ++ G.encode) ω out cost ∧
+            IsDecompositionAnswer H G (β H.encode) out ∧
+            cost ≤ T_tot H.encode G.size ∧
+            out.length ≤ D_out H.encode * (G.size + 1) := by
   -- Fixed exponents `E` (scratch space) and `c` (word size), independent of `H` and `G`.
-  let E : ℕ := max (2 * d_sp + 16) (max (max d_wt 1 + 4) (max (d_sm + 1) (max (3 * d_rm) 5)))
+  let E : ℕ := decomposeScratchExp d_sp d_wt d_rm
   let D_pow : ℕ :=
     max (2 * E)
       (max (4 * (dF_rm + 1))
@@ -375,32 +475,30 @@ theorem theorem_2_1_of_widthContract
           (max (4 * (dF_sp + 1))
             (max (2 * (2 * d_sp + 17))
               (max (2 * (max d_wt 1 + 4))
-                (max (2 * (d_sm + 1))
-                  (max (6 * d_rm) (2 * d_sp + 12))))))))
+                (max (6 * d_rm) (2 * d_sp + 12)))))))
   let c : ℕ := D_pow + 3
-  -- Computable structural bound `β`.
-  let β : List ℕ → ℕ := decomposeBeta R β_sp β_sm
-  have hβ_comp : Computable β := computable_decomposeBeta hR_comp hβsp_comp hβsm_comp
   -- Computable joint threshold `θ_tot` for the small-input fallback.
   let targetN : List ℕ → ℕ := fun t => t.getD 0 0
   let forcingOf : List ℕ → ℕ := fun t => planarForcingBound (targetN t)
   have hforcing_comp : Computable forcingOf :=
     computable_planarForcingBound.comp computable_targetN
-  let θ_tot : List ℕ → ℕ := fun t =>
-    max (θ_rm (0, targetN t))
-      (max (max (forcingOf t) (θ_wt (forcingOf t))) (θ_sp t))
-  have hθtot_comp : Computable θ_tot :=
-    Primrec.nat_max.to_comp.comp
+  let θ_tot : List ℕ → ℕ := decomposeThreshold θ_rm θ_wt θ_sp
+  have hθtot_comp : Computable θ_tot := by
+    unfold θ_tot decomposeThreshold
+    exact Primrec.nat_max.to_comp.comp
       (hθrm_comp.comp (Computable.pair (Computable.const 0) computable_targetN))
       (Primrec.nat_max.to_comp.comp
         (Primrec.nat_max.to_comp.comp hforcing_comp (hθwt_comp.comp hforcing_comp))
         hθsp_comp)
+  -- Computable structural bound `β`.
+  let β : List ℕ → ℕ := decomposeBeta R β_sp θ_tot
+  have hβ_comp : Computable β := computable_decomposeBeta hR_comp hβsp_comp hθtot_comp
   -- Computable linear output-size constant `D`.
   let D_out : List ℕ → ℕ := fun t =>
     max 3 (max (encodedTargetSize t + 3)
       (max (2 * C_wt (forcingOf t) + 2)
         (max (growOutputCoeff (R t) (L t))
-          (smallDecompositionOutputCoeff d_sm θ_tot t))))
+          (2 * encodedTargetSize t + 15))))
   have hDout_comp : Computable D_out := by
     have h1 : Computable (fun t => encodedTargetSize t + 3) :=
       Primrec.nat_add.to_comp.comp computable_encodedTargetSize (Computable.const 3)
@@ -410,8 +508,10 @@ theorem theorem_2_1_of_widthContract
         (Computable.const 2)
     have h3 : Computable (fun t => growOutputCoeff (R t) (L t)) :=
       computable_growOutputCoeff hR_comp hL_comp
-    have h4 : Computable (smallDecompositionOutputCoeff d_sm θ_tot) :=
-      computable_smallDecompositionOutputCoeff d_sm hθtot_comp
+    have h4 : Computable (fun t => 2 * encodedTargetSize t + 15) :=
+      Primrec.nat_add.to_comp.comp
+        (Primrec.nat_mul.to_comp.comp (Computable.const 2) computable_encodedTargetSize)
+        (Computable.const 15)
     exact Primrec.nat_max.to_comp.comp (Computable.const 3)
       (Primrec.nat_max.to_comp.comp h1
         (Primrec.nat_max.to_comp.comp h2 (Primrec.nat_max.to_comp.comp h3 h4)))
@@ -433,16 +533,16 @@ theorem theorem_2_1_of_widthContract
     (118 * T_rm (rmPair t) (1 * N + rowsOf t) + 17 * t.length + 350) +
     ((18 * C_wt (forcingOf t) + 160 + 17 * (2 * C_wt (forcingOf t) + 2)) * (N + 1) + 100) +
     (T_bsp t N + (178 * (6 * R t + 1) + 234 * growOutputCoeff (R t) (L t) + 2500) * (N + 1) + 2100) +
-    (smallDecompositionTimeCap d_sm 17 T_sm θ_tot t + 100) + 2
+    (smallFallbackTimeCap θ_tot t + 150) + 2
   have hT_nonGrow_al : AlmostLinear T_nonGrow := by
     have ha1 : AlmostLinear (fun t _ =>
         (20 * E + 20) + (20 * (dF_wt + 1) + 20) +
         80 * (encodedTargetSize t + 2) + 8300 * (encodedTargetSize t + 1) + 500 +
         (1150 * targetN t + 200) + (17 * t.length + 350) + 100 + 2100 +
-        (smallDecompositionTimeCap d_sm 17 T_sm θ_tot t + 100) + 2) := by
+        (smallFallbackTimeCap θ_tot t + 150) + 2) := by
       apply AlmostLinear.of_computable_const
       have hsz := computable_encodedTargetSize
-      have hsm := computable_smallDecompositionTimeCap d_sm 17 hTsm_comp hθtot_comp
+      have hsm := computable_smallFallbackTimeCap hθtot_comp
       exact Primrec.nat_add.to_comp.comp
         (Primrec.nat_add.to_comp.comp
           (Primrec.nat_add.to_comp.comp
@@ -468,7 +568,7 @@ theorem theorem_2_1_of_widthContract
                   (Computable.const 350)))
               (Computable.const 100))
             (Computable.const 2100))
-          (Primrec.nat_add.to_comp.comp hsm (Computable.const 100)))
+          (Primrec.nat_add.to_comp.comp hsm (Computable.const 150)))
         (Computable.const 2)
     have ha2 : AlmostLinear (fun t N => T_frm (rmPair t) (1 * N + rowsOf t)) :=
       (hTfrm_al.comp_param hrmPair_comp).comp_size_linear (Computable.const 1) hrows_comp
@@ -562,24 +662,30 @@ theorem theorem_2_1_of_widthContract
     Primrec.nat_add.to_comp.comp hCng_comp hCgrow_comp
   have hEnv_al : AlmostLinear (costEnvelope C_tot) := costEnvelope_almostLinear hCtot_comp
   -- The single deterministic program `P`.
-  let mods := decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-    mRM mWT mSp mSm
-  let P := decomposeProg E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-    mRM mWT mSp mSm
+  let mods := decomposeMods E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound
+    mRM mWT mSp
+  let P := decomposeProg E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound
+    mRM mWT mSp
   have hP_det : P.IsDeterministic :=
-    decomposeProg_isDeterministic E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-      hRM_nr hWT_nr hSp_nr hSm_nr
+    decomposeProg_isDeterministic E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound
+      hRM_nr hWT_nr hSp_nr
   have hnd : (linkNames mods).Nodup :=
-    decomposeMods_names_nodup E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry
-      hRM_nd hWT_nd hSp_nd hSm_nd
+    decomposeMods_names_nodup E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound
+      hRM_nd hWT_nd hSp_nd
   -- Placement of every sub-module in `P`.
-  have hpl_dec : (decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound smEntry).Placed
+  have hpl_dec : (decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound).Placed
       P (linkIndex mods) :=
+    link_placed hnd (by simp [mods, decomposeMods])
+  have hpl_smMod : smallMinorMod.Placed P (linkIndex mods) :=
+    link_placed hnd (by simp [mods, decomposeMods])
+  have hpl_chkMod : smallMinorCheckMod.Placed P (linkIndex mods) :=
     link_placed hnd (by simp [mods, decomposeMods])
   have hpl_gr : ∀ m ∈ growForestModules ("sp:" ++ spEntry), m.Placed P (linkIndex mods) :=
     fun m hm => link_placed hnd (by
       simp only [mods, decomposeMods, List.mem_cons, List.mem_append]
-      exact Or.inl (Or.inl (Or.inr hm)))
+      exact Or.inl (Or.inl (Or.inr (Or.inr (Or.inr hm)))))
+  have hpl_arr : arrayMod.Placed P (linkIndex mods) :=
+    hpl_gr arrayMod (by simp [growForestModules, growProcedureModules])
   have hpl_pl : ∀ m ∈ planarTargetModules, m.Placed P (linkIndex mods ∘ ("pl:" ++ ·)) :=
     fun m hm => placed_of_renameModule (link_placed hnd (by
       simp only [mods, decomposeMods, List.mem_cons, List.mem_append, List.mem_map]
@@ -590,14 +696,10 @@ theorem theorem_2_1_of_widthContract
     placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
   have hpl_sp : mSp.Placed P (linkIndex mods ∘ ("sp:" ++ ·)) :=
     placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
-  have hpl_sm : mSm.Placed P (linkIndex mods ∘ ("sm:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
   -- Main statement witness.
-  refine ⟨c, β, D_out, C_tot, hβ_comp, hDout_comp, hCtot_comp, P, hP_det, fun H hH => ?_⟩
-  obtain ⟨K, ε, hε_tendsto, hK_bound⟩ := hEnv_al.exists_tendsto H.encode
-  refine ⟨K, ε, hε_tendsto, fun G hG ω => ?_⟩
+  refine ⟨c, β, D_out, costEnvelope C_tot, P, hβ_comp, hDout_comp, hEnv_al, hP_det,
+    fun H G hH hG ω w hw => ?_⟩
   let inp : List ℕ := H.encode ++ G.encode
-  let w : ℕ := wordSize c inp
   have hc_pos : 1 ≤ c := by wr_omega
   let M : ℕ := inp.length + inp.foldr max 0 + 2
   have hM_ge6 : 6 ≤ M := by
@@ -606,7 +708,8 @@ theorem theorem_2_1_of_widthContract
     dsimp only [M]; wr_omega
   have hM_ge2 : 2 ≤ M := by wr_omega
   have hM_pos : 0 < M := by wr_omega
-  have hM_pow_lt : M ^ c < 2 ^ w := pow_lt_two_pow_wordSize hc_pos inp
+  have hM_pow_lt : M ^ c < 2 ^ w :=
+    lt_of_lt_of_le (pow_lt_two_pow_wordSize hc_pos inp) (Nat.pow_le_pow_right (by decide) hw)
   have hHn_le : H.n ≤ inp.foldr max 0 :=
     le_foldr_max_mem (List.mem_append_left _ (by simp [Graph.encode]))
   have hGn_le : G.n ≤ inp.foldr max 0 :=
@@ -635,24 +738,27 @@ theorem theorem_2_1_of_widthContract
     calc G.size + rows + 2 ≤ 3 * base := hGrows_le
       _ ≤ base * base * base := h1
       _ = base ^ 3 := by ring
-  -- Now prove `DecomposeMainFit` for `splitSpaceCoeff := (G.size + 2) ^ d_sp` and any valid `splitTimeCoeff`.
+  -- Now prove `DecomposeTopFit` for `splitSpaceCoeff := (G.size + 2) ^ d_sp` and any valid `splitTimeCoeff`.
   let splitSpaceCoeff : ℕ := (G.size + 2) ^ d_sp
   have hFit_of : ∀ splitTimeCoeff : ℕ,
       (¬ H.EmbedsIn 2 True → θ_sp H.encode ≤ G.size →
         ∀ n ≤ G.size, ∀ u m, 0 < u → n ≤ (6 * R H.encode + 1) * (u + m) →
           T_sp H.encode n ≤ splitTimeCoeff * (u + m)) →
-      DecomposeMainFit w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff
+      DecomposeTopFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
         R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp H G := by
     intro splitTimeCoeff hst_ok
+    have hE_ge5 : 5 ≤ E :=
+      le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
     have hD_ge2 : 2 ≤ D_pow := by
-      have : 5 ≤ E := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
       have : 2 * E ≤ D_pow := le_max_left _ _
       wr_omega
     have hpow_M : ∀ k ≤ D_pow, M ^ k ≤ M ^ D_pow := fun k hk =>
       Nat.pow_le_pow_right hM_pos hk
-    have hw5 : 5 < 2 ^ w := by
-      have : 5 < M ^ c := lt_of_lt_of_le (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
+    have hw6 : 6 < 2 ^ w := by
+      have h1 : 6 ≤ M := hM_ge6
+      have h2 : M ≤ M ^ c := (by simp : M ≤ M ^ 1).trans (Nat.pow_le_pow_right hM_pos hc_pos)
       wr_omega
+    have hw5 : 5 < 2 ^ w := by wr_omega
     have hE_lt : E < 2 ^ w := by
       have h1 : E < 2 ^ E := Nat.lt_two_pow_self
       have h2 : 2 ^ E ≤ M ^ E := Nat.pow_le_pow_left hM_ge2 E
@@ -679,15 +785,7 @@ theorem theorem_2_1_of_widthContract
       have h1 : inp.length ≤ 2 * base := by
         dsimp only [base, Graph.size]; wr_omega
       have h2 : 2 * base ≤ base ^ 2 := by wr_nlinarith
-      have hE2 : 2 ≤ E := by
-        have : 5 ≤ E := le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _)))
-        wr_omega
-      exact (h1.trans h2).trans (Nat.pow_le_pow_right hbase_pos hE2)
-    have hsm_le_sc : smallDecompositionSpace d_sm H G ≤ base ^ E := by
-      unfold smallDecompositionSpace
-      exact Nat.pow_le_pow_right hbase_pos (by
-        exact le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+      exact (h1.trans h2).trans (Nat.pow_le_pow_right hbase_pos (by wr_omega))
     have hrm_le_sc : θ_rm (0, H.n) ≤ G.size + rows → T_rm (0, H.n) (G.size + rows) ≤ base ^ E := by
       intro hthr
       have h1 := (hRM_poly 0 H.n (G.size + rows) hthr).1 (G.size + rows) le_rfl
@@ -695,8 +793,7 @@ theorem theorem_2_1_of_widthContract
         calc (G.size + rows + 2) ^ d_rm ≤ (base ^ 3) ^ d_rm := Nat.pow_le_pow_left hGrows_le_base3 d_rm
           _ = base ^ (3 * d_rm) := (pow_mul base 3 d_rm).symm
       exact h1.trans (h2.trans (Nat.pow_le_pow_right hbase_pos
-        (le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _))))))
+        (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))))
     have hpl_le_sc : H.EmbedsIn 2 True → planarForcingBound H.n ≤ G.size →
         θ_wt (planarForcingBound H.n) ≤ G.size →
         decomposePlanarOutputSpace C_wt (planarForcingBound H.n) G.size ≤ base ^ E := by
@@ -735,6 +832,10 @@ theorem theorem_2_1_of_widthContract
       have hR_base : R H.encode ≤ base ^ d_sp := hR_bd.trans (Nat.pow_le_pow_left hB_le d_sp)
       have hR_M : R H.encode ≤ M ^ (2 * d_sp) :=
         hR_base.trans (pow_le_pow_of_le_base_sq hM_ge2 hbase_le_M2)
+      have h2dsp_le : 2 * d_sp + 12 ≤ D_pow :=
+        le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+          (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+            (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))))
       have h10R : G.n * (10 * R H.encode) < 2 ^ w := by
         have h1 : G.n * (10 * R H.encode) ≤ 10 * M * M ^ (2 * d_sp) := by
           have : G.n ≤ M := by wr_omega
@@ -744,25 +845,13 @@ theorem theorem_2_1_of_widthContract
           calc 10 * M * M ^ (2 * d_sp) ≤ M ^ 2 * M * M ^ (2 * d_sp) :=
                 Nat.mul_le_mul_right _ (Nat.mul_le_mul_right M h10)
             _ = M ^ (2 * d_sp + 3) := by ring
-        have h3 : M ^ (2 * d_sp + 3) ≤ M ^ c := Nat.pow_le_pow_right hM_pos (by
-          have : 2 * d_sp + 12 ≤ D_pow :=
-            le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-              (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                  (le_trans (le_max_right _ _) (le_max_right _ _)))))))
-          wr_omega)
+        have h3 : M ^ (2 * d_sp + 3) ≤ M ^ c := Nat.pow_le_pow_right hM_pos (by wr_omega)
         wr_omega
       have h4R : 4 * R H.encode < 2 ^ w := by
         have h1 : 4 * R H.encode ≤ M ^ (2 * d_sp + 1) := by
           calc 4 * R H.encode ≤ M * M ^ (2 * d_sp) := Nat.mul_le_mul (by wr_omega) hR_M
             _ = M ^ (2 * d_sp + 1) := by rw [pow_succ']
-        have h2 : M ^ (2 * d_sp + 1) ≤ M ^ c := Nat.pow_le_pow_right hM_pos (by
-          have : 2 * d_sp + 12 ≤ D_pow :=
-            le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-              (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                  (le_trans (le_max_right _ _) (le_max_right _ _)))))))
-          wr_omega)
+        have h2 : M ^ (2 * d_sp + 1) ≤ M ^ c := Nat.pow_le_pow_right hM_pos (by wr_omega)
         wr_omega
       have hbud6 := (growForest_poly_space (G := G) hR_bd).1
       have hbud_base : 6 + 2 * growForestHeapBudget (R H.encode) splitSpaceCoeff G ≤ base ^ E :=
@@ -785,8 +874,6 @@ theorem theorem_2_1_of_widthContract
           _ ≤ M ^ 3 * M := Nat.mul_le_mul_right M ‹_›
           _ = M ^ 4 := by ring
       have hD4 : 4 ≤ D_pow := by
-        have : 5 ≤ E := le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _)))
         have : 2 * E ≤ D_pow := le_max_left _ _; wr_omega
       exact (h1.trans h2).trans (hpow_M 4 hD4)
     have hrmFits_MD : fitsSpace2 dF_rm 0 H.n (G.size + rows) ≤ M ^ D_pow := by
@@ -829,7 +916,7 @@ theorem theorem_2_1_of_widthContract
             le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
               (le_trans (le_max_right _ _) (le_max_right _ _)))
           wr_omega))
-    have hbrSp_MD : decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G ≤
+    have hbrSp_MD : decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G ≤
         4 * M ^ D_pow := by
       unfold decomposeBranchSpace
       dsimp only
@@ -837,8 +924,6 @@ theorem theorem_2_1_of_widthContract
         have h1 : rows ≤ 4 * M := by wr_omega
         have h2 : 4 * M ≤ M ^ 2 := by wr_nlinarith
         exact (h1.trans h2).trans (hpow_M 2 hD_ge2)
-      have hsm_MD : smallDecompositionSpace d_sm H G ≤ M ^ D_pow :=
-        (hsm_le_sc).trans hsc_MD
       by_cases hP : H.EmbedsIn 2 True
       · rw [ite_eq_left hP]
         by_cases h1 : θ_rm (0, H.n) ≤ G.size + rows ∧ planarForcingBound H.n ≤ G.size ∧
@@ -877,8 +962,7 @@ theorem theorem_2_1_of_widthContract
                 have : 2 * d_sp + 12 ≤ D_pow :=
                   le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
                     (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                      (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-                        (le_trans (le_max_right _ _) (le_max_right _ _)))))))
+                      (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))))
                 wr_omega))))
           have hgf_MD : growForestSpace (R H.encode) splitSpaceCoeff G ≤ M ^ D_pow :=
             ((growForest_poly_space (G := G) hR_bd).2).trans
@@ -891,7 +975,7 @@ theorem theorem_2_1_of_widthContract
           wr_omega
         · rw [ite_eq_right h2]; wr_omega
     have htot_lt : decomposeTotalSpace E dF_rm dF_wt dF_sp
-        (decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G) H G < 2 ^ w := by
+        (decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G) H G < 2 ^ w := by
       unfold decomposeTotalSpace
       dsimp only
       have h10 : 10 ≤ M ^ D_pow :=
@@ -899,7 +983,7 @@ theorem theorem_2_1_of_widthContract
       have hsum : base ^ E + (planarIncidenceSpace H.n H.m + planaritySpace H.n H.m) +
           fitsSpace2 dF_rm 0 H.n (G.size + rows) +
           max (fitsSpace dF_wt G.size G.size) (fitsSpace dF_sp H.encode.length G.size) +
-          decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G + 10 ≤
+          decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G + 10 ≤
           9 * M ^ D_pow := by
         dsimp only [base, rows] at hsc_MD hplan_MD hrmFits_MD hbrFits_MD hbrSp_MD ⊢
         wr_omega
@@ -908,7 +992,25 @@ theorem theorem_2_1_of_widthContract
         calc 9 * M ^ D_pow ≤ M ^ 3 * M ^ D_pow := Nat.mul_le_mul_right _ this
           _ = M ^ c := by rw [← Nat.pow_add]; congr 1; wr_omega
       exact lt_of_le_of_lt (hsum.trans h9) hM_pow_lt
-    exact ⟨hw5, hE_lt, hdFwt_lt, h15H, hin_le_sc, hsm_le_sc, hrm_le_sc, hpl_le_sc, hgr_fit, htot_lt⟩
+    have hsmall_fit : inp.length + smallMinorFallbackSpace H.size G.size + 1 < 2 ^ w := by
+      have hsp_le : inp.length + smallMinorFallbackSpace H.size G.size + 1 ≤ base ^ E := by
+        have h1 : inp.length + smallMinorFallbackSpace H.size G.size + 1 ≤ 10 * base := by
+          unfold smallMinorFallbackSpace hasMinorSearchSpace
+          dsimp only [base, Graph.size]
+          wr_omega
+        have h2 : 10 * base ≤ base ^ 5 := by
+          have hb4 : 16 ≤ base ^ 4 :=
+            (by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_left hbase_ge2 4)
+          calc 10 * base ≤ 16 * base := by wr_omega
+            _ ≤ base ^ 4 * base := Nat.mul_le_mul_right base hb4
+            _ = base ^ 5 := (pow_succ base 4).symm
+        exact (h1.trans h2).trans (Nat.pow_le_pow_right hbase_pos hE_ge5)
+      unfold decomposeTotalSpace at htot_lt
+      dsimp only at htot_lt
+      dsimp only [base] at hsp_le
+      wr_omega
+    exact ⟨⟨hw5, hE_lt, hdFwt_lt, h15H, hin_le_sc, hrm_le_sc, hpl_le_sc, hgr_fit, htot_lt⟩,
+      hw6, hsmall_fit⟩
   -- Input word and length bounds below `2 ^ w`.
   have hlen_lt : inp.length < 2 ^ w := by
     have h1 : inp.length ≤ M := by dsimp only [M]; wr_omega
@@ -922,66 +1024,92 @@ theorem theorem_2_1_of_widthContract
   have hrm_w := hRM_meets w P (linkIndex mods ∘ ("rm:" ++ ·)) hpl_rm
   have hwt_w := hWT_meets w P (linkIndex mods ∘ ("wt:" ++ ·)) hpl_wt
   have hsp_w := hSp_meets w P (linkIndex mods ∘ ("sp:" ++ ·)) hpl_sp
-  have hsm_w := hSm_meets w P (linkIndex mods ∘ ("sm:" ++ ·)) hpl_sm
-  have hproc0 : P.procs[0]? = some (decomposeMain
+  dsimp only [Function.comp] at hrm_w hwt_w hsp_w
+  have hdm_len :
+      (decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound).procs.length = 16 := rfl
+  have hproc0 : P.procs[0]? = some (decomposeTop
+      (linkIndex mods "dec:main") (linkIndex mods "dec:small")) := by
+    have hidx0 : linkIndex mods "decompose" = 0 := rfl
+    rw [← hidx0]
+    exact hpl_dec.get (n := "decompose")
+      (b := fun i => decomposeTop (i "dec:main") (i "dec:small"))
+      (List.mem_of_getElem (i := 0) (h := by rw [hdm_len]; decide) rfl)
+  have hproc_main : P.procs[linkIndex mods "dec:main"]? = some (decomposeMain
       (linkIndex mods "dec:powE") (linkIndex mods "dec:powWtFits")
       (linkIndex mods "pl:targetPlanarity") (linkIndex mods ("rm:" ++ rmFits))
       (linkIndex mods "dec:planWidthFits") (linkIndex mods ("sp:" ++ spFits))
-      (linkIndex mods ("sm:" ++ smEntry)) (linkIndex mods "dec:query")
-      (linkIndex mods "dec:writeMinor") (linkIndex mods "dec:planDecomp")
-      (linkIndex mods ("sp:" ++ spBound)) (linkIndex mods "growForest")
-      (linkIndex mods "dec:copy")) := by
-    have hidx0 : linkIndex mods "decompose" = 0 := rfl
-    rw [← hidx0]
-    exact hpl_dec.get (n := "decompose") (b := fun i => decomposeMain (i "dec:powE") (i "dec:powWtFits")
-      (i "pl:targetPlanarity") (i ("rm:" ++ rmFits)) (i "dec:planWidthFits")
-      (i ("sp:" ++ spFits)) (i ("sm:" ++ smEntry)) (i "dec:query")
-      (i "dec:writeMinor") (i "dec:planDecomp") (i ("sp:" ++ spBound))
-      (i "growForest") (i "dec:copy")) (by simp [decomposeMod])
+      (linkIndex mods "dec:query") (linkIndex mods "dec:writeMinor")
+      (linkIndex mods "dec:planDecomp") (linkIndex mods ("sp:" ++ spBound))
+      (linkIndex mods "growForest") (linkIndex mods "dec:copy")) :=
+    hpl_dec.get (n := "dec:main")
+      (b := fun i => decomposeMain (i "dec:powE") (i "dec:powWtFits")
+        (i "pl:targetPlanarity") (i ("rm:" ++ rmFits)) (i "dec:planWidthFits")
+        (i ("sp:" ++ spFits)) (i "dec:query") (i "dec:writeMinor") (i "dec:planDecomp")
+        (i ("sp:" ++ spBound)) (i "growForest") (i "dec:copy"))
+      (List.mem_of_getElem (i := 1) (h := by rw [hdm_len]; decide) rfl)
+  have hproc_small : P.procs[linkIndex mods "dec:small"]? = some (decomposeSmall
+      (linkIndex mods "sm:fallback") (linkIndex mods "dec:copy")) :=
+    hpl_dec.get (n := "dec:small")
+      (b := fun i => decomposeSmall (i "sm:fallback") (i "dec:copy"))
+      (List.mem_of_getElem (i := 2) (h := by rw [hdm_len]; decide) rfl)
   have hpowE_m := powConst_meets (w := w) (e := E)
-    (hpl_dec.get (n := "dec:powE") (b := fun _ => powConst E) (by simp [decomposeMod]))
+    (hpl_dec.get (n := "dec:powE") (b := fun _ => powConst E)
+      (List.mem_of_getElem (i := 3) (h := by rw [hdm_len]; decide) rfl))
   have hpowWt_m := powConst_meets (w := w) (e := dF_wt + 1)
-    (hpl_dec.get (n := "dec:powWtFits") (b := fun _ => powConst (dF_wt + 1)) (by simp [decomposeMod]))
+    (hpl_dec.get (n := "dec:powWtFits") (b := fun _ => powConst (dF_wt + 1))
+      (List.mem_of_getElem (i := 4) (h := by rw [hdm_len]; decide) rfl))
   have hcopy_proc : P.procs[linkIndex mods "dec:copy"]? = some WordRAM.Std.copy :=
-    hpl_dec.get (n := "dec:copy") (b := fun _ => WordRAM.Std.copy) (by simp [decomposeMod])
+    hpl_dec.get (n := "dec:copy") (b := fun _ => WordRAM.Std.copy)
+      (List.mem_of_getElem (i := 5) (h := by rw [hdm_len]; decide) rfl)
   have hcopy_m := copyToBlock_meets (w := w) hcopy_proc
+  have hcopyLeft_m := copyLeft_meets (w := w) hcopy_proc
+  have hfall_m := (smallMinorMod_placed_meets (w := w) hpl_smMod hpl_chkMod hpl_arr).2
+  have hsmall_m := decomposeSmall_meets hproc_small hfall_m hcopyLeft_m
   have hplanar_m := planarTargetModule_meets (w := w) (by
     have : 5 < M ^ c := lt_of_lt_of_le (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
     wr_omega) hpl_pl
+  dsimp only [Function.comp] at hplanar_m
   have hforcing_m := cappedForcingBound_meets (w := w)
     (hpl_dec.get (n := "dec:forcingBound") (b := fun i => cappedForcingBound (i "dec:forcingPow"))
-      (by simp [decomposeMod]))
-    (hpl_dec.get (n := "dec:forcingPow") (b := fun _ => forcingMulPow) (by simp [decomposeMod]))
+      (List.mem_of_getElem (i := 7) (h := by rw [hdm_len]; decide) rfl))
+    (hpl_dec.get (n := "dec:forcingPow") (b := fun _ => forcingMulPow)
+      (List.mem_of_getElem (i := 6) (h := by rw [hdm_len]; decide) rfl))
   have hplanWidthFits_m := fittingPlanarWidth_meets
     (hpl_dec.get (n := "dec:planWidthFits")
       (b := fun i => fittingPlanarWidth (i "dec:forcingBound") (i ("wt:" ++ wtFits)))
-      (by simp [decomposeMod])) hforcing_m hwt_w.2
+      (List.mem_of_getElem (i := 8) (h := by rw [hdm_len]; decide) rfl))
+    hforcing_m hwt_w.2
   have hprep_m := prepareUnrooted_meets (w := w)
     (hpl_dec.get (n := "dec:prepareUnrooted") (b := fun i => prepareUnrooted (i "dec:copy"))
-      (by simp [decomposeMod])) hcopy_proc
+      (List.mem_of_getElem (i := 9) (h := by rw [hdm_len]; decide) rfl))
+    hcopy_proc
   have htest_m := testUnrooted_meets
     (hpl_dec.get (n := "dec:testUnrooted")
       (b := fun i => testUnrooted (i "dec:prepareUnrooted") (i ("rm:" ++ rmQuery)))
-      (by simp [decomposeMod])) hprep_m hrm_w.2.1
+      (List.mem_of_getElem (i := 10) (h := by rw [hdm_len]; decide) rfl))
+    hprep_m hrm_w.2.1
   have hquery_m := decomposeQuery_meets
     (hpl_dec.get (n := "dec:query") (b := fun i => decomposeQuery (i "dec:testUnrooted"))
-      (by simp [decomposeMod])) htest_m
+      (List.mem_of_getElem (i := 11) (h := by rw [hdm_len]; decide) rfl))
+    htest_m
   have hwriteMinor_m := writeUnrootedAnswer_meets (w := w)
     (hpl_dec.get (n := "dec:writeMinor")
       (b := fun i => writeUnrootedAnswer (i "dec:skipLists") (i "dec:copy"))
-      (by simp [decomposeMod]))
+      (List.mem_of_getElem (i := 13) (h := by rw [hdm_len]; decide) rfl))
     (hpl_dec.get (n := "dec:skipLists") (b := fun i => skipEncodedLists (i "dec:skipLists"))
-      (by simp [decomposeMod]))
+      (List.mem_of_getElem (i := 12) (h := by rw [hdm_len]; decide) rfl))
     hcopy_proc
   have hwritePlanar_m := writePlanarAnswer_meets (w := w)
     (hpl_dec.get (n := "dec:writePlanar") (b := fun i => writePlanarAnswer (i "dec:copy"))
-      (by simp [decomposeMod])) hcopy_proc
+      (List.mem_of_getElem (i := 14) (h := by rw [hdm_len]; decide) rfl))
+    hcopy_proc
   have hplanDecomp_m := decomposePlanar_meets
     (hpl_dec.get (n := "dec:planDecomp")
       (b := fun i => decomposePlanar (i ("wt:" ++ wtEntry)) (i "dec:writePlanar"))
-      (by simp [decomposeMod])) hwt_w.1 hwritePlanar_m
+      (List.mem_of_getElem (i := 15) (h := by rw [hdm_len]; decide) rfl))
+    hwt_w.1 hwritePlanar_m
   have hspBetaFit : ∀ splitTimeCoeff : ℕ, ∀ H' G' : Graph, ¬ H'.EmbedsIn 2 True → θ_sp H'.encode ≤ G'.size →
-      DecomposeMainFit w E dF_rm dF_wt dF_sp d_sm splitSpaceCoeff splitTimeCoeff
+      DecomposeMainFit w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff
         R θ_rm T_rm C_wt θ_wt θ_sp T_sp T_bsp H' G' →
       β_sp H'.encode < 2 ^ w := by
     intro splitTimeCoeff H' G' _ hthr hF'
@@ -991,12 +1119,12 @@ theorem theorem_2_1_of_widthContract
       hβ_le.trans ((Nat.pow_le_pow_left hbase'_le d_sp).trans
         (Nat.pow_le_pow_right (by wr_omega) (by
           have : 2 * d_sp + 16 ≤ E := le_max_left _ _; wr_omega)))
-    have h2 := hF'.2.2.2.2.2.2.2.2.2
+    have h2 := hF'.2.2.2.2.2.2.2.2
     unfold decomposeTotalSpace at h2
     dsimp only at h2
     wr_omega
   -- Output-length bound `decomposeOutBound ... H G ≤ D_out H.encode * (G.size + 1)`.
-  have hout_le_D : decomposeOutBound R L θ_rm C_wt θ_wt θ_sp d_sm H G ≤
+  have hout_le_D : decomposeOutBound R L θ_rm C_wt θ_wt θ_sp H G ≤
       D_out H.encode * (G.size + 1) := by
     have h3 : 3 ≤ D_out H.encode := le_max_left _ _
     have hH3 : H.size + 3 ≤ D_out H.encode :=
@@ -1006,57 +1134,35 @@ theorem theorem_2_1_of_widthContract
     have hGr : growOutputCoeff (R H.encode) (L H.encode) ≤ D_out H.encode :=
       le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
         (le_trans (le_max_right _ _) (le_max_right _ _)))
-    have hSmC : smallDecompositionOutputCoeff d_sm θ_tot H.encode ≤ D_out H.encode :=
+    have hSmC : 2 * H.size + 15 ≤ D_out H.encode :=
       le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
         (le_trans (le_max_right _ _) (le_max_right _ _)))
     unfold decomposeOutBound
-    dsimp only
-    by_cases h0 : H.n = 0
-    · rw [ite_eq_left h0]
-      have : 1 ≤ G.size + 1 := Nat.succ_pos _; wr_nlinarith
-    · rw [ite_eq_right h0]
-      by_cases hP : H.EmbedsIn 2 True
-      · rw [ite_eq_left hP]
-        by_cases h1 : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) ∧
-            planarForcingBound H.n ≤ G.size ∧ θ_wt (planarForcingBound H.n) ≤ G.size
-        · rw [ite_eq_left h1]
-          refine max_le (Nat.mul_le_mul_right _ hH3) ?_
-          unfold decomposePlanarOutputSpace
-          exact Nat.mul_le_mul_right _ hCwt
-        · rw [ite_eq_right h1]
-          have hGlt : G.size < θ_tot H.encode := by
-            dsimp only [θ_tot, forcingOf, targetN]
-            have h0_eq : H.encode.getD 0 0 = H.n := rfl
-            rw [h0_eq]
-            by_contra hlt
-            have hge : max (θ_rm (0, H.n)) (max (max (planarForcingBound H.n)
-                (θ_wt (planarForcingBound H.n))) (θ_sp H.encode)) ≤ G.size := Nat.le_of_not_lt hlt
-            exact h1 ⟨le_trans (le_max_left _ _) (le_trans hge (Nat.le_add_right _ _)),
-              le_trans (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge,
-              le_trans (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge⟩
-          have hsm_out := smallDecomposition_output_le (d := d_sm) (θ := θ_tot) (H := H) (G := G)
-            (out := List.replicate (smallDecompositionSpace d_sm H G) 0) hGlt (by simp)
-          simp only [List.length_replicate] at hsm_out
-          exact hsm_out.trans (Nat.mul_le_mul_right _ hSmC)
-      · rw [ite_eq_right hP]
-        by_cases h2 : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) ∧ θ_sp H.encode ≤ G.size
-        · rw [ite_eq_left h2]
-          exact max_le (Nat.mul_le_mul_right _ hH3) (Nat.mul_le_mul_right _ hGr)
-        · rw [ite_eq_right h2]
-          have hGlt : G.size < θ_tot H.encode := by
-            dsimp only [θ_tot, forcingOf, targetN]
-            have h0_eq : H.encode.getD 0 0 = H.n := rfl
-            rw [h0_eq]
-            by_contra hlt
-            have hge : max (θ_rm (0, H.n)) (max (max (planarForcingBound H.n)
-                (θ_wt (planarForcingBound H.n))) (θ_sp H.encode)) ≤ G.size := Nat.le_of_not_lt hlt
-            exact h2 ⟨le_trans (le_max_left _ _) (le_trans hge (Nat.le_add_right _ _)),
-              le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hge⟩
-          have hsm_out := smallDecomposition_output_le (d := d_sm) (θ := θ_tot) (H := H) (G := G)
-            (out := List.replicate (smallDecompositionSpace d_sm H G) 0) hGlt (by simp)
-          simp only [List.length_replicate] at hsm_out
-          exact hsm_out.trans (Nat.mul_le_mul_right _ hSmC)
-  -- For every `k : ℕ`, instantiate `decomposeMain_meets` with `splitTimeCoeff(k)` to get a run
+    by_cases hF : DecomposeThresholdFails θ_rm θ_wt θ_sp H G
+    · rw [ite_eq_left hF]
+      exact (smallMinorFallbackSpace_le_linear H.size G.size).trans (Nat.mul_le_mul_right _ hSmC)
+    · rw [ite_eq_right hF]
+      unfold decomposeMainOutBound
+      dsimp only
+      by_cases h0 : H.n = 0
+      · rw [ite_eq_left h0]
+        have : 1 ≤ G.size + 1 := Nat.succ_pos _; wr_nlinarith
+      · rw [ite_eq_right h0]
+        by_cases hP : H.EmbedsIn 2 True
+        · rw [ite_eq_left hP]
+          by_cases h1 : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) ∧
+              planarForcingBound H.n ≤ G.size ∧ θ_wt (planarForcingBound H.n) ≤ G.size
+          · rw [ite_eq_left h1]
+            refine max_le (Nat.mul_le_mul_right _ hH3) ?_
+            unfold decomposePlanarOutputSpace
+            exact Nat.mul_le_mul_right _ hCwt
+          · rw [ite_eq_right h1]; exact Nat.zero_le _
+        · rw [ite_eq_right hP]
+          by_cases h2 : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) ∧ θ_sp H.encode ≤ G.size
+          · rw [ite_eq_left h2]
+            exact max_le (Nat.mul_le_mul_right _ hH3) (Nat.mul_le_mul_right _ hGr)
+          · rw [ite_eq_right h2]; exact Nat.zero_le _
+  -- For every `k : ℕ`, instantiate `decomposeTop_meets` with `splitTimeCoeff(k)` to get a run
   -- bounded by `C_tot H.encode k * (G.size + 2) ^ (1 + 1 / (k + 1))`.
   have hrun_for_k : ∀ k : ℕ, ∃ out cost,
       RunsTo w P inp ω out cost ∧
@@ -1110,12 +1216,13 @@ theorem theorem_2_1_of_widthContract
       (splitSpaceCoeff := splitSpaceCoeff) (splitTimeCoeff := splitTimeCoeff)
       hR_pos hpl_gr hsp_w.1
     have hmain_m := decomposeMain_meets (w := w) (E := E) (dF_rm := dF_rm) (dF_wt := dF_wt)
-      (dF_sp := dF_sp) (d_sm := d_sm) (splitSpaceCoeff := splitSpaceCoeff)
-      (splitTimeCoeff := splitTimeCoeff)
-      hproc0 hpowE_m hpowWt_m hplanar_m hrm_w.2.2.2.2 hplanWidthFits_m hsp_w.2.1 hsm_w
+      (dF_sp := dF_sp) (splitSpaceCoeff := splitSpaceCoeff) (splitTimeCoeff := splitTimeCoeff)
+      (θ_tot := θ_tot)
+      hproc_main hpowE_m hpowWt_m hplanar_m hrm_w.2.2.2.2 hplanWidthFits_m hsp_w.2.1
       hquery_m hwriteMinor_m hplanDecomp_m hsp_w.2.2 (hspBetaFit splitTimeCoeff) hgf_m hcopy_m
+    have htop_m := decomposeTop_meets hproc0 hmain_m hsmall_m
     obtain ⟨out, cost, hrun, hans, hout_bd, hcost_bd⟩ :=
-      runsTo_of_meets_decomposeEntry hmain_m hH hG hFit_k hlen_lt hwords_lt ω
+      runsTo_of_meets_decomposeEntry htop_m hH hG hFit_k hlen_lt hwords_lt ω
     -- Split `cost ≤ T_nonGrow H.encode G.size + growRecTerm` and bound both parts at `k`.
     have hsplit_cost : cost ≤ T_nonGrow H.encode G.size +
         growTimeCoeff (R H.encode) splitTimeCoeff * G.size *
@@ -1128,12 +1235,17 @@ theorem theorem_2_1_of_widthContract
       have hrows_eq : rowsOf H.encode = H.encode.length + H.n + 2 := rfl
       have hrmPair_eq : rmPair H.encode = (0, H.n) := rfl
       have hforc_eq : forcingOf H.encode = planarForcingBound H.n := rfl
-      have htime_le : decomposeTime E dF_wt d_sm R L θ_rm T_rm T_frm C_wt θ_wt T_fwt
-          θ_sp T_fsp T_bsp T_sm splitTimeCoeff H G + 2 ≤
+      have hfb_ite : (if DecomposeThresholdFails θ_rm θ_wt θ_sp H G then
+          decomposeSmallTime H.size G.size else 0) ≤ smallFallbackTimeCap θ_tot H.encode := by
+        split_ifs with hF
+        · exact decomposeSmallTime_le_cap (graph_size_lt_decomposeThreshold_of_fails hF)
+        · exact Nat.zero_le _
+      have htime_le : decomposeTopTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt
+          θ_sp T_fsp T_bsp splitTimeCoeff H G + 2 ≤
           T_nonGrow H.encode G.size +
           growTimeCoeff (R H.encode) splitTimeCoeff * G.size *
             (growCreditRank (G.n * (3 * R H.encode)) + 1) := by
-        unfold decomposeTime T_nonGrow
+        unfold decomposeTopTime decomposeMainTime T_nonGrow
         dsimp only
         rw [hH0, hrows_eq, hrmPair_eq, hforc_eq, encodedTargetSize_encode, Nat.one_mul]
         dsimp only [decomposePlanarOutputSpace, growForestTime]
@@ -1152,15 +1264,6 @@ theorem theorem_2_1_of_widthContract
                   17 * (2 * C_wt (planarForcingBound H.n) + 2)) * (G.size + 1) := by ring
             wr_omega
           · rw [ite_eq_right h2]
-            have hGlt : G.size < θ_tot H.encode := by
-              dsimp only [θ_tot, forcingOf, targetN]; rw [show H.encode.getD 0 0 = H.n from rfl]
-              by_contra hlt
-              have hge : max (θ_rm (0, H.n)) (max (max (planarForcingBound H.n)
-                  (θ_wt (planarForcingBound H.n))) (θ_sp H.encode)) ≤ G.size := Nat.le_of_not_lt hlt
-              exact h2 ⟨le_trans (le_max_left _ _) (le_trans hge (Nat.le_add_right _ _)),
-                le_trans (le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge,
-                le_trans (le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (le_max_right _ _))) hge⟩
-            have hsm_le := smallDecomposition_time_le (d := d_sm) (copyCost := 17) (T := T_sm) (θ := θ_tot) hGlt
             wr_omega
         · rw [ite_eq_right hP]
           by_cases h3 : θ_rm (0, H.n) ≤ G.size + (H.encode.length + H.n + 2) ∧ θ_sp H.encode ≤ G.size
@@ -1171,14 +1274,6 @@ theorem theorem_2_1_of_widthContract
                   (G.size + 1) := by ring
             wr_omega
           · rw [ite_eq_right h3]
-            have hGlt : G.size < θ_tot H.encode := by
-              dsimp only [θ_tot, forcingOf, targetN]; rw [show H.encode.getD 0 0 = H.n from rfl]
-              by_contra hlt
-              have hge : max (θ_rm (0, H.n)) (max (max (planarForcingBound H.n)
-                  (θ_wt (planarForcingBound H.n))) (θ_sp H.encode)) ≤ G.size := Nat.le_of_not_lt hlt
-              exact h3 ⟨le_trans (le_max_left _ _) (le_trans hge (Nat.le_add_right _ _)),
-                le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hge⟩
-            have hsm_le := smallDecomposition_time_le (d := d_sm) (copyCost := 17) (T := T_sm) (θ := θ_tot) hGlt
             wr_omega
       exact hcost_bd.trans htime_le
     -- Bound the recursive `Grow` term by `C_grow H.encode k * (G.size + 2) ^ (1 + 1 / (k + 1))`.
@@ -1262,27 +1357,26 @@ theorem theorem_2_1_of_widthContract
     obtain ⟨_, rfl⟩ := runsTo_unique hrun hrun_k
     exact hck
   have hcost_env : cost ≤ costEnvelope C_tot H.encode G.size := le_costEnvelope hcost_all
-  exact ⟨out, cost, hrun, hans,
-    le_trans (Nat.cast_le.mpr hcost_env) (hK_bound G.size), hcost_all, hout_le⟩
-
-/-- **Theorem 2.1 from four module contracts** (`SplitContract`, `SmallDecompositionContract`,
-`RootedMinorContract`, and `LeanContract`). -/
-theorem theorem_2_1_of_smallContract
-    (hSp : SplitContract)
-    (hSm : SmallDecompositionContract)
-    (hRM : RootedMinorContract)
-    (hLean : LeanContract) :
-    DecompositionStatement :=
-  theorem_2_1_of_widthContract hSp (widthTestContract_of_leanContract hLean) hSm hRM
-
-/-- **Theorem 2.1 from module contracts** (Section 2; Section 5):
-given `SplitContract`, `RootedMinorContract`, and `LeanContract`, the single deterministic linked
-word-RAM program `Decompose` proves `DecompositionStatement`. -/
-theorem theorem_2_1_of_contracts
-    (hSp : SplitContract)
-    (hRM : RootedMinorContract)
-    (hLean : LeanContract) :
-    DecompositionStatement :=
-  theorem_2_1_of_smallContract hSp (smallDecompositionContract_of_contracts hSp hRM hLean) hRM hLean
+  -- Call-stack depth bound via `decomposeMain_meets` at `splitTimeCoeff := splitSpaceCoeff`.
+  have hFit_poly := hFit_of splitSpaceCoeff fun _ hthr n hn u m hu _ =>
+    ((hSp_poly H.encode G.size hthr).2.2.1 n hn).trans (Nat.le_mul_of_pos_right _ (by wr_omega))
+  have hgf_poly := runGrowForest_meets (w := w) (p := P) (idx := linkIndex mods)
+    (splitEntry := "sp:" ++ spEntry) (R := R) (β := β_sp) (L := L) (T := T_sp)
+    (splitSpaceCoeff := splitSpaceCoeff) (splitTimeCoeff := splitSpaceCoeff)
+    hR_pos hpl_gr hsp_w.1
+  have hmain_poly := decomposeMain_meets (w := w) (E := E) (dF_rm := dF_rm) (dF_wt := dF_wt)
+    (dF_sp := dF_sp) (splitSpaceCoeff := splitSpaceCoeff) (splitTimeCoeff := splitSpaceCoeff)
+    (θ_tot := θ_tot)
+    hproc_main hpowE_m hpowWt_m hplanar_m hrm_w.2.2.2.2 hplanWidthFits_m hsp_w.2.1
+    hquery_m hwriteMinor_m hplanDecomp_m hsp_w.2.2 (hspBetaFit splitSpaceCoeff) hgf_poly hcopy_m
+  obtain ⟨bodyMain, oMain, stMain, cMain, hbodyMain_proc, hbodyMain_run, _, _, _, hcMain⟩ :=
+    runs_of_meets_decomposeMain hmain_poly hH hG hFit_poly.1 hlen_lt hwords_lt ω
+  have hrunD : RunsToD w P
+      (decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+        ((G.size + 2) ^ d_sp) H G + 19)
+      inp ω out cost :=
+    decomposeProg_runsToD hproc0 hbodyMain_proc hbodyMain_run hcMain
+      (decomposeSmallPartMod_placed hpl_dec) hpl_smMod hpl_chkMod hpl_arr hrun
+  exact ⟨out, cost, hrun, hrunD, hans, hcost_env, hout_le⟩
 
 end MinorDecomp

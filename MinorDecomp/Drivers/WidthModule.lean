@@ -82,7 +82,7 @@ private theorem width_space {C θ : ℕ → ℕ} {CE d : ℕ}
 /-- Lemma 5.3 (Width test, Section 5) follows from the lean module. The linked
 program scans the encoded lean tree and supplies its own capacity tester. -/
 theorem widthTestContract_of_leanContract (h : LeanContract) : WidthTestContract := by
-  obtain ⟨C, CE, θ, d, dFits, T, hC, hθ, hT, hspace, m, e, t, hnr, hnd, _, _, hmeets⟩ := h
+  obtain ⟨C, CE, θ, d, dFits, dT, T, hC, hθ, hT, hTpoly, hspace, m, e, t, hnr, hnd, _, _, hmeets⟩ := h
   have hshift : Computable (fun k : ℕ => k + 2) :=
     Primrec.nat_add.to_comp.comp Computable.id (Computable.const 2)
   have hcoef : Computable (widthTestCoefficient C CE) := by
@@ -96,7 +96,8 @@ theorem widthTestContract_of_leanContract (h : LeanContract) : WidthTestContract
     Primrec.nat_max.to_comp.comp hshift (hθ.comp hshift)
   have hf : AlmostLinear (widthFitsCost T) := (hT.comp_param hshift).add (AlmostLinear.const 30)
   refine ⟨widthTestCoefficient C CE, widthThreshold θ, max d 2 + 10, widthFitsDegree dFits,
-    widthFitsCost T, hcoef, ht, hf, width_space hspace, widthModule m e t, "width", "widthFits",
+    2 * dT + 7, widthFitsCost T, hcoef, ht, hf, widthFitsCost_le_fitsSpace hTpoly,
+    width_space hspace, widthModule m e t, "width", "widthFits",
     ?_, widthModule_names_nodup hnd e t, ?_, ?_, ?_⟩
   · intro q hq idx
     rcases List.mem_append.mp hq with hq | hq

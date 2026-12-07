@@ -1,6 +1,6 @@
 module
 
-public import WordRAM.Model
+public import WordRAM.Space
 public import MinorDecomp.Statement.Society
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Computability.Partrec
@@ -37,6 +37,11 @@ How the statements read the words of the paper:
 * "A deterministic algorithm": a program `P` with no `rand` statement
   (`Program.IsDeterministic`). Its run is the same for every sequence `ω` of random bits, and the
   statements ask for a correct answer within the time bound for every `ω`.
+* The machine keeps the registers of each running procedure in a frame on a call stack, outside
+  memory. The statements ask that `P` has no recursion (`Program.IsNonRecursive`, of
+  `WordRAM/Space.lean`): procedure `i` calls only procedures `j` with `i < j`. Then the stack never
+  holds two frames of the same procedure. Each frame holds a number of registers fixed by the text
+  of `P`. So the stack holds a number of words fixed by `P`, whatever the input.
 * The paper measures running time "on a word RAM with words of `O(log(N+2))` bits, and vertex and
   edge identifiers occupy one word" (Section 2.1). The machine is the word RAM of
   `WordRAM/Model.lean`, with words of `wordSize c input` bits for one fixed constant `c`: `c`
@@ -85,18 +90,18 @@ open WordRAM Filter Topology
 
 /-- **Theorem 2.1** (Almost-linear graph minor decomposition, Section 2.1). There are a word size
 constant `c`, computable functions `β` (the structural bound), `C` (the time constant for exponent
-`1 + 1/(k+1)`) and `D` (the output size constant), and one deterministic program `P`, such that for
-every finite simple graph `H` there are a constant `K` and a function `ε` tending to `0` with the
-following property. On the input `H.encode ++ G.encode` for a finite simple graph `G`, on words of
-`wordSize c` bits, `P` halts with an `H`-minor model of `G`, or, when `G` has none, with a tree
-decomposition of adhesion at most `β H` in which every torso has at most `β H` vertices or has an
-almost embedding with bounds `β H` in a surface where `H` does not embed. It takes at most
-`K·(N+2)^{1+ε(N)}` steps and, for every `k`, at most `C(H, k)·(N+2)^{1+1/(k+1)}` steps, and its
-output has at most `D(H)·(N+1)` words. -/
+`1 + 1/(k+1)`) and `D` (the output size constant), and one deterministic program `P` without
+recursion, such that for every finite simple graph `H` there are a constant `K` and a function `ε`
+tending to `0` with the following property. On the input `H.encode ++ G.encode` for a finite
+simple graph `G`, on words of `wordSize c` bits, `P` halts with an `H`-minor model of `G`, or, when
+`G` has none, with a tree decomposition of adhesion at most `β H` in which every torso has at most
+`β H` vertices or has an almost embedding with bounds `β H` in a surface where `H` does not embed.
+It takes at most `K·(N+2)^{1+ε(N)}` steps and, for every `k`, at most
+`C(H, k)·(N+2)^{1+1/(k+1)}` steps, and its output has at most `D(H)·(N+1)` words. -/
 def DecompositionStatement : Prop :=
   ∃ (c : ℕ) (β D : List ℕ → ℕ) (C : List ℕ → ℕ → ℕ),
     Computable β ∧ Computable D ∧ Computable₂ C ∧
-    ∃ P : Program, P.IsDeterministic ∧
+    ∃ P : Program, P.IsDeterministic ∧ P.IsNonRecursive ∧
       ∀ H : Graph, H.IsSimple →
         ∃ (K : ℕ) (ε : ℕ → ℝ), Tendsto ε atTop (𝓝 0) ∧
           ∀ G : Graph, G.IsSimple → ∀ ω, ∃ out cost,
@@ -109,14 +114,14 @@ def DecompositionStatement : Prop :=
 
 /-- **Theorem 2.2** (Almost-linear algorithm for societies, Section 2.1). There are a word size
 constant `c`, a computable function `C` (the time constant for exponent `1 + 1/(k+1)`), and one
-deterministic program `P`, such that for every integer `q ≥ 4` there are a constant `K` and a
-function `ε` tending to `0` with the following property. On the input `q :: S.encode` for a
-society `S = (G, Ω)`, on words of `wordSize c` bits, `P` halts with a crooked transaction of order
-`q` or with a cylindrical rendition of depth at most `36q - 32`, within `K·(N+2)^{1+ε(N)}` steps
-and, for every `k`, within `C(q, k)·(N+2)^{1+1/(k+1)}` steps. -/
+deterministic program `P` without recursion, such that for every integer `q ≥ 4` there are a
+constant `K` and a function `ε` tending to `0` with the following property. On the input
+`q :: S.encode` for a society `S = (G, Ω)`, on words of `wordSize c` bits, `P` halts with a crooked
+transaction of order `q` or with a cylindrical rendition of depth at most `36q - 32`, within
+`K·(N+2)^{1+ε(N)}` steps and, for every `k`, within `C(q, k)·(N+2)^{1+1/(k+1)}` steps. -/
 def SocietyStatement : Prop :=
   ∃ (c : ℕ) (C : ℕ → ℕ → ℕ), Computable₂ C ∧
-    ∃ P : Program, P.IsDeterministic ∧
+    ∃ P : Program, P.IsDeterministic ∧ P.IsNonRecursive ∧
       ∀ q : ℕ, 4 ≤ q →
         ∃ (K : ℕ) (ε : ℕ → ℝ), Tendsto ε atTop (𝓝 0) ∧
           ∀ S : Society, S.IsValid → ∀ ω, ∃ out cost,

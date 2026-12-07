@@ -603,15 +603,16 @@ Builds one deterministic Word-RAM `Module String` (independent of `q`) whose ent
 `thresholdFitsSpec`. -/
 public theorem crookedPathsContract_of_contracts (hRM : RootedMinorContract) :
     CrookedPathsContract := by
-  obtain ⟨T_RM, _, _, θ_RM, dSpace_RM, dFits_RM, T_f_RM,
-    hT_al, _, _, hθ_comp, hTf_al, hcap_RM,
+  obtain ⟨T_RM, _, _, θ_RM, dSpace_RM, dFits_RM, dT_RM, T_f_RM,
+    hT_al, _, _, hθ_comp, hTf_al, hTf_poly, hcap_RM,
     rmMod, _, queryEntry, _, _, fitsEntry,
     hrm_nr, hrm_nd, _, _, _, _, _, hrm_meets⟩ := hRM
   refine ⟨crookedPathsBudget T_RM, cpThresh θ_RM, 2 * dSpace_RM + 3, 3 * dFits_RM + 22,
-    cpFitsCost T_f_RM,
+    3 * dT_RM + 23, cpFitsCost T_f_RM,
     almostLinear_crookedPathsBudget hT_al,
     computable_cpThresh hθ_comp,
     almostLinear_cpFitsCost hTf_al,
+    cpFitsCost_le_fitsSpace hTf_poly,
     fun q N hq hN => crookedPathsBudget_poly_cap (fun a d k hk => (hcap_RM a d k hk).1 k le_rfl) hq hN,
     crookedPathsCombinedMod rmMod queryEntry fitsEntry,
     "cp.crookedPathsMain", "cp.crookedPathsFits",

@@ -123,15 +123,17 @@ def bagQueryFitsSpec (w : ℕ) (θ : ℕ × List ℕ → ℕ) (dFits : ℕ)
 
 There are one deterministic `Module String` `m` (independent of `k` and `φ`), a computable linear
 time/space multiplier `C : ℕ × List ℕ → ℕ`, a computable threshold `θ : ℕ × List ℕ → ℕ`, fixed
-exponents `e dFits : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ × List ℕ → ℕ → ℕ` such
+exponents `e dFits dT : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ × List ℕ → ℕ → ℕ` such
 that:
+* for all `k`, `code`, and `N`, the tester time satisfies `T_f (k, code) N ≤ fitsSpace2 dT k code.length N`;
 * whenever `θ (k, code) ≤ N`, `C (k, code) * (N + 1) ≤ (N + 2) ^ e`;
 * in every program placing `m` and at every word size `w`, `entry` meets
   `bagQueryRuntimeSpec w C φ` for every MSO₂ query formula `φ`, and `fitsEntry` meets
   `bagQueryFitsSpec w θ dFits T_f`. -/
 def BagQueryContract : Prop :=
-  ∃ (C θ : ℕ × List ℕ → ℕ) (e dFits : ℕ) (T_f : ℕ × List ℕ → ℕ → ℕ),
+  ∃ (C θ : ℕ × List ℕ → ℕ) (e dFits dT : ℕ) (T_f : ℕ × List ℕ → ℕ → ℕ),
     Computable C ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ k code N, T_f (k, code) N ≤ fitsSpace2 dT k code.length N) ∧
     (∀ k code N, θ (k, code) ≤ N → C (k, code) * (N + 1) ≤ (N + 2) ^ e) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧

@@ -316,8 +316,10 @@ def dynFitsSpec (w : ℕ) (θ : ℕ × ℕ × List ℕ → ℕ) (dFits : ℕ)
 9.1).
 
 There are one deterministic `Module String` `m` (independent of `k`, `numColors`, and `φ`),
-computable parameter constant `c` and threshold `θ`, fixed exponents `e dFits`, and an
+computable parameter constant `c` and threshold `θ`, fixed exponents `e dFits dT`, and an
 `AlmostLinear` tester time bound `T_f` such that:
+* for all `k`, `numColors`, `code`, and `N`, the tester time satisfies
+  `T_f (k, numColors, code) N ≤ dynFitsSpace dT k numColors code.length N`;
 * whenever `θ (k, numColors, code) ≤ N`, both `c₀ * (N + 1) ≤ (N + 2) ^ e` and
   `dynAmortizedCost c₀ N ≤ (N + 2) ^ e` (where `c₀ = c (k, numColors, code)`);
 * in every program placing `m` and at every word size `w`, for every `(k, numColors, φ)` with
@@ -325,8 +327,9 @@ computable parameter constant `c` and threshold `θ`, fixed exponents `e dFits`,
   `delEdge`, `flipColor`, and `query` within the bounded workspace `dynTotalSpace`, and
   `fitsEntry` meets `dynFitsSpec w θ dFits T_f`. -/
 def DynMSO2Contract : Prop :=
-  ∃ (c θ : ℕ × ℕ × List ℕ → ℕ) (e dFits : ℕ) (T_f : ℕ × ℕ × List ℕ → ℕ → ℕ),
+  ∃ (c θ : ℕ × ℕ × List ℕ → ℕ) (e dFits dT : ℕ) (T_f : ℕ × ℕ × List ℕ → ℕ → ℕ),
     Computable c ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ k numColors code N, T_f (k, numColors, code) N ≤ dynFitsSpace dT k numColors code.length N) ∧
     (∀ k numColors code N, θ (k, numColors, code) ≤ N →
       let c₀ := c (k, numColors, code)
       c₀ * (N + 1) ≤ (N + 2) ^ e ∧ dynAmortizedCost c₀ N ≤ (N + 2) ^ e) ∧

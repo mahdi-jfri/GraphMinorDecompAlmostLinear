@@ -2286,7 +2286,7 @@ theorem lemma104_contract (hRM : RootedMinorContract) :
         Meets w p (idx "crop.pathsOnAllowedPairs") (pathsOnAllowedPairsSpec w T_RM) ∧
         Meets w p (idx "crop.cropTest") (cropTestSpec w T_RM) ∧
         Meets w p (idx "crop.lemma104Main") (lemma104Spec w T_RM) := by
-  obtain ⟨T_RM, _, _, _, _, _, _, hT_al, _, _, _, _, _,
+  obtain ⟨T_RM, _, _, _, _, _, _, _, hT_al, _, _, _, _, _, _,
     rmMod, _, queryEntry, _, _, _, hrm_nr, hrm_nd, _, _, _, _, _, hrm_meets⟩ := hRM
   have h104_al : AlmostLinear (lemma104Budget T_RM) := almostLinear_lemma104Budget hT_al
   obtain ⟨θ, hθ_comp, hθ_bound⟩ := h104_al.exists_threshold

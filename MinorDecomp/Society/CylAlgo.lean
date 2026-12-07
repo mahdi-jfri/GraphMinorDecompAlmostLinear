@@ -518,15 +518,15 @@ theorem cylinderContract_of_contracts
     (hLean : LeanContract) (hRm : RootedMinorContract) (hRim : FindRimContract) :
     CylinderContract := by
   have hDisk : DiskContract := diskContract_of_leanContract hLean
-  obtain ⟨C_lean, C'_lean, θ_lean, d_lean, dFits_lean, T_fl,
-    hC_lean, hθ_lean, hT_fl, hLeanB, mLean, entryLean, fitsLean,
+  obtain ⟨C_lean, C'_lean, θ_lean, d_lean, dFits_lean, dT_lean, T_fl,
+    hC_lean, hθ_lean, hT_fl, hT_fl_poly, hLeanB, mLean, entryLean, fitsLean,
     hLeanNoRand, hLeanNodup, _, _, hLeanMeets⟩ := hLean
   obtain ⟨C_disk, mDisk, entryDisk, _, hDiskNoRand, hDiskNodup, _, _, hDiskMeets⟩ := hDisk
-  obtain ⟨T_rm, m_rm, T_m, θ_rm, dSpace_rm, dFits_rm, T_frm,
-    hT_rm, hm_rm, hT_m, hθ_rm, hT_frm, hRmB, mRm, _, _, entryRm, entryBound, fitsRm,
+  obtain ⟨T_rm, m_rm, T_m, θ_rm, dSpace_rm, dFits_rm, dT_rm, T_frm,
+    hT_rm, hm_rm, hT_m, hθ_rm, hT_frm, hT_frm_poly, hRmB, mRm, _, _, entryRm, entryBound, fitsRm,
     hRmNoRand, hRmNodup, _, _, _, _, _, hRmMeets⟩ := hRm
-  obtain ⟨T_rim, θ_rim, e_rim, dFits_rim, T_frim,
-    hT_rim, hθ_rim, hT_frim, hRimB, mRim, entryRim, fitsRim,
+  obtain ⟨T_rim, θ_rim, e_rim, dFits_rim, dT_rim, T_frim,
+    hT_rim, hθ_rim, hT_frim, hT_frim_poly, hRimB, mRim, entryRim, fitsRim,
     hRimNoRand, hRimNodup, _, _, hRimMeets⟩ := hRim
   let mLean' : Module String := renameModule (fun s => "ln_" ++ s) mLean
   let mDisk' : Module String := renameModule (fun s => "dkm_" ++ s) mDisk
@@ -604,10 +604,12 @@ theorem cylinderContract_of_contracts
     cylThreshold θ_lean θ_rm m_rm θ_rim,
     cylPolyDeg d_lean dSpace_rm e_rim C_disk,
     cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm,
-    cylFitsCost T_m T_fl T_frm T_frim m_rm,
+    cylFitsTimeDeg dT_lean dT_rm dT_rim dSpace_rm,
+    cylFitsCost θ_rm T_m T_fl T_frm T_frim m_rm,
     almostLinear_cylBudget hC_lean hm_rm hT_m hT_rm hT_rim,
     computable_cylThreshold hθ_lean hθ_rm hm_rm hθ_rim,
     almostLinear_cylFitsCost hT_m hm_rm hT_fl hT_frm hT_frim,
+    cylFitsCost_le_fitsSpace (fun a d N h => (hRmB a d N h).2) hT_fl_poly hT_frm_poly hT_frim_poly,
     fun u N hu hθ => cylBudget_poly_bound hLeanB hRmB hRimB hu hθ,
     mAll, "cyl_main", "cyl_fits", hNoRand, hNodup, hMemMain, hMemFits, ?_⟩
   intro w p idx hPlaced

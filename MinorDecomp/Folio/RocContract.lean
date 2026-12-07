@@ -687,7 +687,7 @@ theorem rowsOrCliqueContract_of_contracts
     (hBQ : Mso.BagQueryContract)
     (hTO : TableOpsContract) :
     RowsOrCliqueContract := by
-  obtain ⟨C_lean, C'_lean, _, _, _, _, hC_lean, _, _, _,
+  obtain ⟨C_lean, C'_lean, _, _, _, _, _, hC_lean, _, _, _, _,
     leanMod, leanEntry, _, hleanNR, hleanND, _, _, hleanMeets⟩ := hLean
   obtain ⟨T_bag, hTbag, pbMod, pbEntry, hpbNR, hpbND, _, hpbMeets⟩ :=
     rocProcessBag_of_contracts hFA hBQ

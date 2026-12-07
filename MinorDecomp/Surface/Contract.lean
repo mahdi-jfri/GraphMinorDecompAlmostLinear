@@ -623,12 +623,13 @@ theorem surfaceContract_of_contracts (hC1 : Lemma131Contract) (h107 : Lemma107Hy
     max (max (θT code) (θb code)) (max (boundSigma F.m F.D code) (boundHeight F.m F.D code))
   have hθc : Computable θ := Primrec.nat_max.to_comp.comp
     (Primrec.nat_max.to_comp.comp hθTc hθbc) (Primrec.nat_max.to_comp.comp hσc hQc)
-  obtain ⟨θ', dFits, T_f, mF, fE, hθ'c, hθθ', hTf, hfnr, hfnd, hfE, hfm⟩ :=
+  obtain ⟨θ', dFits, dT, T_f, mF, fE, hθ'c, hθθ', hTf, hTf_poly, hfnr, hfnd, hfE, hfm⟩ :=
     exists_surfaceFits_of_computable hθc
   have hpow : ∀ N : ℕ, N ≤ (N + 2) ^ 3 := fun N =>
     le_trans (Nat.le_add_right N 2) (Nat.le_self_pow (by norm_num) _)
-  refine ⟨boundSigma F.m F.D, boundHeight F.m F.D, θ', 3, dFits, surfEntryBud F T_D c1, T_f,
+  refine ⟨boundSigma F.m F.D, boundHeight F.m F.D, θ', 3, dFits, dT, surfEntryBud F T_D c1, T_f,
     fun code _ => boundsCost F.m F.T_m F.D T_D T_Q code, hσc, hQc, hθ'c, hTal, hTf, hTbal,
+    hTf_poly,
     fun _ => ten_le_surfaceSigma _ _ _ _, fun _ => le_surfaceHeight _ _ _,
     fun code N hN' => ?_, surfContractMod mod mF, "S." ++ "sp.main", "F." ++ fE,
     "S." ++ "sb:bounds", ?_, ?_, ?_, ?_, ?_, fun w p idx hpl => ?_⟩

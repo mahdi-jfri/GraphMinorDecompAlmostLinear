@@ -373,8 +373,9 @@ point `"bagQueryRuntime"` solves `BagQuery` for every width bound `k` and encode
 and whose threshold tester `"bagQueryFits"` checks `bagQueryTheta (k, code) ≤ N` in space
 `fitsSpace2 5 k code.length N` and `AlmostLinear` time `bagQueryFitsTime`. -/
 theorem bagQueryContract_holds : BagQueryContract := by
-  refine ⟨bagQueryTheta, bagQueryTheta, 2, 5, bagQueryFitsTime,
+  refine ⟨bagQueryTheta, bagQueryTheta, 2, 5, 14, bagQueryFitsTime,
     computable_bagQueryTheta, computable_bagQueryTheta, almostLinear_bagQueryFitsTime,
+    bagQueryFitsTime_le_fitsSpace2,
     bagQueryTheta_contract_bound,
     bagQueryRuntimeMod, "bagQueryRuntime", "bagQueryFits",
     bagQueryRuntimeMod_noRand, bagQueryRuntimeMod_nodup,

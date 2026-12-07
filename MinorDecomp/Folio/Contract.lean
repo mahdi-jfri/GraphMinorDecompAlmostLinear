@@ -715,8 +715,9 @@ Section 14, Lemma 14.1).
 There are one deterministic `Module String` `mod` (independent of arity, detail, and allowed rows),
 an `AlmostLinear` budget `T : ℕ × ℕ → ℕ → ℕ`, a computable replacement-order bound `m : ℕ → ℕ`
 with computable evaluation budget `T_m : ℕ → ℕ`, a computable threshold `θ : ℕ × ℕ → ℕ`, fixed
-exponents `dSpace dFits : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ × ℕ → ℕ → ℕ` such
+exponents `dSpace dFits dT : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ × ℕ → ℕ → ℕ` such
 that:
+* for all `a`, `d`, and `N`, the tester time satisfies `T_f (a, d) N ≤ fitsSpace2 dT a d N`;
 * whenever `θ (a, d) ≤ N`, `T (a, d) n ≤ (N + 2) ^ dSpace` for every `n ≤ N`,
   `m a ≤ (N + 2) ^ dSpace`, and `T_m a ≤ (N + 2) ^ dSpace`;
 * in every program placing `mod` and at every word size `w`:
@@ -726,9 +727,10 @@ that:
   4. `boundEntry` meets `rootedBoundSpec w m T_m` (runtime evaluator for `m`),
   5. `fitsEntry` meets `thresholdFitsSpec2 w θ dFits T_f` (small-input threshold tester). -/
 def RootedMinorContract : Prop :=
-  ∃ (T : ℕ × ℕ → ℕ → ℕ) (m T_m : ℕ → ℕ) (θ : ℕ × ℕ → ℕ) (dSpace dFits : ℕ)
+  ∃ (T : ℕ × ℕ → ℕ → ℕ) (m T_m : ℕ → ℕ) (θ : ℕ × ℕ → ℕ) (dSpace dFits dT : ℕ)
     (T_f : ℕ × ℕ → ℕ → ℕ),
     AlmostLinear T ∧ Computable m ∧ Computable T_m ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ a d N, T_f (a, d) N ≤ fitsSpace2 dT a d N) ∧
     (∀ a d N, θ (a, d) ≤ N →
       (∀ n ≤ N, T (a, d) n ≤ (N + 2) ^ dSpace) ∧ m a ≤ (N + 2) ^ dSpace ∧ T_m a ≤ (N + 2) ^ dSpace) ∧
     ∃ (mod : Module String) (folioEntry queryEntry graphEntry boundEntry fitsEntry : String),

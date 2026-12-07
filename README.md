@@ -24,8 +24,8 @@ edges of the input graph `G`.
 > constant `C(q,ε)` such that the same algorithm and structural bounds give running time
 > `O(C(q,ε)(N+2)^{1+ε})`.
 
-Each algorithm is one deterministic program for a word RAM (independent of `H` and `q`), running
-on words of `wordSize c input` bits for one fixed constant `c`.
+Each algorithm is one deterministic program without recursion for a word RAM (independent of `H`
+and `q`), running on words of `wordSize c input` bits for one fixed constant `c`.
 
 ```lean
 theorem MinorDecomp.theorem_2_1 : DecompositionStatement
@@ -43,7 +43,7 @@ directory [`challenge/`](challenge) holds the challenge as a project that needs 
 the challenge can be checked without the library.
 
 - Every declaration of the library uses only `propext`, `Classical.choice` and `Quot.sound`.
-- The library has about 2,960 files and 1,874,000 lines of Lean, excluding dependencies.
+- The library has about 2,960 files and 1,878,000 lines of Lean, excluding dependencies.
 
 ## The statements
 
@@ -58,20 +58,21 @@ The docstrings of these files quote the paper and document every reading of its 
 
 - `DecompositionStatement` says there are a word-size constant `c`, computable functions `β(H)`
   (the structural bound), `C(H, k)` (the time factor) and `D(H)` (the output-size factor), and
-  one deterministic program `P` (with no `rand` statement) such that for every finite simple
-  graph `H` there exist `K` and `ε : ℕ → ℝ` tending to `0` so that on every finite simple graph
-  `G`, `P` halts with a valid answer of length at most `D(H) · (N + 1)` and cost at most
-  `K · (N + 2)^{1 + ε(N)}` and at most `C(H, k) · (N + 2)^{1 + 1 / (k + 1)}` for every `k : ℕ`.
+  one deterministic program `P` without recursion (with no `rand` statement) such that for every
+  finite simple graph `H` there exist `K` and `ε : ℕ → ℝ` tending to `0` so that on every finite
+  simple graph `G`, `P` halts with a valid answer of length at most `D(H) · (N + 1)` and cost at
+  most `K · (N + 2)^{1 + ε(N)}` and at most `C(H, k) · (N + 2)^{1 + 1 / (k + 1)}` for every
+  `k : ℕ`.
   The answer is `0 :: M.encode` for an `H`-minor model `M` of `G`, or, when `G` has no `H` minor,
   `1` followed by the encoding of a tree decomposition of adhesion at most `β(H)` in which every
   torso has at most `β(H)` vertices or has an almost embedding with bounds `β(H)` in a surface
   where `H` does not embed.
 - `SocietyStatement` says there are a word-size constant `c`, a computable time-factor function
-  `C(q, k)`, and one deterministic program `P` such that for every `q ≥ 4` there exist `K` and
-  `ε : ℕ → ℝ` tending to `0` so that on every valid society `S = (G, Ω)`, `P` halts with a valid
-  answer (`0 :: T.encode` for a crooked transaction `T` of order `q`, or `1 :: R.encode` for a
-  cylindrical rendition `R` of depth at most `36q - 32`) in cost at most `K · (N + 2)^{1 + ε(N)}`
-  and at most `C(q, k) · (N + 2)^{1 + 1 / (k + 1)}` for every `k : ℕ`.
+  `C(q, k)`, and one deterministic program `P` without recursion such that for every `q ≥ 4` there
+  exist `K` and `ε : ℕ → ℝ` tending to `0` so that on every valid society `S = (G, Ω)`, `P` halts
+  with a valid answer (`0 :: T.encode` for a crooked transaction `T` of order `q`, or
+  `1 :: R.encode` for a cylindrical rendition `R` of depth at most `36q - 32`) in cost at most
+  `K · (N + 2)^{1 + ε(N)}` and at most `C(q, k) · (N + 2)^{1 + 1 / (k + 1)}` for every `k : ℕ`.
 - A surface and a cellular graph drawing in it are represented as a combinatorial *map*: flags
   with three involutions `τ₀, τ₁, τ₂`. Euler characteristic is `V - E + F`, and orientability is
   2-colorability of the flags under `τ₀, τ₁, τ₂`. Each vortex of an almost embedding and each cell
@@ -82,12 +83,16 @@ on small graphs and societies.
 
 ## The machine model
 
-The algorithms are deterministic programs of the word RAM of the package
-[WordRAM](https://github.com/mahdi-jfri/WordRam) (`WordRAM/Model.lean`, pinned in
-[`lakefile.toml`](lakefile.toml)). The statement files use only `WordRAM/Model.lean`: `Program`,
-`RunsTo`, `wordSize` and `Program.IsDeterministic`. Words have
+The algorithms are deterministic programs without recursion of the word RAM of the package
+[WordRAM](https://github.com/mahdi-jfri/WordRam) (`WordRAM/Model.lean` and `WordRAM/Space.lean`,
+pinned in [`lakefile.toml`](lakefile.toml)). The statement files use only `Program`, `RunsTo`,
+`wordSize` and `Program.IsDeterministic` from `WordRAM/Model.lean` and `Program.IsNonRecursive`
+from `WordRAM/Space.lean`. Words have
 `wordSize c input = c · (⌊log₂(len + max + 2)⌋ + 1)` bits for one fixed constant `c`, every
 operation costs one step, and any arithmetic or address overflow aborts the run with no answer.
+The machine keeps procedure registers in frames on a call stack outside memory. Because the program
+has no recursion (procedure `i` calls only procedures `j` with `i < j`), the stack holds at most one
+frame per procedure, so it holds a number of words fixed by the program.
 The package also supplies the separation logic with time credits, symbolic executor, standard
 library and module linker used in the proofs. Structural graph-minor theorems are bridged from
 [GraphMinor](https://github.com/mahdi-jfri/GraphMinor) (pinned in [`lakefile.toml`](lakefile.toml)).

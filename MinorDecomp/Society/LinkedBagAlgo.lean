@@ -1401,7 +1401,7 @@ theorem lemma_8_2_a_algo (hLean : LeanContract) :
         m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧
         ∀ (w : ℕ) (p : Program) (idx : String → ℕ), m.Placed p idx →
           Meets w p (idx entry) (linkedBagSpec w tLb) := by
-  obtain ⟨C, C', _, _, _, _, hC, _, _, _, mLean, entryLean, _, hLeanNoRand, hLeanNodup, _, _, hLeanMeets⟩ := hLean
+  obtain ⟨C, C', _, _, _, _, _, hC, _, _, _, _, mLean, entryLean, _, hLeanNoRand, hLeanNodup, _, _, hLeanMeets⟩ := hLean
   refine ⟨linkedBagTimeConst C C', computable_linkedBagTimeConst hC C', ?_⟩
   let mLean' : Module String := renameModule (fun s => "lean_" ++ s) mLean
   let mCopy : Module String := ⟨[("copy", fun _ => copy)]⟩

@@ -8,14 +8,14 @@ project:
   description: >-
     A Lean 4 formalization of Theorems 2.1 and 2.2 of M. Hajiaghayi and M. JafariRaviz,
     Graph Minor Decomposition in Almost-Linear Time (version of November 27, 2026).
-    Theorem 2.1 gives one deterministic word-RAM program that, given a finite simple graph H and
-    a finite simple graph G, returns an explicit H-minor model if G contains H as a minor, or
-    otherwise a tree decomposition of bounded adhesion in which every torso has bounded order or
-    has a supplied almost embedding in a surface in which H does not embed, with computable
-    structural bounds, output size O_H(N+1), and running time O_H((N+2)^(1+o(1))). Theorem 2.2
-    gives one deterministic word-RAM program that, given q >= 4 and a society (G, Omega), returns
-    a crooked transaction of order q or a cylindrical rendition of depth at most 36q - 32 in time
-    O_q((N+2)^(1+o(1))).
+    Theorem 2.1 gives one deterministic word-RAM program without recursion that, given a finite
+    simple graph H and a finite simple graph G, returns an explicit H-minor model if G contains H
+    as a minor, or otherwise a tree decomposition of bounded adhesion in which every torso has
+    bounded order or has a supplied almost embedding in a surface in which H does not embed, with
+    computable structural bounds, output size O_H(N+1), and running time O_H((N+2)^(1+o(1))).
+    Theorem 2.2 gives one deterministic word-RAM program without recursion that, given q >= 4 and a
+    society (G, Omega), returns a crooked transaction of order q or a cylindrical rendition of
+    depth at most 36q - 32 in time O_q((N+2)^(1+o(1))).
   authors: ["Mahdi JafariRaviz"]
   responsible_maintainers: ["Mahdi JafariRaviz"]
   license: "Apache-2.0"
@@ -33,8 +33,8 @@ related_formalizations:
   - id: "https://github.com/mahdi-jfri/WordRam"
     relationship: "builds-on"
     note: >-
-      The machine model of the statement (WordRAM/Model.lean), and the program logic, contracts,
-      standard library and linking that the proofs use.
+      The machine model of the statement (WordRAM/Model.lean and WordRAM/Space.lean), and the
+      program logic, contracts, standard library and linking that the proofs use.
   - id: "https://github.com/mahdi-jfri/GraphMinor"
     relationship: "builds-on"
     note: >-
@@ -72,10 +72,14 @@ automation:
 
 fidelity:
   divergences: >-
-    The statement makes three modelling choices. First, the machine model: the statement uses the
-    deterministic part of the word RAM in WordRAM/Model.lean, with words of
+    The statement makes three modelling choices. First, the machine model: the statement uses
+    deterministic programs without recursion (Program.IsNonRecursive, WordRAM/Space.lean) of the
+    word RAM in WordRAM/Model.lean, with words of
     wordSize c input = c * (log_2(len + max + 2) + 1) bits for a single fixed constant c
-    independent of H and q, and every operation costs one step. Second, the program reads H (or q)
+    independent of H and q, and every operation costs one step. The machine keeps procedure
+    registers in frames on a call stack outside memory. Because the program has no recursion
+    (procedure i calls only procedures j with i < j), the stack holds at most one frame per
+    procedure, so its size is fixed by the program. Second, the program reads H (or q)
     as the first part of its input, so one program serves every H (or q), and the constants and
     the function in the time bound may depend on H (or q). Third, a surface and a graph drawn in
     it are given as a closed cellular map in its flag form: flags with three involutions tau_0,

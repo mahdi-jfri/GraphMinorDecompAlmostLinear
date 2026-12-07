@@ -98,14 +98,16 @@ arXiv:2411.02658v1, Theorem 1.2).
 
 There are one deterministic `Module String` `m` (independent of `h`), a computable vertex-linear
 coefficient `C : ℕ → ℕ`, an edge-linear constant `C' : ℕ`, a computable threshold `θ : ℕ → ℕ`,
-fixed exponents `d dFits : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ → ℕ → ℕ` such
+fixed exponents `d dFits dT : ℕ`, and an `AlmostLinear` tester time bound `T_f : ℕ → ℕ → ℕ` such
 that:
+* for all `h` and `N`, the tester time satisfies `T_f h N ≤ fitsSpace dT h N`;
 * whenever `1 ≤ h` and `θ h ≤ N`, `C h * (N + 1) + C' * (N + 1) ≤ (N + 2) ^ d`;
 * `entry` meets `leanSpec w C C'` and `fitsEntry` meets `thresholdFitsSpec w θ dFits T_f` in
   every program placing `m` and at every word size `w`. -/
 def LeanContract : Prop :=
-  ∃ (C : ℕ → ℕ) (C' : ℕ) (θ : ℕ → ℕ) (d dFits : ℕ) (T_f : ℕ → ℕ → ℕ),
+  ∃ (C : ℕ → ℕ) (C' : ℕ) (θ : ℕ → ℕ) (d dFits dT : ℕ) (T_f : ℕ → ℕ → ℕ),
     Computable C ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ h N, T_f h N ≤ fitsSpace dT h N) ∧
     (∀ h N, 1 ≤ h → θ h ≤ N → C h * (N + 1) + C' * (N + 1) ≤ (N + 2) ^ d) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧

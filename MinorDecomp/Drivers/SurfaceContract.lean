@@ -183,12 +183,14 @@ def surfaceBoundSpec (w : ℕ) (σ Q : List ℕ → ℕ) (T : List ℕ → ℕ �
     Assn.block (h + 2) (v - (h + 2)) * Assn.free v r
 
 /-- Module contract of `Surface` (Section 2 module table, and Lemma 10.1).
-One deterministic module handles every target `H` and supplies its own threshold tester and
-runtime evaluator for `σ ≥ 10` and `Q ≥ 3σ + 5`. -/
+One deterministic module handles every target `H` and supplies its own threshold tester (running in
+time at most `fitsSpace dT target.length N` for all targets and sizes) and runtime evaluator for
+`σ ≥ 10` and `Q ≥ 3σ + 5`. -/
 def SurfaceContract : Prop :=
-  ∃ (σ Q θ : List ℕ → ℕ) (d dFits : ℕ) (T T_f T_b : List ℕ → ℕ → ℕ),
+  ∃ (σ Q θ : List ℕ → ℕ) (d dFits dT : ℕ) (T T_f T_b : List ℕ → ℕ → ℕ),
     Computable σ ∧ Computable Q ∧ Computable θ ∧
     AlmostLinear T ∧ AlmostLinear T_f ∧ AlmostLinear T_b ∧
+    (∀ target N, T_f target N ≤ fitsSpace dT target.length N) ∧
     (∀ target, 10 ≤ σ target) ∧
     (∀ target, 3 * σ target + 5 ≤ Q target) ∧
     (∀ target N, θ target ≤ N →

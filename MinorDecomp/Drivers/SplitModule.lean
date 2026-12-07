@@ -527,7 +527,7 @@ private theorem splitMod_meets_fits_bound {w : ℕ} {p : Program} {idx : String 
     (hlFits_m : Meets w p (idx ("lean:" ++ lf)) (thresholdFitsSpec w θ_lean dFits_l T_fl))
     (hrmFits_m : Meets w p (idx ("rm:" ++ rf)) (thresholdFitsSpec2 w θ_rm dFits_rm T_frm)) :
     Meets w p (idx "splitFits") (splitFitsSpec w (splitThreshold σ Q θ_s θ_lean θ_rm)
-      (splitFitsDegree d_s dFits_s dFits_l dFits_rm) (splitFitsCost σ Q T_sf T_sb T_fl T_frm)) ∧
+      (splitFitsDegree d_s dFits_s dFits_l dFits_rm) (splitFitsCost σ Q θ_s T_sf T_sb T_fl T_frm)) ∧
     Meets w p (idx "splitBound") (splitBoundSpec w (splitROf σ Q) (splitBetaOf σ Q)
       (splitBoundCost Q T_sb)) := by
   constructor
@@ -561,18 +561,21 @@ private theorem splitContract_of_params
     (hK_cent : P.K_cent = splitK_cent) (hK_tb : P.K_tb = splitK_tb)
     (hK_we : P.K_we = splitK_we) (hK_41 : P.K_41 = splitK_41)
     (hK_hc : P.K_hc = splitK_hc) (hK_51 : P.K_51 = splitK_51)
-    {θ_lean : ℕ → ℕ} {d_l dFits_l : ℕ} {T_fl : ℕ → ℕ → ℕ}
-    {θ_rm : ℕ × ℕ → ℕ} {d_rm dFits_rm : ℕ} {T_frm : ℕ × ℕ → ℕ → ℕ}
-    {θ_s : List ℕ → ℕ} {d_s dFits_s : ℕ} {T_sf : List ℕ → ℕ → ℕ}
+    {θ_lean : ℕ → ℕ} {d_l dFits_l dT_l : ℕ} {T_fl : ℕ → ℕ → ℕ}
+    {θ_rm : ℕ × ℕ → ℕ} {d_rm dFits_rm dT_rm : ℕ} {T_frm : ℕ × ℕ → ℕ → ℕ}
+    {θ_s : List ℕ → ℕ} {d_s dFits_s dT_s : ℕ} {T_sf : List ℕ → ℕ → ℕ}
     (hCl_comp : Computable P.C_lean) (hθl_comp : Computable θ_lean)
     (hTfl_al : AlmostLinear T_fl)
+    (hTfl_poly : ∀ h N, T_fl h N ≤ fitsSpace dT_l h N)
     (hLean_poly : ∀ h N, 1 ≤ h → θ_lean h ≤ N →
       P.C_lean h * (N + 1) + P.C'_lean * (N + 1) ≤ (N + 2) ^ d_l)
     (hTrm_al : AlmostLinear P.T_rm) (hθrm_comp : Computable θ_rm)
     (hTfrm_al : AlmostLinear T_frm)
+    (hTfrm_poly : ∀ a d N, T_frm (a, d) N ≤ fitsSpace2 dT_rm a d N)
     (hRM_poly : ∀ a d N, θ_rm (a, d) ≤ N → ∀ n ≤ N, P.T_rm (a, d) n ≤ (N + 2) ^ d_rm)
     (hσ_comp : Computable P.σ) (hQ_comp : Computable P.Q) (hθs_comp : Computable θ_s)
     (hTs_al : AlmostLinear P.T_s) (hTsf_al : AlmostLinear T_sf) (hTsb_al : AlmostLinear P.T_sb)
+    (hTsf_poly : ∀ t N, T_sf t N ≤ fitsSpace dT_s t.length N)
     (hσ10 : ∀ t, 10 ≤ P.σ t) (hQge : ∀ t, 3 * P.σ t + 5 ≤ P.Q t)
     (hSurf_poly : ∀ t N, θ_s t ≤ N →
       P.σ t ≤ (N + 2) ^ d_s ∧ P.Q t ≤ (N + 2) ^ d_s ∧
@@ -597,8 +600,9 @@ private theorem splitContract_of_params
     splitThreshold P.σ P.Q θ_s θ_lean θ_rm,
     splitContractDegree P.K_cent P.K_tb P.K_we P.K_41 P.K_hc P.K_51 d_s d_l d_rm,
     splitFitsDegree d_s dFits_s dFits_l dFits_rm,
+    splitFitsTimeDegree d_s dT_s dT_l dT_rm,
     splitMainBudget P,
-    splitFitsCost P.σ P.Q T_sf P.T_sb T_fl T_frm,
+    splitFitsCost P.σ P.Q θ_s T_sf P.T_sb T_fl T_frm,
     splitBoundCost P.Q P.T_sb,
     computable_splitROf hσ_comp hQ_comp,
     computable_splitBetaOf hσ_comp hQ_comp,
@@ -607,6 +611,8 @@ private theorem splitContract_of_params
     almostLinear_splitMainBudget P hσ_comp hQ_comp hCl_comp hTrm_al hTs_al hTsb_al,
     almostLinear_splitFitsCost hσ_comp hQ_comp hTsf_al hTsb_al hTfl_al hTfrm_al,
     almostLinear_splitBoundCost hQ_comp hTsb_al,
+    splitFitsCost_le_fitsSpace hσ10 hQge (fun t N h => (hSurf_poly t N h).2.2.2 N le_rfl)
+      hTsf_poly hTfl_poly hTfrm_poly,
     splitROf_pos P.σ P.Q,
     fun target N hthr =>
       splitContract_poly_bounds P hσ10 hQge hSurf_poly hLean_poly hRM_poly target N hthr,
@@ -642,14 +648,14 @@ theorem splitContract_of_contracts
     (hRM : RootedMinorContract)
     (hSurf : SurfaceContract) :
     SplitContract := by
-  obtain ⟨C_lean, C'_lean, θ_lean, d_l, dFits_l, T_fl,
-    hCl_comp, hθl_comp, hTfl_al, hLean_poly,
+  obtain ⟨C_lean, C'_lean, θ_lean, d_l, dFits_l, dT_l, T_fl,
+    hCl_comp, hθl_comp, hTfl_al, hTfl_poly, hLean_poly,
     mLean, leanEntry, leanFits, hL_nr, hL_nd, _, _, hLean_meets⟩ := hLean
-  obtain ⟨T_rm, m_rm, T_m_rm, θ_rm, d_rm, dFits_rm, T_frm,
-    hTrm_al, _, _, hθrm_comp, hTfrm_al, hRM_poly,
+  obtain ⟨T_rm, m_rm, T_m_rm, θ_rm, d_rm, dFits_rm, dT_rm, T_frm,
+    hTrm_al, _, _, hθrm_comp, hTfrm_al, hTfrm_poly, hRM_poly,
     mRM, _, rmQuery, _, _, rmFits, hRM_nr, hRM_nd, _, _, _, _, _, hRM_meets⟩ := hRM
-  obtain ⟨σ, Q, θ_s, d_s, dFits_s, T_s, T_sf, T_sb,
-    hσ_comp, hQ_comp, hθs_comp, hTs_al, hTsf_al, hTsb_al,
+  obtain ⟨σ, Q, θ_s, d_s, dFits_s, dT_s, T_s, T_sf, T_sb,
+    hσ_comp, hQ_comp, hθs_comp, hTs_al, hTsf_al, hTsb_al, hTsf_poly,
     hσ10, hQge, hSurf_poly,
     mSurf, surfEntry, surfFits, surfBound, hS_nr, hS_nd, _, _, _, hSurf_meets⟩ := hSurf
   let P : SplitBudgetParams :=
@@ -658,9 +664,9 @@ theorem splitContract_of_contracts
       σ := σ, Q := Q, C_lean := C_lean, C'_lean := C'_lean,
       T_rm := T_rm, T_s := T_s, T_sb := T_sb }
   exact splitContract_of_params P rfl rfl rfl rfl rfl rfl
-    hCl_comp hθl_comp hTfl_al hLean_poly
-    hTrm_al hθrm_comp hTfrm_al (fun a d N h => (hRM_poly a d N h).1)
-    hσ_comp hQ_comp hθs_comp hTs_al hTsf_al hTsb_al hσ10 hQge hSurf_poly
+    hCl_comp hθl_comp hTfl_al hTfl_poly hLean_poly
+    hTrm_al hθrm_comp hTfrm_al hTfrm_poly (fun a d N h => (hRM_poly a d N h).1)
+    hσ_comp hQ_comp hθs_comp hTs_al hTsf_al hTsb_al hTsf_poly hσ10 hQge hSurf_poly
     hL_nr hL_nd hRM_nr hRM_nd hS_nr hS_nd hLean_meets
     (fun w p idx h => let ⟨_, a, _, _, b⟩ := hRM_meets w p idx h; ⟨a, b⟩) hSurf_meets
 

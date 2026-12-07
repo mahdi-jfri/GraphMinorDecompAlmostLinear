@@ -612,6 +612,42 @@ private lemma cappedFitsListCost_almostLinear (c : Nat.Partrec.Code) :
   exact (almostLinear_evalCodeCappedCost.add (AlmostLinear.of_computable_const hlen)).of_le
     fun l N => by unfold cappedFitsListCost encodeListCappedCost; wr_omega
 
+/-- Polynomial upper bound on `cappedFitsListCost c`: absorbs the code-dependent constants into a
+fixed exponent `dT` depending only on `c`. -/
+private lemma cappedFitsListCost_le_fitsSpace (c : Nat.Partrec.Code) :
+    ∃ dT : ℕ, ∀ l N, cappedFitsListCost c l N ≤ fitsSpace dT l.length N := by
+  let K : ℕ := checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 1220
+  refine ⟨Nat.size K + 1, fun l N => ?_⟩
+  unfold cappedFitsListCost evalCodeCappedCost evalStepCost encodeListCappedCost fitsSpace
+  wr_set X := l.length + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  have hsz : Nat.size N ≤ N := Nat.size_le.mpr Nat.lt_two_pow_self
+  have hstep : 110 * (Nat.size N + 1) + 320 + 75 ≤ 510 * (N + 1) := by wr_omega
+  have heval : N * (110 * (Nat.size N + 1) + 320 + 75) ≤ 510 * (X * X) := by
+    calc N * (110 * (Nat.size N + 1) + 320 + 75)
+        ≤ N * (510 * (N + 1)) := Nat.mul_le_mul_left N hstep
+      _ = 510 * (N * (N + 1)) := by ring
+      _ ≤ 510 * (X * X) := Nat.mul_le_mul_left 510 (Nat.mul_le_mul (by dsimp only [X]; wr_omega) (by dsimp only [X]; wr_omega))
+  have hlen : 160 * l.length ≤ 160 * (X * X) := by
+    have h1 : l.length ≤ X := by dsimp only [X]; wr_omega
+    exact Nat.mul_le_mul_left 160 (h1.trans (Nat.le_mul_self X))
+  have h1X2 : 1 ≤ X * X := by have := Nat.mul_le_mul hX2 hX2; wr_omega
+  have hKmul : K ≤ K * (X * X) := Nat.le_mul_of_pos_right K (by wr_omega)
+  have hKlt : K ≤ X ^ Nat.size K :=
+    (Nat.le_of_lt (Nat.lt_size_self K)).trans (Nat.pow_le_pow_left hX2 _)
+  have hsum : N * (110 * (Nat.size N + 1) + 320 + 75) + 120 + (160 * l.length + 80) +
+      checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 350 ≤ K * (X * X) := by
+    dsimp only [K] at hKmul ⊢
+    have h670 : 670 * (X * X) + (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 550) * (X * X) =
+        (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 1220) * (X * X) := by ring
+    have hconst : checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 550 ≤
+        (checkGeConstCost (codeBase c) + 7 * (codeArr c).length + 550) * (X * X) :=
+      Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
+  calc _ ≤ K * (X * X) := hsum
+    _ ≤ X ^ Nat.size K * (X * X) := Nat.mul_le_mul_right _ hKlt
+    _ = X ^ (Nat.size K + 1 + 1) := by rw [pow_succ, pow_succ, mul_assoc]
+
 private lemma cappedFitsList_meets {w : ℕ} {prog : Program}
     {f geBaseP encListP loadCodeP evalCapP : ℕ}
     (c : Nat.Partrec.Code) {θ : List ℕ → ℕ}
@@ -768,9 +804,10 @@ the capped evaluation), a fixed space exponent `dFits = 1`
 `T_f : List ℕ → ℕ → ℕ`, and one deterministic linkable `Module String` with entry `fitsEntry`
 meeting `surfaceFitsSpec w θ' dFits T_f` at every word size `w`. -/
 public theorem exists_surfaceFits_of_computable {θ : List ℕ → ℕ} (hθ : Computable θ) :
-    ∃ (θ' : List ℕ → ℕ) (dFits : ℕ) (T_f : List ℕ → ℕ → ℕ)
+    ∃ (θ' : List ℕ → ℕ) (dFits dT : ℕ) (T_f : List ℕ → ℕ → ℕ)
       (m : Module String) (fitsEntry : String),
       Computable θ' ∧ (∀ l, θ l ≤ θ' l) ∧ AlmostLinear T_f ∧
+      (∀ l N, T_f l N ≤ fitsSpace dT l.length N) ∧
       m.NoRand ∧ m.names.Nodup ∧ fitsEntry ∈ m.names ∧
       ∀ (w : ℕ) (p : Program) (idx : String → ℕ), m.Placed p idx →
         Meets w p (idx fitsEntry) (surfaceFitsSpec w θ' dFits T_f) := by
@@ -789,8 +826,9 @@ public theorem exists_surfaceFits_of_computable {θ : List ℕ → ℕ} (hθ : C
           (listFn_encode θ l).symm
       _ ≤ minCodeCap c hc (Encodable.encode l) := le_minCodeCap_output c hc (Encodable.encode l)
       _ ≤ max (codeBase c) (minCodeCap c hc (Encodable.encode l)) := le_max_right _ _
-  refine ⟨θ', 1, cappedFitsListCost c, cappedFitsListMod c, "cfFitsList",
-    hθ'_comp, hθ_le, cappedFitsListCost_almostLinear c,
+  obtain ⟨dT, hdT⟩ := cappedFitsListCost_le_fitsSpace c
+  refine ⟨θ', 1, dT, cappedFitsListCost c, cappedFitsListMod c, "cfFitsList",
+    hθ'_comp, hθ_le, cappedFitsListCost_almostLinear c, hdT,
     cappedFitsListMod_noRand c, cappedFitsListMod_names_nodup c,
     by simp [cappedFitsListMod, Module.names], fun w prog idx hPl => ?_⟩
   have hEvalMod := folioApexCodeEvalMod_meets (w := w)

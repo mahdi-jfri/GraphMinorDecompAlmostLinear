@@ -183,6 +183,31 @@ theorem almostLinear_bagQueryFitsTime : AlmostLinear bagQueryFitsTime := by
       (Primrec.nat_mul.to_comp.comp (Computable.const 120) hH) (Computable.const 600)
   exact AlmostLinear.linear ha hb
 
+/-- Polynomial upper bound on `bagQueryFitsTime`: for all `k`, `code`, and `N`,
+`bagQueryFitsTime (k, code) N ≤ fitsSpace2 14 k code.length N`. -/
+theorem bagQueryFitsTime_le_fitsSpace2 (k : ℕ) (code : List ℕ) (N : ℕ) :
+    bagQueryFitsTime (k, code) N ≤ fitsSpace2 14 k code.length N := by
+  unfold bagQueryFitsTime bagQueryHeight fitsSpace2
+  dsimp only
+  wr_set X := k + code.length + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  have hL : code.length ≤ X := by dsimp only [X]; wr_omega
+  have hN : N ≤ X := by dsimp only [X]; wr_omega
+  have h1 : (90 * (8 * code.length + 24) + 100) * N ≤ (720 * X + 2260) * X :=
+    Nat.mul_le_mul (by wr_omega) hN
+  have h2 : 720 * X + 2260 ≤ 2980 * X := by wr_omega
+  have h3 : (720 * X + 2260) * X ≤ 2980 * (X * X) := by
+    have := Nat.mul_le_mul_right X h2; wr_nlinarith
+  have h4 : 120 * (8 * code.length + 24) + 600 ≤ 4440 * X := by wr_omega
+  have h5 : X ≤ X * X := Nat.le_mul_self X
+  have h6 : 4440 * X ≤ 4440 * (X * X) := Nat.mul_le_mul_left 4440 h5
+  have h7 : 7420 ≤ X ^ 13 :=
+    (by decide : 7420 ≤ 2 ^ 13).trans (Nat.pow_le_pow_left hX2 13)
+  calc (90 * (8 * code.length + 24) + 100) * N + (120 * (8 * code.length + 24) + 600)
+      ≤ 7420 * (X * X) := by wr_omega
+    _ ≤ X ^ 13 * (X * X) := Nat.mul_le_mul_right _ h7
+    _ = X ^ 15 := by ring
+
 /-! ## 3. Word-RAM capped arithmetic helpers (`cappedAdd`, `cappedPow2`, `readGetD`) -/
 
 /-- Return `min (cur + x) (N + 1)` without overflowing `2 ^ w`, assuming `N + 1 < 2 ^ w`. -/

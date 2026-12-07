@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.AlmostLinear
 public import MinorDecomp.Society.Improper
 public import MinorDecomp.Statement.Main
+public import MinorDecomp.Wram.DepthRules
 public import WordRAM.Module
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
@@ -300,14 +301,16 @@ def crookedPathsSpec (w : ℕ) (T : ℕ → ℕ → ℕ) : Spec (ℕ × Society 
 /-- **Module contract of `CrookedPaths`** (Section 2, "Module contracts"; Lemma 12.1).
 
 There are one deterministic `Module String` `m` (independent of `q`), an `AlmostLinear` budget
-`T : ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ → ℕ`, fixed exponents `d dFits : ℕ`, and an
+`T : ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ → ℕ`, fixed exponents `d dFits dT : ℕ`, and an
 `AlmostLinear` tester time bound `T_f : ℕ → ℕ → ℕ` such that:
+* for all `q` and `N`, the tester time satisfies `T_f q N ≤ fitsSpace dT q N`;
 * whenever `4 ≤ q` and `θ q ≤ N`, `T q N ≤ (N + 2) ^ d`;
 * `entry` meets `crookedPathsSpec w T` and `fitsEntry` meets `thresholdFitsSpec w θ dFits T_f` in
   every program placing `m` and at every word size `w`. -/
 def CrookedPathsContract : Prop :=
-  ∃ (T : ℕ → ℕ → ℕ) (θ : ℕ → ℕ) (d dFits : ℕ) (T_f : ℕ → ℕ → ℕ),
+  ∃ (T : ℕ → ℕ → ℕ) (θ : ℕ → ℕ) (d dFits dT : ℕ) (T_f : ℕ → ℕ → ℕ),
     AlmostLinear T ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ q N, T_f q N ≤ fitsSpace dT q N) ∧
     (∀ q N, 4 ≤ q → θ q ≤ N → T q N ≤ (N + 2) ^ d) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧
@@ -354,14 +357,16 @@ def cylinderSpec (w : ℕ) (T : ℕ → ℕ → ℕ) : Spec (ℕ × Society × �
 /-- **Module contract of `Cylinder`** (Section 2, "Module contracts"; Lemma 8.1).
 
 There are one deterministic `Module String` `m` (independent of `u`), an `AlmostLinear` budget
-`T : ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ → ℕ`, fixed exponents `d dFits : ℕ`, and an
+`T : ℕ → ℕ → ℕ`, a computable threshold `θ : ℕ → ℕ`, fixed exponents `d dFits dT : ℕ`, and an
 `AlmostLinear` tester time bound `T_f : ℕ → ℕ → ℕ` such that:
+* for all `u` and `N`, the tester time satisfies `T_f u N ≤ fitsSpace dT u N`;
 * whenever `4 ≤ u` and `θ u ≤ N`, `T u N ≤ (N + 2) ^ d`;
 * `entry` meets `cylinderSpec w T` and `fitsEntry` meets `thresholdFitsSpec w θ dFits T_f` in
   every program placing `m` and at every word size `w`. -/
 def CylinderContract : Prop :=
-  ∃ (T : ℕ → ℕ → ℕ) (θ : ℕ → ℕ) (d dFits : ℕ) (T_f : ℕ → ℕ → ℕ),
+  ∃ (T : ℕ → ℕ → ℕ) (θ : ℕ → ℕ) (d dFits dT : ℕ) (T_f : ℕ → ℕ → ℕ),
     AlmostLinear T ∧ Computable θ ∧ AlmostLinear T_f ∧
+    (∀ u N, T_f u N ≤ fitsSpace dT u N) ∧
     (∀ u N, 4 ≤ u → θ u ≤ N → T u N ≤ (N + 2) ^ d) ∧
     ∃ (m : Module String) (entry fitsEntry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧ fitsEntry ∈ m.names ∧
@@ -411,12 +416,15 @@ def smallSocietySpec (w d : ℕ) (T : ℕ → ℕ → ℕ) : Spec (ℕ × Societ
 one deterministic `Module String` `m` (independent of `q`) that, given `q ≥ 4` and any valid
 society `S`, returns an answer satisfying `IsSocietyAnswer q S` in polynomial space
 `smallSocietySpace d q S.size` (fixed `d : ℕ`) and time bounded by a computable function
-`T : ℕ → ℕ → ℕ` of `q` and `S.size`. -/
+`T : ℕ → ℕ → ℕ` of `q` and `S.size`, with a uniform constant bound on call-stack depth. -/
 def SmallSocietyContract : Prop :=
   ∃ (d : ℕ) (T : ℕ → ℕ → ℕ), Computable₂ T ∧
     ∃ (m : Module String) (entry : String),
       m.NoRand ∧ m.names.Nodup ∧ entry ∈ m.names ∧
-      ∀ (w : ℕ) (p : Program) (idx : String → ℕ), m.Placed p idx →
-        Meets w p (idx entry) (smallSocietySpec w d T)
+      (∀ (w : ℕ) (p : Program) (idx : String → ℕ), m.Placed p idx →
+        Meets w p (idx entry) (smallSocietySpec w d T)) ∧
+      ∃ D : ℕ, ∀ (w : ℕ) (p : Program) (idx : String → ℕ) (ω : ℕ → Bool) (r : ℕ)
+        (args : List Expr) (st : State), m.Placed p idx →
+          Wram.DepthOk w p ω D (.call r (idx entry) args) st
 
 end MinorDecomp

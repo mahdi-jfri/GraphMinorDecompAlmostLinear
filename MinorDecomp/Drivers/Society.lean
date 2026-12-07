@@ -1,24 +1,22 @@
 module
 
 public import MinorDecomp.Drivers.Contracts
+public import MinorDecomp.Drivers.SocietySmall
 public import WordRAM.Sep.CostSpec
-import MinorDecomp.Drivers.SmallSocietyModule
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Entry
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 
 /-!
-# The driver `Society` and Theorem 2.2 from module contracts
+# The driver `Society` for Theorem 2.2
 
 This file implements the single deterministic driver `Society(G, Ω, q)` of Algorithm 3 (Section 8)
-and the proof of Theorem 2.2 (Section 12), reading `q :: S.encode` at run time on words of
-`wordSize c` bits for one fixed constant `c` independent of `q`, linking the two module contracts:
-* `CrookedPathsContract` (Lemma 12.1), and
-* `CylinderContract` (Lemma 8.1),
-
-together with the exhaustive-search fallback `SmallSocietyContract` derived from them via
-`smallSocietyContract_of_contracts`.
+and the proof of Theorem 2.2 (Section 12), reading `q :: S.encode` at run time on words of at
+least `wordSize c` bits for one fixed constant `c` independent of `q`, linking the module contracts
+`CrookedPathsContract` (Lemma 12.1), `CylinderContract` (Lemma 8.1), and the exhaustive-search
+fallback `SmallSocietyContract`. `MinorDecomp/Drivers/SocietyNonRec.lean` compiles this program
+without recursion to prove `theorem_2_2_of_contracts`.
 
 > **Algorithm 3 (Society decomposition and cylinder construction).**
 > **Input:** a society `(G, Ω)` and an integer `q` of at least four.
@@ -32,132 +30,46 @@ together with the exhaustive-search fallback `SmallSocietyContract` derived from
 > `18(2q - 2) + 4 = 36q - 32`, by distributing the factor eighteen and combining the constant terms.
 > Both calls take deterministic almost-linear time with parameter `q`.
 
-On inputs below the threshold of `CrookedPaths` or `Cylinder` (detected at run time via their
-capped-evaluation `fitsEntry` testers), the driver
-dispatches to `SmallSociety`, which runs in fixed polynomial space and computable time bounded by
-a computable function of `q` alone on the finitely many sizes below the threshold.
+Procedure `0` (`societyTop`) dispatches between the two branches:
+1. It calls `"soc:main"` (`societyMain`), which runs the two capped-evaluation threshold testers
+   and, when both pass, runs `CrookedPaths` and (on a miss) `Cylinder`, returning `out.length ≥ 1`.
+   If either threshold test fails, `"soc:main"` returns `0` with the input `q :: S.encode` intact.
+2. When `"soc:main"` returns `0`, procedure `0` calls `"soc:small"` (`societySmall`,
+   `MinorDecomp/Drivers/SocietySmall.lean`), which zeroes its polynomial scratch region and calls
+   `SmallSociety`.
 
 Main results:
-* `copyUp`: copies `n` words from `src` down to `dst` (`dst ≤ src`, allowing overlap).
-* `societyMain`, `societyMod`, `societyMods`, `societyProg`: the single deterministic linked
-  word-RAM program `Society(G, Ω, q)` for all `q ≥ 4`.
-* `theorem_2_2_of_contracts`: `CrookedPathsContract → CylinderContract → SocietyStatement`.
+* `societyEntrySpec`, `runsTo_of_meets_societyEntry`: entry specification and run extraction for
+  procedure `0`, including the output-length bound `out.length ≤ T q S`.
+* `societyMain`, `societyMainSpec`, `societyMain_meets`, `runs_of_meets_societyMain`: the
+  large-input driver returning `0` below threshold.
+* `societyTop`, `societyTop_meets`: procedure `0` dispatching between `societyMain` and
+  `societySmall`.
+* `societyMod`, `societyMods`, `societyProg`: the single deterministic linked word-RAM program
+  `Society(G, Ω, q)` for all `q ≥ 4`.
+* `societyTop_runsToD`, `society_run_of_parts`: halting run, output-length bound, and call-stack
+  depth bound at every word size `w ≥ wordSize c (q :: S.encode)`.
 -/
 
 @[expose] public section
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep WordRAM.Std Filter Topology
-
-/-! ## Copying a list down to a lower address (allowing overlap) -/
-
-/-- Copy `n` words from `src` down to `dst`, safe whenever `dst ≤ src` (the ranges may overlap). -/
-wram_def copyUp (src, dst, n) {
-  for i in 0 .. n {
-    mem[dst + i] := mem[src + i]
-  }
-  return 0
-}
-
-/-- Specification of `copyUp` on a contiguous list `pref ++ xs` at `d`: copies `xs` (at
-`d + pref.length`) down to `d`. -/
-def copyUpSpec (w : ℕ) : Spec (List ℕ × List ℕ) where
-  pre := fun (pref, xs) args => ⨆ d : ℕ,
-    ⌜args = [d + pref.length, d, xs.length] ∧ 1 < 2 ^ w⌝ *
-    Assn.list d (pref ++ xs)
-  post := fun (pref, xs) args v => ⨆ d : ℕ,
-    ⌜args = [d + pref.length, d, xs.length] ∧ v = 0⌝ *
-    Assn.list d xs * Assn.list (d + xs.length) ((pref ++ xs).drop xs.length)
-
-private theorem copyUp_getElem {pref xs : List ℕ} {i : ℕ} (hi : i < xs.length)
-    (hlt : pref.length + i < (xs.take i ++ (pref ++ xs).drop i).length) :
-    (xs.take i ++ (pref ++ xs).drop i)[pref.length + i]'hlt = xs[i] := by
-  have ht : (xs.take i).length = i := by rw [List.length_take, Nat.min_eq_left hi.le]
-  rw [List.getElem_append_right (by wr_omega), List.getElem_drop]
-  have hidx : i + (pref.length + i - (xs.take i).length) = pref.length + i := by wr_omega
-  simp only [hidx]
-  rw [List.getElem_append_right (by wr_omega)]
-  simp
-
-theorem copyUp_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some copyUp) :
-    Meets w p f ((copyUpSpec w).withCost fun x _ => 17 * x.2.length + 10) := by
-  sep_enter ⟨pref, xs⟩ with hw
-  sep_for fun i => ⟨[d + pref.length, d, xs.length, i], i ≤ xs.length, 8 * (xs.length - i) + 2,
-    [Assn.list d (xs.take i ++ (pref ++ xs).drop i)]⟩
-  · have hlen : (xs.take i ++ (pref ++ xs).drop i).length = pref.length + xs.length := by
-      simp only [List.length_append, List.length_take, List.length_drop, Nat.min_eq_left hhi.le]
-      wr_omega
-    sep_run
-    rw [copyUp_getElem hhi]
-    exact set_take_append_drop hhi (by simp) rfl
-  · rw [List.take_of_length_le le_rfl]
-    sep_apply Assn.list_append d xs ((pref ++ xs).drop xs.length)
-    sep_run
-
-/-- Block-prefix specification of `copyUp`: owns `Assn.block d k` followed by `Assn.list (d + k) xs`,
-and leaves `Assn.list d xs` (discarding the remaining `k` cells into `gc`). -/
-def copyUpBlockSpec (w : ℕ) : Spec (List ℕ × ℕ) where
-  pre := fun (xs, k) args => ⨆ d : ℕ,
-    ⌜args = [d + k, d, xs.length] ∧ 1 < 2 ^ w⌝ *
-    Assn.block d k * Assn.list (d + k) xs
-  post := fun (xs, k) args v => ⨆ d : ℕ,
-    ⌜args = [d + k, d, xs.length] ∧ v = 0⌝ *
-    Assn.list d xs
-
-theorem copyUpBlock_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some copyUp) :
-    Meets w p f ((copyUpBlockSpec w).withCost fun x _ => 17 * x.1.length + 10) := by
-  have hm := copyUp_meets (w := w) hp
-  refine ⟨copyUp, hp, fun ⟨xs, k⟩ args => ?_⟩
-  refine Tri.mono_pre ?_ (fun ρ => le_rfl)
-  intro st ω h hf cr hpre hd hin hok hwok
-  obtain ⟨hρ, hpre'⟩ := Assn.pure_mul_apply.mp hpre
-  obtain ⟨h1, h2, c1, c2, hd12, rfl, rfl, hsp, hc2⟩ := hpre'
-  obtain ⟨d, hd_app⟩ := (Assn.iSup_apply _ _ _).mp hsp
-  obtain ⟨h1a, h1b, c1a, c1b, hd1ab, rfl, rfl, hblk_p, hxs⟩ := hd_app
-  obtain ⟨⟨hargs, hw2⟩, hblk⟩ := Assn.pure_mul_apply.mp hblk_p
-  obtain ⟨pref, hpref_app⟩ := (Assn.iSup_apply _ _ _).mp hblk
-  obtain ⟨hlen, hpref⟩ := Assn.pure_mul_apply.mp hpref_app
-  have hlist_app : Assn.list d (pref ++ xs) (h1a.union h1b) (c1a + c1b) := by
-    rw [Assn.list_append, hlen]
-    exact ⟨h1a, h1b, c1a, c1b, hd1ab, rfl, rfl, hpref, hxs⟩
-  have hpre_cu : (fun ρ => ⌜ρ = argRegs args⌝ *
-      ((copyUpSpec w).withCost fun x _ => 17 * x.2.length + 10).pre (pref, xs) args) st.regs
-      ((h1a.union h1b).union h2) ((c1a + c1b) + c2) := by
-    refine Assn.pure_mul_apply.mpr ⟨hρ, ?_⟩
-    refine ⟨h1a.union h1b, h2, c1a + c1b, c2, hd12, rfl, rfl, ?_, hc2⟩
-    refine (Assn.iSup_apply _ _ _).mpr ⟨d, Assn.pure_mul_apply.mpr ⟨⟨?_, hw2⟩, hlist_app⟩⟩
-    rw [hlen]; exact hargs
-  obtain ⟨o, st', cost, h', c', hrun, hpost, hd', hin', hok', hcost⟩ :=
-    (hm.tri hp (pref, xs) args) st ω ((h1a.union h1b).union h2) hf ((c1a + c1b) + c2)
-      hpre_cu hd hin hok hwok
-  refine ⟨o, st', cost, h', c', hrun, ?_, hd', hin', hok', hcost⟩
-  obtain ⟨ha, hb, ca, cb, hdab, rfl, rfl, hp', hgc⟩ := hpost
-  obtain ⟨d', hd'app⟩ := (Assn.iSup_apply _ _ _).mp hp'
-  obtain ⟨ha1, ha2, ca1, ca2, hda12, rfl, rfl, hpxs, htail⟩ := hd'app
-  obtain ⟨⟨hargs', hv⟩, hxs'⟩ := Assn.pure_mul_apply.mp hpxs
-  have hgc' : Assn.gc (ha2.union hb) (ca2 + cb) := by
-    have hnd := Assn.noDebt_list (d' + xs.length) ((pref ++ xs).drop xs.length) ha2 ca2 htail
-    rw [← Assn.gc_mul_gc]
-    exact ⟨ha2, hb, ca2, cb, (Heap.disjoint_union_left.mp hdab).2, rfl, rfl, hnd, hgc⟩
-  rw [Heap.union_assoc, add_assoc]
-  refine ⟨ha1, ha2.union hb, ca1, ca2 + cb,
-    Heap.disjoint_union_right.mpr ⟨hda12, (Heap.disjoint_union_left.mp hdab).1⟩, rfl, rfl, ?_, hgc'⟩
-  refine (Assn.iSup_apply _ _ _).mpr ⟨d', Assn.pure_mul_apply.mpr ⟨⟨?_, hv⟩, hxs'⟩⟩
-  rw [← hlen]; exact hargs'
+open WordRAM WordRAM.Sep WordRAM.Std
 
 /-! ## Entry specification on `q :: S.encode` -/
 
 /-- Entry specification for procedure `0` of the single society algorithm on input `q :: S.encode`
-(`4 ≤ q`, `S.IsValid`) at word size `w`, with step budget `T q S` and a word-size side condition
-`Fit q S`. -/
+(`4 ≤ q`, `S.IsValid`) at word size `w`, with step budget `T q S`, word-size side condition
+`Fit q S`, and output-length bound `out.length ≤ T q S`. -/
 def societyEntrySpec (w : ℕ) (Fit : ℕ → Society → Prop) (T : ℕ → Society → ℕ) :
     Spec (ℕ × Society) where
   pre := fun (q, S) args =>
     ⌜args = [(q :: S.encode).length] ∧ 4 ≤ q ∧ S.IsValid ∧ Fit q S⌝ * $ (T q S : ℤ) *
     (Assn.list 0 (q :: S.encode) * Assn.free (q :: S.encode).length (2 ^ w - (q :: S.encode).length))
   post := fun (q, S) _ v =>
-    ⨆ out : List ℕ, ⌜v = out.length ∧ IsSocietyAnswer q S out⌝ * Assn.list 0 out
+    ⨆ out : List ℕ, ⌜v = out.length ∧ out.length ≤ T q S ∧ IsSocietyAnswer q S out⌝ *
+      Assn.list 0 out
 
 /-- From `Meets w p 0 (societyEntrySpec w Fit T)` to `RunsTo` on any `q ≥ 4` and valid society `S`
 satisfying `Fit q S` whose input `q :: S.encode` fits in words of size `w`. -/
@@ -167,7 +79,7 @@ theorem runsTo_of_meets_societyEntry {w : ℕ} {p : Program} {Fit : ℕ → Soci
     (hlen : (q :: S.encode).length < 2 ^ w) (hwords : ∀ x ∈ q :: S.encode, x < 2 ^ w)
     (ω : ℕ → Bool) :
     ∃ out cost, RunsTo w p (q :: S.encode) ω out cost ∧ IsSocietyAnswer q S out ∧
-      cost ≤ T q S + 2 := by
+      cost ≤ T q S + 2 ∧ out.length ≤ T q S := by
   obtain ⟨body, hproc, ht⟩ := hp
   have hlen' : S.encode.length + 1 < 2 ^ w := hlen
   have hlist : ListAt (initMem (q :: S.encode)) 0
@@ -193,9 +105,9 @@ theorem runsTo_of_meets_societyEntry {w : ℕ} {p : Program} {Fit : ℕ → Soci
       (wordsOk_startState (by simpa using hlen) hmem) ω
   obtain ⟨h₁, h₂, c₁, c₂, hd, rfl, -, hpost, -⟩ := hq'
   obtain ⟨out, hout⟩ := (Assn.iSup_apply _ _ _).mp hpost
-  obtain ⟨⟨hv, hgood⟩, hlo⟩ := Assn.pure_mul_apply.mp hout
+  obtain ⟨⟨hv, hout_le, hgood⟩, hlo⟩ := Assn.pure_mul_apply.mp hout
   have hat : ListAt st'.mem 0 out := Assn.listAt_of_list hlo ((Heap.in_union hd).mp hin').1
-  refine ⟨out, argsSize [.const (q :: S.encode).length] + k + 1, ?_, hgood, ?_⟩
+  refine ⟨out, argsSize [.const (q :: S.encode).length] + k + 1, ?_, hgood, ?_, hout_le⟩
   · refine runsTo_iff_exists_runs.mpr ⟨.normal,
       { st' with regs := Function.update (fun _ => 0) 0 o.value },
       runs_call_iff.mpr ⟨[(q :: S.encode).length], body, o, st', k,
@@ -207,25 +119,120 @@ theorem runsTo_of_meets_societyEntry {w : ℕ} {p : Program} {Fit : ℕ → Soci
   · simp only [argsSize, Expr.size]
     wr_omega
 
-/-! ## The driver procedure `Society(G, Ω, q)` -/
+/-! ## Specification and run extraction for `societyMain` -/
 
-/-- Branch-dependent heap space after the two threshold tests: `T₁ q N + T₂ (2q - 2) N` when both
-thresholds are met, and `smallSocietySpace d_sm q N` otherwise. -/
+/-- Postcondition branches of `societyMain`:
+* `some out` (large input, both threshold tests passed): returns `v = out.length ≥ 1` with
+  `out.length ≤ T q S`, `IsSocietyAnswer q S out`, `¬ Small q S`, and `Assn.list 0 out`.
+* `none` (small input, a threshold test failed): returns `v = 0` with `Small q S`, keeping
+  `q :: S.encode` at address `0` and owning dirty scratch `Assn.block len (2 ^ w - len)`. -/
+def societyMainPost (w : ℕ) (T : ℕ → Society → ℕ) (Small : ℕ → Society → Prop)
+    (q : ℕ) (S : Society) (v : ℕ) : Option (List ℕ) → Assn
+  | some out =>
+      ⌜v = out.length ∧ 1 ≤ v ∧ out.length ≤ T q S ∧ IsSocietyAnswer q S out ∧ ¬ Small q S⌝ *
+      Assn.list 0 out
+  | none =>
+      ⌜v = 0 ∧ Small q S⌝ *
+      (Assn.list 0 (q :: S.encode) *
+        Assn.block (q :: S.encode).length (2 ^ w - (q :: S.encode).length))
+
+/-- Specification of `societyMain`: same precondition as `societyEntrySpec` (with the large-branch
+time `T q S`), returning either the length `≥ 1` of a society answer written at address `0`, or `0`
+when a threshold test fails (`Small q S`) with `q :: S.encode` intact and scratch owned as a dirty
+block. -/
+def societyMainSpec (w : ℕ) (Fit : ℕ → Society → Prop) (T : ℕ → Society → ℕ)
+    (Small : ℕ → Society → Prop) : Spec (ℕ × Society) where
+  pre := fun (q, S) args =>
+    ⌜args = [(q :: S.encode).length] ∧ 4 ≤ q ∧ S.IsValid ∧ Fit q S⌝ * $ (T q S : ℤ) *
+    (Assn.list 0 (q :: S.encode) * Assn.free (q :: S.encode).length (2 ^ w - (q :: S.encode).length))
+  post := fun (q, S) _ v =>
+    ⨆ res : Option (List ℕ), societyMainPost w T Small q S v res
+
+private theorem noDebt_societyMainPost (w : ℕ) (T : ℕ → Society → ℕ)
+    (Small : ℕ → Society → Prop) (q : ℕ) (S : Society) (v : ℕ) (res : Option (List ℕ)) :
+    Assn.NoDebt (societyMainPost w T Small q S v res) := by
+  cases res with
+  | some out => exact (Assn.noDebt_pure _).mul (Assn.noDebt_list _ _)
+  | none => exact (Assn.noDebt_pure _).mul ((Assn.noDebt_list _ _).mul (Assn.noDebt_block _ _))
+
+/-- Run of `"soc:main"` from the initial state on input `q :: S.encode`: given
+`Meets w p f (societyMainSpec w Fit T Small)`, the body of procedure `f` runs from
+`startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0`, returns `0` exactly when
+`Small q S` holds, and costs at most `T q S + 2`. -/
+theorem runs_of_meets_societyMain {w : ℕ} {p : Program} {f : ℕ}
+    {Fit : ℕ → Society → Prop} {T : ℕ → Society → ℕ} {Small : ℕ → Society → Prop}
+    (hp : Meets w p f (societyMainSpec w Fit T Small))
+    {q : ℕ} {S : Society} (hq : 4 ≤ q) (hS : S.IsValid) (hFit : Fit q S)
+    (hlen : (q :: S.encode).length < 2 ^ w) (hwords : ∀ x ∈ q :: S.encode, x < 2 ^ w)
+    (ω : ℕ → Bool) :
+    ∃ body o st' cost,
+      p.procs[f]? = some body ∧
+      Runs w p ω body (startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0) o st' cost ∧
+      (o.value = 0 ↔ Small q S) ∧
+      cost ≤ T q S + 2 := by
+  obtain ⟨body, hproc, ht⟩ := hp
+  have hlen' : S.encode.length + 1 < 2 ^ w := hlen
+  have hlist : ListAt (initMem (q :: S.encode)) 0
+      ((q :: S.encode) ++ List.replicate (2 ^ w - (q :: S.encode).length) 0) :=
+    listAt_append.mpr ⟨listAt_initMem (q :: S.encode),
+      (zeroFrom_initMem (q :: S.encode)).listAt_replicate (by wr_omega)⟩
+  obtain ⟨h, hl, hin, hok⟩ := Assn.exists_list_of_listAt (w := w) hlist (by simp; wr_omega)
+  rw [Assn.list_append, zero_add] at hl
+  have hmem : ∀ a, initMem (q :: S.encode) a < 2 ^ w := by
+    intro a
+    simp only [initMem]
+    rcases Nat.lt_or_ge a (q :: S.encode).length with ha | ha
+    · rw [List.getD_eq_getElem _ _ ha]; exact hwords _ (List.getElem_mem ha)
+    · rw [List.getD_eq_default _ _ ha]; exact Nat.two_pow_pos w
+  have hpre : (⌜argRegs [(q :: S.encode).length] = argRegs [(q :: S.encode).length]⌝ *
+      (societyMainSpec w Fit T Small).pre (q, S) [(q :: S.encode).length]) h (T q S) :=
+    Assn.pure_mul_apply.mpr
+      ⟨rfl, Assn.pure_credits_apply.mpr ⟨⟨rfl, hq, hS, hFit⟩, by rw [sub_self]; exact hl⟩⟩
+  obtain ⟨o, st', k, h', hrun, ⟨c', hq'⟩, -, -, -, -, hk⟩ :=
+    (ht (q, S) [(q :: S.encode).length]).runs
+      (fun _ _ => Assn.noDebt_iSup (noDebt_societyMainPost w T Small q S _))
+      (st := startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0) hpre hin hok
+      (wordsOk_startState (by simpa using hlen) hmem) ω
+  obtain ⟨h₁, h₂, c₁, c₂, -, rfl, -, hpost, -⟩ := hq'
+  obtain ⟨res, hres⟩ := (Assn.iSup_apply _ _ _).mp hpost
+  refine ⟨body, o, st', k, hproc, hrun, ?_, by wr_omega⟩
+  cases res with
+  | some out =>
+    obtain ⟨⟨-, hge1, -, -, hnsm⟩, -⟩ := Assn.pure_mul_apply.mp hres
+    exact ⟨fun h0 => absurd h0 (by wr_omega), fun hsm => absurd hsm hnsm⟩
+  | none =>
+    obtain ⟨⟨h0, hsm⟩, -⟩ := Assn.pure_mul_apply.mp hres
+    exact ⟨fun _ => hsm, fun _ => h0⟩
+
+/-! ## The large-input driver `societyMain` -/
+
+/-- Heap space needed by `societyMain` after the two threshold tests: `T₁ q N + T₂ (2q - 2) N`
+when both thresholds are met, and `0` otherwise. -/
+def societyMainSpace (θ₁ θ₂ : ℕ → ℕ) (T₁ T₂ : ℕ → ℕ → ℕ) (q N : ℕ) : ℕ :=
+  if θ₁ q ≤ N ∧ θ₂ (2 * q - 2) ≤ N then
+    T₁ q N + T₂ (2 * q - 2) N
+  else
+    0
+
+/-- Step cost of `societyMain` after the two threshold tests. -/
+def societyMainTime (θ₁ θ₂ : ℕ → ℕ) (T₁ T₂ : ℕ → ℕ → ℕ) (q N : ℕ) : ℕ :=
+  if θ₁ q ≤ N ∧ θ₂ (2 * q - 2) ≤ N then
+    18 * T₁ q N + 18 * T₂ (2 * q - 2) N
+  else
+    0
+
+/-- Total step budget of `societyMain` as used in `societyMain_meets`. -/
+def societyMainBudget (θ₁ θ₂ : ℕ → ℕ) (T_f1 T_f2 T₁ T₂ : ℕ → ℕ → ℕ) (q N : ℕ) : ℕ :=
+  T_f1 q N + T_f2 (2 * q - 2) N + societyMainTime θ₁ θ₂ T₁ T₂ q N + 200
+
+/-- Branch-dependent heap space across `societyMain` and `societySmall`. -/
 def societyBranchSpace (θ₁ θ₂ : ℕ → ℕ) (T₁ T₂ : ℕ → ℕ → ℕ) (d_sm q N : ℕ) : ℕ :=
   if θ₁ q ≤ N ∧ θ₂ (2 * q - 2) ≤ N then
     T₁ q N + T₂ (2 * q - 2) N
   else
     smallSocietySpace d_sm q N
 
-/-- Branch-dependent step cost after the two threshold tests. -/
-def societyBranchTime (θ₁ θ₂ : ℕ → ℕ) (T₁ T₂ T_sm : ℕ → ℕ → ℕ) (d_sm q N : ℕ) : ℕ :=
-  if θ₁ q ≤ N ∧ θ₂ (2 * q - 2) ≤ N then
-    18 * T₁ q N + 18 * T₂ (2 * q - 2) N
-  else
-    T_sm q N + 18 * smallSocietySpace d_sm q N
-
-/-- The single entry procedure `Society(G, Ω, q)` (Section 2), reading `q :: S.encode`
-from memory at address `0`:
+/-- The large-input driver `societyMain`, reading `q :: S.encode` from memory at address `0`:
 1. Reads `q := mem[0]`, `n := mem[1]`, `m := mem[2]`, sets `sz := n + m`, `sLen := len - 1`,
    `u := q + q - 2`.
 2. Runs the capped-evaluation threshold testers `cpFitsP(q, sz, len)` and `cylFitsP(u, sz, h1)`.
@@ -233,9 +240,8 @@ from memory at address `0`:
    (`outLen > 0`) writes tag `0` at address `0` and copies the transaction to address `1`; on a miss
    calls `Cylinder(u, 1, sLen, h3)`, writes tag `1` at address `0` and copies the rendition to
    address `1`. Returns `outLen + 1`.
-4. Otherwise (`ok = 0`, input below threshold), calls `SmallSociety(q, 1, sLen, h2)`, copies its
-   tagged answer directly to address `0`, and returns `outLen`. -/
-wram_def societyMain (cpFitsP cylFitsP cpP cylP smallP copyUpP : ℕ) (len) {
+4. Otherwise (`ok = 0`, input below threshold), returns `0` without calling `SmallSociety`. -/
+wram_def societyMain (cpFitsP cylFitsP cpP cylP copyUpP : ℕ) (len) {
   q := mem[0]
   n := mem[1]
   m := mem[2]
@@ -264,11 +270,7 @@ wram_def societyMain (cpFitsP cylFitsP cpP cylP smallP copyUpP : ℕ) (len) {
       return outLen + 1
     }
   } else {
-    h3 := smallP(q, 1, sLen, h2)
-    outPtr := mem[h2]
-    outLen := mem[h2 + 1]
-    x := copyUpP(outPtr, 0, outLen)
-    return outLen
+    return 0
   }
 }
 
@@ -383,42 +385,142 @@ private theorem miss_prefix_to_block {xs : List ℕ} {len h2 cpPtr h3 outPtr out
     _ = Assn.block 1 (outPtr - 1) := by
         rw [block_merge (by wr_omega)]; congr 1; wr_omega
 
-/-- Helper for the small-society branch: merge `(0 ↦ q)`, `[1, len)`, `[len, h2)`, `(h2 ↦ outPtr)`,
-`(h2 + 1 ↦ outLen)`, and `[h2 + 2, outPtr)` into `Assn.block 0 outPtr`. -/
-private theorem small_prefix_to_block {xs : List ℕ} {q len h2 outPtr outLen : ℕ}
-    (hlen : len = xs.length + 1) (hh2 : len ≤ h2) (hout : h2 + 2 ≤ outPtr) :
-    (0 ↦ q) * (Assn.list 1 xs * Assn.block len (h2 - len) *
-      (h2 ↦ outPtr) * (h2 + 1 ↦ outLen) * Assn.block (h2 + 2) (outPtr - (h2 + 2))) ≤
-      Assn.block 0 outPtr := by
-  have h0 : (0 ↦ q) ≤ Assn.block 0 1 := by
-    simpa using (Assn.list_le_block (a := 0) (l := [q]) rfl)
-  have h1 := hit_prefix_to_block (xs := xs) (len := len) (h2 := h2)
-    (outPtr := outPtr) (outLen := outLen) hlen hh2 hout
-  calc (0 ↦ q) * (Assn.list 1 xs * Assn.block len (h2 - len) *
-        (h2 ↦ outPtr) * (h2 + 1 ↦ outLen) * Assn.block (h2 + 2) (outPtr - (h2 + 2)))
-      ≤ Assn.block 0 1 * Assn.block 1 (outPtr - 1) := Assn.mul_le_mul_of_le h0 h1
-    _ = Assn.block 0 outPtr := by
-        rw [block_merge (by wr_omega)]; congr 1; wr_omega
+/-! ### Restoring full-memory block ownership on the `v = 0` return path -/
 
-/-- Verification of `societyMain` as procedure `0` meeting `societyEntrySpec` for all `q ≥ 4` and
-all valid societies `S` at every word size `w` large enough for the active branch. -/
-theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
-    {T_f1 T_f2 T₁ T₂ T_sm : ℕ → ℕ → ℕ} {p : Program}
-    {cpFitsP cylFitsP cpP cylP smallP copyUpP : ℕ}
-    (hp : p.procs[0]? = some (societyMain cpFitsP cylFitsP cpP cylP smallP copyUpP))
+private theorem list_mem_dom {a : ℕ} {l : List ℕ} {h : Heap} {c : ℤ}
+    (hl : Assn.list a l h c) {b : ℕ} (hlo : a ≤ b) (hhi : b < a + l.length) : h b ≠ none := by
+  induction l generalizing a h c with
+  | nil => simp at hhi; wr_omega
+  | cons x xs ih =>
+    obtain ⟨h₁, h₂, c₁, c₂, -, rfl, -, ⟨rfl, -⟩, h₂'⟩ := hl
+    by_cases hba : b = a
+    · subst hba; simp [Heap.union_apply, Heap.single]
+    · rw [Heap.union_apply_of_none (Heap.single_apply_of_ne hba)]
+      exact ih h₂' (by wr_omega) (by simp only [List.length_cons] at hhi; wr_omega)
+
+/-- Raw postcondition of `societyMain` before restoring `Assn.block len (2 ^ w - len)` in the
+`none` branch. -/
+private def societyMainRawPost (T : ℕ → Society → ℕ) (Small : ℕ → Society → Prop)
+    (q : ℕ) (S : Society) (v : ℕ) : Option (List ℕ) → Assn
+  | some out =>
+      ⌜v = out.length ∧ 1 ≤ v ∧ out.length ≤ T q S ∧ IsSocietyAnswer q S out ∧ ¬ Small q S⌝ *
+      Assn.list 0 out
+  | none =>
+      ⌜v = 0 ∧ Small q S⌝ * Assn.list 0 (q :: S.encode)
+
+private def societyMainRawSpec (w : ℕ) (Fit : ℕ → Society → Prop) (T : ℕ → Society → ℕ)
+    (Small : ℕ → Society → Prop) : Spec (ℕ × Society) where
+  pre := (societyMainSpec w Fit T Small).pre
+  post := fun (q, S) _ v => ⨆ res : Option (List ℕ), societyMainRawPost T Small q S v res
+
+/-- When a procedure's precondition owns the entire addressable memory `[0, 2 ^ w)` as
+`Assn.list 0 (q :: S.encode) * Assn.free len (2 ^ w - len)`, no address `< 2 ^ w` can belong to the
+frame heap, so any postcondition branch that preserves `Assn.list 0 (q :: S.encode)` also owns
+`Assn.block len (2 ^ w - len)`. -/
+private theorem societyMain_restore_block {w : ℕ} {p : Program} {f : ℕ}
+    {Fit : ℕ → Society → Prop} {T : ℕ → Society → ℕ} {Small : ℕ → Society → Prop}
+    (hFit_len : ∀ q S, Fit q S → (q :: S.encode).length ≤ 2 ^ w)
+    (hm : Meets w p f (societyMainRawSpec w Fit T Small)) :
+    Meets w p f (societyMainSpec w Fit T Small) := by
+  obtain ⟨body, hproc, ht⟩ := hm
+  refine ⟨body, hproc, fun ⟨q, S⟩ args => ?_⟩
+  intro st ω h hf cr hpre hd hin hok hwok
+  -- Extract that `h` covers every address `< 2 ^ w`, so `hf` is empty below `2 ^ w`.
+  have hhf_none : ∀ a < 2 ^ w, hf a = none := by
+    obtain ⟨-, hpre1⟩ := Assn.pure_mul_apply.mp hpre
+    obtain ⟨⟨-, -, -, hFit⟩, hmem_all⟩ := Assn.pure_credits_apply.mp hpre1
+    have hlen_le : (q :: S.encode).length ≤ 2 ^ w := hFit_len q S hFit
+    obtain ⟨ha, hb, ca, cb, -, rfl, -, hlist, hfree⟩ := hmem_all
+    intro a ha_lt
+    have hmem_dom : (ha.union hb) a ≠ none := by
+      rcases Nat.lt_or_ge a (q :: S.encode).length with hlt | hge
+      · have h1 : ha a ≠ none := list_mem_dom hlist (Nat.zero_le a) (by simpa using hlt)
+        intro hnone
+        exact h1 (Heap.union_eq_none.mp hnone).1
+      · have h2 : hb a ≠ none :=
+          list_mem_dom hfree hge (by rw [List.length_replicate]; wr_omega)
+        intro hnone
+        exact h2 (Heap.union_eq_none.mp hnone).2
+    rcases hd a with hnone | hnone
+    · exact absurd hnone hmem_dom
+    · exact hnone
+  obtain ⟨-, hpre1⟩ := Assn.pure_mul_apply.mp hpre
+  obtain ⟨⟨-, -, -, hFit⟩, -⟩ := Assn.pure_credits_apply.mp hpre1
+  have hlen_le : (q :: S.encode).length ≤ 2 ^ w := hFit_len q S hFit
+  obtain ⟨o, st', k, h', c', hrun, hpost, hd', hin', hok', hk⟩ :=
+    (ht (q, S) args) st ω h hf cr hpre hd hin hok hwok
+  obtain ⟨h₁, h₂, c₁, c₂, hd12, rfl, rfl, hp', hgc⟩ := hpost
+  obtain ⟨res, hres⟩ := (Assn.iSup_apply _ _ _).mp hp'
+  cases res with
+  | some out =>
+    refine ⟨o, st', k, h₁.union h₂, c₁ + c₂, hrun, ?_, hd', hin', hok', hk⟩
+    refine ⟨h₁, h₂, c₁, c₂, hd12, rfl, rfl, ?_, hgc⟩
+    exact (Assn.iSup_apply _ _ _).mpr ⟨some out, hres⟩
+  | none =>
+    obtain ⟨⟨hv0, hsm⟩, hlist0⟩ := Assn.pure_mul_apply.mp hres
+    have hc1 : c₁ = 0 := Assn.list_credits hlist0
+    have hin1 : h₁.In st'.mem := ((Heap.in_union hd12).mp ((Heap.in_union hd').mp hin').1).1
+    have hinf : hf.In st'.mem := ((Heap.in_union hd').mp hin').2
+    have hok1 : h₁.AddrOk w := (Heap.addrOk_union.mp hok').1
+    -- Construct the owned block over `[len, 2 ^ w)` from `st'.mem`.
+    let rest : List ℕ :=
+      (List.range (2 ^ w - (q :: S.encode).length)).map fun i =>
+        st'.mem ((q :: S.encode).length + i)
+    have hrest_len : rest.length = 2 ^ w - (q :: S.encode).length := by simp [rest]
+    have hrest_at : ListAt st'.mem (q :: S.encode).length rest := by
+      intro i hi
+      simp only [rest, List.getElem_map, List.getElem_range]
+    obtain ⟨hblk, hblk_list, hblk_in, hblk_ok⟩ :=
+      Assn.exists_list_of_listAt (w := w) hrest_at (by rw [hrest_len]; wr_omega)
+    have hblk_assn : Assn.block (q :: S.encode).length (2 ^ w - (q :: S.encode).length) hblk 0 :=
+      Assn.list_le_block hrest_len hblk 0 hblk_list
+    have hd1b : h₁.Disjoint hblk := by
+      intro a
+      by_cases ha : h₁ a = none
+      · exact Or.inl ha
+      · right
+        by_contra hb
+        have h1d := Assn.list_dom hlist0 ha
+        have hbd := Assn.list_dom hblk_list hb
+        wr_omega
+    have hd1b_f : (h₁.union hblk).Disjoint hf := by
+      intro a
+      by_cases ha : (h₁.union hblk) a = none
+      · exact Or.inl ha
+      · right
+        have hlt : a < 2 ^ w := by
+          rcases Option.ne_none_iff_exists'.mp ha with ⟨v, hv⟩
+          exact (Heap.addrOk_union.mpr ⟨hok1, hblk_ok⟩) a v hv
+        exact hhf_none a hlt
+    have hin1b_f : ((h₁.union hblk).union hf).In st'.mem :=
+      (Heap.in_union hd1b_f).mpr ⟨(Heap.in_union hd1b).mpr ⟨hin1, hblk_in⟩, hinf⟩
+    have hok1b : (h₁.union hblk).AddrOk w := Heap.addrOk_union.mpr ⟨hok1, hblk_ok⟩
+    refine ⟨o, st', k, h₁.union hblk, c₁ + c₂, hrun, ?_, hd1b_f, hin1b_f, hok1b, hk⟩
+    refine ⟨h₁.union hblk, Heap.empty, 0, c₁ + c₂, Heap.disjoint_empty_right _,
+      by simp, by simp, ?_, ?_⟩
+    · refine (Assn.iSup_apply _ _ _).mpr ⟨none, Assn.pure_mul_apply.mpr ⟨⟨hv0, hsm⟩, ?_⟩⟩
+      exact ⟨h₁, hblk, 0, 0, hd1b, rfl, rfl, hc1 ▸ hlist0, hblk_assn⟩
+    · have : 0 ≤ c₂ := hgc
+      change 0 ≤ c₁ + c₂
+      wr_omega
+
+private theorem societyMain_meets_raw {w dF₁ dF₂ : ℕ} {θ₁ θ₂ : ℕ → ℕ}
+    {T_f1 T_f2 T₁ T₂ : ℕ → ℕ → ℕ} {p : Program}
+    {f cpFitsP cylFitsP cpP cylP copyUpP : ℕ}
+    (hp : p.procs[f]? = some (societyMain cpFitsP cylFitsP cpP cylP copyUpP))
     (hcpFits : Meets w p cpFitsP (thresholdFitsSpec w θ₁ dF₁ T_f1))
     (hcylFits : Meets w p cylFitsP (thresholdFitsSpec w θ₂ dF₂ T_f2))
     (hcp : Meets w p cpP (crookedPathsSpec w T₁))
     (hcyl : Meets w p cylP (cylinderSpec w T₂))
-    (hsmall : Meets w p smallP (smallSocietySpec w d_sm T_sm))
     (hcopy : Meets w p copyUpP ((copyUpBlockSpec w).withCost fun x _ => 17 * x.1.length + 10)) :
-    Meets w p 0 (societyEntrySpec w
+    Meets w p f (societyMainRawSpec w
       (fun q S =>
         (q :: S.encode).length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
-          societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 < 2 ^ w)
+          societyMainSpace θ₁ θ₂ T₁ T₂ q S.size + 2 < 2 ^ w)
       (fun q S =>
         T_f1 q S.size + T_f2 (2 * q - 2) S.size +
-          societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size + 200)) := by
+          societyMainTime θ₁ θ₂ T₁ T₂ q S.size + 200)
+      (fun q S => S.size < max (θ₁ q) (θ₂ (2 * q - 2)))) := by
   sep_enter ⟨q, S⟩ with hq hvalid hfit
   have hlen_def : (q :: S.encode).length = S.encode.length + 1 := rfl
   have h1w : 1 < 2 ^ w := by wr_omega
@@ -452,8 +554,8 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
   have hsz_eq : S.graph.n + S.graph.m = S.size := rfl
   have hsLen_eq : (q :: S.encode).length - 1 = S.encode.length := by simp
   have hu_eq : q + q - 2 = 2 * q - 2 := by wr_omega
-  -- Split free memory into `fitsSpace₁ + (fitsSpace₂ + branchSpace)` and remainder
-  wr_set bSp := societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size
+  -- Split free memory into `fitsSpace₁ + (fitsSpace₂ + mainSpace)` and remainder
+  wr_set bSp := societyMainSpace θ₁ θ₂ T₁ T₂ q S.size
   have hsplit : 2 ^ w - (S.encode.length + 1) =
       (fitsSpace dF₁ q S.size + (fitsSpace dF₂ (2 * q - 2) S.size + bSp)) +
         (2 ^ w - (S.encode.length + 1) -
@@ -488,11 +590,12 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         · simp
         · simp
       wr_omega
+    have hnsm : ¬ S.size < max (θ₁ q) (θ₂ (2 * q - 2)) := by wr_omega
     have hbSp_eq : bSp = T₁ q S.size + T₂ (2 * q - 2) S.size := by
-      simp [bSp, societyBranchSpace, hthr]
-    have hbTm_eq : societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size =
+      simp [bSp, societyMainSpace, hthr]
+    have hbTm_eq : societyMainTime θ₁ θ₂ T₁ T₂ q S.size =
         18 * T₁ q S.size + 18 * T₂ (2 * q - 2) S.size := by
-      simp [societyBranchTime, hthr]
+      simp [societyMainTime, hthr]
     sep_apply (congrArg (Assn.free h2) hbSp_eq)
     -- Call `CrookedPaths(q, 1, sLen, h2)` with `r := T₂ (2 * q - 2) S.size`
     sep_step from (q, S, T₂ (2 * q - 2) S.size) with hlo_cp hhi_cp hv_cp hres_cp
@@ -514,7 +617,8 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         rw [hout_eq]
         sep_step from (T.encode, outPtr - 1)
         sep_run
-        sep_exists (0 :: T.encode)
+        sep_exists (some (0 :: T.encode))
+        dsimp only [societyMainRawPost]
         rw [Assn.list_cons]
         sep_entail
         · exact (Assn.noDebt_credits (by wr_omega)).mul
@@ -543,50 +647,112 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         rw [hout_eq]
         sep_step from (R.encode, outPtr_1 - 1)
         sep_run
-        sep_exists (1 :: R.encode)
+        sep_exists (some (1 :: R.encode))
+        dsimp only [societyMainRawPost]
         rw [Assn.list_cons]
         sep_entail
         · exact (Assn.noDebt_credits (by wr_omega)).mul
             ((Assn.noDebt_free _ _).mul ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))
         · refine Or.inr ⟨R, hR1, hR2, ?_, rfl⟩
           rwa [show 18 * (2 * q - 2) + 4 = 36 * q - 32 by wr_omega] at hR3
-  · -- Small-input branch (`ok = 0`): at least one threshold fails
-    have hnot_thr : ¬ (θ₁ q ≤ S.size ∧ θ₂ (2 * q - 2) ≤ S.size) := by
-      intro ⟨h1t, h2t⟩
+  · -- Small-input branch (`ok = 0`): at least one threshold fails; return `0`
+    have hsm : S.size < max (θ₁ q) (θ₂ (2 * q - 2)) := by
+      by_contra h
+      have h1t : θ₁ q ≤ S.size := by wr_omega
+      have h2t : θ₂ (2 * q - 2) ≤ S.size := by wr_omega
       simp only [h1t, h2t, ↓reduceIte, mul_one] at hok
       wr_omega
-    have hbSp_eq : bSp = smallSocietySpace d_sm q S.size + 0 := by
-      simp [bSp, societyBranchSpace, hnot_thr]
-    have hbTm_eq : societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size =
-        T_sm q S.size + 18 * smallSocietySpace d_sm q S.size := by
-      simp [societyBranchTime, hnot_thr]
-    sep_apply (congrArg (Assn.free h2) hbSp_eq)
-    -- Call `SmallSociety(q, 1, sLen, h2)` with `r := 0`
-    sep_step from (q, S, 0) with hlo_sm hhi_sm hv_sm hans_sm
-    sep_step -- outPtr := mem[h2]
-    sep_step -- outLen := mem[h2 + 1]
-    have hmerge := small_prefix_to_block (xs := S.encode) (q := q) (len := S.encode.length + 1)
-      (h2 := h2) (outPtr := outPtr) (outLen := out.length) rfl (by wr_omega) hlo_sm
-    sep_apply hmerge
-    have hout_eq : outPtr = 0 + outPtr := (Nat.zero_add outPtr).symm
-    rw [hout_eq]
-    sep_step from (out, outPtr)
     sep_run
+    sep_exists (none : Option (List ℕ))
+    dsimp only [societyMainRawPost]
+    rw [Assn.list_cons]
+    sep_entail
     exact (Assn.noDebt_credits (by wr_omega)).mul
       ((Assn.noDebt_free _ _).mul ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))
 
+/-- Verification of `societyMain` meeting `societyMainSpec` at any procedure index `f`, returning
+either a society answer of length `≥ 1` at address `0` or `0` when
+`S.size < max (θ₁ q) (θ₂ (2 * q - 2))` with `q :: S.encode` intact and full dirty scratch owned. -/
+theorem societyMain_meets {w dF₁ dF₂ : ℕ} {θ₁ θ₂ : ℕ → ℕ}
+    {T_f1 T_f2 T₁ T₂ : ℕ → ℕ → ℕ} {p : Program}
+    {f cpFitsP cylFitsP cpP cylP copyUpP : ℕ}
+    (hp : p.procs[f]? = some (societyMain cpFitsP cylFitsP cpP cylP copyUpP))
+    (hcpFits : Meets w p cpFitsP (thresholdFitsSpec w θ₁ dF₁ T_f1))
+    (hcylFits : Meets w p cylFitsP (thresholdFitsSpec w θ₂ dF₂ T_f2))
+    (hcp : Meets w p cpP (crookedPathsSpec w T₁))
+    (hcyl : Meets w p cylP (cylinderSpec w T₂))
+    (hcopy : Meets w p copyUpP ((copyUpBlockSpec w).withCost fun x _ => 17 * x.1.length + 10)) :
+    Meets w p f (societyMainSpec w
+      (fun q S =>
+        (q :: S.encode).length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
+          societyMainSpace θ₁ θ₂ T₁ T₂ q S.size + 2 < 2 ^ w)
+      (fun q S =>
+        T_f1 q S.size + T_f2 (2 * q - 2) S.size +
+          societyMainTime θ₁ θ₂ T₁ T₂ q S.size + 200)
+      (fun q S => S.size < max (θ₁ q) (θ₂ (2 * q - 2)))) :=
+  societyMain_restore_block (fun _ _ h => by wr_omega)
+    (societyMain_meets_raw hp hcpFits hcylFits hcp hcyl hcopy)
+
+/-! ## Procedure `0`: `societyTop` -/
+
+/-- Top entry procedure `0`: calls `mainP(len)`; returns its result if nonzero (large input),
+and otherwise calls `smallP(len)` (small input) and returns its result. -/
+wram_def societyTop (mainP smallP : ℕ) (len) {
+  x := mainP(len)
+  if x {
+    return x
+  } else {
+    y := smallP(len)
+    return y
+  }
+}
+
+/-- Verification of `societyTop` meeting `societyEntrySpec` with combined time
+`TM q S + (if Small q S then TS q S else 0) + 20`. -/
+theorem societyTop_meets {w : ℕ} {p : Program} {f mainP smallP : ℕ}
+    {FitM FitS : ℕ → Society → Prop} {TM TS : ℕ → Society → ℕ}
+    {Small : ℕ → Society → Prop} [∀ q S, Decidable (Small q S)]
+    (hp : p.procs[f]? = some (societyTop mainP smallP))
+    (hmain : Meets w p mainP (societyMainSpec w FitM TM Small))
+    (hsmall : Meets w p smallP (societySmallSpec w FitS TS)) :
+    Meets w p f (societyEntrySpec w
+      (fun q S => FitM q S ∧ (Small q S → FitS q S))
+      (fun q S => TM q S + (if Small q S then TS q S else 0) + 20)) := by
+  sep_enter ⟨q, S⟩ with hq hvalid hfitM hfitS_imp
+  sep_step from (q, S)
+  cases res with
+  | some out =>
+    dsimp only [societyMainPost]
+    sep_norm
+    sep_step -- if x (else branch closed automatically since 1 ≤ x)
+    sep_run
+  | none =>
+    dsimp only [societyMainPost]
+    sep_norm
+    sep_step -- if x (then branch closed automatically since x = 0)
+    have hfitS : FitS q S := hfitS_imp (by assumption)
+    have hite : (if Small q S then TS q S else 0) = TS q S := by
+      simp only [show Small q S by assumption, ↓reduceIte]
+    sep_step from (q, S) with hlen_sm hans_sm
+    sep_run
+
 /-! ## Linking `Society` with the three contract modules -/
 
-/-- The driver module containing `"society"` (entry point, procedure `0`) and `"copyUp"`. -/
-def societyMod (entryCP fitsCP entryCyl fitsCyl entrySmall : String) : Module String :=
-  ⟨[("society", fun idx =>
+/-- The driver module containing `"society"` (entry point, procedure `0`), `"soc:main"`,
+`"soc:small"`, `"fill"`, and `"copyUp"`. -/
+def societyMod (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String) : Module String :=
+  ⟨[("society", fun idx => societyTop (idx "soc:main") (idx "soc:small")),
+    ("soc:main", fun idx =>
       societyMain (idx ("cp:" ++ fitsCP)) (idx ("cyl:" ++ fitsCyl))
         (idx ("cp:" ++ entryCP)) (idx ("cyl:" ++ entryCyl))
-        (idx ("sm:" ++ entrySmall)) (idx "copyUp")),
+        (idx "copyUp")),
+    ("soc:small", fun idx =>
+      societySmall d_sm (idx ("sm:" ++ entrySmall)) (idx "fill") (idx "copyUp")),
+    ("fill", fun _ => WordRAM.Std.fill),
     ("copyUp", fun _ => copyUp)]⟩
 
-theorem societyMod_noRand (entryCP fitsCP entryCyl fitsCyl entrySmall : String) :
-    (societyMod entryCP fitsCP entryCyl fitsCyl entrySmall).NoRand := by
+theorem societyMod_noRand (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String) :
+    (societyMod d_sm entryCP fitsCP entryCyl fitsCyl entrySmall).NoRand := by
   unfold societyMod; wram_no_rand
 
 private lemma prefix_injective (p : String) : Function.Injective (p ++ ·) := by
@@ -604,58 +770,57 @@ private lemma cp_ne_sm (a b : String) : "cp:" ++ a ≠ "sm:" ++ b := by
 private lemma cyl_ne_sm (a b : String) : "cyl:" ++ a ≠ "sm:" ++ b := by
   intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
 
-private lemma society_ne_cp (a : String) : "society" ≠ "cp:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
+private lemma local_ne_cp {s : String} (hs : s ∈ ["society", "soc:main", "soc:small", "fill", "copyUp"])
+    (a : String) : s ≠ "cp:" ++ a := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl <;>
+    (intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl)
 
-private lemma society_ne_cyl (a : String) : "society" ≠ "cyl:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
+private lemma local_ne_cyl {s : String} (hs : s ∈ ["society", "soc:main", "soc:small", "fill", "copyUp"])
+    (a : String) : s ≠ "cyl:" ++ a := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl <;>
+    (intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl)
 
-private lemma society_ne_sm (a : String) : "society" ≠ "sm:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
-
-private lemma copyUp_ne_cp (a : String) : "copyUp" ≠ "cp:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
-
-private lemma copyUp_ne_cyl (a : String) : "copyUp" ≠ "cyl:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
-
-private lemma copyUp_ne_sm (a : String) : "copyUp" ≠ "sm:" ++ a := by
-  intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl
+private lemma local_ne_sm {s : String} (hs : s ∈ ["society", "soc:main", "soc:small", "fill", "copyUp"])
+    (a : String) : s ≠ "sm:" ++ a := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl | rfl | rfl <;>
+    (intro h; have hl := congrArg String.toList h; simp [String.toList_append] at hl)
 
 /-- The linked module list of `Society(G, Ω, q)`: `"society"` is procedure `0`. -/
-def societyMods (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
+def societyMods (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
     (mCP mCyl mSmall : Module String) : List (Module String) :=
-  [societyMod entryCP fitsCP entryCyl fitsCyl entrySmall,
+  [societyMod d_sm entryCP fitsCP entryCyl fitsCyl entrySmall,
     renameModule ("cp:" ++ ·) mCP,
     renameModule ("cyl:" ++ ·) mCyl,
     renameModule ("sm:" ++ ·) mSmall]
 
 /-- The single linked program `Society(G, Ω, q)`. -/
-def societyProg (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
+def societyProg (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
     (mCP mCyl mSmall : Module String) : Program :=
-  link (societyMods entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall)
+  link (societyMods d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall)
 
-theorem societyMods_names_nodup (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
+theorem societyMods_names_nodup (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
     {mCP mCyl mSmall : Module String}
     (h1 : mCP.names.Nodup) (h2 : mCyl.names.Nodup) (h3 : mSmall.names.Nodup) :
-    (linkNames (societyMods entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall)).Nodup := by
-  have hln : linkNames (societyMods entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall) =
-      (["society", "copyUp"] ++ mCP.names.map ("cp:" ++ ·)) ++
+    (linkNames (societyMods d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall)).Nodup := by
+  have hln : linkNames (societyMods d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall) =
+      (["society", "soc:main", "soc:small", "fill", "copyUp"] ++ mCP.names.map ("cp:" ++ ·)) ++
       (mCyl.names.map ("cyl:" ++ ·) ++ mSmall.names.map ("sm:" ++ ·)) := by
     simp [linkNames, linkProcs, societyMods, societyMod, renameModule, Module.names, List.map_map]
     rfl
   rw [hln]
-  have hnd0 : (["society", "copyUp"] : List String).Nodup := by decide
+  have hnd0 : (["society", "soc:main", "soc:small", "fill", "copyUp"] : List String).Nodup := by
+    decide
   have hnd1 : (mCP.names.map ("cp:" ++ ·)).Nodup := h1.map (prefix_injective "cp:")
   have hnd2 : (mCyl.names.map ("cyl:" ++ ·)).Nodup := h2.map (prefix_injective "cyl:")
   have hnd3 : (mSmall.names.map ("sm:" ++ ·)).Nodup := h3.map (prefix_injective "sm:")
-  have hnd01 : (["society", "copyUp"] ++ mCP.names.map ("cp:" ++ ·)).Nodup := by
+  have hnd01 :
+      (["society", "soc:main", "soc:small", "fill", "copyUp"] ++ mCP.names.map ("cp:" ++ ·)).Nodup := by
     refine List.nodup_append.mpr ⟨hnd0, hnd1, fun x hx y hy => ?_⟩
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     obtain ⟨a, _, rfl⟩ := List.mem_map.mp hy
-    rcases hx with rfl | rfl
-    · exact society_ne_cp a
-    · exact copyUp_ne_cp a
+    exact local_ne_cp hx a
   have hnd23 : (mCyl.names.map ("cyl:" ++ ·) ++ mSmall.names.map ("sm:" ++ ·)).Nodup := by
     refine List.nodup_append.mpr ⟨hnd2, hnd3, fun x hx y hy => ?_⟩
     obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
@@ -663,16 +828,11 @@ theorem societyMods_names_nodup (entryCP fitsCP entryCyl fitsCyl entrySmall : St
     exact cyl_ne_sm a b
   refine List.nodup_append.mpr ⟨hnd01, hnd23, fun x hx y hy => ?_⟩
   rcases List.mem_append.mp hx with hx | hx
-  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases List.mem_append.mp hy with hy | hy
+  · rcases List.mem_append.mp hy with hy | hy
     · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-      rcases hx with rfl | rfl
-      · exact society_ne_cyl b
-      · exact copyUp_ne_cyl b
+      exact local_ne_cyl hx b
     · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
-      rcases hx with rfl | rfl
-      · exact society_ne_sm b
-      · exact copyUp_ne_sm b
+      exact local_ne_sm hx b
   · obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
     rcases List.mem_append.mp hy with hy | hy
     · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
@@ -680,17 +840,95 @@ theorem societyMods_names_nodup (entryCP fitsCP entryCyl fitsCyl entrySmall : St
     · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
       exact cp_ne_sm a b
 
-theorem societyProg_isDeterministic (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
+theorem societyProg_isDeterministic (d_sm : ℕ) (entryCP fitsCP entryCyl fitsCyl entrySmall : String)
     {mCP mCyl mSmall : Module String}
     (h1 : mCP.NoRand) (h2 : mCyl.NoRand) (h3 : mSmall.NoRand) :
-    (societyProg entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall).IsDeterministic := by
+    (societyProg d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall).IsDeterministic := by
   refine link_isDeterministic fun m hm => ?_
   simp only [societyMods, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl
-  · exact societyMod_noRand entryCP fitsCP entryCyl fitsCyl entrySmall
+  · exact societyMod_noRand d_sm entryCP fitsCP entryCyl fitsCyl entrySmall
   · exact renameModule_noRand ("cp:" ++ ·) h1
   · exact renameModule_noRand ("cyl:" ++ ·) h2
   · exact renameModule_noRand ("sm:" ++ ·) h3
+
+/-! ## Call-stack depth bound for `societyTop` -/
+
+private theorem fill_noCalls : ∀ f, ¬ WordRAM.Std.fill.Calls f := by
+  intro f hf
+  simp [WordRAM.Std.fill, Stmt.Calls, Wram.calls_forRange] at hf
+
+private theorem copyUp_noCalls : ∀ f, ¬ copyUp.Calls f := by
+  intro f hf
+  simp [copyUp, Stmt.Calls, Wram.calls_forRange] at hf
+
+private theorem societySmall_depthOk {w d_sm D_sm : ℕ} {p : Program} {ω : ℕ → Bool}
+    {smallP smP fillP copyUpP : ℕ}
+    (hsmall_proc : p.procs[smallP]? = some (societySmall d_sm smP fillP copyUpP))
+    (hfill_proc : p.procs[fillP]? = some WordRAM.Std.fill)
+    (hcopy_proc : p.procs[copyUpP]? = some copyUp)
+    (hsm_depth : ∀ r args st, Wram.DepthOk w p ω D_sm (.call r smP args) st) :
+    ∀ r args st, Wram.DepthOk w p ω (D_sm + 2) (.call r smallP args) st := by
+  intro r args st
+  refine Wram.DepthOk.call fun _ body _ hproc => ?_
+  rw [hsmall_proc, Option.some.injEq] at hproc
+  subst hproc
+  refine Wram.DepthOk.of_calls fun f hf r' args' st' => ?_
+  simp only [societySmall, Stmt.Calls, Wram.calls_forRange, false_or, or_false] at hf
+  rcases hf with rfl | rfl | rfl
+  · refine (Wram.DepthOk.call (d := 0) fun _ b _ hb => ?_).mono (by omega)
+    rw [hfill_proc, Option.some.injEq] at hb
+    subst hb
+    exact Wram.DepthOk.of_noCalls fill_noCalls
+  · exact (hsm_depth r' args' st').mono (by omega)
+  · refine (Wram.DepthOk.call (d := 0) fun _ b _ hb => ?_).mono (by omega)
+    rw [hcopy_proc, Option.some.injEq] at hb
+    subst hb
+    exact Wram.DepthOk.of_noCalls copyUp_noCalls
+
+/-- Call-stack depth bound for `societyTop`: a halting run of procedure `0` on `q :: S.encode`
+uses at most `TM q S + (D_sm + 4)` stack frames, combining the step-count depth bound for
+`societyMain` (`runs_of_meets_societyMain`, `DepthOk.of_runs`) with the constant depth bound
+`D_sm` for the acyclic small-input search (`societySmall_depthOk`). -/
+theorem societyTop_runsToD {w d_sm D_sm : ℕ} {p : Program}
+    {mainP smallP smP fillP copyUpP : ℕ}
+    {FitM : ℕ → Society → Prop} {TM : ℕ → Society → ℕ} {Small : ℕ → Society → Prop}
+    (hproc0 : p.procs[0]? = some (societyTop mainP smallP))
+    (hsmall_proc : p.procs[smallP]? = some (societySmall d_sm smP fillP copyUpP))
+    (hfill_proc : p.procs[fillP]? = some WordRAM.Std.fill)
+    (hcopy_proc : p.procs[copyUpP]? = some copyUp)
+    (hmain : Meets w p mainP (societyMainSpec w FitM TM Small))
+    (hsm_depth : ∀ (ω : ℕ → Bool) r args st, Wram.DepthOk w p ω D_sm (.call r smP args) st)
+    {q : ℕ} {S : Society} (hq : 4 ≤ q) (hS : S.IsValid) (hFitM : FitM q S)
+    (hlen : (q :: S.encode).length < 2 ^ w) (hwords : ∀ x ∈ q :: S.encode, x < 2 ^ w)
+    {ω : ℕ → Bool} {out : List ℕ} {cost : ℕ}
+    (hrun : RunsTo w p (q :: S.encode) ω out cost) :
+    RunsToD w p (TM q S + (D_sm + 4)) (q :: S.encode) ω out cost := by
+  obtain ⟨mainBody, o, st', k, hmain_p, hmain_run, -, hk⟩ :=
+    runs_of_meets_societyMain hmain hq hS hFitM hlen hwords ω
+  rw [show TM q S + (D_sm + 4) = (TM q S + (D_sm + 3)) + 1 by omega]
+  refine Wram.runsToD_of_depthOk hproc0 ?_ hrun
+  unfold societyTop
+  refine Wram.DepthOk.seq ?_ fun _ _ _ => ?_
+  · refine (Wram.DepthOk.call fun vs body hargs hproc => ?_).mono
+      (by omega : (TM q S + 2) + 1 ≤ TM q S + (D_sm + 3))
+    simp only [evalArgs, Expr.eval, Option.some.injEq] at hargs
+    subst hargs
+    rw [hmain_p, Option.some.injEq] at hproc
+    subst hproc
+    have hst : { startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0 with
+        regs := fun i =>
+          [(startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0).regs 0].getD i 0 } =
+        startState [(q :: S.encode).length] (initMem (q :: S.encode)) 0 := by
+      simp [startState]
+    rw [hst]
+    exact Wram.DepthOk.of_runs hmain_run hk
+  · refine Wram.DepthOk.cond fun v _ => ?_
+    split_ifs
+    · refine Wram.DepthOk.seq ?_ fun _ _ _ => Wram.DepthOk.of_noCalls (by simp [Stmt.Calls])
+      exact (societySmall_depthOk hsmall_proc hfill_proc hcopy_proc (hsm_depth ω) _ _ _).mono
+        (by omega)
+    · exact Wram.DepthOk.of_noCalls (by simp [Stmt.Calls])
 
 /-! ## Proof of Theorem 2.2 from the three module contracts -/
 
@@ -712,25 +950,45 @@ private theorem le_foldr_max_of_mem' {l : List ℕ} {x : ℕ} (hx : x ∈ l) : x
     · exact le_max_left _ _
     · exact le_trans (ih hx) (le_max_right _ _)
 
-/-- **Theorem 2.2 from module contracts** (Section 2):
-given `CrookedPathsContract` and `CylinderContract`, the single linked program `Society` (using
-the exhaustive-search fallback `smallSocietyContract_of_contracts` below the thresholds) proves
-`SocietyStatement` with one fixed word-size constant `c` independent of `q`. -/
-theorem theorem_2_2_of_contracts
-    (hCP : CrookedPathsContract)
-    (hCyl : CylinderContract) :
-    SocietyStatement := by
-  have hSmall : SmallSocietyContract := smallSocietyContract_of_contracts hCP hCyl
-  obtain ⟨T₁, θ₁, d₁, dF₁, T_f1, hT₁_al, hθ₁_comp, hTf1_al, hT₁_poly,
-    mCP, entryCP, fitsCP, hCP_nr, hCP_nd, hCP_e, hCP_f, hCP_meets⟩ := hCP
-  obtain ⟨T₂, θ₂, d₂, dF₂, T_f2, hT₂_al, hθ₂_comp, hTf2_al, hT₂_poly,
-    mCyl, entryCyl, fitsCyl, hCyl_nr, hCyl_nd, hCyl_e, hCyl_f, hCyl_meets⟩ := hCyl
-  obtain ⟨d_sm, T_sm, hTsm_comp, mSmall, entrySmall, hSm_nr, hSm_nd, hSm_e, hSm_meets⟩ := hSmall
+/-- Shared run, output-length, and call-stack depth lemma for `societyProg` at every word size
+`w ≥ wordSize c (q :: S.encode)`, taking the unpacked components of `CrookedPathsContract` and
+`CylinderContract` together with `SmallSocietyContract`. -/
+theorem society_run_of_parts
+    {T₁ : ℕ → ℕ → ℕ} {θ₁ : ℕ → ℕ} {d₁ dF₁ : ℕ} {T_f1 : ℕ → ℕ → ℕ}
+    (hT₁_al : AlmostLinear T₁) (hθ₁_comp : Computable θ₁) (hTf1_al : AlmostLinear T_f1)
+    (hT₁_poly : ∀ q N, 4 ≤ q → θ₁ q ≤ N → T₁ q N ≤ (N + 2) ^ d₁)
+    {mCP : Module String} {entryCP fitsCP : String}
+    (hCP_nr : mCP.NoRand) (hCP_nd : mCP.names.Nodup)
+    (hCP_meets : ∀ (w : ℕ) (p : Program) (idx : String → ℕ), mCP.Placed p idx →
+      Meets w p (idx entryCP) (crookedPathsSpec w T₁) ∧
+      Meets w p (idx fitsCP) (thresholdFitsSpec w θ₁ dF₁ T_f1))
+    {T₂ : ℕ → ℕ → ℕ} {θ₂ : ℕ → ℕ} {d₂ dF₂ : ℕ} {T_f2 : ℕ → ℕ → ℕ}
+    (hT₂_al : AlmostLinear T₂) (hθ₂_comp : Computable θ₂) (hTf2_al : AlmostLinear T_f2)
+    (hT₂_poly : ∀ u N, 4 ≤ u → θ₂ u ≤ N → T₂ u N ≤ (N + 2) ^ d₂)
+    {mCyl : Module String} {entryCyl fitsCyl : String}
+    (hCyl_nr : mCyl.NoRand) (hCyl_nd : mCyl.names.Nodup)
+    (hCyl_meets : ∀ (w : ℕ) (p : Program) (idx : String → ℕ), mCyl.Placed p idx →
+      Meets w p (idx entryCyl) (cylinderSpec w T₂) ∧
+      Meets w p (idx fitsCyl) (thresholdFitsSpec w θ₂ dF₂ T_f2))
+    (hSmall : SmallSocietyContract) :
+    ∃ (c E : ℕ) (T_tot : ℕ → ℕ → ℕ) (P : Program),
+      AlmostLinear T_tot ∧ P.IsDeterministic ∧
+      ∀ (q : ℕ), 4 ≤ q → ∀ (S : Society), S.IsValid → ∀ (ω : ℕ → Bool) (w : ℕ),
+        wordSize c (q :: S.encode) ≤ w →
+        ∃ out cost,
+          RunsTo w P (q :: S.encode) ω out cost ∧
+          RunsToD w P (societyMainBudget θ₁ θ₂ T_f1 T_f2 T₁ T₂ q S.size + E)
+            (q :: S.encode) ω out cost ∧
+          IsSocietyAnswer q S out ∧
+          cost ≤ T_tot q S.size ∧
+          out.length ≤ T_tot q S.size := by
+  obtain ⟨d_sm, T_sm, hTsm_comp, mSmall, entrySmall, hSm_nr, hSm_nd, hSm_e, hSm_meets,
+    D_sm, hSm_depth⟩ := hSmall
   -- Fixed word-size constant `c` independent of `q`.
   let D : ℕ := max (2 * (dF₁ + 1)) (max (2 * (dF₂ + 1)) (max (2 * (d_sm + 1)) (max d₁ d₂)))
   let c : ℕ := D + 1
   -- Computable cap for the small-society branch (depends only on `q`).
-  let fSm : ℕ → ℕ → ℕ := fun q n => T_sm q n + 18 * smallSocietySpace d_sm q n
+  let fSm : ℕ → ℕ → ℕ := societySmallTime d_sm T_sm
   have hfSm_comp : Computable₂ fSm := by
     have hsp : Computable₂ (smallSocietySpace d_sm) := by
       unfold smallSocietySpace
@@ -739,8 +997,10 @@ theorem theorem_2_2_of_contracts
           (Primrec.nat_add.to_comp.comp Computable.fst Computable.snd)
           (Computable.const 2)
       exact (computable_pow_const (d_sm + 1)).comp harg
-    exact Primrec.nat_add.to_comp.comp hTsm_comp
-      (Primrec.nat_mul.to_comp.comp (Computable.const 18) hsp)
+    exact Primrec.nat_add.to_comp.comp
+      (Primrec.nat_add.to_comp.comp hTsm_comp
+        (Primrec.nat_mul.to_comp.comp (Computable.const 56) hsp))
+      (Computable.const 200)
   let uOfQ : ℕ → ℕ := fun q => 2 * q - 2
   have huOfQ_comp : Computable uOfQ :=
     Primrec.nat_sub.to_comp.comp
@@ -752,9 +1012,9 @@ theorem theorem_2_2_of_contracts
   let smallCap : ℕ → ℕ := fun q => maxPrefix fSm q (limOfQ q)
   have hsmallCap_comp : Computable smallCap :=
     (computable₂_maxPrefix hfSm_comp).comp Computable.id hlim_comp
-  -- Overall almost-linear time bound covering all branches + 202 overhead.
+  -- Overall almost-linear time bound covering all branches + 222 overhead.
   let T_tot : ℕ → ℕ → ℕ := fun q N =>
-    T_f1 q N + T_f2 (uOfQ q) N + 18 * T₁ q N + 18 * T₂ (uOfQ q) N + smallCap q + 202
+    T_f1 q N + T_f2 (uOfQ q) N + 18 * T₁ q N + 18 * T₂ (uOfQ q) N + smallCap q + 222
   have hT_tot_al : AlmostLinear T_tot := by
     have h1 : AlmostLinear T_f1 := hTf1_al
     have h2 : AlmostLinear (fun q N => T_f2 (uOfQ q) N) := hTf2_al.comp_param huOfQ_comp
@@ -762,17 +1022,16 @@ theorem theorem_2_2_of_contracts
     have h4 : AlmostLinear (fun q N => 18 * T₂ (uOfQ q) N) :=
       (hT₂_al.comp_param huOfQ_comp).const_mul 18
     have h5 : AlmostLinear (fun q _ => smallCap q) := AlmostLinear.of_computable_const hsmallCap_comp
-    have h6 : AlmostLinear (fun (_ : ℕ) (_ : ℕ) => 202) := AlmostLinear.const 202
+    have h6 : AlmostLinear (fun (_ : ℕ) (_ : ℕ) => 222) := AlmostLinear.const 222
     exact ((((h1.add h2).add h3).add h4).add h5).add h6
-  have ⟨C, hC_comp, hC_bound⟩ := hT_tot_al
   -- The single linked deterministic program `P`.
-  let mods := societyMods entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall
-  let P := societyProg entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall
+  let mods := societyMods d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall
+  let P := societyProg d_sm entryCP fitsCP entryCyl fitsCyl entrySmall mCP mCyl mSmall
   have hP_det : P.IsDeterministic :=
-    societyProg_isDeterministic entryCP fitsCP entryCyl fitsCyl entrySmall hCP_nr hCyl_nr hSm_nr
+    societyProg_isDeterministic d_sm entryCP fitsCP entryCyl fitsCyl entrySmall hCP_nr hCyl_nr hSm_nr
   have hnd : (linkNames mods).Nodup :=
-    societyMods_names_nodup entryCP fitsCP entryCyl fitsCyl entrySmall hCP_nd hCyl_nd hSm_nd
-  have hpl_soc : (societyMod entryCP fitsCP entryCyl fitsCyl entrySmall).Placed P (linkIndex mods) :=
+    societyMods_names_nodup d_sm entryCP fitsCP entryCyl fitsCyl entrySmall hCP_nd hCyl_nd hSm_nd
+  have hpl_soc : (societyMod d_sm entryCP fitsCP entryCyl fitsCyl entrySmall).Placed P (linkIndex mods) :=
     link_placed hnd (by simp [mods, societyMods])
   have hpl_cp : mCP.Placed P (linkIndex mods ∘ ("cp:" ++ ·)) :=
     placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
@@ -780,24 +1039,33 @@ theorem theorem_2_2_of_contracts
     placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
   have hpl_sm : mSmall.Placed P (linkIndex mods ∘ ("sm:" ++ ·)) :=
     placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
-  have hproc0 : P.procs[0]? = some (societyMain
-      (linkIndex mods ("cp:" ++ fitsCP)) (linkIndex mods ("cyl:" ++ fitsCyl))
-      (linkIndex mods ("cp:" ++ entryCP)) (linkIndex mods ("cyl:" ++ entryCyl))
-      (linkIndex mods ("sm:" ++ entrySmall)) (linkIndex mods "copyUp")) := by
+  have hproc0 : P.procs[0]? = some (societyTop (linkIndex mods "soc:main")
+      (linkIndex mods "soc:small")) := by
     have hidx0 : linkIndex mods "society" = 0 := rfl
     rw [← hidx0]
     exact hpl_soc.get (n := "society")
-      (b := fun idx => societyMain (idx ("cp:" ++ fitsCP)) (idx ("cyl:" ++ fitsCyl))
-        (idx ("cp:" ++ entryCP)) (idx ("cyl:" ++ entryCyl))
-        (idx ("sm:" ++ entrySmall)) (idx "copyUp"))
+      (b := fun idx => societyTop (idx "soc:main") (idx "soc:small"))
       (by simp [societyMod])
+  have hmain_proc : P.procs[linkIndex mods "soc:main"]? = some (societyMain
+      (linkIndex mods ("cp:" ++ fitsCP)) (linkIndex mods ("cyl:" ++ fitsCyl))
+      (linkIndex mods ("cp:" ++ entryCP)) (linkIndex mods ("cyl:" ++ entryCyl))
+      (linkIndex mods "copyUp")) :=
+    hpl_soc.get (n := "soc:main")
+      (b := fun idx => societyMain (idx ("cp:" ++ fitsCP)) (idx ("cyl:" ++ fitsCyl))
+        (idx ("cp:" ++ entryCP)) (idx ("cyl:" ++ entryCyl)) (idx "copyUp"))
+      (by simp [societyMod])
+  have hsmall_proc : P.procs[linkIndex mods "soc:small"]? = some (societySmall d_sm
+      (linkIndex mods ("sm:" ++ entrySmall)) (linkIndex mods "fill")
+      (linkIndex mods "copyUp")) :=
+    hpl_soc.get (n := "soc:small")
+      (b := fun idx => societySmall d_sm (idx ("sm:" ++ entrySmall)) (idx "fill") (idx "copyUp"))
+      (by simp [societyMod])
+  have hfill_proc : P.procs[linkIndex mods "fill"]? = some WordRAM.Std.fill :=
+    hpl_soc.get (n := "fill") (b := fun _ => WordRAM.Std.fill) (by simp [societyMod])
   have hcopy_proc : P.procs[linkIndex mods "copyUp"]? = some copyUp :=
     hpl_soc.get (n := "copyUp") (b := fun _ => copyUp) (by simp [societyMod])
-  refine ⟨c, C, hC_comp, P, hP_det, fun q hq => ?_⟩
-  obtain ⟨K, ε, hε_tendsto, hK_bound⟩ := hT_tot_al.exists_tendsto q
-  refine ⟨K, ε, hε_tendsto, fun S hS ω => ?_⟩
+  refine ⟨c, D_sm + 4, T_tot, P, hT_tot_al, hP_det, fun q hq S hS ω w hw => ?_⟩
   let inp : List ℕ := q :: S.encode
-  let w : ℕ := wordSize c inp
   have hc_pos : 1 ≤ c := by wr_omega
   have hD_ge : 2 ≤ D := by wr_omega
   -- Bound the active-branch space below `2 ^ w`.
@@ -806,7 +1074,9 @@ theorem theorem_2_2_of_contracts
     have hlenS := society_encode_length S
     have hlen_inp : inp.length = S.encode.length + 1 := rfl
     wr_omega
-  have hM_pow_lt : M ^ c < 2 ^ w := pow_lt_two_pow_wordSize hc_pos inp
+  have hM_pow_lt : M ^ c < 2 ^ w :=
+    lt_of_lt_of_le (pow_lt_two_pow_wordSize hc_pos inp)
+      (Nat.pow_le_pow_right (by wr_omega) hw)
   have hq_le : q ≤ inp.foldr max 0 := le_foldr_max_cons_head q S.encode
   have hS_le : S.size + 2 ≤ M := by
     have h1 := society_size_add_two_le S
@@ -861,7 +1131,7 @@ theorem theorem_2_2_of_contracts
     le_trans (by wr_omega) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
   have h2_le_MD : 2 ≤ M ^ D :=
     le_trans (by wr_omega : 2 ≤ M) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
-  have hFit : inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
+  have hFitAll : inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
       societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 < 2 ^ w := by
     have hsum : inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
         societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 ≤ 6 * M ^ D := by wr_omega
@@ -869,36 +1139,63 @@ theorem theorem_2_2_of_contracts
       calc 6 * M ^ D ≤ M * M ^ D := Nat.mul_le_mul_right _ hM_ge6
         _ = M ^ (D + 1) := by rw [pow_succ']
     exact lt_of_le_of_lt (le_trans hsum h6) hM_pow_lt
+  have hFitTop :
+      (inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
+        societyMainSpace θ₁ θ₂ T₁ T₂ q S.size + 2 < 2 ^ w) ∧
+      (S.size < max (θ₁ q) (θ₂ (2 * q - 2)) →
+        inp.length + smallSocietySpace d_sm q S.size + 2 < 2 ^ w) := by
+    constructor
+    · have hle : societyMainSpace θ₁ θ₂ T₁ T₂ q S.size ≤
+          societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size := by
+        unfold societyMainSpace societyBranchSpace
+        split_ifs <;> wr_omega
+      wr_omega
+    · intro hsm
+      have hnot : ¬ (θ₁ q ≤ S.size ∧ θ₂ (2 * q - 2) ≤ S.size) := by wr_omega
+      have heq : societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size =
+          smallSocietySpace d_sm q S.size := by
+        simp [societyBranchSpace, hnot]
+      wr_omega
   have hlen_lt : inp.length < 2 ^ w := by wr_omega
   have hwords : ∀ x ∈ inp, x < 2 ^ w := fun x hx => by
     have hxm : x ≤ M := le_trans (le_foldr_max_of_mem' hx) (by wr_omega)
     have hMc : M ≤ M ^ c := le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) hc_pos)
     exact lt_of_le_of_lt (le_trans hxm hMc) hM_pow_lt
-  -- Instantiate `societyMain_meets` at `w` and extract the run.
+  -- Instantiate `societyTop_meets` at `w` and extract the run and call-stack depth bound.
   have hcp_w := hCP_meets w P (linkIndex mods ∘ ("cp:" ++ ·)) hpl_cp
   have hcyl_w := hCyl_meets w P (linkIndex mods ∘ ("cyl:" ++ ·)) hpl_cyl
   have hsm_w := hSm_meets w P (linkIndex mods ∘ ("sm:" ++ ·)) hpl_sm
-  have hmeets := societyMain_meets (w := w) hproc0 hcp_w.2 hcyl_w.2 hcp_w.1 hcyl_w.1 hsm_w
-    (copyUpBlock_meets hcopy_proc)
-  obtain ⟨out, cost, hrun, hans, hcost⟩ :=
-    runsTo_of_meets_societyEntry hmeets hq hS hFit hlen_lt hwords ω
-  -- Bound `cost ≤ T_tot q S.size`.
-  have hcost_le : cost ≤ T_tot q S.size := by
-    have hbt : societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size ≤
-        18 * T₁ q S.size + 18 * T₂ (uOfQ q) S.size + smallCap q := by
-      unfold societyBranchTime
-      split_ifs with hthr
-      · simp only [uOfQ]; wr_omega
-      · have hlt : S.size < limOfQ q := by
-          simp only [limOfQ, uOfQ]
-          wr_omega
-        have hle := le_maxPrefix (f := fSm) (q := q) hlt
-        dsimp only [smallCap, fSm] at hle ⊢
+  have hcopy_w := copyUpBlock_meets (w := w) hcopy_proc
+  have hmain_w := societyMain_meets (w := w) hmain_proc hcp_w.2 hcyl_w.2 hcp_w.1 hcyl_w.1 hcopy_w
+  have hsmall_w := societySmall_meets (w := w) hsmall_proc hsm_w
+    (fillBlock_meets (w := w) hfill_proc) hcopy_w
+  have hmeets := societyTop_meets (w := w) hproc0 hmain_w hsmall_w
+  obtain ⟨out, cost, hrun, hans, hcost, hout_le⟩ :=
+    runsTo_of_meets_societyEntry hmeets hq hS hFitTop hlen_lt hwords ω
+  have hrunD : RunsToD w P (societyMainBudget θ₁ θ₂ T_f1 T_f2 T₁ T₂ q S.size + (D_sm + 4))
+      inp ω out cost :=
+    societyTop_runsToD hproc0 hsmall_proc hfill_proc hcopy_proc hmain_w
+      (fun ω' r args st => hSm_depth w P (linkIndex mods ∘ ("sm:" ++ ·)) ω' r args st hpl_sm)
+      hq hS hFitTop.1 hlen_lt hwords hrun
+  -- Bound `cost ≤ T_tot q S.size` and `out.length ≤ T_tot q S.size`.
+  have hmt : societyMainTime θ₁ θ₂ T₁ T₂ q S.size ≤
+      18 * T₁ q S.size + 18 * T₂ (uOfQ q) S.size := by
+    unfold societyMainTime
+    split_ifs <;> simp only [uOfQ] <;> wr_omega
+  have hst : (if S.size < max (θ₁ q) (θ₂ (2 * q - 2)) then
+      societySmallTime d_sm T_sm q S.size else 0) ≤ smallCap q := by
+    split_ifs with hsm
+    · have hlt : S.size < limOfQ q := by
+        simp only [limOfQ, uOfQ]
         wr_omega
-    dsimp only [T_tot, uOfQ] at hbt ⊢
+      exact le_maxPrefix (f := fSm) (q := q) hlt
+    · exact Nat.zero_le _
+  have hcost_le : cost ≤ T_tot q S.size := by
+    dsimp only [T_tot, uOfQ] at hmt hst ⊢
     wr_omega
-  refine ⟨out, cost, hrun, hans, ?_, fun k => ?_⟩
-  · exact le_trans (Nat.cast_le.mpr hcost_le) (hK_bound S.size)
-  · exact le_trans (Nat.cast_le.mpr hcost_le) (hC_bound q S.size k)
+  have hout_tot : out.length ≤ T_tot q S.size := by
+    dsimp only [T_tot, uOfQ] at hmt hst ⊢
+    wr_omega
+  exact ⟨out, cost, hrun, hrunD, hans, hcost_le, hout_tot⟩
 
 end MinorDecomp

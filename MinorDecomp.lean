@@ -48,10 +48,13 @@ public import MinorDecomp.Drivers.DecomposeAccounting
 public import MinorDecomp.Drivers.DecomposeBagCount
 public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Drivers.DecomposeMain
+public import MinorDecomp.Drivers.DecomposeNonRec
 public import MinorDecomp.Drivers.DecomposePlanar
 public import MinorDecomp.Drivers.DecomposeQuery
+public import MinorDecomp.Drivers.DecomposeSmall
 public import MinorDecomp.Drivers.DecomposeSmallBounds
 public import MinorDecomp.Drivers.DecomposeTheorem
+public import MinorDecomp.Drivers.DecomposeTop
 public import MinorDecomp.Drivers.ForcingBound
 public import MinorDecomp.Drivers.Grow
 public import MinorDecomp.Drivers.GrowBagWords
@@ -114,7 +117,6 @@ public import MinorDecomp.Drivers.PlanarTargetInput
 public import MinorDecomp.Drivers.PlanarTargetModule
 public import MinorDecomp.Drivers.SkipEncodedLists
 public import MinorDecomp.Drivers.SmallDecompExistence
-public import MinorDecomp.Drivers.SmallDecompMain
 public import MinorDecomp.Drivers.SmallDecompMinorCheck
 public import MinorDecomp.Drivers.SmallDecompMinorSearch
 public import MinorDecomp.Drivers.SmallSocietyBounds
@@ -176,6 +178,8 @@ public import MinorDecomp.Drivers.SmallSocietyTransactionCheck
 public import MinorDecomp.Drivers.SmallSocietyTransactionSegments
 public import MinorDecomp.Drivers.SmallSocietyVortex
 public import MinorDecomp.Drivers.Society
+public import MinorDecomp.Drivers.SocietyNonRec
+public import MinorDecomp.Drivers.SocietySmall
 public import MinorDecomp.Drivers.SplitAllowedAlgo
 public import MinorDecomp.Drivers.SplitAlmostLinear
 public import MinorDecomp.Drivers.SplitBound
@@ -2945,6 +2949,8 @@ public import MinorDecomp.Wall.WallLayerNest
 public import MinorDecomp.Wall.WallLayers
 public import MinorDecomp.Wram.Components
 public import MinorDecomp.Wram.ComponentsOff
+public import MinorDecomp.Wram.DepthRules
+public import MinorDecomp.Wram.DerecDet
 public import MinorDecomp.Wram.Incidence
 public import MinorDecomp.Wram.Induced
 public import MinorDecomp.Wram.Module

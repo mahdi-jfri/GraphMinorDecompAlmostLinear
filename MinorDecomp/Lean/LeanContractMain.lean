@@ -183,8 +183,10 @@ theorem leanContract_of_mainLemmas (H44 : MainLemma44 dwBound) (H45 : MainLemma4
   obtain ⟨c47, m47, e47, r47, d47, _, H47⟩ := H47
   obtain ⟨c48, m48, e48, r48, d48, _, H48⟩ := H48
   refine ⟨leanC (leanCR c44 c45 c47 c48), leanCE, leanTheta (leanCR c44 c45 c47 c48), 2,
-    leanDFits (leanCR c44 c45 c47 c48), fun h _ => leanFitsCost (leanCR c44 c45 c47 c48) h,
+    leanDFits (leanCR c44 c45 c47 c48), leanDFits (leanCR c44 c45 c47 c48) + 8,
+    fun h _ => leanFitsCost (leanCR c44 c45 c47 c48) h,
     computable_leanC _, computable_leanTheta _, almostLinear_leanFitsCost _,
+    fun h N => leanFitsCost_le_fitsSpace _ h N,
     fun h N _ hN => lean_budget_le _ h N hN,
     leanMod c44 c45 c47 c48 m44 m45 m47 m48 e44 e45 e47 e48, "leanEntry", "leanFits",
     leanMod_noRand r44 r45 r47 r48, leanMod_names_nodup d44 d45 d47 d48, ?_, ?_,

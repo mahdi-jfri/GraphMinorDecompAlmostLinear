@@ -103,12 +103,14 @@ computable threshold `θ ≥ θ₀`, the exponent `dFits`, the time `T_f`, and a
 structure DynFitsPack (θ₀ : ℕ × ℕ × List ℕ → ℕ) where
   θ : ℕ × ℕ × List ℕ → ℕ
   dFits : ℕ
+  dT : ℕ
   T_f : ℕ × ℕ × List ℕ → ℕ → ℕ
   m : Module String
   entry : String
   θ_computable : Computable θ
   le_θ : ∀ q, θ₀ q ≤ θ q
   T_f_almostLinear : AlmostLinear T_f
+  T_f_poly : ∀ k numColors code N, T_f (k, numColors, code) N ≤ dynFitsSpace dT k numColors code.length N
   noRand : m.NoRand
   names_nodup : m.names.Nodup
   entry_mem : entry ∈ m.names
@@ -117,9 +119,9 @@ structure DynFitsPack (θ₀ : ℕ × ℕ × List ℕ → ℕ) where
 
 theorem nonempty_dynFitsPack {θ₀ : ℕ × ℕ × List ℕ → ℕ} (h : Computable θ₀) :
     Nonempty (DynFitsPack θ₀) := by
-  obtain ⟨θ, dFits, T_f, m, entry, hθ, hle, hT, hnr, hnd, hmem, hmeets⟩ :=
+  obtain ⟨θ, dFits, dT, T_f, m, entry, hθ, hle, hT, hTp, hnr, hnd, hmem, hmeets⟩ :=
     MinorDecomp.exists_dynFits_of_computable h
-  exact ⟨⟨θ, dFits, T_f, m, entry, hθ, hle, hT, hnr, hnd, hmem, hmeets⟩⟩
+  exact ⟨⟨θ, dFits, dT, T_f, m, entry, hθ, hle, hT, hTp, hnr, hnd, hmem, hmeets⟩⟩
 
 /-- The threshold tester for a computable threshold `θ₀`, chosen once. -/
 noncomputable def dynFitsPack {θ₀ : ℕ × ℕ × List ℕ → ℕ} (h : Computable θ₀) : DynFitsPack θ₀ :=

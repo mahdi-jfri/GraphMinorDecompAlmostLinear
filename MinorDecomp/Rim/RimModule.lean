@@ -1294,21 +1294,23 @@ one deterministic Word-RAM module satisfying `FindRimContract`. -/
 public theorem findRimContract_of_contracts :
     DynMSO2Contract → WidthTestContract → BagQueryContract → FindRimContract := by
   rintro hDynC hWtC hBqC
-  obtain ⟨c_dyn, θ_dyn, e_dyn, d_dyn, T_dyn, hc_dyn, hθ_dyn, hT_dyn, hbd_dyn,
+  obtain ⟨c_dyn, θ_dyn, e_dyn, d_dyn, dT_dyn, T_dyn, hc_dyn, hθ_dyn, hT_dyn, hT_dyn_poly, hbd_dyn,
     m_dyn, dynInit, dynAdd, dynDel, dynFlip, dynQuery, dynFits,
     hnr_dyn, hnd_dyn, _, _, _, _, _, _, hmeets_dyn⟩ := hDynC
-  obtain ⟨C_wt, θ_wt, e_wt, d_wt, T_wt, hC_wt, hθ_wt, hT_wt, hbd_wt,
+  obtain ⟨C_wt, θ_wt, e_wt, d_wt, dT_wt, T_wt, hC_wt, hθ_wt, hT_wt, hT_wt_poly, hbd_wt,
     m_wt, wtEntry, wtFits, hnr_wt, hnd_wt, _, _, hmeets_wt⟩ := hWtC
-  obtain ⟨C_bq, θ_bq, e_bq, d_bq, T_bq, hC_bq, hθ_bq, hT_bq, hbd_bq,
+  obtain ⟨C_bq, θ_bq, e_bq, d_bq, dT_bq, T_bq, hC_bq, hθ_bq, hT_bq, hT_bq_poly, hbd_bq,
     m_bq, bqEntry, bqFits, hnr_bq, hnd_bq, _, _, hmeets_bq⟩ := hBqC
   refine ⟨rimBudget c_dyn C_wt C_bq,
     rimThreshold θ_dyn θ_wt θ_bq,
     rimBudgetExp e_dyn e_wt e_bq,
     rimFitsDegree d_dyn d_wt d_bq,
+    rimFitsDegree dT_dyn dT_wt dT_bq + 2,
     rimFitsCost T_dyn T_wt T_bq,
     rimBudget_almostLinear hc_dyn hC_wt hC_bq,
     rimThreshold_computable hθ_dyn hθ_wt hθ_bq,
     rimFitsCost_almostLinear hT_dyn hT_wt hT_bq,
+    rimFitsCost_le_fitsSpace2 hT_dyn_poly hT_wt_poly hT_bq_poly,
     rimBudget_le_pow hbd_dyn hbd_wt hbd_bq,
     findRimMod m_dyn dynInit dynAdd dynDel dynFlip dynQuery dynFits
       m_wt wtEntry wtFits m_bq bqEntry bqFits,

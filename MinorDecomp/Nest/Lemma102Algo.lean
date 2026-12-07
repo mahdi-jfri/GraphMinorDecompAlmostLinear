@@ -1638,7 +1638,7 @@ theorem lemma102_contract (hRM : RootedMinorContract) (hCyl : CylinderContract)
             (bankedRootRep hSplitH.m)) := by
   obtain ⟨T_RM, _, l104Mod, h104_al, _, _, hl104_nr, hl104_nd, _, _, _, hl104_meets⟩ :=
     lemma104_contract hRM
-  obtain ⟨T_cyl, _, _, _, _, hcyl_al, _, _, _, cylMod, cylEntry, _,
+  obtain ⟨T_cyl, _, _, _, _, _, hcyl_al, _, _, _, _, cylMod, cylEntry, _,
     hcyl_nr, hcyl_nd, _, _, hcyl_meets⟩ := hCyl
   obtain ⟨T_m, T_init, T_prep, T_split3, T_paste, _, GlueRep,
     hTm_comp, hInit_lin, hPrep_lin, ⟨c3, hc3, hc3_le⟩, hPaste_lin,

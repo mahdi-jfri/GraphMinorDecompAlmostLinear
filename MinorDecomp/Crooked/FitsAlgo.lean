@@ -115,6 +115,33 @@ private theorem million_lt_cpFitsSpace (dFits_RM q N : ℕ) :
       (Nat.pow_le_pow_left (by wr_omega : 2 ≤ q + N + 2) _)
   wr_omega
 
+/-- Polynomial upper bound on `cpFitsCost`: lifts a polynomial bound on `RootedMinor`'s tester
+`T_f_RM` to `fitsSpace (3 * dT_RM + 23) q N`. -/
+theorem cpFitsCost_le_fitsSpace {T_f_RM : ℕ × ℕ → ℕ → ℕ} {dT_RM : ℕ}
+    (hT : ∀ a d N, T_f_RM (a, d) N ≤ fitsSpace2 dT_RM a d N) (q N : ℕ) :
+    cpFitsCost T_f_RM q N ≤ fitsSpace (3 * dT_RM + 23) q N := by
+  unfold cpFitsCost
+  have hrm : T_f_RM (4 * q - 4, 0) N ≤ fitsSpace (3 * dT_RM + 22) q N :=
+    (hT (4 * q - 4) 0 N).trans (fitsSpace2_le_cpFitsSpace dT_RM q N)
+  have hlin : 250 * q + 1000 ≤ fitsSpace (3 * dT_RM + 22) q N := by
+    unfold fitsSpace
+    wr_set X := q + N + 2
+    have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+    have h1 : 250 * q + 1000 ≤ 500 * X := by dsimp only [X]; wr_omega
+    have h2 : 500 ≤ X ^ 9 := (by decide : 500 ≤ 2 ^ 9).trans (Nat.pow_le_pow_left hX2 9)
+    calc 250 * q + 1000
+        ≤ 500 * X := h1
+      _ ≤ X ^ 9 * X := Nat.mul_le_mul_right X h2
+      _ = X ^ 10 := (pow_succ X 9).symm
+      _ ≤ X ^ (3 * dT_RM + 22 + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have h2 : 2 * fitsSpace (3 * dT_RM + 22) q N ≤ fitsSpace (3 * dT_RM + 23) q N := by
+    unfold fitsSpace
+    calc 2 * (q + N + 2) ^ (3 * dT_RM + 22 + 1)
+        ≤ (q + N + 2) * (q + N + 2) ^ (3 * dT_RM + 22 + 1) :=
+          Nat.mul_le_mul_right _ (by wr_omega)
+      _ = (q + N + 2) ^ (3 * dT_RM + 23 + 1) := (pow_succ' (q + N + 2) (3 * dT_RM + 22 + 1)).symm
+  wr_omega
+
 private def fitsOk1 (q lim i : ℕ) : ℕ :=
   if 1000000 * (q + 1) ^ i ≤ lim then 1 else 0
 

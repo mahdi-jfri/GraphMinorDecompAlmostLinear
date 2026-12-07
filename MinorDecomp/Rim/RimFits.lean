@@ -119,7 +119,18 @@ def rimFitsDegree (d_dyn d_wt d_bq : ℕ) : ℕ :=
 def rimBudgetExp (e_dyn e_wt e_bq : ℕ) : ℕ :=
   2 * e_dyn + e_wt + e_bq + 20
 
-/-- Almost-linear time bound of `findRimFits`. -/
+/-- Numeric early-exit guards of `findRimFits` checked before emitting the formulas and calling
+the three sub-testers (`dynFitsP`, `wtFitsP`, `bqFitsP`). -/
+def rimFitsGuards (d b N : ℕ) : Prop :=
+  rimMinBase ≤ N ∧ d ≤ N ∧ b ≤ N ∧ rimParam d b ≤ N ∧
+    15 * rimGridN d b ≤ N ∧ squareEmitLenBound (rimParam d b) ≤ N ∧
+    rimPermLen d ≤ N ∧ rimKBq d b ≤ N
+
+instance (d b N : ℕ) : Decidable (rimFitsGuards d b N) := by
+  unfold rimFitsGuards; infer_instance
+
+/-- Almost-linear and polynomial-in-`(d, b, N)` time bound of `findRimFits`.
+Guards each stage by the exact early-exit checks that precede it in `findRimFits`. -/
 def rimFitsCost
     (T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ) (T_wt : ℕ → ℕ → ℕ) (T_bq : ℕ × List ℕ → ℕ → ℕ)
     (q : ℕ × ℕ) (N : ℕ) : ℕ :=
@@ -128,10 +139,13 @@ def rimFitsCost
   let p := rimParam d b
   let k_dyn := rimKDyn d b
   let k_bq := rimKBq d b
-  1150 * rimGridN d b + squareEmitCost p + emitPermittedPairCost d +
-    T_dyn (k_dyn, 1, (squareGridDynFormula p).encode) (N + 2) +
-    T_wt k_dyn N +
-    T_bq (k_bq, (permittedPairFormula d).encode) N + 1000
+  (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) +
+    (if rimFitsGuards d b N then
+      squareEmitCost p + emitPermittedPairCost d +
+        T_dyn (k_dyn, 1, (squareGridDynFormula p).encode) (N + 2) +
+        T_wt k_dyn N +
+        T_bq (k_bq, (permittedPairFormula d).encode) N
+     else 0) + 1000
 
 end
 
@@ -729,12 +743,15 @@ theorem rimFitsCost_almostLinear
       T_bq (rimKBq q.1 q.2, (permittedPairFormula q.1).encode) N) :=
     hT_bq.comp_param (Primrec.pair primrec_rimKBq (primrec_permittedPairFormula_encode.comp Primrec.fst)).to_comp
   unfold rimFitsCost
-  refine AlmostLinear.of_le (fun q N => by simp only [Nat.one_mul]; exact le_refl _)
+  refine AlmostLinear.of_le (fun q N => ?_)
     (AlmostLinear.add
       (AlmostLinear.add
         (AlmostLinear.add
           (AlmostLinear.add (AlmostLinear.of_computable_const hc_const) h1) h2) h3)
       (AlmostLinear.const 1000))
+  dsimp only
+  simp only [Nat.one_mul]
+  split_ifs <;> wr_omega
 
 private lemma squareEmitCost_le_pow_aux {p M t1 t2 t3 t4 t5 t6 c4 c56 c9 : ℕ}
     (hM : 2002 ≤ M) (hp : p ≤ M)
@@ -1341,12 +1358,6 @@ private theorem findRimFits_meets_aux {w d_dyn d_wt d_bq : ℕ}
   have hpermSt_lt : permSt < 2 ^ w := by wr_omega
   have hsqTm_lt : sqTm < 2 ^ w := by wr_omega
   have hTf_ge_1000 : 1000 ≤ T_f (d, b) N := by rw [hTf_eq]; unfold rimFitsCost; dsimp only; wr_omega
-  have hTf_ge_forc : 1150 * rimGridN d b + 1000 ≤ T_f (d, b) N := by rw [hTf_eq]; unfold rimFitsCost; dsimp only; wr_omega
-  have hTf_full : 1150 * rimGridN d b + squareEmitCost (rimParam d b) + emitPermittedPairCost d +
-      T_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode) (N + 2) +
-      T_wt (rimKDyn d b) N +
-      T_bq (rimKBq d b, (permittedPairFormula d).encode) N + 1000 = T_f (d, b) N := by
-    rw [hTf_eq]; rfl
   have hfail_done : ∀ (hnot : ¬ θ_f (d, b) ≤ N), (if θ_f (d, b) ≤ N then (1 : ℕ) else 0) = 0 :=
     fun hnot => ite_eq_right hnot
   -- Check 1: `if N < minBase`
@@ -1590,6 +1601,10 @@ private theorem findRimFits_meets_aux {w d_dyn d_wt d_bq : ℕ}
                 sep_entail
               · sep_step
                 -- Call `kMiss := capForcP(ng, N)`
+                have hTf_ge_forc : 1150 * rimGridN d b + 1000 ≤ T_f (d, b) N := by
+                  rw [hTf_eq]; unfold rimFitsCost; dsimp only
+                  have h15 : 15 * rimGridN d b ≤ N := by wr_omega
+                  rw [ite_eq_left h15]; wr_omega
                 have hng_pos : 0 < rimGridN d b := by
                   unfold rimGridN; positivity
                 sep_step from (rimGridN d b, N)
@@ -1643,6 +1658,18 @@ private theorem findRimFits_meets_aux {w d_dyn d_wt d_bq : ℕ}
                     -- All numeric preconditions hold! Emit `φ1` & `φ2` and invoke all 3 sub-testers!
                     wr_set φ1 := (squareGridDynFormula p0).encode
                     wr_set φ2 := (permittedPairFormula d).encode
+                    have hTf_full : 1150 * rimGridN d b + squareEmitCost p0 + emitPermittedPairCost d +
+                        T_dyn (rimKDyn d b, 1, φ1) (N + 2) +
+                        T_wt (rimKDyn d b) N +
+                        T_bq (rimKBq d b, φ2) N + 1000 = T_f (d, b) N := by
+                      rw [hTf_eq]; unfold rimFitsCost; dsimp only [p0, φ1, φ2]
+                      have h15 : 15 * rimGridN d b ≤ N := by wr_omega
+                      have hguards : rimFitsGuards d b N := by
+                        unfold rimFitsGuards
+                        exact ⟨by rw [← hminB]; wr_omega, by wr_omega, by wr_omega,
+                          by dsimp only [p0] at *; wr_omega, h15,
+                          by dsimp only [p0] at *; wr_omega, by wr_omega, by wr_omega⟩
+                      rw [ite_eq_left h15, ite_eq_left hguards]; ring
                     have hφ1_le : φ1.length ≤ N := le_trans (squareGridDynFormula_encode_length_le p0) (by wr_omega)
                     have hφ2_le : φ2.length ≤ N := by rw [rimPermLen_eq d]; wr_omega
                     have hkd_le : rimKDyn d b ≤ N := by unfold rimKBq widthTestBound at hcond_8; wr_omega
@@ -1799,6 +1826,131 @@ public section
 theorem rimFitsMod_noRand (sqEmitName permEmitName dynFitsName wtFitsName bqFitsName : String) :
     (rimFitsMod sqEmitName permEmitName dynFitsName wtFitsName bqFitsName).NoRand := by
   unfold rimFitsMod; wram_no_rand
+
+/-- Polynomial upper bound on `rimFitsCost`: lifts polynomial bounds on the three sub-testers
+to `fitsSpace2 (rimFitsDegree dT_dyn dT_wt dT_bq + 2) d b N` for all `d`, `b`, and `N`. -/
+theorem rimFitsCost_le_fitsSpace2
+    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
+    {dT_dyn dT_wt dT_bq : ℕ}
+    (hDyn : ∀ k numColors code N, T_dyn (k, numColors, code) N ≤
+      dynFitsSpace dT_dyn k numColors code.length N)
+    (hWt : ∀ k N, T_wt k N ≤ fitsSpace dT_wt k N)
+    (hBq : ∀ k code N, T_bq (k, code) N ≤ fitsSpace2 dT_bq k code.length N)
+    (d b N : ℕ) :
+    rimFitsCost T_dyn T_wt T_bq (d, b) N ≤
+      fitsSpace2 (rimFitsDegree dT_dyn dT_wt dT_bq + 2) d b N := by
+  unfold rimFitsCost
+  dsimp only
+  wr_set X := d + b + N + 2
+  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
+  wr_set D := rimFitsDegree dT_dyn dT_wt dT_bq
+  have hD12 : 12 ≤ D := by unfold D rimFitsDegree; wr_omega
+  have hF_ge : X ^ 13 ≤ fitsSpace2 D d b N := by
+    unfold fitsSpace2; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hforc : (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) + 1000 ≤
+      fitsSpace2 D d b N := by
+    have h1 : (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) + 1000 ≤ 1150 * X + 1000 := by
+      split_ifs with h
+      · have : rimGridN d b ≤ X := by dsimp only [X]; wr_omega
+        wr_omega
+      · wr_omega
+    have h2 : 1150 * X + 1000 ≤ 1650 * X := by wr_omega
+    have h3 : 1650 ≤ X ^ 11 := (by decide : 1650 ≤ 2 ^ 11).trans (Nat.pow_le_pow_left hX2 11)
+    have h4 : 1650 * X ≤ X ^ 13 := by
+      calc 1650 * X ≤ X ^ 11 * X := Nat.mul_le_mul_right X h3
+        _ = X ^ 12 := (pow_succ X 11).symm
+        _ ≤ X ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    wr_omega
+  have hrest : (if rimFitsGuards d b N then
+      squareEmitCost (rimParam d b) + emitPermittedPairCost d +
+        T_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode) (N + 2) +
+        T_wt (rimKDyn d b) N +
+        T_bq (rimKBq d b, (permittedPairFormula d).encode) N
+      else 0) ≤ 3 * fitsSpace2 D d b N := by
+    split_ifs with hg
+    · obtain ⟨hmb, hdN, _hbN, hpN, _h15, hsqN, hpermN, hkbqN⟩ := hg
+      have h2000 : 2000 ≤ N := le_trans (le_max_left _ _) hmb
+      have hsqSt : sqStaticLen ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hmb
+      have hpermSt : permStaticLen ≤ N :=
+        le_trans (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hmb
+      have hsqTm : sqTplMax ≤ N :=
+        le_trans (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hmb
+      have hX2002 : 2002 ≤ X := by dsimp only [X]; wr_omega
+      have hsqCost : squareEmitCost (rimParam d b) ≤ fitsSpace2 D d b N := by
+        have hT1 : tplVConnC.length ≤ X :=
+          le_trans (show tplVConnC.length ≤ sqTplMax from le_max_left _ _) (by dsimp only [X]; wr_omega)
+        have hT2 : tplVDisjC.length ≤ X :=
+          le_trans (show tplVDisjC.length ≤ sqTplMax from le_trans (le_max_left _ _) (le_max_right _ _))
+            (by dsimp only [X]; wr_omega)
+        have hT3 : tplEdgeBetwC.length ≤ X :=
+          le_trans (show tplEdgeBetwC.length ≤ sqTplMax from
+            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+            (by dsimp only [X]; wr_omega)
+        have hT4 : tplSegConnC.length ≤ X :=
+          le_trans (show tplSegConnC.length ≤ sqTplMax from
+            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
+            (by dsimp only [X]; wr_omega)
+        have hT5 : tplUniqEdgeC.length ≤ X :=
+          le_trans (show tplUniqEdgeC.length ≤ sqTplMax from
+            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+              (le_trans (le_max_right _ _) (le_max_right _ _)))))
+            (by dsimp only [X]; wr_omega)
+        have hT6 : tplNoEdgeC.length ≤ X :=
+          le_trans (show tplNoEdgeC.length ≤ sqTplMax from
+            le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
+              (le_trans (le_max_right _ _) (le_max_right _ _)))))
+            (by dsimp only [X]; wr_omega)
+        have hC4 : tplC4Hdr.length ≤ X :=
+          le_trans (show tplC4Hdr.length ≤ sqStaticLen from by
+            unfold sqStaticLen
+            exact Nat.le_trans (Nat.le_add_left _ _)
+              (Nat.le_trans (Nat.le_add_right _ _)
+                (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))))
+            (by dsimp only [X]; wr_omega)
+        have hC56 : tplC56.length ≤ X :=
+          le_trans (show tplC56.length ≤ sqStaticLen from by
+            unfold sqStaticLen
+            exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))
+            (by dsimp only [X]; wr_omega)
+        have hC9 : tplC9to11.length ≤ X :=
+          le_trans (show tplC9to11.length ≤ sqStaticLen from by
+            unfold sqStaticLen; exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _))
+            (by dsimp only [X]; wr_omega)
+        have h11 : squareEmitCost (rimParam d b) ≤ X ^ 11 :=
+          squareEmitCost_le_pow_aux hX2002 (by dsimp only [X]; wr_omega)
+            hT1 hT2 hT3 hT4 hT5 hT6 hC4 hC56 hC9
+        exact le_trans h11 (le_trans (Nat.pow_le_pow_right (by wr_omega) (by decide : 11 ≤ 13)) hF_ge)
+      have hpermCost : emitPermittedPairCost d ≤ fitsSpace2 D d b N := by
+        unfold emitPermittedPairCost
+        have h1 : 10 * permStaticLen + 250 * d + 300 ≤ 500 * X := by dsimp only [X]; wr_omega
+        have h2 : 500 ≤ X ^ 9 := (by decide : 500 ≤ 2 ^ 9).trans (Nat.pow_le_pow_left hX2 9)
+        have h3 : 500 * X ≤ X ^ 13 := by
+          calc 500 * X ≤ X ^ 9 * X := Nat.mul_le_mul_right X h2
+            _ = X ^ 10 := (pow_succ X 9).symm
+            _ ≤ X ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by decide : 10 ≤ 13)
+        wr_omega
+      have hkdN : rimKDyn d b ≤ N := by unfold rimKBq widthTestBound at hkbqN; wr_omega
+      have hp1 : (squareGridDynFormula (rimParam d b)).encode.length ≤ N :=
+        le_trans (squareGridDynFormula_encode_length_le _) hsqN
+      have hp2 : (permittedPairFormula d).encode.length ≤ N := by
+        rw [rimPermLen_eq d]; exact hpermN
+      have hsub := fitsSpace_le_rimFitsSpace (d_dyn := dT_dyn) (d_wt := dT_wt) (d_bq := dT_bq)
+        (d := d) (b := b) h2000 hkdN hkbqN hp1 hp2
+      have hD1 := hDyn (rimKDyn d b) 1 (squareGridDynFormula (rimParam d b)).encode (N + 2)
+      have hW1 := hWt (rimKDyn d b) N
+      have hB1 := hBq (rimKBq d b) (permittedPairFormula d).encode N
+      dsimp only [D] at hsqCost hpermCost ⊢
+      wr_omega
+    · exact Nat.zero_le _
+  have h4 : 4 * fitsSpace2 D d b N ≤ fitsSpace2 (D + 2) d b N := by
+    unfold fitsSpace2
+    have h4le : 4 ≤ X ^ 2 := (by decide : 4 ≤ 2 ^ 2).trans (Nat.pow_le_pow_left hX2 2)
+    have hexp : 2 + (D + 1) = D + 2 + 1 := by ring
+    calc 4 * X ^ (D + 1)
+        ≤ X ^ 2 * X ^ (D + 1) := Nat.mul_le_mul_right _ h4le
+      _ = X ^ (2 + (D + 1)) := (Nat.pow_add X 2 (D + 1)).symm
+      _ = X ^ (D + 2 + 1) := by rw [hexp]
+  wr_omega
 
 theorem rimFitsMod_meets {w d_dyn d_wt d_bq : ℕ}
     {θ_dyn : ℕ × ℕ × List ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_bq : ℕ × List ℕ → ℕ}
